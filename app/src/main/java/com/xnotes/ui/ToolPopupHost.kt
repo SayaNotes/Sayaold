@@ -44,6 +44,15 @@ interface ToolPopupHost : SwatchHost, SwatchStore {
     /** The shape tool's style. */
     val hostShapeConfig: ShapeConfig
 
+    /** Whether the dedicated draw-to-recognize mode is active. */
+    val hostShapeRecognitionEnabled: Boolean get() = false
+
+    /** Enable/disable draw-to-recognize mode without changing the active pen. */
+    fun setShapeRecognitionEnabled(enabled: Boolean) {}
+
+    /** Arm the last-used regular pen so the user can draw immediately. */
+    fun activatePenForShapeRecognition() {}
+
     fun updateShapeConfig(config: ShapeConfig)
 
     /** Whether the one-shot bucket fill action is armed. */

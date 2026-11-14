@@ -189,7 +189,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             // Horizontal swipes and the arrows both switch the lightweight page state.
                             var horizontalDrag by remember { mutableStateOf(0f) }
                             Box(
-                                Modifier.fillMaxWidth().height(226.dp).pointerInput(page, shapePages.size) {
+                                Modifier.fillMaxWidth().height(246.dp).pointerInput(page, shapePages.size) {
                                     detectHorizontalDragGestures(
                                         onDragEnd = {
                                             if (horizontalDrag < -48f) changeShapePage(page + 1)
@@ -207,7 +207,39 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                     modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter),
                                     verticalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
-                                    shapePages[page].chunked(5).forEach { gridRow ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterHorizontally),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Box(Modifier.weight(1f).height(44.dp), contentAlignment = Alignment.Center) {
+                                            KindChip(
+                                                XnotesIcons.magicWand,
+                                                "Recognize",
+                                                selected = editor.hostShapeRecognitionEnabled,
+                                                iconSize = 25.dp,
+                                            ) {
+                                                val enable = !editor.hostShapeRecognitionEnabled
+                                                editor.setShapeRecognitionEnabled(enable)
+                                                if (enable) editor.activatePenForShapeRecognition()
+                                            }
+                                        }
+                                        shapePages[page].take(4).forEach { preset ->
+                                            Box(Modifier.weight(1f).height(44.dp), contentAlignment = Alignment.Center) {
+                                                KindChip(
+                                                    ShapeIcons.of(preset),
+                                                    chipLabel(preset),
+                                                    selected = preset.key == config.preset,
+                                                    latex = chipLatex(preset),
+                                                    iconSize = 25.dp,
+                                                ) {
+                                                    editor.setShapeRecognitionEnabled(false)
+                                                    emit(config.choose(preset))
+                                                }
+                                            }
+                                        }
+                                    }
+                                    shapePages[page].drop(4).chunked(5).forEach { gridRow ->
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterHorizontally),
@@ -215,7 +247,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                         ) {
                                             gridRow.forEach { preset ->
                                                 Box(
-                                                    modifier = Modifier.weight(1f).height(52.dp),
+                                                    modifier = Modifier.weight(1f).height(44.dp),
                                                     contentAlignment = Alignment.Center,
                                                 ) {
                                                     KindChip(
@@ -223,8 +255,11 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                         chipLabel(preset),
                                                         selected = preset.key == config.preset,
                                                         latex = chipLatex(preset),
-                                                        iconSize = 31.dp,
-                                                    ) { emit(config.choose(preset)) }
+                                                        iconSize = 25.dp,
+                                                    ) {
+                                                        editor.setShapeRecognitionEnabled(false)
+                                                        emit(config.choose(preset))
+                                                    }
                                                 }
                                             }
                                         }

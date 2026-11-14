@@ -88,6 +88,13 @@ object ShapeRecognizer {
     /** Recognize from raw stroke samples (the page-local positions are what matter). */
     fun recognize(samples: List<Sample>): RecognizedShape? = recognizePoints(samples.map { it.pos })
 
+    /**
+     * Recognition mode for ordinary annotation: never turn a smooth freehand flourish or letter
+     * into a spline. Only confident geometric shapes are committed automatically.
+     */
+    fun recognizeGeometric(samples: List<Sample>): RecognizedShape? =
+        recognize(samples)?.takeUnless { it.kind == ShapeKind.SPLINE }
+
     /** Recognize from a bare list of page-local points; drives the unit tests directly. */
     fun recognizePoints(points: List<Pt>): RecognizedShape? {
         if (points.size < MIN_POINTS) return null

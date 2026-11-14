@@ -177,6 +177,9 @@ class InfiniteInteraction(
     /** Original XNotes hold-to-snap option, mirrored from the app preference. */
     var detectShapes: Boolean = false
 
+    /** Dedicated geometric recognition on pen-up, independent of hold-to-snap. */
+    var autoShapeRecognition: Boolean = false
+
     /** Which pans still move a locked view: "single" (default) | "double" | "none". */
     var zoomLockPan: String = "single"
 
@@ -911,7 +914,7 @@ class InfiniteInteraction(
         stroke.addSample(Sample(p.x, p.y, pressureOf(e, 0)))
         liveStroke = stroke
         mode = CanvasPointerMode.DRAW
-        dwellEligible = detectShapes && drawTool.isStroke && drawTool != Tool.HIGHLIGHTER && !wandEnabled
+        dwellEligible = detectShapes && !autoShapeRecognition && drawTool.isStroke && drawTool != Tool.HIGHLIGHTER && !wandEnabled
         if (dwellEligible) {
             dwellAnchor = Pt(vx, vy)
             armShapeDwell()
@@ -990,6 +993,15 @@ class InfiniteInteraction(
         // buffer is deliberately not cleared here: the commit releases it in the same step, so no
         // frame can land between the two and blink.
         stroke.finished = true
+        if (autoShapeRecognition && stroke.tool.isStroke &&
+            stroke.tool != Tool.LASER && stroke.tool != Tool.STAMP && stroke.tool != Tool.HIGHLIGHTER
+        ) {
+            val recognized = ShapeRecognizer.recognizeGeometric(stroke.samples)
+            if (recognized != null) {
+                commitRecognizedShape(stroke, recognized)
+                return
+            }
+        }
         simplifyForCommit(stroke)
         if (scribbleErase(stroke)) return
         onCommitStroke(stroke)
@@ -1014,6 +1026,11 @@ class InfiniteInteraction(
         val stroke = liveStroke ?: return
         if (stroke.samples.size < InteractionController.SHAPE_MIN_SAMPLES) return
         val recognized = ShapeRecognizer.recognize(stroke.samples) ?: return
+        commitRecognizedShape(stroke, recognized)
+    }
+
+    /** Commit a high-confidence geometric match as one ordinary shape item. */
+    private fun commitRecognizedShape(stroke: Stroke, recognized: com.xnotes.core.stroke.RecognizedShape) {
         val width = stroke.config.baseWidth * InteractionController.SHAPE_PEN_PARITY
         val shape = if (recognized.vertices != null) {
             ShapeItem.poly(recognized.kind, recognized.vertices, stroke.config.rgba, width, null, stroke.config.neon, stroke.config.neonStrength)

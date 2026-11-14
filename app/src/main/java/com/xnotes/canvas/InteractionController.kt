@@ -267,6 +267,9 @@ class InteractionController(
     /** Original XNotes hold-to-snap shape recognition preference. */
     var detectShapes: Boolean = false
 
+    /** Dedicated recognition on pen-up; separate from the legacy hold-to-snap preference. */
+    var autoShapeRecognition: Boolean = false
+
     /** Panning allowed while zoom is locked: "single" (default) | "double" | "none". */
     var zoomLockPan: String = "single"
 
@@ -1437,7 +1440,7 @@ class InteractionController(
         strokePageIndex = pageIndex
         mode = PointerMode.DRAW
         // Preserve the original XNotes gesture: only solid freehand ink can snap after a still hold.
-        dwellEligible = detectShapes && drawTool.isStroke && drawTool != Tool.HIGHLIGHTER &&
+        dwellEligible = detectShapes && !autoShapeRecognition && drawTool.isStroke && drawTool != Tool.HIGHLIGHTER &&
             !straight && !ruler.visible && !wandMode
         if (dwellEligible) {
             dwellAnchor = downViewport
@@ -1617,6 +1620,16 @@ class InteractionController(
                     scheduleFade()
                 }
                 scribbleErase(stroke, pi) -> Unit
+                autoShapeRecognition && stroke.tool.isStroke &&
+                    stroke.tool != Tool.LASER && stroke.tool != Tool.STAMP && stroke.tool != Tool.HIGHLIGHTER -> {
+                    val recognized = ShapeRecognizer.recognizeGeometric(stroke.samples)
+                    if (recognized != null) commitRecognizedShape(stroke, pi, recognized)
+                    else {
+                        val crossedPageBoundary = crossedSegments.isNotEmpty()
+                        pushStrokeEdit(fileStroke(stroke, pi))
+                        if (!crossedPageBoundary) onStrokeCommitted(stroke, pi)
+                    }
+                }
                 else -> {
                     val crossedPageBoundary = crossedSegments.isNotEmpty()
                     pushStrokeEdit(fileStroke(stroke, pi))

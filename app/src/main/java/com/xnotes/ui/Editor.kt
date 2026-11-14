@@ -598,6 +598,10 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     /** Live handwriting recognition is a session toggle; it never changes the armed pen. */
     var liveHandwritingToTextEnabled by mutableStateOf(false)
         private set
+
+    /** Draw-to-recognize is independent of the legacy hold-to-snap preference. */
+    var shapeRecognitionEnabled by mutableStateOf(false)
+        private set
     private val liveOcrHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val liveOcrPendingStrokes = mutableListOf<com.xnotes.core.model.Stroke>()
     private var liveOcrPendingPage: Int? = null
@@ -1198,6 +1202,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         onSelectionChanged = { selected -> hasSelection = selected; refreshTextBar() },
         onToolChanged = { t ->
             tool = t
+            if (shapeRecognitionEnabled && t != lastPenTool) setShapeRecognitionEnabled(false)
             if (t.isPenPanelStyle) lastPenTool = t
             if (t == Tool.SELECT || t == Tool.LASSO) lastLassoTool = t
             if (t != Tool.TEXT) {
@@ -7054,6 +7059,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     }
 
     fun selectTool(t: Tool) {
+        if (shapeRecognitionEnabled && t != lastPenTool) setShapeRecognitionEnabled(false)
         if (t.isPenPanelStyle) lastPenTool = t
         if (t == Tool.SELECT || t == Tool.LASSO) lastLassoTool = t
         // The markup tool marks a PDF's text: a note without one gets Pan, and the next with one gets it back.
@@ -7252,6 +7258,18 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     override fun toolConfig(tool: Tool): com.xnotes.core.tools.ToolConfig = controller.configFor(tool)
 
     override val hostShapeConfig: ShapeConfig get() = shapeConfig
+    override val hostShapeRecognitionEnabled: Boolean get() = shapeRecognitionEnabled
+
+    override fun setShapeRecognitionEnabled(enabled: Boolean) {
+        shapeRecognitionEnabled = enabled
+        controller.autoShapeRecognition = enabled
+        infiniteOrNull?.interaction?.autoShapeRecognition = enabled
+    }
+
+    override fun activatePenForShapeRecognition() {
+        selectTool(lastPenTool)
+    }
+
     override val hostToolbarColors: List<Rgba> get() = toolbarColors
     override val hostActiveColorIndex: Int get() = activeColorIndex
     override val hostRecentColors: List<Rgba> get() = recentColors
