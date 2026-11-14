@@ -147,7 +147,7 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
             sections.forEachIndexed { si, sec ->
                 val i = sec.entries.indexOfFirst { it.item == anchor }
                 if (i >= 0) {
-                    val visible = !(item == ToolbarItem.SELECT && ToolbarItem.LASSO in among)
+                    val visible = item != ToolbarItem.SPEED && !(item == ToolbarItem.SELECT && ToolbarItem.LASSO in among)
                     val entries = sec.entries.toMutableList().also { it.add(i + 1, ToolbarEntry(item, visible)) }
                     return copy(sections = sections.toMutableList().also { it[si] = sec.copy(entries = entries) })
                 }
@@ -163,7 +163,7 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
             }
         }
         val last = sections.last()
-        val visible = !(item == ToolbarItem.SELECT && ToolbarItem.LASSO in among)
+        val visible = item != ToolbarItem.SPEED && !(item == ToolbarItem.SELECT && ToolbarItem.LASSO in among)
         return copy(sections = sections.dropLast(1) + last.copy(entries = last.entries + ToolbarEntry(item, visible)))
     }
 

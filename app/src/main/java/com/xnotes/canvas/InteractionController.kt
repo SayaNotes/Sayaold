@@ -412,6 +412,7 @@ class InteractionController(
     private var laserFrameRunning = false
     private var laserTimerRunnable: Runnable? = null
     private var laserIdleRunnable: Runnable? = null
+    private var laserSessionPaused = false
     private val laserFrame = Choreographer.FrameCallback { t -> stepLaserTrails(t) }
     private val laserIdleDelayMs = 2500L
 
@@ -5520,6 +5521,7 @@ class InteractionController(
      * marks become fully visible again and no fade frames run while the user is actively writing.
      */
     private fun pauseLaserTrails() {
+        laserSessionPaused = true
         laserIdleRunnable?.let { handler.removeCallbacks(it) }
         laserIdleRunnable = null
         laserTimerRunnable?.let { handler.removeCallbacks(it) }
@@ -5531,6 +5533,8 @@ class InteractionController(
 
     /** Re-arm the idle window after a stroke is cancelled or released. */
     private fun resumeLaserTrails() {
+        if (!laserSessionPaused) return
+        laserSessionPaused = false
         scheduleLaserIdleTimer()
     }
 
@@ -5611,6 +5615,7 @@ class InteractionController(
         laserFrameRunning = false
         laserIdleRunnable?.let { handler.removeCallbacks(it) }
         laserIdleRunnable = null
+        laserSessionPaused = false
         laserTrails.clear()
     }
 

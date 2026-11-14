@@ -34,7 +34,9 @@ class ToolbarLayoutTest {
     }
 
     @Test fun defaultContainsEveryItemOnce() {
-        assertFalse(ToolbarItem.SPEED in ToolbarLayout.NOTE_ITEMS)
+        assertTrue(ToolbarItem.SPEED in ToolbarLayout.NOTE_ITEMS)
+        val speed = ToolbarLayout.DEFAULT.sections.flatMap { it.entries }.single { it.item == ToolbarItem.SPEED }
+        assertFalse(speed.visible)
         val items = ToolbarLayout.DEFAULT.items()
         assertEquals(ToolbarLayout.NOTE_ITEMS, items.toSet())
         assertEquals(ToolbarLayout.NOTE_ITEMS.size, items.size)
@@ -64,14 +66,15 @@ class ToolbarLayoutTest {
         assertEquals(1, back.items().count { it == ToolbarItem.PEN })
     }
 
-    @Test fun missingItemsAppendedToLastSectionVisible() {
+    @Test fun missingItemsAppendWithSpeedHiddenUntilUserEnablesIt() {
         val raw = ToolbarLayout.DEFAULT.toRaw()
-            .map { s -> s.filterNot { it.first == ToolbarItem.FULLSCREEN.id || it.first == ToolbarItem.STYLES.id } }
+            .map { s -> s.filterNot { it.first == ToolbarItem.SPEED.id || it.first == ToolbarItem.FULLSCREEN.id || it.first == ToolbarItem.STYLES.id } }
         val back = ToolbarLayout.fromRaw(raw)
         assertEquals(ToolbarLayout.NOTE_ITEMS, back.items().toSet())
-        val last = back.sections.last().entries
-        assertTrue(last.any { it.item == ToolbarItem.FULLSCREEN && it.visible })
-        assertTrue(last.any { it.item == ToolbarItem.STYLES && it.visible })
+        val all = back.sections.flatMap { it.entries }
+        assertTrue(all.any { it.item == ToolbarItem.FULLSCREEN && it.visible })
+        assertTrue(all.any { it.item == ToolbarItem.STYLES && it.visible })
+        assertFalse(all.single { it.item == ToolbarItem.SPEED }.visible)
     }
 
     @Test fun missingTextBoxSlotsInAfterText() {
