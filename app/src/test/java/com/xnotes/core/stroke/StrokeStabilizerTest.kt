@@ -7,7 +7,7 @@ import org.junit.Test
 
 class StrokeStabilizerTest {
     @Test fun disabledStabilizationLeavesInputUntouched() {
-        val filter = StrokeStabilizer(0.0)
+        val filter = StrokeStabilizer(0.0, 2.0 * Math.PI * 9.0, 1.0)
         val point = Pt(12.5, -7.25)
         assertEquals(point, filter.filter(point, 10L))
         val next = Pt(20.0, 3.0)
@@ -15,7 +15,7 @@ class StrokeStabilizerTest {
     }
 
     @Test fun strongStabilizationReducesSlowHandJitter() {
-        val filter = StrokeStabilizer(100.0)
+        val filter = StrokeStabilizer(100.0, 2.0 * Math.PI * 9.0, 1.0)
         val points = (0..80).map { i ->
             val sign = if (i % 2 == 0) 1.0 else -1.0
             Pt(100.0 + sign * 6.0, 200.0 - sign * 4.0)
