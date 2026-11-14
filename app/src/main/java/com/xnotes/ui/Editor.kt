@@ -7263,7 +7263,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     override fun setShapeRecognitionEnabled(enabled: Boolean) {
         shapeRecognitionEnabled = enabled
         controller.autoShapeRecognition = enabled
-        infiniteOrNull?.interaction?.autoShapeRecognition = enabled
+        infiniteOrNull?.setShapeRecognitionEnabled(enabled)
     }
 
     override fun activatePenForShapeRecognition() {
