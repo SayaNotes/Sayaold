@@ -4,38 +4,71 @@ import com.xnotes.core.geometry.Pt
 import kotlin.math.PI
 import kotlin.math.hypot
 
-/** Adaptive One Euro pointer filter for per-pen hand stabilisation, operating in viewport pixels. */
-class StrokeStabilizer(strength: Double) {
-    private val level = strength.coerceIn(0.0, 100.0) / 100.0
-    private val minCutoff = 8.0 - 7.25 * level
-    private val beta = 0.003 + 0.009 * level
+/**
+ * Port of XNotes' official adaptive 1-Euro pen stabilizer (Casiez, Roussel and Vogel).
+ *
+ * The filter receives viewport-pixel coordinates. [devicePxPerDp] converts the official
+ * dp-based strength and speed scale without making the feel depend on screen density or zoom.
+ * Strength 0..100 maps to the official 0..24 dp trail range; crossover uses the official default.
+ */
+class StrokeStabilizer(strength: Double, devicePxPerDp: Double) {
+    private val level = strength.coerceIn(0.0, 100.0)
+    private val trail = level * TRAIL_PER_STRENGTH
+    private val speedScale = 1.0 / devicePxPerDp.coerceAtLeast(0.1)
+    private val beta = speedScale / (2.0 * PI * trail.coerceAtLeast(1e-9))
+    private val minCutoff = DEFAULT_CROSSOVER / (2.0 * PI * trail.coerceAtLeast(1e-9))
+
     private var initialized = false
-    private var lastRaw = Pt.ZERO
-    private var filtered = Pt.ZERO
-    private var filteredDx = 0.0
-    private var filteredDy = 0.0
-    private var lastTimeMs = 0L
+    private var x = 0.0
+    private var y = 0.0
+    private var vx = 0.0
+    private var vy = 0.0
+    private var nibX = 0.0
+    private var nibY = 0.0
+    private var time = 0.0
+    private var cutoff = minCutoff
 
     fun filter(point: Pt, timeMs: Long): Pt {
-        if (level <= 0.0) return point
+        if (level <= 0.0 || trail <= 0.0) return point
+        val t = timeMs.toDouble()
         if (!initialized) {
-            initialized = true; lastRaw = point; filtered = point; lastTimeMs = timeMs
+            initialized = true
+            x = point.x
+            y = point.y
+            nibX = point.x
+            nibY = point.y
+            time = t
+            cutoff = minCutoff
             return point
         }
-        val dt = (timeMs - lastTimeMs).coerceIn(1L, 50L) / 1000.0
-        val rawDx = (point.x - lastRaw.x) / dt
-        val rawDy = (point.y - lastRaw.y) / dt
-        val derivativeAlpha = alpha(1.0, dt)
-        filteredDx += derivativeAlpha * (rawDx - filteredDx)
-        filteredDy += derivativeAlpha * (rawDy - filteredDy)
-        val positionAlpha = alpha(minCutoff + beta * hypot(filteredDx, filteredDy), dt)
-        filtered = Pt(filtered.x + positionAlpha * (point.x - filtered.x), filtered.y + positionAlpha * (point.y - filtered.y))
-        lastRaw = point; lastTimeMs = timeMs
-        return filtered
+
+        var dt = (t - time) / 1000.0
+        if (!(dt > MIN_DT)) dt = FALLBACK_DT
+        time = t
+
+        val derivativeAlpha = alpha(dt, SPEED_CUTOFF)
+        vx += derivativeAlpha * ((point.x - nibX) / dt - vx)
+        vy += derivativeAlpha * ((point.y - nibY) / dt - vy)
+        nibX = point.x
+        nibY = point.y
+
+        cutoff = minCutoff + beta * hypot(vx, vy)
+        val positionAlpha = alpha(dt, cutoff)
+        x += positionAlpha * (point.x - x)
+        y += positionAlpha * (point.y - y)
+        return Pt(x, y)
     }
 
-    private fun alpha(cutoff: Double, dt: Double): Double {
-        val tau = 1.0 / (2.0 * PI * cutoff.coerceAtLeast(0.01))
-        return 1.0 / (1.0 + tau / dt)
+    private fun alpha(dt: Double, cutoffHz: Double): Double {
+        val r = 2.0 * PI * cutoffHz
+        return r * dt / (r * dt + 1.0)
+    }
+
+    companion object {
+        private const val TRAIL_PER_STRENGTH = 0.24
+        private const val DEFAULT_CROSSOVER = 2.0 * PI * 9.0
+        private const val SPEED_CUTOFF = 8.0
+        private const val MIN_DT = 1e-4
+        private const val FALLBACK_DT = 1e-3
     }
 }

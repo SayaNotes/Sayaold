@@ -1407,7 +1407,7 @@ class InteractionController(
             )
         }
         val straight = drawTool == Tool.HIGHLIGHTER && cfg.straightLine
-        strokeStabilizer = StrokeStabilizer(cfg.stabilization)
+        strokeStabilizer = StrokeStabilizer(cfg.stabilization, state.devicePxPerDp)
         val stroke = Stroke(
             drawTool, cfg, speedScale = speedScale, straight = straight,
             smoothScale = smoothScaleFor(state.zoom),
@@ -1775,7 +1775,7 @@ class InteractionController(
         eraseSnapshots.clear()
         eraseMarkups.clear()
         eraseUnfilled.clear()
-        if (configFor(Tool.ERASER).eraseMode == EraseMode.LASSO) {
+        if (configFor(Tool.ERASER).eraseMode == EraseMode.LASSO || configFor(Tool.ERASER).eraseMode == EraseMode.LASSO_PIXEL) {
             lassoPoints.clear()
             lassoPoints.add(state.viewportToContent(Pt(vx, vy)))
             lassoErasing = true
@@ -2238,14 +2238,27 @@ class InteractionController(
                 val members = SelectionMath.lassoMembers(state.document.pages, state.pageRects, lassoPoints, false) { i, p ->
                     state.toPageSpace(i, p)
                 }.filter { it.pageIndex in drawable }
+                val pixelMode = configFor(Tool.ERASER).eraseMode == EraseMode.LASSO_PIXEL
                 val beforeByPage = linkedMapOf<Page, List<CanvasItem>>()
                 val dirtyByPage = linkedMapOf<Page, Rect>()
                 for (member in members) {
                     val page = state.document.pages.getOrNull(member.pageIndex) ?: continue
                     val item = member.item
-                    if (!beforeByPage.containsKey(page)) beforeByPage[page] = page.items.toList()
-                    if (!page.items.remove(item)) continue
                     val bounds = item.paintBounds()
+                    if (pixelMode) {
+                        val stroke = item as? Stroke ?: continue
+                        val polygonPage = lassoPoints.map { state.toPageSpace(member.pageIndex, it) }
+                        val fragments = LassoStrokeClipper.erase(stroke, polygonPage)
+                        if (fragments.size == 1 && fragments[0] === stroke) continue
+                        val index = page.items.indexOf(item)
+                        if (index < 0) continue
+                        if (!beforeByPage.containsKey(page)) beforeByPage[page] = page.items.toList()
+                        page.items.removeAt(index)
+                        page.items.addAll(index, fragments)
+                    } else {
+                        if (!beforeByPage.containsKey(page)) beforeByPage[page] = page.items.toList()
+                        if (!page.items.remove(item)) continue
+                    }
                     dirtyByPage[page] = dirtyByPage[page]?.union(bounds) ?: bounds
                 }
                 for ((page, dirty) in dirtyByPage) {

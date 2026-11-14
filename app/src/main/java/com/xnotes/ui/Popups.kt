@@ -240,9 +240,9 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     ) {
         AnimatedVisibility(
             visible = true,
-            enter = fadeIn(tween(135, easing = FastOutSlowInEasing)) +
-                scaleIn(initialScale = 0.94f, animationSpec = tween(170, easing = FastOutSlowInEasing)) +
-                slideInVertically(initialOffsetY = { it / 16 }, animationSpec = tween(155, easing = FastOutSlowInEasing)),
+            enter = fadeIn(tween(90, easing = FastOutSlowInEasing)) +
+                scaleIn(initialScale = 0.97f, animationSpec = tween(115, easing = FastOutSlowInEasing)) +
+                slideInVertically(initialOffsetY = { it / 24 }, animationSpec = tween(100, easing = FastOutSlowInEasing)),
         ) {
         Column(
             Modifier.widthIn(max = 680.dp).fillMaxWidth()
@@ -1706,7 +1706,8 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         ModeChip(stringResource(R.string.eraser_stroke), selected = eraseMode == EraseMode.STROKE) { eraseMode = EraseMode.STROKE; emit() }
                         ModeChip(stringResource(R.string.eraser_area), selected = eraseMode == EraseMode.AREA) { eraseMode = EraseMode.AREA; emit() }
-                        ModeChip(stringResource(R.string.tool_lasso), selected = eraseMode == EraseMode.LASSO) { eraseMode = EraseMode.LASSO; emit() }
+                        ModeChip("Lasso Stroke", selected = eraseMode == EraseMode.LASSO) { eraseMode = EraseMode.LASSO; emit() }
+                        ModeChip("Lasso Pixel", selected = eraseMode == EraseMode.LASSO_PIXEL) { eraseMode = EraseMode.LASSO_PIXEL; emit() }
                     }
                     val r = ToolConversions.widthRange(Tool.ERASER)
                     SliderRow(stringResource(R.string.caption_size), size, r.start.toFloat()..r.endInclusive.toFloat()) { size = it; emit() }
@@ -2123,7 +2124,11 @@ internal fun DropdownMenu(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         offset = LocalMenuOffset.current,
-        properties = properties,
+        properties = if (frameless) PopupProperties(
+            focusable = false,
+            dismissOnBackPress = true,
+            dismissOnClickOutside = true,
+        ) else properties,
         shape = if (frameless) RoundedCornerShape(26.dp) else MaterialTheme.shapes.extraSmall,
         containerColor = if (frameless) Color.Transparent else palette.menuBg.toComposeColor(),
         tonalElevation = if (frameless) 0.dp else 3.dp,
