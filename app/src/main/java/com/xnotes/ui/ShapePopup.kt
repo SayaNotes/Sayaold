@@ -220,7 +220,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                 iconSize = 25.dp,
                                             ) {
                                                 val enable = !editor.hostShapeRecognitionEnabled
-                                                editor.setShapeRecognitionEnabled(enable)
+                                                editor.updateShapeRecognitionEnabled(enable)
                                                 if (enable) editor.activatePenForShapeRecognition()
                                             }
                                         }
@@ -233,7 +233,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                     latex = chipLatex(preset),
                                                     iconSize = 25.dp,
                                                 ) {
-                                                    editor.setShapeRecognitionEnabled(false)
+                                                    editor.updateShapeRecognitionEnabled(false)
                                                     emit(config.choose(preset))
                                                 }
                                             }
@@ -257,7 +257,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                         latex = chipLatex(preset),
                                                         iconSize = 25.dp,
                                                     ) {
-                                                        editor.setShapeRecognitionEnabled(false)
+                                                        editor.updateShapeRecognitionEnabled(false)
                                                         emit(config.choose(preset))
                                                     }
                                                 }
