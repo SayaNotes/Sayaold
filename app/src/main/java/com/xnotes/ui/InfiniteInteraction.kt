@@ -889,7 +889,11 @@ class InfiniteInteraction(
             )
         }
         val straight = drawTool == Tool.HIGHLIGHTER && config.straightLine
-        strokeStabilizer = StrokeStabilizer(config.stabilization)
+        strokeStabilizer = StrokeStabilizer(
+            config.stabilization,
+            config.stabilizationCrossover,
+            devicePxPerDp(),
+        )
         val stroke = Stroke(
             drawTool, config,
             speedScale = z / devicePxPerDp().coerceAtLeast(1e-9),
