@@ -1407,7 +1407,7 @@ class InteractionController(
             )
         }
         val straight = drawTool == Tool.HIGHLIGHTER && cfg.straightLine
-        strokeStabilizer = StrokeStabilizer(cfg.stabilization, cfg.stabilizationCrossover, state.devicePxPerDp)
+        strokeStabilizer = if (straight) null else StrokeStabilizer(cfg.stabilization, cfg.stabilizationCrossover, state.devicePxPerDp)
         val stroke = Stroke(
             drawTool, cfg, speedScale = speedScale, straight = straight,
             smoothScale = smoothScaleFor(state.zoom),
@@ -1468,7 +1468,8 @@ class InteractionController(
         val pi = strokePageIndex ?: return
         if (state.pageRects.getOrNull(pi) == null) return
         val rawViewport = Pt(vx, vy)
-        val stableViewport = strokeStabilizer?.filter(rawViewport, timeMs) ?: rawViewport
+        // Follow the official engine's pen-up rule: land the final point on the nib, not behind the filter.
+        val stableViewport = if (force) rawViewport else strokeStabilizer?.filter(rawViewport, timeMs) ?: rawViewport
         val vp = magnetize(stableViewport)
         val content = state.viewportToContent(vp)
         // The pen has walked onto another page: carry the stroke over rather than let it slide
