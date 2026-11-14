@@ -336,13 +336,11 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                             Box(
                                 Modifier.size(38.dp).clip(RoundedCornerShape(7.dp))
                                     .background(swatchColor)
-                                    .border(
-                                        if (selected) 2.5.dp else 1.dp,
-                                        if (selected) {
-                                            val luminance = swatchColor.red * 0.299f + swatchColor.green * 0.587f + swatchColor.blue * 0.114f
-                                            if (luminance > 0.55f) Color.Black else Color.White
-                                        } else LocalPalette.current.border.toComposeColor(),
-                                        RoundedCornerShape(5.dp),
+                                    .then(
+                                        if (selected) Modifier
+                                            .border(1.dp, Color.Black, RoundedCornerShape(5.dp))
+                                            .border(2.5.dp, Color.White, RoundedCornerShape(5.dp))
+                                        else Modifier.border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(5.dp)),
                                     )
                                     .combinedClickable(
                                         onClick = { colorOverride = swatch; emit() },
@@ -380,11 +378,8 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                             Box(
                                 Modifier.size(28.dp).clip(RoundedCornerShape(5.dp))
                                     .background(customColor)
-                                    .border(
-                                        2.5.dp,
-                                        if (customColor.red * 0.299f + customColor.green * 0.587f + customColor.blue * 0.114f > 0.55f) Color.Black else Color.White,
-                                        RoundedCornerShape(5.dp),
-                                    ),
+                                    .border(1.dp, Color.Black, RoundedCornerShape(5.dp))
+                                    .border(2.5.dp, Color.White, RoundedCornerShape(5.dp)),
                             ) {}
                             Text("  Current", color = LocalPalette.current.textDim.toComposeColor(), fontSize = 10.sp)
                         }
@@ -462,7 +457,13 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 }
                 if (tool == Tool.CALLIGRAPHY) SliderRow(stringResource(R.string.caption_multiplier), multiplier, 1f..5f) { multiplier = it; emit() }
                 if (tool == Tool.SPEED) SliderRow("Thinning", speedThinning, 0f..100f) { speedThinning = it; emit() }
-                if (tool == Tool.TAPER) SliderRow(stringResource(R.string.caption_tip_width), taperTip, 0f..100f) { taperTip = it; emit() }
+                if (tool == Tool.TAPER) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        StyleCaption(stringResource(R.string.caption_tip_width))
+                        Text(taperTip.toInt().toString(), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
+                    }
+                    DesignedSizeSlider(taperTip, 0f..100f) { taperTip = it; emit() }
+                }
                 if (tool == Tool.LASER) {
                     StyleCaption("Visible duration")
                     Row(
@@ -581,10 +582,23 @@ internal fun DesignedSizeSlider(
             Image(it, null, contentScale = ContentScale.FillBounds,
                 modifier = Modifier.fillMaxWidth().height(8.dp))
         }
-        Box(Modifier.width(15.dp + (measuredWidth - 30.dp).coerceAtLeast(0.dp) * fraction).height(8.dp)
-            .clip(RoundedCornerShape(8.dp)).background(Color(0xFF414345)))
+        Box(
+            Modifier.fillMaxWidth().height(8.dp)
+                .graphicsLayer {
+                    scaleX = fraction
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+                }
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFF414345)),
+        )
         thumbPainter?.let {
-            Image(it, null, modifier = Modifier.offset(x = (measuredWidth - 30.dp).coerceAtLeast(0.dp) * fraction).size(30.dp))
+            Image(
+                it,
+                null,
+                modifier = Modifier.graphicsLayer {
+                    translationX = with(density) { (measuredWidth - 30.dp).coerceAtLeast(0.dp).toPx() * fraction }
+                }.size(30.dp),
+            )
         }
         Slider(value = value, onValueChange = onValueChange, valueRange = valueRange,
             modifier = Modifier.fillMaxWidth(),
@@ -667,16 +681,7 @@ fun LaserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 StyleCaption(stringResource(R.string.laser_width))
                 Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
             }
-            Slider(
-                value = width,
-                onValueChange = { width = it; emit() },
-                valueRange = 1f..20f,
-                colors = SliderDefaults.colors(
-                    thumbColor = LocalPalette.current.accent.toComposeColor(),
-                    activeTrackColor = LocalPalette.current.accent.toComposeColor(),
-                    inactiveTrackColor = LocalPalette.current.border.toComposeColor(),
-                ),
-            )
+            DesignedSizeSlider(width, 1f..20f) { width = it; emit() }
             Row(
                 Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
@@ -836,16 +841,7 @@ fun StampConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     Text(size.toInt().toString(), color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
                 }
             }
-            Slider(
-                value = size,
-                onValueChange = { size = it; emit() },
-                valueRange = 8f..96f,
-                colors = SliderDefaults.colors(
-                    thumbColor = LocalPalette.current.accent.toComposeColor(),
-                    activeTrackColor = LocalPalette.current.accent.toComposeColor(),
-                    inactiveTrackColor = LocalPalette.current.border.toComposeColor(),
-                ),
-            )
+            DesignedSizeSlider(size, 8f..96f) { size = it; emit() }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 StyleCaption(stringResource(R.string.stamp_spacing))
                 Box(
@@ -1840,7 +1836,11 @@ fun TableConfigPopup(editor: Editor, onDismiss: () -> Unit) {
             Spacer(Modifier.size(12.dp))
             TableStepperRow(stringResource(R.string.caption_columns), cols, 1, 20) { cols = it; editor.tableToolCols = it }
             TableStepperRow(stringResource(R.string.caption_rows), rows, 1, 20) { rows = it; editor.tableToolRows = it }
-            SliderRow(stringResource(R.string.caption_width), width, 1f..12f) { width = it; editor.tableToolWidth = it.toDouble() }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                StyleCaption(stringResource(R.string.caption_width))
+                Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
+            }
+            DesignedSizeSlider(width, 1f..12f) { width = it; editor.tableToolWidth = it.toDouble() }
         }
     }
 }
@@ -1921,7 +1921,11 @@ fun TapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             if (mode != TapeMode.RECTANGLE) {
                 Spacer(Modifier.size(4.dp))
                 val range = ToolConversions.widthRange(Tool.TAPE)
-                SliderRow(stringResource(R.string.caption_width), width, range.start.toFloat()..range.endInclusive.toFloat()) { width = it; emit() }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    StyleCaption(stringResource(R.string.caption_width))
+                    Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
+                }
+                DesignedSizeSlider(width, range.start.toFloat()..range.endInclusive.toFloat()) { width = it; emit() }
                 ToggleRow(stringResource(R.string.caption_scale), scale) { scale = it; emit() }
             }
             Spacer(Modifier.size(8.dp))

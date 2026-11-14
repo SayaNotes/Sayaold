@@ -346,15 +346,14 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         paletteColors.forEachIndexed { paletteIndex, color ->
                             val swatchColor = color.toComposeColor()
                             val isCurrent = color == activeShapeColor
-                            val luminance = swatchColor.red * 0.299f + swatchColor.green * 0.587f + swatchColor.blue * 0.114f
                             Box(
                                 Modifier.size(44.dp).clip(RoundedCornerShape(7.dp))
                                     .background(swatchColor)
-                                    .border(
-                                        if (isCurrent) 2.5.dp else 1.dp,
-                                        if (isCurrent) (if (luminance > 0.55f) Color.Black else Color.White)
-                                        else LocalPalette.current.border.toComposeColor(),
-                                        RoundedCornerShape(6.dp),
+                                    .then(
+                                        if (isCurrent) Modifier
+                                            .border(1.dp, Color.Black, RoundedCornerShape(6.dp))
+                                            .border(2.5.dp, Color.White, RoundedCornerShape(6.dp))
+                                        else Modifier.border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(6.dp)),
                                     )
                                     .combinedClickable(
                                         onClick = {
@@ -386,7 +385,6 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
 
                     if (activeShapeColor !in paletteColors) {
                         val customColor = activeShapeColor.toComposeColor()
-                        val luminance = customColor.red * 0.299f + customColor.green * 0.587f + customColor.blue * 0.114f
                         Row(
                             Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
@@ -395,11 +393,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             Box(
                                 Modifier.size(44.dp).clip(RoundedCornerShape(7.dp))
                                     .background(customColor)
-                                    .border(
-                                        2.5.dp,
-                                        if (luminance > 0.55f) Color.Black else Color.White,
-                                        RoundedCornerShape(6.dp),
-                                    ),
+                                    .border(1.dp, Color.Black, RoundedCornerShape(6.dp))
+                                    .border(2.5.dp, Color.White, RoundedCornerShape(6.dp)),
                             )
                             Text("  Current", color = LocalPalette.current.textDim.toComposeColor(), fontSize = 10.sp)
                         }
@@ -605,7 +600,12 @@ private fun Swatch(color: Rgba, selected: Boolean, label: String?, mark: Boolean
     val body = @Composable {
         Box(
             Modifier.size(26.dp).clip(CircleShape).background(color.toComposeColor())
-                .border(if (selected) 2.dp else 1.dp, (if (selected) palette.accent else palette.border).toComposeColor(), CircleShape)
+                .then(
+                    if (selected) Modifier
+                        .border(1.dp, Color.Black, CircleShape)
+                        .border(2.dp, Color.White, CircleShape)
+                    else Modifier.border(1.dp, palette.border.toComposeColor(), CircleShape),
+                )
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
