@@ -1205,7 +1205,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         onSelectionChanged = { selected -> hasSelection = selected; refreshTextBar() },
         onToolChanged = { t ->
             tool = t
-            if (shapeRecognitionEnabled && t != lastWritingTool) setShapeRecognitionEnabled(false)
+            if (shapeRecognitionEnabled && t != lastWritingTool) updateShapeRecognitionEnabled(false)
             if (t.isPenPanelStyle) lastPenTool = t
             if (t.isWritingPen) lastWritingTool = t
             if (t != Tool.TEXT) {
@@ -7062,7 +7062,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     }
 
     fun selectTool(t: Tool) {
-        if (shapeRecognitionEnabled && t != lastWritingTool) setShapeRecognitionEnabled(false)
+        if (shapeRecognitionEnabled && t != lastWritingTool) updateShapeRecognitionEnabled(false)
         if (t.isPenPanelStyle) lastPenTool = t
         if (t.isWritingPen) lastWritingTool = t
         if (t == Tool.SELECT || t == Tool.LASSO) lastLassoTool = t
@@ -7264,10 +7264,10 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     override val hostShapeConfig: ShapeConfig get() = shapeConfig
     override val hostShapeRecognitionEnabled: Boolean get() = shapeRecognitionEnabled
 
-    override fun setShapeRecognitionEnabled(enabled: Boolean) {
+    override fun updateShapeRecognitionEnabled(enabled: Boolean) {
         shapeRecognitionEnabled = enabled
         controller.autoShapeRecognition = enabled
-        infiniteOrNull?.setShapeRecognitionEnabled(enabled)
+        infiniteOrNull?.updateShapeRecognitionEnabled(enabled)
     }
 
     override fun activatePenForShapeRecognition() {
