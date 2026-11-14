@@ -1208,7 +1208,6 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             if (shapeRecognitionEnabled && t != lastWritingTool) setShapeRecognitionEnabled(false)
             if (t.isPenPanelStyle) lastPenTool = t
             if (t.isWritingPen) lastWritingTool = t
-            if (t == Tool.SELECT || t == Tool.LASSO) lastLassoTool = t
             if (t != Tool.TEXT) {
                 endTableEdit()
                 tableMenu = null
