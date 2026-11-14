@@ -10,6 +10,7 @@
     <string name="tool_highlighter">荧光笔</string>
     <string name="tool_eraser">橡皮擦</string>
     <string name="tool_pan">平移</string>
+    <string name="tool_handwriting_to_text">手写转文字</string>
     <string name="tool_select">选择</string>
     <string name="tool_lasso">套索</string>
     <string name="tool_screenshot">截图</string>

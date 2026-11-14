@@ -18,6 +18,7 @@
     <string name="tool_highlighter">Highlighter</string>
     <string name="tool_eraser">Eraser</string>
     <string name="tool_pan">Pan</string>
+    <string name="tool_handwriting_to_text">Handwriting to text</string>
     <string name="tool_select">Select</string>
     <string name="tool_lasso">Lasso</string>
     <string name="hint_lasso_tap_hold">Tap for rectangular selection; hold for freehand lasso.</string>

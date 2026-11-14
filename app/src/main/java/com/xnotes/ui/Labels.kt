@@ -96,6 +96,7 @@ val ToolbarItem.labelRes: Int
         ToolbarItem.HIGHLIGHTER -> R.string.tool_highlighter
         ToolbarItem.ERASER -> R.string.tool_eraser
         ToolbarItem.PAN -> R.string.tool_pan
+        ToolbarItem.HANDWRITING_TEXT -> R.string.tool_handwriting_to_text
         ToolbarItem.READER -> R.string.tool_reader
         ToolbarItem.SELECT -> R.string.tool_select
         ToolbarItem.LASSO -> R.string.tool_lasso
