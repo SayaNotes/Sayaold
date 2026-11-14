@@ -15,12 +15,14 @@ enum class EraseMode(val id: String) {
     STROKE("stroke"),
     AREA("area"),
     /** Remove complete objects touched by a freeform lasso loop. */
-    LASSO("lasso"),
-    /** Remove only the ink path inside a freeform lasso loop, keeping the outside stroke fragments. */
-    LASSO_PIXEL("lasso_pixel");
+    LASSO("lasso");
 
     companion object {
-        fun fromId(id: String?): EraseMode = entries.firstOrNull { it.id == id } ?: STROKE
+        // Migrate the removed experimental mode to the original lasso eraser.
+        fun fromId(id: String?): EraseMode = when (id) {
+            "lasso_pixel" -> LASSO
+            else -> entries.firstOrNull { it.id == id } ?: STROKE
+        }
     }
 }
 

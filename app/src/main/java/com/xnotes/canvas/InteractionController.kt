@@ -61,7 +61,6 @@ import com.xnotes.core.model.GeometrySnapshot
 import com.xnotes.core.model.Glue
 import com.xnotes.core.model.GlueFollow
 import com.xnotes.core.model.Labelled
-import com.xnotes.core.model.LassoStrokeClipper
 import com.xnotes.core.model.ShapeItem
 import com.xnotes.core.model.ShapeLabel
 import com.xnotes.core.model.Stroke
@@ -406,14 +405,15 @@ class InteractionController(
         val stroke: Stroke,
         val pageIndex: Int,
         var fadeAtMs: Long,
+        val visibleDurationMs: Long,
         val fadeDurationMs: Long,
     )
     private val laserTrails = mutableListOf<LaserTrail>()
     private var laserFrameRunning = false
     private var laserTimerRunnable: Runnable? = null
-    /** Existing trails pause while the laser is actively being drawn, then resume on pen-up. */
-    private var laserPausedAtMs: Long? = null
+    private var laserIdleRunnable: Runnable? = null
     private val laserFrame = Choreographer.FrameCallback { t -> stepLaserTrails(t) }
+    private val laserIdleDelayMs = 2500L
 
     // SELECTION
     private val selection = mutableListOf<Selected>()
@@ -1777,7 +1777,7 @@ class InteractionController(
         eraseSnapshots.clear()
         eraseMarkups.clear()
         eraseUnfilled.clear()
-        if (configFor(Tool.ERASER).eraseMode == EraseMode.LASSO || configFor(Tool.ERASER).eraseMode == EraseMode.LASSO_PIXEL) {
+        if (configFor(Tool.ERASER).eraseMode == EraseMode.LASSO) {
             lassoPoints.clear()
             lassoPoints.add(state.viewportToContent(Pt(vx, vy)))
             lassoErasing = true
@@ -2240,27 +2240,14 @@ class InteractionController(
                 val members = SelectionMath.lassoMembers(state.document.pages, state.pageRects, lassoPoints, false) { i, p ->
                     state.toPageSpace(i, p)
                 }.filter { it.pageIndex in drawable }
-                val pixelMode = configFor(Tool.ERASER).eraseMode == EraseMode.LASSO_PIXEL
                 val beforeByPage = linkedMapOf<Page, List<CanvasItem>>()
                 val dirtyByPage = linkedMapOf<Page, Rect>()
                 for (member in members) {
                     val page = state.document.pages.getOrNull(member.pageIndex) ?: continue
                     val item = member.item
                     val bounds = item.paintBounds()
-                    if (pixelMode) {
-                        val stroke = item as? Stroke ?: continue
-                        val polygonPage = lassoPoints.map { state.toPageSpace(member.pageIndex, it) }
-                        val fragments = LassoStrokeClipper.erase(stroke, polygonPage)
-                        if (fragments.size == 1 && fragments[0] === stroke) continue
-                        val index = page.items.indexOf(item)
-                        if (index < 0) continue
-                        if (!beforeByPage.containsKey(page)) beforeByPage[page] = page.items.toList()
-                        page.items.removeAt(index)
-                        page.items.addAll(index, fragments)
-                    } else {
-                        if (!beforeByPage.containsKey(page)) beforeByPage[page] = page.items.toList()
-                        if (!page.items.remove(item)) continue
-                    }
+                    if (!beforeByPage.containsKey(page)) beforeByPage[page] = page.items.toList()
+                    if (!page.items.remove(item)) continue
                     dirtyByPage[page] = dirtyByPage[page]?.union(bounds) ?: bounds
                 }
                 for ((page, dirty) in dirtyByPage) {
@@ -5528,35 +5515,51 @@ class InteractionController(
         fadeTimerRunnable = null
     }
 
-    /** Pause older laser marks for the time spent actively drawing a new laser gesture. */
+    /**
+     * A new laser stroke restarts the inactivity window for the whole writing session. Existing
+     * marks become fully visible again and no fade frames run while the user is actively writing.
+     */
     private fun pauseLaserTrails() {
-        if (laserPausedAtMs != null || laserTrails.isEmpty()) return
-        laserPausedAtMs = System.nanoTime() / 1_000_000L
+        laserIdleRunnable?.let { handler.removeCallbacks(it) }
+        laserIdleRunnable = null
         laserTimerRunnable?.let { handler.removeCallbacks(it) }
         laserTimerRunnable = null
         if (laserFrameRunning) choreographer.removeFrameCallback(laserFrame)
         laserFrameRunning = false
+        laserTrails.forEach { it.fadeAtMs = Long.MAX_VALUE }
     }
 
-    /** Restore drawing time to each older trail's remaining lifetime. */
+    /** Re-arm the idle window after a stroke is cancelled or released. */
     private fun resumeLaserTrails() {
-        val pausedAt = laserPausedAtMs ?: return
-        val elapsed = (System.nanoTime() / 1_000_000L - pausedAt).coerceAtLeast(0L)
-        laserTrails.forEach { it.fadeAtMs += elapsed }
-        laserPausedAtMs = null
-        scheduleLaserTimer()
+        scheduleLaserIdleTimer()
     }
 
-    /** Keep a laser stroke out of the document model and fade it on its own expiry clock. */
+    /** Hold the stroke outside the document model; visible-duration starts after inactivity. */
     private fun holdLaserTrail(stroke: Stroke, pageIndex: Int) {
-        val now = System.nanoTime() / 1_000_000L
         val duration = when (stroke.config.laserDurationMs) {
             3000L, 5000L, 15000L -> stroke.config.laserDurationMs
             else -> com.xnotes.core.tools.ToolConfig.DEFAULT_LASER_DURATION_MS
         }
-        laserTrails.add(LaserTrail(stroke, pageIndex, now + duration, LASER_FADE_MS))
+        laserTrails.add(LaserTrail(stroke, pageIndex, Long.MAX_VALUE, duration, LASER_FADE_MS))
         frontInk?.holdFading(stroke)
-        scheduleLaserTimer()
+        scheduleLaserIdleTimer()
+    }
+
+    /** Start the configured visible-duration clock only after 2.5 seconds without a new stroke. */
+    private fun scheduleLaserIdleTimer() {
+        laserIdleRunnable?.let { handler.removeCallbacks(it) }
+        if (laserTrails.isEmpty()) {
+            laserIdleRunnable = null
+            return
+        }
+        val task = Runnable {
+            laserIdleRunnable = null
+            val now = System.nanoTime() / 1_000_000L
+            laserTrails.forEach { trail -> trail.fadeAtMs = now + trail.visibleDurationMs }
+            scheduleLaserTimer()
+        }
+        laserIdleRunnable = task
+        handler.postDelayed(task, laserIdleDelayMs)
     }
 
     /** Sleep during the steady hold; animate only while at least one trail is fading. */
@@ -5606,8 +5609,9 @@ class InteractionController(
         laserTimerRunnable = null
         if (laserFrameRunning) choreographer.removeFrameCallback(laserFrame)
         laserFrameRunning = false
+        laserIdleRunnable?.let { handler.removeCallbacks(it) }
+        laserIdleRunnable = null
         laserTrails.clear()
-        laserPausedAtMs = null
     }
 
     private fun startFade() {
@@ -5981,7 +5985,7 @@ class InteractionController(
             }
 
             // Each laser trail has its own expiry, so fresh marks cannot keep older marks alive.
-            val laserNow = laserPausedAtMs ?: (System.nanoTime() / 1_000_000L)
+            val laserNow = System.nanoTime() / 1_000_000L
             for (trail in laserTrails) {
                 if (frontInk?.holding(trail.stroke) == true) continue
                 val alpha = LaserTrailTiming.alpha(laserNow, trail.fadeAtMs, trail.fadeDurationMs)

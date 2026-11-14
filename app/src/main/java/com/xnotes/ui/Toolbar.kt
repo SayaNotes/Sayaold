@@ -296,7 +296,7 @@ private fun ToolbarItemView(
             ToolbarIcon(
                 XnotesIcons.sidebar,
                 stringResource(R.string.side_panel),
-                active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES,
+                active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight,
                 shortcut = Keys.SIDEBAR,
             ) {
                 if (editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight) {
@@ -340,9 +340,15 @@ private fun ToolbarItemView(
                         Modifier
                             .clip(MaterialTheme.shapes.extraSmall)
                             .clickable {
-                                editor.sidebarOnRight = true
-                                editor.sidePanelTab = SidePanelTab.PAGES
-                                editor.sidebarVisible = true
+                                val rightPagesOpen = editor.sidebarVisible &&
+                                    editor.sidePanelTab == SidePanelTab.PAGES && editor.sidebarOnRight
+                                if (rightPagesOpen) {
+                                    editor.sidebarVisible = false
+                                } else {
+                                    editor.sidebarOnRight = true
+                                    editor.sidePanelTab = SidePanelTab.PAGES
+                                    editor.sidebarVisible = true
+                                }
                             },
                     )
                 }

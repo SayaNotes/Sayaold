@@ -1710,13 +1710,18 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             ) {
                 Column(Modifier.weight(1.15f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        ModeChip(stringResource(R.string.eraser_stroke), selected = eraseMode == EraseMode.STROKE) { eraseMode = EraseMode.STROKE; emit() }
-                        ModeChip(stringResource(R.string.eraser_area), selected = eraseMode == EraseMode.AREA) { eraseMode = EraseMode.AREA; emit() }
-                        ModeChip("Lasso Stroke", selected = eraseMode == EraseMode.LASSO) { eraseMode = EraseMode.LASSO; emit() }
-                        ModeChip("Lasso Pixel", selected = eraseMode == EraseMode.LASSO_PIXEL) { eraseMode = EraseMode.LASSO_PIXEL; emit() }
+                        ModeChip("Stroke Eraser", selected = eraseMode == EraseMode.STROKE) { eraseMode = EraseMode.STROKE; emit() }
+                        ModeChip("Pixel Eraser", selected = eraseMode == EraseMode.AREA) { eraseMode = EraseMode.AREA; emit() }
+                        ModeChip("Lasso Eraser", selected = eraseMode == EraseMode.LASSO) { eraseMode = EraseMode.LASSO; emit() }
                     }
                     val r = ToolConversions.widthRange(Tool.ERASER)
-                    SliderRow(stringResource(R.string.caption_size), size, r.start.toFloat()..r.endInclusive.toFloat()) { size = it; emit() }
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            StyleCaption(stringResource(R.string.caption_size))
+                            Text("%.1f".format(size), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
+                        }
+                        DesignedSizeSlider(size, r.start.toFloat()..r.endInclusive.toFloat()) { size = it; emit() }
+                    }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     // SCALE off: the eraser holds a constant on-screen size whatever zoom you are at.
