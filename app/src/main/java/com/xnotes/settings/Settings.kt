@@ -360,6 +360,7 @@ data class Settings(
             .put("pressure_min_factor", c.pressureMinFactor)
             .put("direction_strength", c.directionStrength)
             .put("stabilization", c.stabilization)
+            .put("stabilization_crossover", c.stabilizationCrossover)
             .put("speed_strength", c.speedStrength)
             .put("taper_enabled", c.taperEnabled)
             .put("taper_min_factor", c.taperMinFactor)
@@ -397,6 +398,7 @@ data class Settings(
                 directionStrength = o.optDouble("direction_strength", d.directionStrength),
                 rgba = Rgba.fromList(o.optJSONArray("rgba")?.let { a -> (0 until a.length()).map { a.optInt(it, 0) } }) ?: d.rgba,
                 stabilization = o.optDouble("stabilization", d.stabilization).coerceIn(0.0, 100.0),
+                stabilizationCrossover = o.optDouble("stabilization_crossover", d.stabilizationCrossover).coerceAtLeast(0.0),
                 speedStrength = o.optDouble("speed_strength", d.speedStrength),
                 taperEnabled = o.optBoolean("taper_enabled", d.taperEnabled),
                 taperMinFactor = o.optDouble("taper_min_factor", d.taperMinFactor),

@@ -1407,7 +1407,7 @@ class InteractionController(
             )
         }
         val straight = drawTool == Tool.HIGHLIGHTER && cfg.straightLine
-        strokeStabilizer = StrokeStabilizer(cfg.stabilization, state.devicePxPerDp)
+        strokeStabilizer = StrokeStabilizer(cfg.stabilization, cfg.stabilizationCrossover, state.devicePxPerDp)
         val stroke = Stroke(
             drawTool, cfg, speedScale = speedScale, straight = straight,
             smoothScale = smoothScaleFor(state.zoom),

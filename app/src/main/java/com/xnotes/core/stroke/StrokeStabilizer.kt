@@ -11,12 +11,12 @@ import kotlin.math.hypot
  * dp-based strength and speed scale without making the feel depend on screen density or zoom.
  * Strength 0..100 maps to the official 0..24 dp trail range; crossover uses the official default.
  */
-class StrokeStabilizer(strength: Double, devicePxPerDp: Double) {
+class StrokeStabilizer(strength: Double, crossoverDpPerSecond: Double, devicePxPerDp: Double) {
     private val level = strength.coerceIn(0.0, 100.0)
     private val trail = level * TRAIL_PER_STRENGTH
     private val speedScale = 1.0 / devicePxPerDp.coerceAtLeast(0.1)
     private val beta = speedScale / (2.0 * PI * trail.coerceAtLeast(1e-9))
-    private val minCutoff = DEFAULT_CROSSOVER / (2.0 * PI * trail.coerceAtLeast(1e-9))
+    private val minCutoff = crossoverDpPerSecond.coerceAtLeast(0.0) / (2.0 * PI * trail.coerceAtLeast(1e-9))
 
     private var initialized = false
     private var x = 0.0
@@ -29,7 +29,7 @@ class StrokeStabilizer(strength: Double, devicePxPerDp: Double) {
     private var cutoff = minCutoff
 
     fun filter(point: Pt, timeMs: Long): Pt {
-        if (level <= 0.0 || trail <= 0.0) return point
+        if (level <= 0.0 || trail <= 0.0 || crossoverDpPerSecond <= 0.0) return point
         val t = timeMs.toDouble()
         if (!initialized) {
             initialized = true

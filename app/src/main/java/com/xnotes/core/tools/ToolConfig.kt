@@ -4,6 +4,8 @@ import com.xnotes.core.model.Rgba
 import com.xnotes.core.model.TapeItem
 import com.xnotes.core.model.TapeMode
 import com.xnotes.core.model.TapePattern
+import kotlin.math.ln
+import kotlin.math.pow
 
 /**
  * Eraser behaviour (spec 04 §2): STROKE removes a whole stroke on contact; AREA removes only the
@@ -126,11 +128,14 @@ data class ToolConfig(
     val stampSpacing: Double = 55.0,
     /** Laser trail's fully visible time after pen-up, before its fade begins. */
     val laserDurationMs: Long = DEFAULT_LASER_DURATION_MS,
-    /** Per-stroke hand stabilization, 0 = off and 100 = strongest smoothing. */
+    /** Per-stroke hand stabilization strength, 0 = off and 100 = strongest smoothing. */
     val stabilization: Double = 0.0,
+    /** Official 1-Euro filter crossover speed, in dp/s. */
+    val stabilizationCrossover: Double = DEFAULT_STABILIZATION_CROSSOVER,
 ) {
     companion object {
         const val DEFAULT_MARKUP_INTENSITY = 0.9
+        const val DEFAULT_STABILIZATION_CROSSOVER = 2.0 * Math.PI * 9.0
         const val DEFAULT_LASER_DURATION_MS = 5000L
         const val MIN_LASER_DURATION_MS = 3000L
         const val MAX_LASER_DURATION_MS = 15000L
@@ -192,6 +197,13 @@ object ToolConversions {
     fun speedToStrength(speed: Double): Double = speed.coerceIn(0.0, 100.0) / 100.0 * 0.92
 
     fun strengthToSpeed(s: Double): Double = (s / 0.92) * 100.0
+
+    /** CROSSOVER (0..100) -> official dp/s scale, logarithmic around the default at 50. */
+    fun crossoverToDpPerS(value: Double): Double =
+        ToolConfig.DEFAULT_STABILIZATION_CROSSOVER * 3.0.pow((value.coerceIn(0.0, 100.0) - 50.0) / 50.0)
+
+    fun dpPerSToCrossover(value: Double): Double =
+        if (value > 0.0) (50.0 + 50.0 * ln(value / ToolConfig.DEFAULT_STABILIZATION_CROSSOVER) / ln(3.0)).coerceIn(0.0, 100.0) else 0.0
 
     /** INTENSITY (0..100, higher = brighter/wider halo) -> `neonStrength` in [0, 1]. */
     fun intensityToNeonStrength(intensity: Double): Double = intensity.coerceIn(0.0, 100.0) / 100.0

@@ -173,6 +173,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     val base = remember(tool) { editor.toolConfig(tool) }
     var pressure by remember(tool) { mutableStateOf(base.pressureEnabled) }
     var stabilization by remember(tool) { mutableStateOf(base.stabilization.toFloat()) }
+    var stabilizationCrossover by remember(tool) { mutableStateOf(ToolConversions.dpPerSToCrossover(base.stabilizationCrossover).toFloat()) }
     var speedThinning by remember(tool) { mutableStateOf(ToolConversions.strengthToSpeed(base.speedStrength).toFloat()) }
     var sensitivity by remember(tool) { mutableStateOf(ToolConversions.minFactorToSensitivity(base.pressureMinFactor).toFloat()) }
     var multiplier by remember(tool) { mutableStateOf(ToolConversions.directionStrengthToMultiplier(base.directionStrength).toFloat()) }
@@ -208,6 +209,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 pressureEnabled = pressure,
                 pressureMinFactor = m,
                 stabilization = stabilization.toDouble(),
+                stabilizationCrossover = ToolConversions.crossoverToDpPerS(stabilizationCrossover.toDouble()),
                 speedStrength = if (tool == Tool.SPEED) ToolConversions.speedToStrength(speedThinning.toDouble()) else base.speedStrength,
                 directionStrength = ds,
                 taperMinFactor = tmf,
@@ -438,7 +440,11 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 if (hasPressure) {
                     ToggleRow(stringResource(R.string.caption_pressure), pressure) { pressure = it; emit() }
                     SliderRow(stringResource(R.string.caption_sensitivity), sensitivity, 0f..100f, enabled = pressure) { sensitivity = it; emit() }
-                    SliderRow("Stabilization", stabilization, 0f..100f) { stabilization = it; emit() }
+                    ToggleRow("Stabilization", stabilization > 0f) { stabilization = if (it) 50f else 0f; emit() }
+                    if (stabilization > 0f) {
+                        SliderRow("Strength", stabilization, 0f..100f) { stabilization = it; emit() }
+                        SliderRow("Crossover", stabilizationCrossover, 0f..100f) { stabilizationCrossover = it; emit() }
+                    }
                 }
                 if (tool == Tool.STAMP) {
                     StyleCaption(stringResource(R.string.stamp_choose))
