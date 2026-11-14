@@ -242,9 +242,9 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     ) {
         AnimatedVisibility(
             visible = true,
-            enter = fadeIn(tween(90, easing = FastOutSlowInEasing)) +
-                scaleIn(initialScale = 0.97f, animationSpec = tween(115, easing = FastOutSlowInEasing)) +
-                slideInVertically(initialOffsetY = { it / 24 }, animationSpec = tween(100, easing = FastOutSlowInEasing)),
+            enter = fadeIn(tween(95, easing = FastOutSlowInEasing)) +
+                scaleIn(initialScale = 0.985f, animationSpec = tween(125, easing = FastOutSlowInEasing)) +
+                slideInVertically(initialOffsetY = { it / 32 }, animationSpec = tween(115, easing = FastOutSlowInEasing)),
         ) {
         Column(
             Modifier.widthIn(max = 680.dp).fillMaxWidth()
