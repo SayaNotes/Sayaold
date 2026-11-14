@@ -61,6 +61,7 @@ import com.xnotes.core.model.GeometrySnapshot
 import com.xnotes.core.model.Glue
 import com.xnotes.core.model.GlueFollow
 import com.xnotes.core.model.Labelled
+import com.xnotes.core.model.LassoStrokeClipper
 import com.xnotes.core.model.ShapeItem
 import com.xnotes.core.model.ShapeLabel
 import com.xnotes.core.model.Stroke
