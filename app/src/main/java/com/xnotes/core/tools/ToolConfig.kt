@@ -135,7 +135,7 @@ data class ToolConfig(
 ) {
     companion object {
         const val DEFAULT_MARKUP_INTENSITY = 0.9
-        const val DEFAULT_STABILIZATION_CROSSOVER = 2.0 * Math.PI * 9.0
+        const val DEFAULT_STABILIZATION_CROSSOVER = 56.548667764616276
         const val DEFAULT_LASER_DURATION_MS = 5000L
         const val MIN_LASER_DURATION_MS = 3000L
         const val MAX_LASER_DURATION_MS = 15000L
