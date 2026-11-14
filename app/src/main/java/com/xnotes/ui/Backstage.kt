@@ -374,11 +374,6 @@ private fun BackstageContent(
     onBackup: (Boolean) -> Unit,
 ) {
     val palette = LocalPalette.current
-    val tabMotion = remember { Animatable(1f) }
-    LaunchedEffect(view) {
-        tabMotion.snapTo(0.97f)
-        tabMotion.animateTo(1f, tween(155, easing = FastOutSlowInEasing))
-    }
     // Keep the library shell consistently OLED-black while moving between Home and Settings.
     val homeBackdrop = palette.bg.toComposeColor()
     var createMode by remember { mutableStateOf(CreateMode.NONE) }
@@ -696,8 +691,8 @@ private fun BackstageMain(
     val palette = LocalPalette.current
     val tabMotion = remember { Animatable(1f) }
     LaunchedEffect(view) {
-        tabMotion.snapTo(0.97f)
-        tabMotion.animateTo(1f, tween(155, easing = FastOutSlowInEasing))
+        tabMotion.snapTo(0.985f)
+        tabMotion.animateTo(1f, tween(125, easing = FastOutSlowInEasing))
     }
     Column(modifier) {
         Box(Modifier.weight(1f).fillMaxWidth().padding(start = PANE_GUTTER, end = PANE_GUTTER, top = 4.dp, bottom = 12.dp)) {
@@ -706,7 +701,7 @@ private fun BackstageMain(
             key(view) {
                 Box(Modifier.fillMaxSize().graphicsLayer {
                     alpha = tabMotion.value
-                    translationX = (1f - tabMotion.value) * 12f
+                    translationX = (1f - tabMotion.value) * 8f
                 }) {
                     when (view) {
                         BackstageView.HOME -> HomePane(editor, calls, createMode, onCreateMode, sidebarOpen, onShowSidebar, onHideSidebar, link)
