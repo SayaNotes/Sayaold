@@ -23,6 +23,8 @@ enum class ToolbarItem(val id: String) {
     HIGHLIGHTER("highlighter"),
     ERASER("eraser"),
     PAN("pan"),
+    /** Toggles delayed, word-based handwriting recognition without changing the active pen. */
+    HANDWRITING_TEXT("handwriting_text"),
 
     /** Switches a paged note to reading: the bar shrinks to reading controls and nothing edits. */
     READER("reader"),
@@ -204,7 +206,7 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
             ToolbarItem.entries.toSet() - setOf(ToolbarItem.WAYPOINTS, ToolbarItem.MINIMAP)
 
         /**
-         * Three deliberate zones: document/page overview on the left, the seven everyday tools
+         * Three deliberate zones: document/page overview on the left, the everyday tools
          * in the centre, and page navigation on the right. Other tools remain available but start
          * hidden in the customizer, so the default bar stays clean and balanced.
          */
@@ -217,7 +219,7 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
                 ToolbarSection(
                     listOf(
                         ToolbarItem.LASSO, ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER, ToolbarItem.SHAPE,
-                        ToolbarItem.PAN, ToolbarItem.UNDO, ToolbarItem.REDO,
+                        ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT, ToolbarItem.UNDO, ToolbarItem.REDO,
                         ToolbarItem.SPEED, ToolbarItem.TAPER, ToolbarItem.LASER, ToolbarItem.STAMP, ToolbarItem.HIGHLIGHTER,
                         ToolbarItem.WAND, ToolbarItem.TAPE, ToolbarItem.DASHED, ToolbarItem.CALLIGRAPHY,
                         ToolbarItem.READER, ToolbarItem.INSERT_SPACE, ToolbarItem.SCREENSHOT,
@@ -228,7 +230,7 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
                             it,
                             it in setOf(
                                 ToolbarItem.LASSO, ToolbarItem.PEN, ToolbarItem.ERASER,
-                                ToolbarItem.SHAPE, ToolbarItem.PAN, ToolbarItem.UNDO, ToolbarItem.REDO,
+                                ToolbarItem.SHAPE, ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT, ToolbarItem.UNDO, ToolbarItem.REDO,
                             ),
                         )
                     },

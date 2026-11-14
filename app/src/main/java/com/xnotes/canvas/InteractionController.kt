@@ -199,6 +199,8 @@ class InteractionController(
     private val onAddPageAtEnd: () -> Unit = {},
     /** A short haptic tick (e.g. the overscroll pull crossed the add-page threshold). */
     private val onHaptic: () -> Unit = {},
+    /** A finished, persistent ink stroke; the host may queue non-blocking recognition. */
+    private val onStrokeCommitted: (Stroke, Int) -> Unit = { _, _ -> },
 ) {
     /** Whether the system clipboard currently holds an image (provided by the host). */
     var clipboardHasImage: () -> Boolean = { false }
@@ -1615,7 +1617,11 @@ class InteractionController(
                     scheduleFade()
                 }
                 scribbleErase(stroke, pi) -> Unit
-                else -> pushStrokeEdit(fileStroke(stroke, pi))
+                else -> {
+                    val crossedPageBoundary = crossedSegments.isNotEmpty()
+                    pushStrokeEdit(fileStroke(stroke, pi))
+                    if (!crossedPageBoundary) onStrokeCommitted(stroke, pi)
+                }
             }
         }
         // Nothing was committed here (a dismissing tap, or ephemeral ink), but a crossing may

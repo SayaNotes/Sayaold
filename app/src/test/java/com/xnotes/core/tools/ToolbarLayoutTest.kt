@@ -26,7 +26,7 @@ class ToolbarLayoutTest {
         assertEquals(
             listOf(
                 ToolbarItem.LASSO, ToolbarItem.PEN, ToolbarItem.ERASER, ToolbarItem.SHAPE,
-                ToolbarItem.PAN, ToolbarItem.UNDO, ToolbarItem.REDO,
+                ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT, ToolbarItem.UNDO, ToolbarItem.REDO,
             ),
             d.sections[1].visibleEntries.map { it.item },
         )

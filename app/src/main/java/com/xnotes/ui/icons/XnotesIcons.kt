@@ -89,6 +89,15 @@ object XnotesIcons {
         "M7 21h1a4 4 0 0 0 4-4v-1",
         "M7 3h1a4 4 0 0 1 4 4v1",
     )
+    // Pen-to-Text: a stylus, a forward arrow and two text lines; distinct from the text-box tool.
+    val penToText = icon(
+        "M3 20l3.8-.8L15.8 10.2a2.1 2.1 0 0 0-3-3L2.8 17.2Z",
+        "M10.8 8.2l3 3",
+        "M14.5 14H22",
+        "M19.5 11.5 22 14l-2.5 2.5",
+        "M15.5 18H22",
+    )
+
     // The text box tool: a serif "T" held by corner handles, the box as it looks under edit.
     // A full square would be the fourth identical frame in the bar (page, sidebar, split).
     val textBox = icon(

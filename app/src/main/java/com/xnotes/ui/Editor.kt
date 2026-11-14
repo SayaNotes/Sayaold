@@ -595,6 +595,16 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     var lastLassoTool by mutableStateOf(Tool.SELECT)
         private set
 
+    /** Live handwriting recognition is a session toggle; it never changes the armed pen. */
+    var liveHandwritingToTextEnabled by mutableStateOf(false)
+        private set
+    private val liveOcrHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val liveOcrPendingStrokes = mutableListOf<com.xnotes.core.model.Stroke>()
+    private var liveOcrPendingPage: Int? = null
+    private var liveOcrRunnable: Runnable? = null
+    private var liveOcrSessionId = 0L
+    private val liveOcrWordIdleMs = 1400L
+
     /** Reader mode: the note can be read, searched and followed through links, but not changed. */
     var readerMode by mutableStateOf(false)
         private set
@@ -797,6 +807,64 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     override fun setSelectionLink(url: String?) = controller.setSelectedLink(url?.trim()?.ifEmpty { null })
 
     override val selectionHasInk: Boolean get() = controller.inkSelection() != null
+
+    /**
+     * Toggle delayed word recognition. A short background warm-up downloads the language model;
+     * pen input remains on its normal path and is never blocked by recognition.
+     */
+    fun toggleLiveHandwritingToText() {
+        liveHandwritingToTextEnabled = !liveHandwritingToTextEnabled
+        liveOcrSessionId++
+        if (!liveHandwritingToTextEnabled) {
+            liveOcrRunnable?.let { liveOcrHandler.removeCallbacks(it) }
+            liveOcrRunnable = null
+            liveOcrPendingStrokes.clear()
+            liveOcrPendingPage = null
+            return
+        }
+        val language = settings.prefs.ocrLanguage
+        autosaveScope.launch(Dispatchers.IO) {
+            runCatching { com.xnotes.platform.HandwritingOcr.ensureModelDownloaded(language) }
+        }
+    }
+
+    /** Called only for ink actually committed to a page; laser and ephemeral strokes never arrive. */
+    private fun queueLiveOcrStroke(stroke: com.xnotes.core.model.Stroke, pageIndex: Int) {
+        if (!liveHandwritingToTextEnabled) return
+        if (liveOcrPendingPage != null && liveOcrPendingPage != pageIndex) {
+            recognizePendingLiveWord()
+        }
+        liveOcrPendingPage = pageIndex
+        liveOcrPendingStrokes += stroke
+        liveOcrRunnable?.let { liveOcrHandler.removeCallbacks(it) }
+        val task = Runnable {
+            liveOcrRunnable = null
+            recognizePendingLiveWord()
+        }
+        liveOcrRunnable = task
+        liveOcrHandler.postDelayed(task, liveOcrWordIdleMs)
+    }
+
+    /** Snapshot one word, recognize away from the UI thread, then replace only those strokes. */
+    private fun recognizePendingLiveWord() {
+        val strokes = liveOcrPendingStrokes.toList()
+        val pageIndex = liveOcrPendingPage ?: return
+        liveOcrPendingStrokes.clear()
+        liveOcrPendingPage = null
+        if (strokes.isEmpty()) return
+        val bounds = strokes.map { it.bounds() }.reduce { a, b -> a.union(b) }
+        val selection = InteractionController.InkSelection(pageIndex, strokes, bounds)
+        val language = settings.prefs.ocrLanguage
+        val session = liveOcrSessionId
+        autosaveScope.launch {
+            val text = runCatching {
+                withContext(Dispatchers.IO) { com.xnotes.platform.HandwritingOcr.recognize(strokes, language) }
+            }.getOrDefault("")
+            if (text.isNotBlank() && liveHandwritingToTextEnabled && session == liveOcrSessionId) {
+                controller.replaceInkWithText(selection, text)
+            }
+        }
+    }
 
     /** Recognize the selected handwriting off-thread, then swap it for a text box (undoable). */
     override fun convertSelectionToText() {
@@ -1144,6 +1212,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         onContextMenu = { vp, content, locked -> contextMenu = ContextMenuTarget(vp.x, vp.y, content, locked) },
         onAddPageAtEnd = { addPageAtEnd() },
         onHaptic = { runCatching { view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS) } },
+        onStrokeCommitted = { stroke, pageIndex -> queueLiveOcrStroke(stroke, pageIndex) },
     )
 
     /**
