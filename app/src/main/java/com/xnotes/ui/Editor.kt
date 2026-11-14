@@ -7300,8 +7300,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         }
         updated.forEach { (candidate, config) ->
             controller.setToolConfig(candidate, config)
-            infiniteOrNull?.setToolConfig(candidate, config)
         }
+        infiniteOrNull?.updateStabilizationForPenTools(strength, crossoverDpPerSecond)
         settings = settings.copy(tools = settings.tools + updated)
         saveSettingsSoon()
     }
