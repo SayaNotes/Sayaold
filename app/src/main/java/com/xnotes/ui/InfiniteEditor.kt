@@ -162,6 +162,9 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     /** Last selected regular pen style; the dynamic pen slot restores this style. */
     var lastPenTool by mutableStateOf(Tool.DEFAULT)
         private set
+    /** Last handwriting pen, including Speed Pen, used by automatic recognition mode. */
+    var lastWritingTool by mutableStateOf(Tool.DEFAULT)
+        private set
 
     /** Dedicated draw-to-recognize mode, independent of the old hold-to-snap preference. */
     var shapeRecognitionEnabled by mutableStateOf(false)
@@ -444,8 +447,9 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     private var toolBeforeSelect: Tool? = null
 
     fun armTool(next: Tool) {
-        if (shapeRecognitionEnabled && next != lastPenTool) setShapeRecognitionEnabled(false)
+        if (shapeRecognitionEnabled && next != lastWritingTool) setShapeRecognitionEnabled(false)
         if (next.isPenPanelStyle) lastPenTool = next
+        if (next.isWritingPen) lastWritingTool = next
         if (next == Tool.SELECT || next == Tool.LASSO) lastLassoTool = next
         commitText()
         // Leaving the selection tools drops the selection, so its chrome cannot linger over ink.
@@ -497,8 +501,9 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     /** Show a tool the gesture layer armed by itself: a long-press grab, and its release. */
     private fun adoptTool(next: Tool) {
         val marked = interaction.connecting
-        if (shapeRecognitionEnabled && next != lastPenTool) setShapeRecognitionEnabled(false)
+        if (shapeRecognitionEnabled && next != lastWritingTool) setShapeRecognitionEnabled(false)
         if (next.isPenPanelStyle) lastPenTool = next
+        if (next.isWritingPen) lastWritingTool = next
         tool = next
         interaction.tool = next
         if (marked != interaction.connecting) publishOverlay()
@@ -1278,7 +1283,7 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     }
 
     override fun activatePenForShapeRecognition() {
-        armTool(lastPenTool)
+        armTool(lastWritingTool)
     }
 
     /** The app's hidden shape chips and pages, read live from the preferences the paged editor holds. */

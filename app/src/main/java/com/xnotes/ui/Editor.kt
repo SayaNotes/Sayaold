@@ -590,6 +590,9 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     /** Last selected regular pen style; other tools must not reset it to the toolbar default. */
     var lastPenTool by mutableStateOf(Tool.DEFAULT)
         private set
+    /** Last ink-producing pen, including Speed Pen, used by automatic recognition mode. */
+    var lastWritingTool by mutableStateOf(Tool.DEFAULT)
+        private set
 
     /** Last selected lasso mode; switching to another tool must not reset it. */
     var lastLassoTool by mutableStateOf(Tool.SELECT)
@@ -1202,8 +1205,9 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         onSelectionChanged = { selected -> hasSelection = selected; refreshTextBar() },
         onToolChanged = { t ->
             tool = t
-            if (shapeRecognitionEnabled && t != lastPenTool) setShapeRecognitionEnabled(false)
+            if (shapeRecognitionEnabled && t != lastWritingTool) setShapeRecognitionEnabled(false)
             if (t.isPenPanelStyle) lastPenTool = t
+            if (t.isWritingPen) lastWritingTool = t
             if (t == Tool.SELECT || t == Tool.LASSO) lastLassoTool = t
             if (t != Tool.TEXT) {
                 endTableEdit()
@@ -7059,8 +7063,9 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     }
 
     fun selectTool(t: Tool) {
-        if (shapeRecognitionEnabled && t != lastPenTool) setShapeRecognitionEnabled(false)
+        if (shapeRecognitionEnabled && t != lastWritingTool) setShapeRecognitionEnabled(false)
         if (t.isPenPanelStyle) lastPenTool = t
+        if (t.isWritingPen) lastWritingTool = t
         if (t == Tool.SELECT || t == Tool.LASSO) lastLassoTool = t
         // The markup tool marks a PDF's text: a note without one gets Pan, and the next with one gets it back.
         markupResting = t == Tool.MARKUP && !hasPdf
@@ -7267,7 +7272,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     }
 
     override fun activatePenForShapeRecognition() {
-        selectTool(lastPenTool)
+        selectTool(lastWritingTool)
     }
 
     override val hostToolbarColors: List<Rgba> get() = toolbarColors

@@ -1620,20 +1620,19 @@ class InteractionController(
                     scheduleFade()
                 }
                 scribbleErase(stroke, pi) -> Unit
-                autoShapeRecognition && crossedSegments.isEmpty() && stroke.tool.isStroke &&
-                    stroke.tool != Tool.LASER && stroke.tool != Tool.STAMP && stroke.tool != Tool.HIGHLIGHTER -> {
+                autoShapeRecognition && crossedSegments.isEmpty() && stroke.tool.isWritingPen -> {
                     val recognized = ShapeRecognizer.recognizeGeometric(stroke.samples)
                     if (recognized != null) commitRecognizedShape(stroke, pi, recognized)
                     else {
                         val crossedPageBoundary = crossedSegments.isNotEmpty()
                         pushStrokeEdit(fileStroke(stroke, pi))
-                        if (!crossedPageBoundary) onStrokeCommitted(stroke, pi)
+                        if (!crossedPageBoundary && stroke.tool != Tool.STAMP) onStrokeCommitted(stroke, pi)
                     }
                 }
                 else -> {
                     val crossedPageBoundary = crossedSegments.isNotEmpty()
                     pushStrokeEdit(fileStroke(stroke, pi))
-                    if (!crossedPageBoundary) onStrokeCommitted(stroke, pi)
+                    if (!crossedPageBoundary && stroke.tool != Tool.STAMP) onStrokeCommitted(stroke, pi)
                 }
             }
         }

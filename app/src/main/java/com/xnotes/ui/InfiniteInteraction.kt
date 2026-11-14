@@ -994,9 +994,7 @@ class InfiniteInteraction(
         // buffer is deliberately not cleared here: the commit releases it in the same step, so no
         // frame can land between the two and blink.
         stroke.finished = true
-        if (autoShapeRecognition && stroke.tool.isStroke &&
-            stroke.tool != Tool.LASER && stroke.tool != Tool.STAMP && stroke.tool != Tool.HIGHLIGHTER
-        ) {
+        if (autoShapeRecognition && stroke.tool.isWritingPen) {
             val recognized = ShapeRecognizer.recognizeGeometric(stroke.samples)
             if (recognized != null) {
                 commitRecognizedShape(stroke, recognized)

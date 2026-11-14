@@ -45,6 +45,9 @@ enum class Tool(val id: String) {
      * stylus always uses the armed tool (its eraser tip still erases); text and pan stay
      * usable by finger either way.
      */
+    /** Ordinary handwriting pens; laser and stamp are intentionally excluded. */
+    val isWritingPen: Boolean get() = this in setOf(PEN, DASHED, CALLIGRAPHY, SPEED, TAPER, HIGHLIGHTER)
+
     val fingerPansWhenOff: Boolean get() = isStroke ||
         this == SELECT || this == LASSO || this == SCREENSHOT || this == SHAPE || this == ERASER || this == MARKUP || this == TAPE ||
         this == TABLE || this == INSERT_SPACE
