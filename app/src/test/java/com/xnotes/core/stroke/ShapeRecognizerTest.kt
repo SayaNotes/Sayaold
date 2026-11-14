@@ -204,6 +204,24 @@ class ShapeRecognizerTest {
         assertEquals(arc.last().x, rec.vertices!!.last().x, 1.0)
     }
 
+    @Test fun automaticShapeModeLeavesSmoothFreehandCurvesAsInk() {
+        val arc = (0..40).map { i ->
+            val a = PI * i / 40.0
+            Pt(200.0 + 150.0 * cos(a), 200.0 + 150.0 * sin(a))
+        }.map { Sample(it.x, it.y, 1.0) }
+        assertEquals(ShapeKind.SPLINE, ShapeRecognizer.recognize(arc)?.kind)
+        assertNull(ShapeRecognizer.recognizeGeometric(arc))
+    }
+
+    @Test fun automaticShapeModeStillRecognizesGeometricShapes() {
+        val rectangle = polygon(
+            listOf(Pt(40.0, 40.0), Pt(300.0, 40.0), Pt(300.0, 200.0), Pt(40.0, 200.0)),
+            perEdge = 18,
+            noise = 3.0,
+        ).map { Sample(it.x, it.y, 1.0) }
+        assertEquals(ShapeKind.RECTANGLE, ShapeRecognizer.recognizeGeometric(rectangle)?.kind)
+    }
+
     @Test fun smoothMultiInflectionStrokeIsRecognizedAsSpline() {
         val wave = (0..80).map { i ->
             val t = i / 80.0
