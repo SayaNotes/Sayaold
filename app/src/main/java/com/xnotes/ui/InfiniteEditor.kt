@@ -447,7 +447,7 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     private var toolBeforeSelect: Tool? = null
 
     fun armTool(next: Tool) {
-        if (shapeRecognitionEnabled && next != lastWritingTool) setShapeRecognitionEnabled(false)
+        if (shapeRecognitionEnabled && next != lastWritingTool) updateShapeRecognitionEnabled(false)
         if (next.isPenPanelStyle) lastPenTool = next
         if (next.isWritingPen) lastWritingTool = next
         if (next == Tool.SELECT || next == Tool.LASSO) lastLassoTool = next
@@ -501,7 +501,7 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     /** Show a tool the gesture layer armed by itself: a long-press grab, and its release. */
     private fun adoptTool(next: Tool) {
         val marked = interaction.connecting
-        if (shapeRecognitionEnabled && next != lastWritingTool) setShapeRecognitionEnabled(false)
+        if (shapeRecognitionEnabled && next != lastWritingTool) updateShapeRecognitionEnabled(false)
         if (next.isPenPanelStyle) lastPenTool = next
         if (next.isWritingPen) lastWritingTool = next
         tool = next
@@ -1277,7 +1277,7 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     override val hostShapeConfig: ShapeConfig get() = shapeConfig
     override val hostShapeRecognitionEnabled: Boolean get() = shapeRecognitionEnabled
 
-    override fun setShapeRecognitionEnabled(enabled: Boolean) {
+    override fun updateShapeRecognitionEnabled(enabled: Boolean) {
         shapeRecognitionEnabled = enabled
         interaction.autoShapeRecognition = enabled
     }
