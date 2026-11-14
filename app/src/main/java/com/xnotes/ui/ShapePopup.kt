@@ -214,7 +214,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                     ) {
                                         Box(Modifier.weight(1f).height(44.dp), contentAlignment = Alignment.Center) {
                                             KindChip(
-                                                XnotesIcons.magicWand,
+                                                XnotesIcons.shapeRecognize,
                                                 "Recognize",
                                                 selected = editor.hostShapeRecognitionEnabled,
                                                 iconSize = 25.dp,

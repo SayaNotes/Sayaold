@@ -89,6 +89,14 @@ object XnotesIcons {
         "M7 21h1a4 4 0 0 0 4-4v-1",
         "M7 3h1a4 4 0 0 1 4 4v1",
     )
+    // Auto Shape: a magic wand, geometric outline and a recognition sparkle; distinct from Shape.
+    val shapeRecognize = icon(
+        "M3 20l3.8-.8L15.8 10.2a2.1 2.1 0 0 0-3-3L2.8 17.2Z",
+        "M10.8 8.2l3 3",
+        "M16 14h5v5h-5z",
+        "M19 2l.55 1.55L21.1 4.1l-1.55.55L19 6.2l-.55-1.55L16.9 4.1l1.55-.55Z",
+    )
+
     // Pen-to-Text: a stylus, a forward arrow and two text lines; distinct from the text-box tool.
     val penToText = icon(
         "M3 20l3.8-.8L15.8 10.2a2.1 2.1 0 0 0-3-3L2.8 17.2Z",

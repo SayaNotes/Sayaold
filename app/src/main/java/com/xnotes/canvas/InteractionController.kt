@@ -1620,7 +1620,7 @@ class InteractionController(
                     scheduleFade()
                 }
                 scribbleErase(stroke, pi) -> Unit
-                autoShapeRecognition && stroke.tool.isStroke &&
+                autoShapeRecognition && crossedSegments.isEmpty() && stroke.tool.isStroke &&
                     stroke.tool != Tool.LASER && stroke.tool != Tool.STAMP && stroke.tool != Tool.HIGHLIGHTER -> {
                     val recognized = ShapeRecognizer.recognizeGeometric(stroke.samples)
                     if (recognized != null) commitRecognizedShape(stroke, pi, recognized)
