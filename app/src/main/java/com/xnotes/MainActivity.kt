@@ -1781,7 +1781,7 @@ private fun EditorPane(
                 }
                 ToolbarAround(bar, onCover = editor::setToolbarCover, allowCanvasUnderFloatingBar = true) { floatingBar ->
                     Row(modifier = Modifier.fillMaxSize()) {
-                        if (editor.sidebarVisible) {
+                        if (editor.sidebarVisible && !editor.sidebarOnRight) {
                             com.xnotes.ui.SidePanel(
                                 editor,
                                 onSharePages = { pages, asPdf -> actions.onSharePages(editor, pages, asPdf) },
@@ -1824,6 +1824,17 @@ private fun EditorPane(
                             ZoomLockHint(editor)
                             LinkBackPill(editor)
                             CanvasToastPill(editor)
+                        }
+                        if (editor.sidebarVisible && editor.sidebarOnRight) {
+                            com.xnotes.ui.SidePanel(
+                                editor,
+                                onSharePages = { pages, asPdf -> actions.onSharePages(editor, pages, asPdf) },
+                                onSavePagesAsPdf = { pages -> actions.onSavePagesAsPdf(editor, pages) },
+                                onSavePagesAsImages = { pages -> actions.onSavePagesAsImages(editor, pages) },
+                                onInsertPages = { kind, at -> actions.onInsertPages(editor, kind, at) },
+                                onImportTemplate = actions.onImportTemplate,
+                                onTemplateFromImage = actions.onTemplateFromImage,
+                            )
                         }
                     }
                 }

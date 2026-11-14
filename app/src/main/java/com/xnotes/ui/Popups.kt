@@ -173,6 +173,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     val base = remember(tool) { editor.toolConfig(tool) }
     var pressure by remember(tool) { mutableStateOf(base.pressureEnabled) }
     var stabilization by remember(tool) { mutableStateOf(base.stabilization.toFloat()) }
+    var speedThinning by remember(tool) { mutableStateOf(ToolConversions.strengthToSpeed(base.speedStrength).toFloat()) }
     var sensitivity by remember(tool) { mutableStateOf(ToolConversions.minFactorToSensitivity(base.pressureMinFactor).toFloat()) }
     var multiplier by remember(tool) { mutableStateOf(ToolConversions.directionStrengthToMultiplier(base.directionStrength).toFloat()) }
     var taperTip by remember(tool) { mutableStateOf((base.taperMinFactor * 100).toFloat()) }
@@ -207,6 +208,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 pressureEnabled = pressure,
                 pressureMinFactor = m,
                 stabilization = stabilization.toDouble(),
+                speedStrength = if (tool == Tool.SPEED) ToolConversions.speedToStrength(speedThinning.toDouble()) else base.speedStrength,
                 directionStrength = ds,
                 taperMinFactor = tmf,
                 neon = glow,
@@ -432,7 +434,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                     }
                 }
 
-                val hasPressure = tool == Tool.PEN || tool == Tool.CALLIGRAPHY || tool == Tool.TAPER
+                val hasPressure = tool == Tool.PEN || tool == Tool.CALLIGRAPHY || tool == Tool.SPEED || tool == Tool.TAPER
                 if (hasPressure) {
                     ToggleRow(stringResource(R.string.caption_pressure), pressure) { pressure = it; emit() }
                     SliderRow(stringResource(R.string.caption_sensitivity), sensitivity, 0f..100f, enabled = pressure) { sensitivity = it; emit() }
@@ -450,6 +452,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                     SliderRow(stringResource(R.string.stamp_spacing), stampSpacing, 8f..160f) { stampSpacing = it; emit() }
                 }
                 if (tool == Tool.CALLIGRAPHY) SliderRow(stringResource(R.string.caption_multiplier), multiplier, 1f..5f) { multiplier = it; emit() }
+                if (tool == Tool.SPEED) SliderRow("Thinning", speedThinning, 0f..100f) { speedThinning = it; emit() }
                 if (tool == Tool.TAPER) SliderRow(stringResource(R.string.caption_tip_width), taperTip, 0f..100f) { taperTip = it; emit() }
                 if (tool == Tool.LASER) {
                     StyleCaption("Visible duration")

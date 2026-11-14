@@ -640,6 +640,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     var renderScale by mutableStateOf(1.0)
         private set
     var sidebarVisible by mutableStateOf(false)
+    /** Which edge the page sidebar uses for its current opening; toolbar button defaults left. */
+    var sidebarOnRight by mutableStateOf(false)
     /** Granted explorer root (a SAF tree URI), or null until the user picks a folder. */
     var browseRoot by mutableStateOf(settings.browseRoot)
         private set
@@ -3600,6 +3602,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
     /** Shows the Search tab with its field focused (Ctrl+F). */
     fun openSearch() {
+        sidebarOnRight = false
         sidePanelTab = SidePanelTab.SEARCH
         sidebarVisible = true
         searchFocusTick++

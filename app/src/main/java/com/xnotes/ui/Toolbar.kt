@@ -299,15 +299,16 @@ private fun ToolbarItemView(
                 active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES,
                 shortcut = Keys.SIDEBAR,
             ) {
-                if (editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES) {
+                if (editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight) {
                     editor.sidebarVisible = false
                 } else {
+                    editor.sidebarOnRight = false
                     editor.sidePanelTab = SidePanelTab.PAGES
                     editor.sidebarVisible = true
                 }
             }
 
-        ToolbarItem.PEN, ToolbarItem.DASHED, ToolbarItem.CALLIGRAPHY,
+        ToolbarItem.PEN, ToolbarItem.DASHED, ToolbarItem.CALLIGRAPHY, ToolbarItem.SPEED,
         ToolbarItem.TAPER, ToolbarItem.LASER, ToolbarItem.STAMP, ToolbarItem.HIGHLIGHTER, ToolbarItem.ERASER, ToolbarItem.PAN,
         ToolbarItem.SELECT, ToolbarItem.LASSO, ToolbarItem.SCREENSHOT, ToolbarItem.SHAPE,
         ToolbarItem.TEXT, ToolbarItem.TEXT_BOX, ToolbarItem.TABLE, ToolbarItem.TAPE, ToolbarItem.INSERT_SPACE -> {
@@ -316,8 +317,6 @@ private fun ToolbarItemView(
         }
 
         // Marks a PDF's text, so a note without a PDF has no use for it.
-        ToolbarItem.SPEED -> Unit // Speed Pen is intentionally retired from the tool UI.
-
         ToolbarItem.MARKUP ->
             if (editor.hasPdf) ToolButton(editor, Tool.MARKUP, toolIcons[Tool.MARKUP], configForTool, setConfigForTool)
 
@@ -333,18 +332,20 @@ private fun ToolbarItemView(
 
         ToolbarItem.PAGE_NAV -> {
             ToolbarIcon(XnotesIcons.prev, stringResource(R.string.previous_page), shortcut = Keys.PREV_PAGE) { editor.prevPage() }
-            var jumpOpen by remember { mutableStateOf(false) }
             Box {
-                Tooltip(stringResource(R.string.title_go_to_page)) {
+                Tooltip(stringResource(R.string.side_panel)) {
                     PageCounter(
                         editor.pageIndex + 1,
                         editor.pageCount,
                         Modifier
                             .clip(MaterialTheme.shapes.extraSmall)
-                            .clickable { jumpOpen = true },
+                            .clickable {
+                                editor.sidebarOnRight = true
+                                editor.sidePanelTab = SidePanelTab.PAGES
+                                editor.sidebarVisible = true
+                            },
                     )
                 }
-                if (jumpOpen) PageJumpPopup(editor) { jumpOpen = false }
             }
             ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE) { editor.nextPage() }
         }
@@ -521,6 +522,7 @@ private fun ToolButton(
 private val PAGED_TOOL_KEYS = mapOf(
     Tool.PEN to "P",
     Tool.CALLIGRAPHY to "C",
+    Tool.SPEED to "V",
     Tool.HIGHLIGHTER to "H",
     Tool.ERASER to "E",
     Tool.SELECT to "V",
