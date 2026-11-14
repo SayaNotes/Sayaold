@@ -229,6 +229,14 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
         )
     }
 
+    fun emitStabilization() {
+        emit()
+        editor.updateStabilizationForPenTools(
+            stabilization.toDouble(),
+            ToolConversions.crossoverToDpPerS(stabilizationCrossover.toDouble()),
+        )
+    }
+
     // Twelve high-contrast presets arranged as the compact 3-column palette in the reference.
     val paletteColors = editor.swatches(SwatchRole.PEN)
     val effectivePenColor = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
@@ -435,13 +443,19 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 }
 
                 val hasPressure = tool == Tool.PEN || tool == Tool.CALLIGRAPHY || tool == Tool.SPEED || tool == Tool.TAPER
+                val hasStabilization = tool in setOf(Tool.PEN, Tool.CALLIGRAPHY, Tool.HIGHLIGHTER, Tool.SPEED, Tool.TAPER, Tool.DASHED)
                 if (hasPressure) {
                     ToggleRow(stringResource(R.string.caption_pressure), pressure) { pressure = it; emit() }
                     SliderRow(stringResource(R.string.caption_sensitivity), sensitivity, 0f..100f, enabled = pressure) { sensitivity = it; emit() }
-                    ToggleRow("Stabilization", stabilization > 0f) { stabilization = if (it) 50f else 0f; emit() }
+                }
+                if (hasStabilization) {
+                    ToggleRow("Stabilization", stabilization > 0f) {
+                        stabilization = if (it) 50f else 0f
+                        emitStabilization()
+                    }
                     if (stabilization > 0f) {
-                        SliderRow("Strength", stabilization, 0f..100f) { stabilization = it; emit() }
-                        SliderRow("Crossover", stabilizationCrossover, 0f..100f) { stabilizationCrossover = it; emit() }
+                        SliderRow("Strength", stabilization, 0f..100f) { stabilization = it; emitStabilization() }
+                        SliderRow("Crossover", stabilizationCrossover, 0f..100f) { stabilizationCrossover = it; emitStabilization() }
                     }
                 }
                 if (tool == Tool.STAMP) {

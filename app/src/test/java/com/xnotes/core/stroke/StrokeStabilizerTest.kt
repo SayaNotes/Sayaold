@@ -14,6 +14,18 @@ class StrokeStabilizerTest {
         assertEquals(next, filter.filter(next, 26L))
     }
 
+    @Test fun normalEnabledStrengthAlsoReducesSlowHandJitter() {
+        val filter = StrokeStabilizer(50.0, 2.0 * Math.PI * 9.0, 1.0)
+        val points = (0..80).map { i ->
+            val sign = if (i % 2 == 0) 1.0 else -1.0
+            Pt(100.0 + sign * 6.0, 200.0 - sign * 4.0)
+        }
+        val filtered = points.mapIndexed { i, point -> filter.filter(point, i * 16L) }
+        val rawError = points.drop(1).map { it.distanceTo(Pt(100.0, 200.0)) }.average()
+        val filteredError = filtered.drop(1).map { it.distanceTo(Pt(100.0, 200.0)) }.average()
+        assertTrue("default enabled strength should reduce hand jitter", filteredError < rawError * 0.5)
+    }
+
     @Test fun strongStabilizationReducesSlowHandJitter() {
         val filter = StrokeStabilizer(100.0, 2.0 * Math.PI * 9.0, 1.0)
         val points = (0..80).map { i ->

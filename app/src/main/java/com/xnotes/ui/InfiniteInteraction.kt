@@ -948,7 +948,8 @@ class InfiniteInteraction(
     private fun addStrokePoint(vx: Double, vy: Double, pressure: Double, timeMs: Long, force: Boolean) {
         val stroke = liveStroke ?: return
         val rawViewport = Pt(vx, vy)
-        val stableViewport = strokeStabilizer?.filter(rawViewport, timeMs) ?: rawViewport
+        // Match the paged editor: the final sample lands exactly on the nib, not behind the filter.
+        val stableViewport = if (force) rawViewport else strokeStabilizer?.filter(rawViewport, timeMs) ?: rawViewport
         val p = viewport.viewportToContent(stableViewport)
         val t = (timeMs - strokeStartTimeMs).toDouble()
         if (stroke.straight) {
