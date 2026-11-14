@@ -587,6 +587,10 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     var tool by mutableStateOf(Tool.DEFAULT)
         private set
 
+    /** Last selected regular pen style; other tools must not reset it to the toolbar default. */
+    var lastPenTool by mutableStateOf(Tool.DEFAULT)
+        private set
+
     /** Last selected lasso mode; switching to another tool must not reset it. */
     var lastLassoTool by mutableStateOf(Tool.SELECT)
         private set
@@ -1126,6 +1130,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         onSelectionChanged = { selected -> hasSelection = selected; refreshTextBar() },
         onToolChanged = { t ->
             tool = t
+            if (t.isPenPanelStyle) lastPenTool = t
             if (t == Tool.SELECT || t == Tool.LASSO) lastLassoTool = t
             if (t != Tool.TEXT) {
                 endTableEdit()
@@ -6980,6 +6985,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     }
 
     fun selectTool(t: Tool) {
+        if (t.isPenPanelStyle) lastPenTool = t
         if (t == Tool.SELECT || t == Tool.LASSO) lastLassoTool = t
         // The markup tool marks a PDF's text: a note without one gets Pan, and the next with one gets it back.
         markupResting = t == Tool.MARKUP && !hasPdf

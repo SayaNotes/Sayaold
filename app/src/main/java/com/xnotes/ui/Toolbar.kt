@@ -501,7 +501,9 @@ private fun ToolButton(
             if ((armed || editor.tool == tool) && configurable) {
                 setConfigForTool(if (tool == Tool.SELECT && editor.tool == Tool.LASSO) Tool.LASSO else popupTool)
             } else {
-                editor.selectTool(tool)
+                // The toolbar's regular Pen slot restores the last chosen pen style rather
+                // than silently reverting to the default ballpoint after another tool was used.
+                editor.selectTool(if (tool == Tool.PEN) editor.lastPenTool else tool)
                 setConfigForTool(null)
             }
         }

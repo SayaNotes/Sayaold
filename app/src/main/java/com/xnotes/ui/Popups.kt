@@ -261,7 +261,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                PopupTitle("Tools")
+                PopupTitle(if (tool == Tool.SPEED) "Speed Pen" else "Tools")
                 Text("×", color = LocalPalette.current.text.toComposeColor(), fontSize = 20.sp,
                     modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp))
             }
@@ -292,25 +292,28 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Keep the original six-tool box dimensions and bottom alignment.
-                Row(
-                    modifier = Modifier.weight(1f)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(LocalPalette.current.surface.toComposeColor())
-                        .border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(16.dp))
-                        .padding(start = 6.dp, end = 6.dp, top = 7.dp, bottom = 0.dp)
-                        .height(154.dp),
-                    horizontalArrangement = Arrangement.spacedBy(0.dp),
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    penTools.forEach { candidate ->
-                        ToolModeButton(
-                            candidate,
-                            selected = candidate == tool,
-                            modifier = Modifier.weight(1f),
-                            nibColor = editor.toolConfig(candidate).colorOverride?.toComposeColor()
-                                ?: (editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor() ?: Color.Black),
-                        ) { onSelectTool(candidate) }
+                if (tool != Tool.SPEED) {
+                    // Keep the original six-tool box dimensions and bottom alignment.
+                    Row(
+                        modifier = Modifier.weight(1f)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(LocalPalette.current.surface.toComposeColor())
+                            .border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(16.dp))
+                            .padding(start = 6.dp, end = 6.dp, top = 7.dp, bottom = 0.dp)
+                            .height(154.dp),
+                        horizontalArrangement = Arrangement.spacedBy(0.dp),
+                        verticalAlignment = Alignment.Bottom,
+                    ) {
+                        penTools.forEach { candidate ->
+                            ToolModeButton(
+                                candidate,
+                                selected = candidate == tool,
+                                modifier = Modifier.weight(1f),
+                                nibColor = (if (candidate == tool) effectivePenColor else editor.toolConfig(candidate).colorOverride)
+                                    ?.toComposeColor()
+                                    ?: (editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor() ?: Color.Black),
+                            ) { onSelectTool(candidate) }
+                        }
                     }
                 }
 
@@ -887,7 +890,7 @@ private fun ToolModeButton(
         else -> 0
     }
     val nibMask = when (tool) {
-        Tool.PEN -> 0
+        Tool.PEN -> R.drawable.pen_nib_mask
         Tool.CALLIGRAPHY -> R.drawable.calligraphy_nib_mask
         Tool.HIGHLIGHTER -> R.drawable.highlighter_nib_mask
         Tool.TAPER -> R.drawable.taper_nib_mask
