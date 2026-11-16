@@ -46,8 +46,8 @@ internal class PalmContactClassifier(
         // contacts are useful comparators; similarly-sized palms must not mask one another.
         if (allPeerMajors.isEmpty()) return major >= palmMajorFloorDp
         val smallerPeers = allPeerMajors.filter { it <= major / outlierRatio }
-        if (smallerPeers.isEmpty() || major < palmMajorFloorDp * 0.65f) return false
-        // The relative test covers the observed 11 px palm / 5 px tip pair while leaving
+        if (smallerPeers.isEmpty() || major < palmMajorFloorDp * 0.5f) return false
+        // The relative test covers the observed 11 px palm / 5 px tip pair even on higher-density screens while leaving
         // similarly-sized fingers eligible for intentional pinch gestures.
         return major >= (smallerPeers.maxOrNull() ?: return false) * outlierRatio
     }
@@ -55,7 +55,7 @@ internal class PalmContactClassifier(
     /** True for two large, similarly-sized contacts: preserve them as a genuine multi-touch gesture. */
     fun areSimilarPalmSizedContacts(firstMajorDp: Float, secondMajorDp: Float): Boolean {
         if (!firstMajorDp.isFinite() || !secondMajorDp.isFinite() ||
-            firstMajorDp < palmMajorFloorDp * 0.65f || secondMajorDp < palmMajorFloorDp * 0.65f
+            firstMajorDp < palmMajorFloorDp * 0.5f || secondMajorDp < palmMajorFloorDp * 0.5f
         ) return false
         val ratio = maxOf(firstMajorDp, secondMajorDp) /
             minOf(firstMajorDp, secondMajorDp).coerceAtLeast(0.1f)
