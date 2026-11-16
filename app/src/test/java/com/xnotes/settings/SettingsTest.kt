@@ -74,6 +74,18 @@ class SettingsTest {
         assertEquals(0.0, defaults.configFor(Tool.SPEED).stabilization, 0.0)
     }
 
+    @Test fun speedPenStylePersistsSeparatelyFromTheCorePenProfiles() {
+        val speed = Settings().configFor(Tool.SPEED).copy(
+            baseWidth = 5.5,
+            speedStrength = com.xnotes.core.tools.ToolConversions.speedToStrength(72.0),
+        )
+        val restored = Settings.fromJson(Settings(tools = mapOf(Tool.SPEED to speed)).toJson())
+        assertEquals(5.5, restored.configFor(Tool.SPEED).baseWidth, 0.0)
+        assertEquals(speed.speedStrength, restored.configFor(Tool.SPEED).speedStrength, 0.0)
+        assertEquals(50.0, restored.configFor(Tool.PEN).stabilization, 0.0)
+        assertTrue(com.xnotes.core.tools.ToolDefaults.persistedTools.contains(Tool.SPEED))
+    }
+
     @Test fun legacyPenProfilesMigrateToEnabledStabilizationOnlyOnce() {
         val legacy = JSONObject().put(
             "tools",
