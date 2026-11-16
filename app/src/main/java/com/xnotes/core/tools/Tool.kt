@@ -35,9 +35,12 @@ enum class Tool(val id: String) {
     val isStroke: Boolean get() = this == PEN || this == DASHED || this == CALLIGRAPHY ||
         this == SPEED || this == TAPER || this == LASER || this == STAMP || this == HIGHLIGHTER
 
-    /** The six illustrated styles shown together in the pen selector; Speed Pen has its own settings. */
-    val isPenPanelStyle: Boolean get() = this == PEN || this == CALLIGRAPHY ||
+    /** Six illustrated nib styles; Speed Pen has a separate preferences/panel entry. */
+    val isIllustratedPenPanelStyle: Boolean get() = this == PEN || this == CALLIGRAPHY ||
         this == HIGHLIGHTER || this == TAPER || this == LASER || this == STAMP
+
+    /** Pen-family tools whose toolbar slot opens the pen settings family, including Speed Pen. */
+    val isPenPanelStyle: Boolean get() = isIllustratedPenPanelStyle || this == SPEED
 
     /**
      * Tools the "draw with finger" gate covers: when finger-draw is off, a finger pans
