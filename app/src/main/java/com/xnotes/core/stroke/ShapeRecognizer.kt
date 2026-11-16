@@ -299,7 +299,7 @@ object ShapeRecognizer {
         // At the fixed 64-point resampling this uses a 2-sample chord on each side; the wider
         // window merged adjacent right-angle corners into a single peak on compact polygons.
         val k = (n / 28).coerceAtLeast(2)
-        val turns = DoubleArray(n) { i ->
+        val rawTurns = DoubleArray(n) { i ->
             if (!wrap && (i - k < 0 || i + k >= n)) {
                 0.0
             } else {
@@ -308,6 +308,15 @@ object ShapeRecognizer {
                 val next = path[(i + k) % n]
                 angleBetween(cur - prev, next - cur)
             }
+        }
+        // A one-sample dip caused by hand jitter must not split one physical corner into
+        // multiple peaks. Median filtering is deliberately used instead of a broad average:
+        // it removes isolated spikes/dips while keeping neighbouring corners distinct.
+        val turns = DoubleArray(n) { i ->
+            val previous = rawTurns[(i - 1 + n) % n]
+            val current = rawTurns[i]
+            val next = rawTurns[(i + 1) % n]
+            max(min(previous, current), min(max(previous, current), next))
         }
         val startAt = if (wrap) {
             var minIdx = 0
