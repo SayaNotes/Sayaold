@@ -245,7 +245,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     // Twelve high-contrast presets arranged as the compact 3-column palette in the reference.
     val paletteColors = editor.swatches(SwatchRole.PEN)
     val effectivePenColor = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
-    val penTools = listOf(Tool.PEN, Tool.CALLIGRAPHY, Tool.HIGHLIGHTER, Tool.TAPER, Tool.LASER, Tool.STAMP)
+    val penTools = listOf(Tool.PEN, Tool.CALLIGRAPHY, Tool.SPEED, Tool.HIGHLIGHTER, Tool.TAPER, Tool.LASER, Tool.STAMP)
 
     DropdownMenu(
         expanded = true,
