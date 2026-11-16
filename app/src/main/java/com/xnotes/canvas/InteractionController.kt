@@ -1491,13 +1491,15 @@ class InteractionController(
             }
         }
         val local = state.toPageSpace(pi, content)
+        // Only Speed Pen consumes per-sample timing; other pens keep the compact timestamp-free arrays.
+        val sampleTime = if (stroke.tool == Tool.SPEED) (timeMs - strokeStartTimeMs).toDouble() else 0.0
         if (stroke.straight) {
             // Straight-line mode: the stroke is always pen-down → current point, so the moving
             // endpoint just tracks the pointer (decimation/spacing gates don't apply). Near an axis
             // it snaps flat like a dragged line, unless the ruler is already steering the angle.
             val start = if (stroke.sampleCount > 0) Pt(stroke.xAt(0), stroke.yAt(0)) else null
             val end = if (start != null && !ruler.visible) ResizeMath.snapAxis(start, local) else local
-            stroke.setStraightEnd(Sample(end.x, end.y, pressure.coerceIn(0.0, 1.0), (timeMs - strokeStartTimeMs).toDouble()))
+            stroke.setStraightEnd(end.x, end.y, pressure.coerceIn(0.0, 1.0), sampleTime)
             return
         }
         // Read the last sample from primitive arrays. The List<Sample> compatibility view
@@ -1511,7 +1513,7 @@ class InteractionController(
         val farEnough = lastIndex < 0 ||
             abs(stroke.xAt(lastIndex) - local.x) + abs(stroke.yAt(lastIndex) - local.y) >= gate
         if (force || farEnough) {
-            stroke.addSample(Sample(local.x, local.y, pressure.coerceIn(0.0, 1.0), (timeMs - strokeStartTimeMs).toDouble()))
+            stroke.addSample(local.x, local.y, pressure.coerceIn(0.0, 1.0), sampleTime)
         }
         // Movement beyond the original slop restarts the 500 ms hold; small digitizer jitter does not.
         val dwellDx = vx - dwellAnchor.x
@@ -1555,12 +1557,11 @@ class InteractionController(
         next.finished = false
         if (hasLast) {
             val bridge = state.toPageSpace(toPage, state.fromPageSpace(fromPage, Pt(lastX, lastY)))
-            next.addSample(Sample(bridge.x, bridge.y, lastPressure, lastTime))
+            next.addSample(bridge.x, bridge.y, lastPressure, lastTime)
         }
         val local = state.toPageSpace(toPage, content)
-        next.addSample(
-            Sample(local.x, local.y, pressure.coerceIn(0.0, 1.0), (timeMs - strokeStartTimeMs).toDouble()),
-        )
+        val sampleTime = if (stroke.tool == Tool.SPEED) (timeMs - strokeStartTimeMs).toDouble() else 0.0
+        next.addSample(local.x, local.y, pressure.coerceIn(0.0, 1.0), sampleTime)
         liveStroke = next
         strokePageIndex = toPage
         requestRender()
