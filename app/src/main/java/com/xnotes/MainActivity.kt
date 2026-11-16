@@ -159,7 +159,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        com.xnotes.platform.FontCatalog.init(this)
         com.xnotes.ui.AudioPlayback.init(this)
         com.xnotes.ui.AudioRecording.init(this)
         // Keep the splash window background until Compose draws its first frame. Swapping
@@ -206,6 +205,11 @@ class MainActivity : ComponentActivity() {
             }
             var ready by remember { mutableStateOf(false) }
             LaunchedEffect(Unit) {
+                // FontCatalog.init scans imported font files; do it before restoring/rendering
+                // documents, but off the main thread so cold start can draw its first frame promptly.
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    com.xnotes.platform.FontCatalog.init(context.applicationContext)
+                }
                 ed.restoreSession()
                 ready = true
                 ed.prewarmBackstage() // warm recents/explorer caches so the first backstage open is instant
