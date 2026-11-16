@@ -208,10 +208,17 @@ class MainActivity : ComponentActivity() {
                 // FontCatalog.init scans imported font files; do it before restoring/rendering
                 // documents, but off the main thread so cold start can draw its first frame promptly.
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    // Purge crash-orphaned scratch files away from the UI thread, before restoring
-                    // the saved document (which may refer to files in none of these scratch dirs).
-                    ed.purgeLaunchTemps()
-                    com.xnotes.platform.FontCatalog.init(context.applicationContext)
+                    // Independent startup tasks touch separate resources; overlap their disk work.
+                    kotlinx.coroutines.coroutineScope {
+                        val purge = kotlinx.coroutines.async(kotlinx.coroutines.Dispatchers.IO) {
+                            ed.purgeLaunchTemps()
+                        }
+                        val fonts = kotlinx.coroutines.async(kotlinx.coroutines.Dispatchers.IO) {
+                            com.xnotes.platform.FontCatalog.init(context.applicationContext)
+                        }
+                        purge.await()
+                        fonts.await()
+                    }
                 }
                 // Editor is constructed before this background init; refresh its font picker list now.
                 ed.customFonts.clear()
