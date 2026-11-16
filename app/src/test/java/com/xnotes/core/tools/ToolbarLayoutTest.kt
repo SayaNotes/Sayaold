@@ -207,14 +207,14 @@ class ToolbarLayoutTest {
     }
 
     @Test fun penPanelContainsExactlyTheSixIllustratedStyles() {
-        assertTrue(Tool.PEN.isPenPanelStyle)
-        assertTrue(Tool.CALLIGRAPHY.isPenPanelStyle)
-        assertTrue(Tool.HIGHLIGHTER.isPenPanelStyle)
-        assertTrue(Tool.TAPER.isPenPanelStyle)
-        assertTrue(Tool.LASER.isPenPanelStyle)
-        assertTrue(Tool.STAMP.isPenPanelStyle)
-        assertFalse(Tool.DASHED.isPenPanelStyle)
-        assertFalse(Tool.SPEED.isPenPanelStyle)
+        assertTrue(Tool.PEN.isIllustratedPenPanelStyle)
+        assertTrue(Tool.CALLIGRAPHY.isIllustratedPenPanelStyle)
+        assertTrue(Tool.HIGHLIGHTER.isIllustratedPenPanelStyle)
+        assertTrue(Tool.TAPER.isIllustratedPenPanelStyle)
+        assertTrue(Tool.LASER.isIllustratedPenPanelStyle)
+        assertTrue(Tool.STAMP.isIllustratedPenPanelStyle)
+        assertFalse(Tool.DASHED.isIllustratedPenPanelStyle)
+        assertFalse(Tool.SPEED.isIllustratedPenPanelStyle)
     }
 
     @Test fun theTwoBarsDoNotShareTheirOwnItems() {
