@@ -297,7 +297,7 @@ object ShapeRecognizer {
         if (n < 8) return emptyList()
         // Use a moderate chord window: wide enough to resist sample jitter on shallow
         // corners, but short enough to keep adjacent vertices distinct on compact shapes.
-        val k = (n / 16).coerceAtLeast(3)
+        val k = (n / 20).coerceAtLeast(3)
         val turns = DoubleArray(n) { i ->
             if (!wrap && (i - k < 0 || i + k >= n)) {
                 0.0
@@ -327,7 +327,7 @@ object ShapeRecognizer {
                 // Sampling noise can briefly dip below the corner threshold in the middle of
                 // one physical vertex. Bridge at most two quiet samples, but keep distinct
                 // vertices separate (their resampled runs are longer than this gap).
-                while (i < n && quietRun <= 2) {
+                while (i < n && quietRun <= 1) {
                     val gj = (startAt + i) % n
                     if (turns[gj] >= CORNER_ANGLE_RAD) {
                         quietRun = 0
