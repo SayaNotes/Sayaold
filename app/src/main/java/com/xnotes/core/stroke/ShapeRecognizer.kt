@@ -174,12 +174,19 @@ object ShapeRecognizer {
             recognizeSector(loop, peaks, bbox, diag)?.let { return it }
         }
 
-        // A noisy hand-drawn triangle can produce corner peaks that are slightly displaced
-        // from the true vertices. Fit a three-edge closed contour directly against the
-        // resampled loop before allowing the generic polygon path to return extra corners.
+        // Keep triangle snapping deliberately conservative: only a near-equilateral
+        // three-corner outline is auto-snapped. Other triangular strokes remain ordinary ink.
+        // A slightly wider contour tolerance accommodates natural hand jitter, while the
+        // side-length check prevents scalene triangles from being forced into this category.
         if (peaks.size in 3..6) {
-            bestClosedTriangleVertices(loop, diag * EDGE_DEV_FRAC)?.let { vertices ->
-                return RecognizedShape(ShapeKind.POLYGON, topLeft, bottomRight, vertices)
+            val fittedTriangle = bestClosedPolygonVertices(loop, peaks, diag * 0.09)
+                ?.takeIf { it.size == 3 }
+            if (fittedTriangle != null) {
+                return if (isNearEquilateral(fittedTriangle)) {
+                    RecognizedShape(ShapeKind.POLYGON, topLeft, bottomRight, fittedTriangle)
+                } else {
+                    null
+                }
             }
         }
 
@@ -195,6 +202,7 @@ object ShapeRecognizer {
                     ?.takeIf { it.size < rawVertices.size }
             } else null
             val verts = fittedVertices ?: rawVertices
+            if (verts.size == 3 && !isNearEquilateral(verts)) return null
             return if (verts.size == 4 && isAxisAlignedRect(verts, bbox, diag)) {
                 RecognizedShape(ShapeKind.RECTANGLE, topLeft, bottomRight)
             } else {
@@ -308,38 +316,15 @@ object ShapeRecognizer {
         return RecognizedShape(ShapeKind.ELLIPSE, Pt(cx - r, cy - r), Pt(cx + r, cy + r))
     }
 
-    /**
-     * Fallback for a three-corner stroke when local peak detection is noisy. Search ordered
-     * triples on the small (64-point) resampled contour and accept only a non-degenerate triangle
-     * whose three edges explain the entire loop within the normal polygon edge tolerance.
-     * This is deliberately gated by the caller to strokes already showing 3–6 corner candidates.
-     */
-    private fun bestClosedTriangleVertices(path: List<Pt>, tolerance: Double): List<Pt>? {
-        val n = path.size
-        if (n < 12) return null
-        var best: List<Pt>? = null
-        var bestArea = 0.0
-        for (a in 0 until n - 2) {
-            for (b in a + 1 until n - 1) {
-                for (c in b + 1 until n) {
-                    val chosen = listOf(a, b, c)
-                    if (!closedContourFits(path, chosen, tolerance)) continue
-                    val p = path[a]
-                    val q = path[b]
-                    val r = path[c]
-                    val area = kotlin.math.abs(
-                        p.x * (q.y - r.y) + q.x * (r.y - p.y) + r.x * (p.y - q.y)
-                    ) * 0.5
-                    if (area > bestArea) {
-                        bestArea = area
-                        best = listOf(p, q, r)
-                    }
-                }
-            }
+    /** Accept only roughly equal side lengths; the allowance covers ordinary hand jitter. */
+    private fun isNearEquilateral(vertices: List<Pt>): Boolean {
+        if (vertices.size != 3) return false
+        val sides = vertices.indices.map { i ->
+            vertices[i].distanceTo(vertices[(i + 1) % vertices.size])
         }
-        val bounds = Rect.bounding(path)
-        val minArea = hypot(bounds.w, bounds.h).let { it * it * 0.02 }
-        return best?.takeIf { bestArea >= minArea }
+        val shortest = sides.minOrNull() ?: return false
+        val longest = sides.maxOrNull() ?: return false
+        return shortest > 1e-6 && longest / shortest <= 1.20
     }
 
     /**
