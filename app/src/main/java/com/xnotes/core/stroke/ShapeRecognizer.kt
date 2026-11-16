@@ -195,12 +195,10 @@ object ShapeRecognizer {
             }
         }
 
-        // A round outline still wins over a polygon retry.
-        if (ellipseResidual(loop, bbox) <= ELLIPSE_RESIDUAL_FRAC) return ellipseOrCircle(bbox)
-
-        // The default window can span a short edge and merge its two adjacent corners.
-        // Retry on a denser loop with progressively tighter windows; cap this pass at six
-        // vertices so a noisy outline cannot turn into a many-sided polygon.
+        // Retry corner detection at higher resolution BEFORE ellipse classification.
+        // A hand-drawn triangle can have jitter that hides one corner in the standard pass;
+        // if ellipse fitting runs first, its three broad sides can be mistaken for an oval.
+        // A contour that fits three straight edges is a triangle and must remain ordinary ink.
         val fine = resampleClosed(points, FINE_RESAMPLE_N)
         for (window in FINE_CORNER_K) {
             val finePeaks = cornerPeaks(fine, wrap = true, window = window)
@@ -209,13 +207,16 @@ object ShapeRecognizer {
             // contour. This rejects noise peaks on a straight edge instead of trying to remove
             // them one at a time (which can preserve a chain of mutually noisy neighbours).
             val verts = bestClosedPolygonVertices(fine, finePeaks, diag * EDGE_DEV_FRAC) ?: continue
-            if (verts.size == 3) continue
+            if (verts.size == 3) return null
             return if (verts.size == 4 && isAxisAlignedRect(verts, bbox, diag)) {
                 RecognizedShape(ShapeKind.RECTANGLE, topLeft, bottomRight)
             } else {
                 RecognizedShape(ShapeKind.POLYGON, topLeft, bottomRight, verts)
             }
         }
+
+        // Only after sharp polygon/triangle checks may a smooth round contour become an ellipse.
+        if (ellipseResidual(loop, bbox) <= ELLIPSE_RESIDUAL_FRAC) return ellipseOrCircle(bbox)
         return null
     }
 
