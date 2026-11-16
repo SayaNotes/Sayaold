@@ -230,11 +230,15 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     }
 
     fun emitStabilization() {
-        // This host operation updates the active and sibling pen configs in one batch. Calling
-        // emit() first would update the active config a second time on every slider frame.
-        editor.updateStabilizationForPenTools(
-            stabilization.toDouble(),
-            ToolConversions.crossoverToDpPerS(stabilizationCrossover.toDouble()),
+        // Stabilization belongs to this pen's Advanced Settings; changing one pen must not
+        // silently overwrite the Normal, Calligraphy, Taper or other tool configurations.
+        val current = editor.toolConfig(tool)
+        editor.updateToolConfig(
+            tool,
+            current.copy(
+                stabilization = stabilization.toDouble().coerceIn(0.0, 100.0),
+                stabilizationCrossover = ToolConversions.crossoverToDpPerS(stabilizationCrossover.toDouble()),
+            ),
         )
     }
 
