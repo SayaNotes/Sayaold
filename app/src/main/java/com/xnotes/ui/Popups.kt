@@ -968,6 +968,14 @@ private fun ToolModeButton(
         Tool.PEN -> painterResource(R.drawable.pen_nib_full_tint_mask)
         else -> if (nibMask != 0) bitmapPainterResource(nibMask) else null
     }
+    // The wooden ballpoint artwork has a heavier silhouette than the other tools. Normalize it
+    // slightly while keeping its baseline anchored to the bottom of the grey tool tray.
+    val iconScale = if (tool == Tool.PEN) 0.88f else 1f
+    val iconModifier = Modifier.fillMaxSize().padding(top = 10.dp).graphicsLayer {
+        scaleX = iconScale
+        scaleY = iconScale
+        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+    }.align(Alignment.BottomCenter)
     Column(
         modifier = modifier
             // Fill the tray's available height so every tool rests on the same bottom line.
@@ -991,8 +999,7 @@ private fun ToolModeButton(
                     artPainter,
                     contentDescription = label,
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize().padding(top = 10.dp)
-                        .align(Alignment.BottomCenter),
+                    modifier = iconModifier,
                 )
                 if (nibPainter != null) {
                     Image(
@@ -1003,8 +1010,7 @@ private fun ToolModeButton(
                             nibColor,
                             androidx.compose.ui.graphics.BlendMode.SrcIn,
                         ),
-                        modifier = Modifier.fillMaxSize().padding(top = 10.dp)
-                            .align(Alignment.BottomCenter),
+                        modifier = iconModifier,
                     )
                 }
                 if (tool == Tool.SPEED) {
