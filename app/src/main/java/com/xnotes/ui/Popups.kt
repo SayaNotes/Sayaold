@@ -585,13 +585,26 @@ internal fun DesignedSizeSlider(
     value: Float,
     valueRange: ClosedFloatingPointRange<Float>,
     onValueChange: (Float) -> Unit,
+    enabled: Boolean = true,
+    onValueChangeFinished: (() -> Unit)? = null,
 ) {
-    val fraction = ((value - valueRange.start) / (valueRange.endInclusive - valueRange.start)).coerceIn(0f, 1f)
+    // Keep the artwork and the touch/semantics layer in one control. The native Slider remains
+    // responsible for pointer tracking, keyboard/accessibility semantics and continuous updates;
+    // its own thumb and track are transparent so every caller gets this exact shared design.
+    val span = valueRange.endInclusive - valueRange.start
+    val fraction = if (span > 0f) {
+        ((value - valueRange.start) / span).coerceIn(0f, 1f)
+    } else 0f
     val trackPainter = bitmapPainterResource(R.drawable.pen_size_track)
     val thumbPainter = bitmapPainterResource(R.drawable.pen_size_thumb)
     val density = LocalDensity.current
     var measuredWidth by remember { mutableStateOf(0.dp) }
-    Box(Modifier.fillMaxWidth().height(36.dp).onSizeChanged { measuredWidth = with(density) { it.width.toDp() } }, contentAlignment = Alignment.CenterStart) {
+    Box(
+        Modifier.fillMaxWidth().height(36.dp)
+            .onSizeChanged { measuredWidth = with(density) { it.width.toDp() } }
+            .graphicsLayer { alpha = if (enabled) 1f else 0.42f },
+        contentAlignment = Alignment.CenterStart,
+    ) {
         trackPainter?.let {
             Image(it, null, contentScale = ContentScale.FillBounds,
                 modifier = Modifier.fillMaxWidth().height(8.dp))
@@ -614,11 +627,21 @@ internal fun DesignedSizeSlider(
                 }.size(30.dp),
             )
         }
-        Slider(value = value, onValueChange = onValueChange, valueRange = valueRange,
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            onValueChangeFinished = onValueChangeFinished,
+            valueRange = valueRange,
+            enabled = enabled,
             modifier = Modifier.fillMaxWidth(),
-            colors = SliderDefaults.colors(thumbColor = Color.Transparent, activeTrackColor = Color.Transparent,
-                inactiveTrackColor = Color.Transparent, activeTickColor = Color.Transparent,
-                inactiveTickColor = Color.Transparent))
+            colors = SliderDefaults.colors(
+                thumbColor = Color.Transparent,
+                activeTrackColor = Color.Transparent,
+                inactiveTrackColor = Color.Transparent,
+                activeTickColor = Color.Transparent,
+                inactiveTickColor = Color.Transparent,
+            ),
+        )
     }
 }
 
@@ -2061,12 +2084,12 @@ internal fun SliderRow(
             color = (if (enabled) LocalPalette.current.text else LocalPalette.current.textDim).toComposeColor(),
             fontSize = 12.sp,
         )
-        Slider(
+        DesignedSizeSlider(
             value = value,
-            onValueChange = onChange,
-            onValueChangeFinished = onChangeFinished,
             valueRange = range,
+            onValueChange = onChange,
             enabled = enabled,
+            onValueChangeFinished = onChangeFinished,
         )
     }
 }
