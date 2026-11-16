@@ -54,7 +54,7 @@ internal class PalmContactClassifier(
     /** True for two large, similarly-sized contacts: preserve them as a genuine multi-touch gesture. */
     fun areSimilarPalmSizedContacts(firstMajorDp: Float, secondMajorDp: Float): Boolean {
         if (!firstMajorDp.isFinite() || !secondMajorDp.isFinite() ||
-            firstMajorDp < palmMajorFloorDp || secondMajorDp < palmMajorFloorDp
+            firstMajorDp < palmMajorFloorDp * 0.65f || secondMajorDp < palmMajorFloorDp * 0.65f
         ) return false
         val ratio = maxOf(firstMajorDp, secondMajorDp) /
             minOf(firstMajorDp, secondMajorDp).coerceAtLeast(0.1f)
