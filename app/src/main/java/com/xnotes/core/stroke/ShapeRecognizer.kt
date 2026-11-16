@@ -341,14 +341,14 @@ object ShapeRecognizer {
 
                     var gapEnd = i
                     var gapPeak = 0.0
-                    while (gapEnd < n && gapEnd - i < 3) {
+                    while (gapEnd < n && gapEnd - i < 6) {
                         val gapIndex = (startAt + gapEnd) % n
                         if (turns[gapIndex] >= CORNER_ANGLE_RAD) break
                         gapPeak = max(gapPeak, turns[gapIndex])
                         gapEnd++
                     }
                     val gapLength = gapEnd - i
-                    if (gapLength in 1..2 && gapPeak >= CORNER_ANGLE_RAD * 0.62 &&
+                    if (gapLength in 1..5 && gapPeak >= CORNER_ANGLE_RAD * 0.62 &&
                         gapEnd < n && turns[(startAt + gapEnd) % n] >= CORNER_ANGLE_RAD
                     ) {
                         i = gapEnd
