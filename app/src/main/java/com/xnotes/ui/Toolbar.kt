@@ -172,42 +172,26 @@ fun Toolbar(
         onRecordAudio = onRecordAudio,
     )
     if (editor.readerMode) {
-        // Reader mode keeps only navigation and reading controls: Home + Page Overview at left,
-        // page/search/view controls and the return-to-annotation switch at right.
+        // Reader mode mirrors the annotating toolbar's bare icon treatment. Only Home and
+        // Page Overview remain at the left; Reader (return to annotation) sits immediately
+        // to the left of page navigation at the right.
         ToolbarFrame(
             armed = null,
             trailing = onClosePane?.let { { ClosePaneButton(it) } },
             separateSections = true,
         ) {
-            val palette = LocalPalette.current
-            val island = Modifier.liquidGlassSurface(
-                shape = MaterialTheme.shapes.extraLarge,
-                fill = palette.panel.toComposeColor(),
-                edge = palette.border.toComposeColor().copy(alpha = 0.86f),
-                elevation = 12.dp,
-            )
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    island.padding(horizontal = 5.dp, vertical = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Item(ToolbarItem.HOME)
                     Item(ToolbarItem.SIDEBAR)
                 }
                 Spacer(Modifier.weight(1f))
-                Row(
-                    island.padding(horizontal = 5.dp, vertical = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ToolbarIcon(Icons.Outlined.AutoStories, stringResource(R.string.reader_exit)) { editor.exitReader() }
                     Item(ToolbarItem.PAGE_NAV)
-                    Item(ToolbarItem.SEARCH)
-                    Item(ToolbarItem.ZOOM)
-                    Item(ToolbarItem.FIT)
-                    Item(ToolbarItem.FULLSCREEN)
-                    ToolbarIcon(Icons.Outlined.AutoStories, stringResource(R.string.reader_exit), active = true) { editor.exitReader() }
                 }
             }
         }
