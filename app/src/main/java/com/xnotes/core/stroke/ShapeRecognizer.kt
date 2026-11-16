@@ -322,23 +322,39 @@ object ShapeRecognizer {
             if (turns[gi] >= CORNER_ANGLE_RAD) {
                 var bestIdx = gi
                 var bestTurn = turns[gi]
-                var quietRun = 0
                 i++
-                // Sampling noise can briefly dip below the corner threshold in the middle of
-                // one physical vertex. Bridge at most two quiet samples, but keep distinct
-                // vertices separate (their resampled runs are longer than this gap).
-                while (i < n && quietRun <= 1) {
+                // A noisy hand-drawn corner can contain a short dip below the threshold.
+                // Bridge up to two samples only when the dip still carries a meaningful turn;
+                // a genuinely straight edge between two nearby vertices has a much lower turn
+                // and therefore starts a separate corner. This avoids both splitting one noisy
+                // triangle corner and merging the closely spaced points of stars/crosses.
+                while (i < n) {
                     val gj = (startAt + i) % n
                     if (turns[gj] >= CORNER_ANGLE_RAD) {
-                        quietRun = 0
                         if (turns[gj] > bestTurn) {
                             bestTurn = turns[gj]
                             bestIdx = gj
                         }
-                    } else {
-                        quietRun++
+                        i++
+                        continue
                     }
-                    i++
+
+                    var gapEnd = i
+                    var gapPeak = 0.0
+                    while (gapEnd < n && gapEnd - i < 3) {
+                        val gapIndex = (startAt + gapEnd) % n
+                        if (turns[gapIndex] >= CORNER_ANGLE_RAD) break
+                        gapPeak = max(gapPeak, turns[gapIndex])
+                        gapEnd++
+                    }
+                    val gapLength = gapEnd - i
+                    if (gapLength in 1..2 && gapPeak >= CORNER_ANGLE_RAD * 0.62 &&
+                        gapEnd < n && turns[(startAt + gapEnd) % n] >= CORNER_ANGLE_RAD
+                    ) {
+                        i = gapEnd
+                    } else {
+                        break
+                    }
                 }
                 peaks.add(bestIdx)
             } else {
