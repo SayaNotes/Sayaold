@@ -458,14 +458,6 @@ fun PreferencesPane(
                 if (all) HorizontalDivider(color = palette.border.toComposeColor())
                 if (all) SectionTitle(stringResource(R.string.pref_input))
                 CheckRow(stringResource(R.string.pref_finger_draws), prefs.fingerDraws) { update(prefs.copy(fingerDraws = it)) }
-                CheckRow("Palm Guard", prefs.palmGuardEnabled) {
-                    update(prefs.copy(palmGuardEnabled = it))
-                }
-                Text(
-                    "Filter likely palm contacts on passive-stylus screens using contact size and relative movement. During an active finger-like ink stroke, extra resting contacts are ignored; multi-touch remains available between strokes.",
-                    color = palette.textDim.toComposeColor(),
-                    fontSize = 12.sp,
-                )
                 CheckRow(stringResource(R.string.pref_detect_shapes), prefs.detectShapes) { update(prefs.copy(detectShapes = it)) }
                 FieldLabel(stringResource(R.string.pref_zoom_lock_pan))
                 FlowRow(

@@ -1053,7 +1053,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         val canvas = infinite
         canvas.replaceDocument(doc)
         canvas.applyPalette(palette)
-        canvas.applyInputPrefs(settings.prefs.fingerDraws, controller.penButtonTool, settings.prefs.zoomLockPan, settings.prefs.snapRotation90, palmGuardEnabled = settings.prefs.palmGuardEnabled)
+        canvas.applyInputPrefs(settings.prefs.fingerDraws, controller.penButtonTool, settings.prefs.zoomLockPan, settings.prefs.snapRotation90)
         canvas.applyZoomRange(settings.prefs.canvasMinZoomPercent, settings.prefs.canvasMaxZoomPercent)
         canvas.hiddenShapes = { settings.prefs.hiddenShapes }
         canvas.shapeOrder = { settings.prefs.shapeOrder }
@@ -3131,7 +3131,6 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             p.zoomLockPan,
             p.snapRotation90,
             p.detectShapes,
-            p.palmGuardEnabled,
         )
         infiniteOrNull?.applyZoomRange(p.canvasMinZoomPercent, p.canvasMaxZoomPercent)
         // Both surfaces' pads: the switch is about the device, not about one of them.
@@ -3147,8 +3146,6 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             thumbnailVersion++
         }
         controller.fingerDraws = p.fingerDraws
-        controller.palmGuardEnabled = p.palmGuardEnabled
-        view.palmGuardEnabled = p.palmGuardEnabled
         controller.zoomLockPan = p.zoomLockPan
         controller.snapRotation90 = p.snapRotation90
         controller.detectShapes = p.detectShapes

@@ -63,11 +63,6 @@ class CanvasView @JvmOverloads constructor(
     /** Pointer handler installed by the interaction layer. */
     var input: ((MotionEvent) -> Boolean)? = null
 
-    /** Lets palm contacts bypass view-level gesture recognizers so the controller can filter them. */
-    var palmGuardEnabled: Boolean = false
-    private val palmContactClassifier = PalmContactClassifier()
-    private var palmGuardGestureDetected = false
-
     /** Clean two-finger tap (finger-only, brief, near-stationary), for the configurable gesture. */
     var onTwoFingerTap: (() -> Unit)? = null
 
@@ -102,9 +97,6 @@ class CanvasView @JvmOverloads constructor(
 
     /** Transparent debug HUD (frame rate / cache / heap), toggled by a four-finger tap. */
     val debugOverlay = DebugOverlay()
-
-    /** Bounded, opt-in touch telemetry. Active only while the four-finger debug HUD is visible. */
-    private val touchDiagnostics = TouchDiagnostics()
 
     /** Whether the canvas scrollbar is shown (the View menu's per-note toggle). */
     var scrollbarEnabled = false
@@ -166,51 +158,10 @@ class CanvasView @JvmOverloads constructor(
 
     @Suppress("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        // Diagnostic capture is observational only: it never consumes or modifies the MotionEvent.
-        if (debugOverlay.enabled) touchDiagnostics.record(event)
-        if (palmGuardEnabled) {
-            if (event.actionMasked == MotionEvent.ACTION_DOWN) palmGuardGestureDetected = false
-            if (!palmGuardGestureDetected && hasLikelyPalmContact(event)) palmGuardGestureDetected = true
-            // Do not let scrollbar or multi-finger-tap recognizers consume a gesture containing a
-            // likely palm before the controller has a chance to preserve the writing pointer.
-            if (!palmGuardGestureDetected) {
-                if (trackScrollbar(event)) return true
-                if (trackFourFingerTap(event)) return true
-                if (trackMultiFingerTap(event)) return true
-            }
-            val handled = input?.invoke(event) ?: super.onTouchEvent(event)
-            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
-                palmGuardGestureDetected = false
-            }
-            return handled
-        }
         if (trackScrollbar(event)) return true
         if (trackFourFingerTap(event)) return true
         if (trackMultiFingerTap(event)) return true
         return input?.invoke(event) ?: super.onTouchEvent(event)
-    }
-
-    private fun hasLikelyPalmContact(event: MotionEvent): Boolean {
-        val scale = state?.devicePxPerDp?.toFloat()?.takeIf { it.isFinite() && it > 0f } ?: return false
-        for (index in 0 until event.pointerCount) {
-            if (event.getToolType(index) != MotionEvent.TOOL_TYPE_FINGER) continue
-            val candidate = PalmContactClassifier.Contact(
-                event.getPointerId(index), true,
-                event.getTouchMajor(index) / scale,
-                event.getTouchMinor(index) / scale,
-            )
-            val peers = (0 until event.pointerCount).asSequence()
-                .filter { it != index && event.getToolType(it) == MotionEvent.TOOL_TYPE_FINGER }
-                .map {
-                    PalmContactClassifier.Contact(
-                        event.getPointerId(it), true,
-                        event.getTouchMajor(it) / scale,
-                        event.getTouchMinor(it) / scale,
-                    )
-                }.toList()
-            if (palmContactClassifier.isLikelyPalm(candidate, peers)) return true
-        }
-        return false
     }
 
     // --- canvas scrollbar (View menu toggle; drawn in [onDraw], dragged like the sidebar's) ---
@@ -638,7 +589,7 @@ class CanvasView @JvmOverloads constructor(
 
         // Debug HUD on top, reading the just-pruned cache state (viewport space).
         debugOverlay.sampleFrame(System.nanoTime())
-        debugOverlay.draw(r, st, touchDiagnostics)
+        debugOverlay.draw(r, st)
 
         // A formula still being set shimmers in its place; keep the sweep moving until it lands.
         if (r.standIns > 0) postInvalidateDelayed(SHIMMER_FRAME_MS)

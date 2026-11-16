@@ -83,7 +83,7 @@ class DebugOverlay {
     private fun fmtBytes(bytes: Long): String =
         if (bytes < 1024 * 1024) "%.0f KB".format(bytes / 1024.0) else "%.2f MB".format(bytes / MB)
 
-    fun draw(r: AndroidRenderer, state: CanvasState, touch: TouchDiagnostics) {
+    fun draw(r: AndroidRenderer, state: CanvasState) {
         if (!enabled) return
         sampleMemory(System.nanoTime())
         val snap = state.cacheSnapshot()
@@ -107,8 +107,6 @@ class DebugOverlay {
             add("pdfium     ${PdfiumDocument.hud}")
             frontHud()?.let { add("front     $it") }
             add("autosave   ${state.autosaveStatus}")
-            add("--- TOUCH DIAGNOSTICS (HUD ON) ---")
-            addAll(touch.reportLines())
             if (state.lastOpenTotalMs >= 0) {
                 add("open       ${state.lastOpenTotalMs} ms")
                 add(" read      ${state.lastOpenReadMs} ms")
