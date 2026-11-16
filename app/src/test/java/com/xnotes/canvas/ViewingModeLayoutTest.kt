@@ -5,6 +5,7 @@ import com.xnotes.core.model.Document
 import com.xnotes.ui.theme.Palette
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -72,6 +73,16 @@ class ViewingModeLayoutTest {
         assertNotSame(first, cover)
         assertEquals(listOf(0..0, 1..2, 3..4, 5..5), cover)
         assertSame(cover, st.rowRanges())
+    }
+
+    @Test fun verticalHitTestingFindsPagesInTheirRowsAndSkipsGaps() {
+        val st = state(8, ViewingMode.DOUBLE)
+        for (i in st.document.pages.indices) {
+            val rect = st.pageRects[i]
+            assertEquals(i, st.pageIndexAtContent(Pt(rect.centerX, rect.centerY)))
+        }
+        val first = st.pageRects[0]
+        assertNull(st.pageIndexAtContent(Pt(first.centerX, first.bottom + st.pageGap / 2.0)))
     }
 
     @Test fun pageNavStepsByRow() {
