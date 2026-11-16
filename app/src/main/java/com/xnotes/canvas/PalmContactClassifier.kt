@@ -6,7 +6,7 @@ package com.xnotes.canvas
  * Android reports a passive stylus and a fingertip as TOOL_TYPE_FINGER on some tablets. In that
  * case tool type cannot establish ownership. This classifier therefore only identifies a contact
  * as a *likely* palm when its reported major axis is both large in density-independent pixels and
- * clearly larger than any simultaneous finger-like contact.
+ * clearly larger than smaller simultaneous finger-like contacts.
  *
  * The absolute floor also allows a palm-first contact to be recognised before a writing contact
  * arrives. It is intentionally conservative: ambiguous contacts are not classified as palms.
