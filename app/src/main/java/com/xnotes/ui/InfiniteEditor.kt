@@ -1263,17 +1263,6 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
         onToolStyleChanged?.invoke()
     }
 
-    override fun updateStabilizationForPenTools(strength: Double, crossoverDpPerSecond: Double) {
-        listOf(Tool.PEN, Tool.CALLIGRAPHY, Tool.HIGHLIGHTER, Tool.TAPER, Tool.SPEED, Tool.DASHED).forEach { candidate ->
-            val current = toolConfig(candidate)
-            toolConfigs[candidate] = current.copy(
-                stabilization = strength.coerceIn(0.0, 100.0),
-                stabilizationCrossover = crossoverDpPerSecond.coerceAtLeast(0.0),
-            )
-        }
-        onToolStyleChanged?.invoke()
-    }
-
     override val hostShapeConfig: ShapeConfig get() = shapeConfig
     override val hostShapeRecognitionEnabled: Boolean get() = shapeRecognitionEnabled
 
