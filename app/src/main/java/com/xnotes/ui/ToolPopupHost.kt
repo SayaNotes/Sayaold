@@ -58,6 +58,9 @@ interface ToolPopupHost : SwatchHost, SwatchStore {
 
     fun updateShapeConfig(config: ShapeConfig)
 
+    /** Apply a live shape-style preview without persisting each slider sample. */
+    fun previewShapeConfig(config: ShapeConfig) = updateShapeConfig(config)
+
     /** Whether the one-shot bucket fill action is armed. */
     val hostBucketFillArmed: Boolean get() = false
 
