@@ -273,7 +273,7 @@ private fun ReaderBar(
             }
             Separator()
             // A pinch can go past the slider's range; the slider then rests at its nearest end.
-            Slider(
+            DesignedSizeSlider(
                 value = zoom.coerceIn(ZOOM_STEPS.first(), ZOOM_STEPS.last()),
                 onValueChange = { v -> onZoom(ZOOM_STEPS.minBy { abs(it - v) }) },
                 valueRange = ZOOM_STEPS.first()..ZOOM_STEPS.last(),
