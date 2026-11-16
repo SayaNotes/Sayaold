@@ -103,6 +103,18 @@ class ViewingModeLayoutTest {
         ))
     }
 
+    @Test fun paginatedEraserCandidatesStayOnTheVisibleSpread() {
+        val st = state(6, ViewingMode.DOUBLE)
+        st.verticalScroll = false
+        st.relayout()
+        st.currentRow = 1
+        val target = st.pageRects[2]
+        assertEquals(2..3, st.pageRangeIntersectingVerticalBand(
+            target.centerY - 1000.0,
+            target.centerY + 1000.0,
+        ))
+    }
+
     @Test fun pageNavStepsByRow() {
         val st = state(6, ViewingMode.DOUBLE)
         assertEquals(2, st.nextPageIndex(0))
