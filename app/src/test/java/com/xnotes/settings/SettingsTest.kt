@@ -66,6 +66,36 @@ class SettingsTest {
         assertTrue(back.viewDefaults.keepImages)
     }
 
+    @Test fun adaptiveStabilizationIsEnabledForTheThreeCoreHandwritingPens() {
+        val defaults = Settings()
+        for (tool in listOf(Tool.PEN, Tool.CALLIGRAPHY, Tool.TAPER)) {
+            assertEquals("$tool should start with stabilization enabled", 50.0, defaults.configFor(tool).stabilization, 0.0)
+        }
+        assertEquals(0.0, defaults.configFor(Tool.SPEED).stabilization, 0.0)
+    }
+
+    @Test fun legacyPenProfilesMigrateToEnabledStabilizationOnlyOnce() {
+        val legacy = JSONObject().put(
+            "tools",
+            JSONObject()
+                .put("pen", JSONObject().put("stabilization", 0.0))
+                .put("calligraphy", JSONObject().put("stabilization", 0.0))
+                .put("taper", JSONObject().put("stabilization", 0.0))
+                .put("speed", JSONObject().put("stabilization", 0.0)),
+        )
+        val migrated = Settings.fromJson(legacy)
+        for (tool in listOf(Tool.PEN, Tool.CALLIGRAPHY, Tool.TAPER)) {
+            assertEquals("$tool legacy profile should be enabled", 50.0, migrated.configFor(tool).stabilization, 0.0)
+        }
+        assertEquals(0.0, migrated.configFor(Tool.SPEED).stabilization, 0.0)
+
+        // Once upgraded, an explicit user choice to turn stabilization off remains off.
+        val optedOut = migrated.copy(
+            tools = migrated.tools + (Tool.PEN to migrated.configFor(Tool.PEN).copy(stabilization = 0.0)),
+        )
+        assertEquals(0.0, Settings.fromJson(optedOut.toJson()).configFor(Tool.PEN).stabilization, 0.0)
+    }
+
     @Test fun roundTripPreservesValues() {
         val original = Settings(
             tools = mapOf(Tool.PEN to com.xnotes.core.tools.ToolConfig(5.0, false, 0.2, 0.1, Rgba(1, 2, 3, 255))),
