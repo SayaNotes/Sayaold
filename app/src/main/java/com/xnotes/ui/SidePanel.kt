@@ -1,8 +1,8 @@
 package com.xnotes.ui
 
-import androidx.compose.animation.Crossfade
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -58,6 +58,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
@@ -154,12 +155,24 @@ fun SidePanel(
             SegIcon(XnotesIcons.search, stringResource(R.string.search), tab == SidePanelTab.SEARCH, shortcut = Keys.SEARCH) { editor.sidePanelTab = SidePanelTab.SEARCH }
         }
         Box(Modifier.fillMaxWidth().weight(1f)) {
-            Crossfade(targetState = tab, animationSpec = tween(140), label = "side-panel-tab") { targetTab ->
-                when (targetTab) {
-                    SidePanelTab.PAGES -> PagesTab(editor, onSharePages, onSavePagesAsPdf, onSavePagesAsImages, onInsertPages) { pickingCover = true }
-                    SidePanelTab.CONTENTS -> ContentsTab(editor)
-                    SidePanelTab.BOOKMARKS -> BookmarksTab(editor)
-                    SidePanelTab.SEARCH -> SearchTab(editor)
+            // Compose only the destination tab. Crossfade briefly kept two complete tab trees
+            // alive together (including thumbnail/search work); this short layer-only settle
+            // gives the switch a polished finish without doubling that work.
+            key(tab) {
+                val tabMotion = remember { Animatable(0.985f) }
+                LaunchedEffect(Unit) {
+                    tabMotion.animateTo(1f, tween(135, easing = FastOutSlowInEasing))
+                }
+                Box(Modifier.fillMaxSize().graphicsLayer {
+                    alpha = tabMotion.value
+                    translationX = (1f - tabMotion.value) * 7f
+                }) {
+                    when (tab) {
+                        SidePanelTab.PAGES -> PagesTab(editor, onSharePages, onSavePagesAsPdf, onSavePagesAsImages, onInsertPages) { pickingCover = true }
+                        SidePanelTab.CONTENTS -> ContentsTab(editor)
+                        SidePanelTab.BOOKMARKS -> BookmarksTab(editor)
+                        SidePanelTab.SEARCH -> SearchTab(editor)
+                    }
                 }
             }
         }
