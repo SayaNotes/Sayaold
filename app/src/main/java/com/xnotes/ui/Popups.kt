@@ -975,7 +975,7 @@ private fun ToolModeButton(
         scaleX = iconScale
         scaleY = iconScale
         transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
-    }.align(Alignment.BottomCenter)
+    }
     Column(
         modifier = modifier
             // Fill the tray's available height so every tool rests on the same bottom line.
@@ -999,7 +999,7 @@ private fun ToolModeButton(
                     artPainter,
                     contentDescription = label,
                     contentScale = ContentScale.Fit,
-                    modifier = iconModifier,
+                    modifier = iconModifier.align(Alignment.BottomCenter),
                 )
                 if (nibPainter != null) {
                     Image(
@@ -1010,7 +1010,7 @@ private fun ToolModeButton(
                             nibColor,
                             androidx.compose.ui.graphics.BlendMode.SrcIn,
                         ),
-                        modifier = iconModifier,
+                        modifier = iconModifier.align(Alignment.BottomCenter),
                     )
                 }
                 if (tool == Tool.SPEED) {
