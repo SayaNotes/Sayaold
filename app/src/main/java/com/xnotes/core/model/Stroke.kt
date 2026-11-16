@@ -809,10 +809,14 @@ class Stroke(
     override fun intersectsCircle(cx: Double, cy: Double, radius: Double): Boolean {
         val s = pts
         if (s.n == 0) return false
+        // Stamp glyphs occupy an area around their path centres. Hit-test their visible footprint,
+        // not just the invisible centreline, or the area eraser can leave clipped emoji fragments.
+        val hitRadius = if (tool == Tool.STAMP) radius + config.stampSize.coerceIn(8.0, 96.0) * 0.5 else radius
         // Reject against the *raw* sample box (the smoothed geometry lags inward).
-        if (rawBounds().distanceTo(Pt(cx, cy)) > radius) return false
+        if (rawBounds().distanceTo(Pt(cx, cy)) > hitRadius) return false
         val c = cuts
-        if (c.isNotEmpty() && !CutEdges.keeps(c, cx, cy, radius)) return false
+        if (c.isNotEmpty() && !CutEdges.keeps(c, cx, cy, hitRadius)) return false
+        if (tool == Tool.STAMP) return stampPathIntersectsCircle(cx, cy, hitRadius)
         // A straight stroke carries only its two endpoints, so a mid-line tap falls between
         // samples; test the segments they span (point-to-line) instead of the sample points.
         if (straight) {
@@ -833,6 +837,18 @@ class Stroke(
             val dx = s.xa[i] - lx
             val dy = s.ya[i] - ly
             if (dx * dx + dy * dy <= r2 && (c.isEmpty() || CutEdges.keeps(c, s.ox + s.xa[i], s.oy + s.ya[i], reach))) return true
+        }
+        return false
+    }
+
+    /** Stamps are discrete glyphs along the smoothed path; any touched glyph removes this gesture whole. */
+    private fun stampPathIntersectsCircle(cx: Double, cy: Double, radius: Double): Boolean {
+        val g = geometry()
+        if (g.pointCount == 0) return false
+        val p = Pt(cx, cy)
+        if (g.pointCount == 1) return p.distanceTo(Pt(g.cx(0), g.cy(0))) <= radius
+        for (i in 1 until g.pointCount) {
+            if (Geometry.distancePointToSegment(p, Pt(g.cx(i - 1), g.cy(i - 1)), Pt(g.cx(i), g.cy(i))) <= radius) return true
         }
         return false
     }
@@ -868,6 +884,9 @@ class Stroke(
     fun erasedBy(cx: Double, cy: Double, radius: Double): List<Stroke>? {
         val s = pts
         if (s.n == 0) return null
+        // Stamp Pen is one placed-glyph gesture: erase the complete gesture when any glyph is
+        // touched, rather than splitting its path and leaving partial emoji behind.
+        if (tool == Tool.STAMP) return if (intersectsCircle(cx, cy, radius)) emptyList() else null
         if (rawBounds().distanceTo(Pt(cx, cy)) > radius) return null
         if (cuts.isNotEmpty() && !CutEdges.keeps(cuts, cx, cy, radius)) return null
         // A straight stroke is just two endpoints — it has no mid-line samples to split on, so any
