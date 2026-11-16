@@ -65,7 +65,7 @@ object ShapeRecognizer {
     private const val ELLIPSE_RESIDUAL_FRAC = 0.11
 
     /** Turn (direction change) at a vertex at or above this counts as a corner. */
-    private const val CORNER_ANGLE_DEG = 50.0
+    private const val CORNER_ANGLE_DEG = 60.0
 
     private val CORNER_ANGLE_RAD = CORNER_ANGLE_DEG * PI / 180.0
 
