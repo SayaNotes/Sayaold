@@ -1743,9 +1743,19 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 verticalAlignment = Alignment.Top,
             ) {
                 Column(Modifier.weight(1.15f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        ModeChip("Pixel Eraser", selected = eraseMode == EraseMode.AREA) { eraseMode = EraseMode.AREA; emit() }
-                        ModeChip("Stroke Eraser", selected = eraseMode == EraseMode.STROKE) { eraseMode = EraseMode.STROKE; emit() }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                            ModeChip("Pixel Eraser", selected = eraseMode == EraseMode.AREA) { eraseMode = EraseMode.AREA; emit() }
+                        }
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                            ModeChip("Stroke Eraser", selected = eraseMode == EraseMode.STROKE) { eraseMode = EraseMode.STROKE; emit() }
+                        }
+                    }
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
                         ModeChip("Lasso Eraser", selected = eraseMode == EraseMode.LASSO) { eraseMode = EraseMode.LASSO; emit() }
                     }
                     val r = ToolConversions.widthRange(Tool.ERASER)
