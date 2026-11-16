@@ -13,6 +13,8 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -159,7 +161,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        com.xnotes.platform.FontCatalog.init(this)
         com.xnotes.ui.AudioPlayback.init(this)
         com.xnotes.ui.AudioRecording.init(this)
         // Keep the splash window background until Compose draws its first frame. Swapping
@@ -206,7 +207,15 @@ class MainActivity : ComponentActivity() {
             }
             var ready by remember { mutableStateOf(false) }
             LaunchedEffect(Unit) {
-                ed.restoreSession()
+                // Font discovery is disk work: overlap it with session restoration instead of
+                // scanning imported fonts synchronously before Activity.setContent can draw.
+                coroutineScope {
+                    val fontsReady = async(kotlinx.coroutines.Dispatchers.IO) {
+                        com.xnotes.platform.FontCatalog.init(context.applicationContext)
+                    }
+                    ed.restoreSession()
+                    fontsReady.await()
+                }
                 ready = true
                 ed.prewarmBackstage() // warm recents/explorer caches so the first backstage open is instant
             }
