@@ -384,10 +384,23 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
      *  pane is built mid-session, with the primary's note already live in these dirs, so it only
      *  takes the handle. */
     private fun tempDir(name: String): java.io.File =
-        java.io.File(appContext.filesDir, name).apply {
-            mkdirs()
-            if (pane == Pane.PRIMARY) listFiles()?.forEach { it.delete() }
+        java.io.File(appContext.filesDir, name).apply { mkdirs() }
+
+    // The primary editor's stale-temp purge is deferred to restoreSession(), where it runs
+    // on Dispatchers.IO instead of delaying the first Compose frame during Editor construction.
+    private var tempDirsCleaned = pane != Pane.PRIMARY
+
+    private suspend fun cleanTempDirsBeforeRestore() {
+        if (tempDirsCleaned) return
+        withContext(Dispatchers.IO) {
+            listOf(pdfDir, imageDir, saveTmpDir, batchDir).forEach { dir ->
+                dir.listFiles()?.forEach { file ->
+                    if (!file.delete()) file.deleteRecursively()
+                }
+            }
         }
+        tempDirsCleaned = true
+    }
 
     /** Private dir holding each note's source PDF as a file, so a large PDF is never held whole in
      *  RAM (the renderer memory-maps it). Under filesDir, not the reclaimable cacheDir: the OS could
@@ -417,7 +430,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             settings = settings.copy(browseRoot = internalRoot)
             settingsRepo.save(settings)
         }
-        // The purge above took the files of what an earlier editor in this process copied.
+        // Temporary files are purged off the UI thread at the start of restoreSession().
         if (pane == Pane.PRIMARY) {
             PageClipboard.put(null)
             com.xnotes.canvas.ItemClipboard.clip = null
@@ -3370,6 +3383,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
      *  main thread; the apply runs on the caller's (main) dispatcher. A no-op when
      *  there is no saved session. Drives the launch loader, so it's safe to await. */
     suspend fun restoreSession() {
+        cleanTempDirsBeforeRestore()
         // A canvas was open last time: it takes precedence, since only one document is ever on top.
         val canvasDoc = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             if (canvasSession.exists()) canvasSession.load() else null
