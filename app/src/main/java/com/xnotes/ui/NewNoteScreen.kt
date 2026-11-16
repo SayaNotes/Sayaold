@@ -564,7 +564,7 @@ internal fun NewNoteScreen(
             StyleCaption(caption)
             Spacer(Modifier.size(6.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                ModeChip(stringResource(R.string.default_choice), value == null, onDefault)
+                ModeChip(stringResource(R.string.default_choice), value == null, onClick = onDefault)
                 SwatchCircles(editor, role, value, onPick)
             }
         }
