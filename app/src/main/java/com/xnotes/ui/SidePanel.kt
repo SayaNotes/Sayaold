@@ -139,7 +139,7 @@ fun SidePanel(
     }
     val panelShape = RoundedCornerShape(22.dp)
     BoxWithConstraints {
-        val hasLandscapePages = remember(editor.pageCount, editor.pageIndex, editor.pdfThumbTick, editor.pageGeometryVersion) {
+        val hasLandscapePages = remember(editor.pageCount, editor.pdfThumbTick, editor.pageGeometryVersion) {
             editor.pagesSnapshot().any { editor.pageAspectRatio(it) < 1f }
         }
         val widePages = tab == SidePanelTab.PAGES && hasLandscapePages
