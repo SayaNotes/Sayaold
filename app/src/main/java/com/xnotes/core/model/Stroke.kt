@@ -433,6 +433,9 @@ class Stroke(
         val color = renderColor
         when {
             tool == Tool.STAMP -> paintStamps(r, g, color)
+            // The laser gets one bloom pass plus its bright core; the general neon path uses
+            // two blurred passes and is unnecessarily expensive for a temporary pointer trail.
+            tool == Tool.LASER -> paintLaser(r, g, color)
             // The dashed pen draws its (uniform-width) centreline as a dashed, round-capped
             // line rather than a solid ribbon; the full ribbon geometry is still used for
             // bounds/hit-testing/erasing, so the whole line stays selectable through the gaps.
@@ -634,6 +637,15 @@ class Stroke(
     override fun paintBounds(): Rect =
         if (config.neon && tool != Tool.HIGHLIGHTER) bounds().outset(neonGlowRadius() * 2 + 4)
         else bounds()
+
+    /** Fast laser rendering: one soft halo, a bright tube body and a narrow white core. */
+    private fun paintLaser(r: Renderer, g: StrokeGeometry, color: Rgba) {
+        val body = color.withAlpha(255)
+        paintBloom(r, g, body, neonGlowRadius() * 0.82, 0.62)
+        paintFills(r, g, lighten(body, NEON_BODY_LIGHTEN))
+        val core = FloatArray(g.halfWidths.size) { (g.halfWidths[it] * NEON_CORE_FRAC).toFloat() }
+        r.fillDiskRibbon(g.centerline, core, Rgba(255, 255, 255, 255))
+    }
 
     private fun paintNeon(r: Renderer, g: StrokeGeometry, color: Rgba) {
         val s = config.neonStrength.coerceIn(0.0, 1.0)
