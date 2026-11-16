@@ -41,17 +41,6 @@ interface ToolPopupHost : SwatchHost, SwatchStore {
     /** Apply and persist a tool's style. */
     fun updateToolConfig(tool: Tool, config: ToolConfig)
 
-    /** Shared adaptive stabilization for every regular pen style. */
-    fun updateStabilizationForPenTools(strength: Double, crossoverDpPerSecond: Double) {
-        listOf(Tool.PEN, Tool.CALLIGRAPHY, Tool.HIGHLIGHTER, Tool.TAPER, Tool.SPEED, Tool.DASHED).forEach { candidate ->
-            val current = toolConfig(candidate)
-            updateToolConfig(candidate, current.copy(
-                stabilization = strength,
-                stabilizationCrossover = crossoverDpPerSecond,
-            ))
-        }
-    }
-
     /** The shape tool's style. */
     val hostShapeConfig: ShapeConfig
 
