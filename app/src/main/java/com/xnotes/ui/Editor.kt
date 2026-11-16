@@ -610,6 +610,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     private var liveOcrPendingPage: Int? = null
     private var liveOcrRunnable: Runnable? = null
     private var liveOcrSessionId = 0L
+    private var liveOcrErrorShownSessionId = -1L
     private val liveOcrWordIdleMs = 1400L
 
     /** Reader mode: the note can be read, searched and followed through links, but not changed. */
@@ -830,14 +831,28 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             return
         }
         val language = settings.prefs.ocrLanguage
+        val session = liveOcrSessionId
         autosaveScope.launch(Dispatchers.IO) {
-            runCatching { com.xnotes.platform.HandwritingOcr.ensureModelDownloaded(language) }
+            val downloaded = runCatching { com.xnotes.platform.HandwritingOcr.ensureModelDownloaded(language) }
+            if (downloaded.isFailure) {
+                withContext(Dispatchers.Main) { reportLiveOcrFailure(session) }
+            }
         }
     }
 
-    /** Called only for ink actually committed to a page; laser and ephemeral strokes never arrive. */
+    private fun reportLiveOcrFailure(session: Long) {
+        if (!liveHandwritingToTextEnabled || session != liveOcrSessionId || liveOcrErrorShownSessionId == session) return
+        liveOcrErrorShownSessionId = session
+        android.widget.Toast.makeText(
+            appContext,
+            "Handwriting recognition is unavailable. Check your connection and try again.",
+            android.widget.Toast.LENGTH_LONG,
+        ).show()
+    }
+
+    /** Called only for persistent handwriting strokes; recognition never blocks the pen path. */
     private fun queueLiveOcrStroke(stroke: com.xnotes.core.model.Stroke, pageIndex: Int) {
-        if (!liveHandwritingToTextEnabled) return
+        if (!liveHandwritingToTextEnabled || !stroke.tool.isWritingPen) return
         if (liveOcrPendingPage != null && liveOcrPendingPage != pageIndex) {
             recognizePendingLiveWord()
         }
@@ -864,9 +879,12 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         val language = settings.prefs.ocrLanguage
         val session = liveOcrSessionId
         autosaveScope.launch {
-            val text = runCatching {
+            val text = try {
                 withContext(Dispatchers.IO) { com.xnotes.platform.HandwritingOcr.recognize(strokes, language) }
-            }.getOrDefault("")
+            } catch (_: Exception) {
+                reportLiveOcrFailure(session)
+                return@launch
+            }
             if (text.isNotBlank() && liveHandwritingToTextEnabled && session == liveOcrSessionId) {
                 controller.replaceInkWithText(selection, text)
             }
