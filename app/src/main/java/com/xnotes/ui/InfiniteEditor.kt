@@ -1309,6 +1309,13 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
         if (marked != interaction.connecting) publishOverlay()
     }
 
+    override fun previewShapeConfig(config: ShapeConfig) {
+        val marked = interaction.connecting
+        shapeConfig = config
+        if (marked != interaction.connecting) publishOverlay()
+        requestRender()
+    }
+
     override val hostToolbarColors: List<Rgba> get() = toolbarColors
     override val hostActiveColorIndex: Int get() = activeColorIndex
     override val hostRecentColors: List<Rgba> get() = recentColors
