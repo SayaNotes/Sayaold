@@ -208,6 +208,9 @@ class MainActivity : ComponentActivity() {
                 // FontCatalog.init scans imported font files; do it before restoring/rendering
                 // documents, but off the main thread so cold start can draw its first frame promptly.
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    // Purge crash-orphaned scratch files away from the UI thread, before restoring
+                    // the saved document (which may refer to files in none of these scratch dirs).
+                    ed.purgeLaunchTemps()
                     com.xnotes.platform.FontCatalog.init(context.applicationContext)
                 }
                 // Editor is constructed before this background init; refresh its font picker list now.
@@ -215,7 +218,8 @@ class MainActivity : ComponentActivity() {
                 ed.customFonts.addAll(com.xnotes.platform.FontCatalog.customFonts())
                 ed.restoreSession()
                 ready = true
-                ed.prewarmBackstage() // warm recents/explorer caches so the first backstage open is instant
+                ed.prewarmBackstage()
+                ed.loadStickerLibrary() // warm recents/explorer caches so the first backstage open is instant
             }
             XnotesTheme(ed.palette, ed.cornerStyle) {
                 CompositionLocalProvider(com.xnotes.ui.LocalToolbarLook provides ed.toolbarLook) {
