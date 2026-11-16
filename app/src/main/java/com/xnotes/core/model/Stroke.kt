@@ -841,14 +841,29 @@ class Stroke(
         return false
     }
 
-    /** Stamps are discrete glyphs along the smoothed path; any touched glyph removes this gesture whole. */
+    /** Test the exact arc-length glyph centres used by paintStamps; a touched glyph removes this gesture whole. */
     private fun stampPathIntersectsCircle(cx: Double, cy: Double, radius: Double): Boolean {
         val g = geometry()
         if (g.pointCount == 0) return false
         val p = Pt(cx, cy)
-        if (g.pointCount == 1) return p.distanceTo(Pt(g.cx(0), g.cy(0))) <= radius
+        fun hit(x: Double, y: Double) = p.distanceTo(Pt(x, y)) <= radius
+        if (hit(g.cx(0), g.cy(0))) return true
+        val step = config.stampSpacing.coerceIn(8.0, 160.0)
+        var next = step
+        var travelled = 0.0
         for (i in 1 until g.pointCount) {
-            if (Geometry.distancePointToSegment(p, Pt(g.cx(i - 1), g.cy(i - 1)), Pt(g.cx(i), g.cy(i))) <= radius) return true
+            val x0 = g.cx(i - 1)
+            val y0 = g.cy(i - 1)
+            val dx = g.cx(i) - x0
+            val dy = g.cy(i) - y0
+            val length = kotlin.math.hypot(dx, dy)
+            if (length <= 1e-6) continue
+            while (next <= travelled + length) {
+                val t = ((next - travelled) / length).coerceIn(0.0, 1.0)
+                if (hit(x0 + dx * t, y0 + dy * t)) return true
+                next += step
+            }
+            travelled += length
         }
         return false
     }
