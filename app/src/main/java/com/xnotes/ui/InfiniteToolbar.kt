@@ -130,6 +130,9 @@ fun InfiniteToolbar(
                                     else -> null
                                 }
                                 val imageRes = when (displayTool) {
+                                    // Keep the supplied metallic Speed Pen artwork consistent with
+                                    // the paged toolbar; do not substitute the monochrome speed glyph.
+                                    Tool.SPEED -> R.drawable.pen_tool_speed
                                     Tool.LASER -> R.drawable.pen_tool_laser
                                     Tool.STAMP -> R.drawable.pen_tool_stamp
                                     else -> null
