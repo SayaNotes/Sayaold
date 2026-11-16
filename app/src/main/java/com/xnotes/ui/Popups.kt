@@ -936,7 +936,11 @@ private fun ToolModeButton(
     // resource configurations painterResource throws while resolving the PNG (rather than
     // returning a missing painter), which crashes the entire Pen Panel. A failed decode should
     // only omit the preview mask; the tool button itself must remain usable.
-    val nibPainter = if (nibMask != 0) bitmapPainterResource(nibMask) else null
+    val nibPainter = when (tool) {
+        // The Normal Pen's mask includes the full brown bristle shoulder as well as its pointed tip.
+        Tool.PEN, Tool.SPEED -> painterResource(R.drawable.pen_nib_full_tint_mask)
+        else -> if (nibMask != 0) bitmapPainterResource(nibMask) else null
+    }
     Column(
         modifier = modifier
             // Fill the tray's available height so every tool rests on the same bottom line.
