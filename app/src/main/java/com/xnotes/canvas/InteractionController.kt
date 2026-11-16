@@ -908,8 +908,7 @@ class InteractionController(
         } ?: return false
         val pendingMajor = e.getTouchMajor(pendingIndex) / scale
         if (!pendingMajor.isFinite() || pendingMajor < PalmContactClassifier.DEFAULT_PALM_MAJOR_FLOOR_DP) return false
-        val ratio = maxOf(newMajor, pendingMajor) / minOf(newMajor, pendingMajor).coerceAtLeast(0.1f)
-        if (ratio >= PalmContactClassifier.DEFAULT_OUTLIER_RATIO) return false
+        if (!palmContactClassifier.areSimilarPalmSizedContacts(newMajor, pendingMajor)) return false
 
         val firstId = e.getPointerId(pendingIndex)
         palmGuardSuppressedPointers.remove(firstId)
