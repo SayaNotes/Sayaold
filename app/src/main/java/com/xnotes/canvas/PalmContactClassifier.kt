@@ -38,15 +38,16 @@ internal class PalmContactClassifier(
     fun isLikelyPalm(contact: Contact, peers: Iterable<Contact>): Boolean {
         if (!contact.isFingerLike) return false
         val major = contact.majorDp.takeIf { it.isFinite() && it > 0f } ?: return false
-        if (major < palmMajorFloorDp) return false
-
         val peerMajors = peers.asSequence()
             .filter { it.pointerId != contact.pointerId && it.isFingerLike }
             .mapNotNull { it.majorDp.takeIf { value -> value.isFinite() && value > 0f } }
             .toList()
 
-        // With no comparison contact, only a distinctly large contact crosses the palm floor.
-        // With peers, require a clear outlier so similarly-sized fingers can still pinch.
+        // A lone contact needs the full conservative floor. With a simultaneous small passive
+        // tip, lower the floor modestly and require a strong size outlier; this covers the
+        // observed 11 px palm / 5 px tip pair without treating similarly-sized fingers as palms.
+        val requiredFloor = if (peerMajors.isEmpty()) palmMajorFloorDp else palmMajorFloorDp * 0.65f
+        if (major < requiredFloor) return false
         return peerMajors.isEmpty() || major >= (peerMajors.maxOrNull() ?: return true) * outlierRatio
     }
 
