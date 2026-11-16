@@ -98,6 +98,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.IntentCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import com.xnotes.R
 import com.xnotes.platform.PdfOpenError
 import com.xnotes.ui.CanvasToastPill
@@ -209,11 +211,11 @@ class MainActivity : ComponentActivity() {
                 // documents, but off the main thread so cold start can draw its first frame promptly.
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     // Independent startup tasks touch separate resources; overlap their disk work.
-                    kotlinx.coroutines.coroutineScope {
-                        val purge = kotlinx.coroutines.async(kotlinx.coroutines.Dispatchers.IO) {
+                    coroutineScope {
+                        val purge = async(kotlinx.coroutines.Dispatchers.IO) {
                             ed.purgeLaunchTemps()
                         }
-                        val fonts = kotlinx.coroutines.async(kotlinx.coroutines.Dispatchers.IO) {
+                        val fonts = async(kotlinx.coroutines.Dispatchers.IO) {
                             com.xnotes.platform.FontCatalog.init(context.applicationContext)
                         }
                         purge.await()
