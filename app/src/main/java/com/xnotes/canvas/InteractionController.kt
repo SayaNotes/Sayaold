@@ -770,6 +770,7 @@ class InteractionController(
                 }
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
+                tapCandidate = false
                 val index = e.actionIndex
                 val id = e.getPointerId(index)
                 if (palmGuardOwnerPointerId == MotionEvent.INVALID_POINTER_ID &&
