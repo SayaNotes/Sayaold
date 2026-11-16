@@ -1714,7 +1714,6 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     var scale by remember { mutableStateOf(base.scale) }
     var markups by remember { mutableStateOf(base.eraseMarkups) }
     var scribble by remember { mutableStateOf(base.scribbleErase) }
-    var eraseWholePage by remember { mutableStateOf(base.eraseWholePageOnSwipe) }
 
     fun emit() = editor.updateToolConfig(
         Tool.ERASER,
@@ -1725,7 +1724,6 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             scale = scale,
             eraseMarkups = markups,
             scribbleErase = scribble,
-            eraseWholePageOnSwipe = eraseWholePage,
         ),
     )
 
@@ -1772,36 +1770,11 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             ModeChip("Stroke Eraser", selected = eraseMode == EraseMode.STROKE, modifier = Modifier.fillMaxWidth().height(38.dp)) { eraseMode = EraseMode.STROKE; emit() }
                         }
                     }
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                            ModeChip("Lasso Eraser", selected = eraseMode == EraseMode.LASSO, modifier = Modifier.fillMaxWidth().height(38.dp)) { eraseMode = EraseMode.LASSO; emit() }
-                        }
-                        Row(
-                            Modifier.weight(1f).height(38.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(10.dp))
-                                .padding(horizontal = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            Text(
-                                "Swipe to Erase\nWhole Page",
-                                color = LocalPalette.current.text.toComposeColor(),
-                                fontSize = 8.sp,
-                                lineHeight = 9.sp,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Switch(
-                                checked = eraseWholePage,
-                                onCheckedChange = { eraseWholePage = it; emit() },
-                                modifier = Modifier.scale(0.72f),
-                            )
-                        }
-                    }
+                    ModeChip(
+                        "Clear Whole Page",
+                        selected = false,
+                        modifier = Modifier.fillMaxWidth().height(38.dp),
+                    ) { editor.clearCurrentPage() }
                     val r = ToolConversions.widthRange(Tool.ERASER)
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

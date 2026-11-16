@@ -451,11 +451,6 @@ class InteractionController(
     /** Filled shapes whose fill alone this erase took, with the fill each had. */
     private val eraseUnfilled = mutableListOf<RefillShapes.Entry>()
     private var eraserCursor: Pt? = null // viewport pixels
-    /** A deliberate swipe gesture can clear only the page on which that gesture began. */
-    private var wholePageSwipeStart: Pt? = null
-    private var wholePageSwipePage: Page? = null
-    private var wholePageSwipeTriggered = false
-    private val wholePageSwipeCommands = mutableListOf<Command>()
     /** Tool armed just before the eraser was selected, for the "switch back after erasing" option. */
     private var toolBeforeEraser: Tool? = null
     /** Tool armed just before the select tool, for the "switch back after a selection action" option. */
@@ -725,6 +720,29 @@ class InteractionController(
             }
             dirty?.let { repairRegion(page, it) }
         }
+        requestRender()
+    }
+
+    /** Clear only the page currently in view, with a single undo step. */
+    fun clearCurrentPage() {
+        val page = state.document.pages.getOrNull(state.currentPageIndex()) ?: return
+        val beforeItems = page.items.toList()
+        val beforeMarkups = page.markups
+        if (beforeItems.isEmpty() && beforeMarkups.isEmpty()) return
+        clearSelection()
+        val commands = ArrayList<Command>(2)
+        if (beforeItems.isNotEmpty()) {
+            page.items.clear()
+            commands += ReplacePageItems(page, beforeItems, emptyList())
+        }
+        if (beforeMarkups.isNotEmpty()) {
+            page.markups = emptyList()
+            commands += beforeMarkups.map { RemoveMarkup(page, it) }
+        }
+        history.push(commands.singleOrNull() ?: CompositeCommand(commands))
+        state.invalidatePage(page)
+        state.document.dirty = true
+        onContentChanged()
         requestRender()
     }
 
@@ -1811,10 +1829,6 @@ class InteractionController(
         eraseSnapshots.clear()
         eraseMarkups.clear()
         eraseUnfilled.clear()
-        wholePageSwipeCommands.clear()
-        wholePageSwipeStart = null
-        wholePageSwipePage = null
-        wholePageSwipeTriggered = false
         if (configFor(Tool.ERASER).eraseMode == EraseMode.LASSO) {
             lassoPoints.clear()
             lassoPoints.add(state.viewportToContent(Pt(vx, vy)))
@@ -1826,44 +1840,11 @@ class InteractionController(
         }
         lassoErasing = false
         mode = PointerMode.ERASE
-        if (configFor(Tool.ERASER).eraseWholePageOnSwipe) {
-            val content = state.viewportToContent(Pt(vx, vy))
-            wholePageSwipeStart = Pt(vx, vy)
-            wholePageSwipePage = state.pageIndexAtContent(content)?.let { state.document.pages.getOrNull(it) }
-            eraserCursor = Pt(vx, vy)
-            requestRender()
-            return
-        }
         eraseAt(vx, vy)
     }
 
     private fun eraseAt(vx: Double, vy: Double) {
         eraserCursor = Pt(vx, vy)
-        wholePageSwipeStart?.let { start ->
-            if (!wholePageSwipeTriggered) {
-                // Ignore a tap or tiny wobble; this destructive action requires a deliberate swipe.
-                if (start.distanceTo(Pt(vx, vy)) < 18.0 * state.devicePxPerDp) return
-                wholePageSwipeTriggered = true
-                val page = wholePageSwipePage
-                if (page != null) {
-                    val beforeItems = page.items.toList()
-                    val beforeMarkups = page.markups
-                    val markupCommands = beforeMarkups.map { RemoveMarkup(page, it) }
-                    if (beforeItems.isNotEmpty()) {
-                        page.items.clear()
-                        wholePageSwipeCommands += ReplacePageItems(page, beforeItems, emptyList())
-                    }
-                    if (beforeMarkups.isNotEmpty()) {
-                        page.markups = emptyList()
-                        wholePageSwipeCommands += markupCommands
-                    }
-                    if (wholePageSwipeCommands.isNotEmpty()) state.invalidatePage(page)
-                }
-                requestRender()
-                return
-            }
-        }
-        if (wholePageSwipeTriggered) return
         val content = state.viewportToContent(Pt(vx, vy))
         val radius = eraserRadius()
         val eraserBox = Rect(content.x - radius, content.y - radius, radius * 2, radius * 2)
@@ -1981,23 +1962,19 @@ class InteractionController(
 
     private fun endErase() {
         val cmds = ArrayList<Command>()
-        if (wholePageSwipeTriggered) {
-            cmds += wholePageSwipeCommands
-        } else {
-            // A fill came off before any cut or removal of its shape, so it goes back after them.
-            if (eraseUnfilled.isNotEmpty()) cmds += RefillShapes(eraseUnfilled.toList())
-        }
-        if (!wholePageSwipeTriggered && areaErase()) {
+        // A fill came off before any cut or removal of its shape, so it goes back after them.
+        if (eraseUnfilled.isNotEmpty()) cmds += RefillShapes(eraseUnfilled.toList())
+        if (areaErase()) {
             // One drag may split/trim many strokes across pages; commit each touched page's
             // net before/after as one undo step.
             eraseSnapshots.mapNotNullTo(cmds) { (page, before) ->
                 val after = page.items.toList()
                 if (after != before) ReplacePageItems(page, before, after) else null
             }
-        } else if (!wholePageSwipeTriggered && eraseRemovals.isNotEmpty()) {
+        } else if (eraseRemovals.isNotEmpty()) {
             cmds += EraseItems(eraseRemovals.toList())
         }
-        if (!wholePageSwipeTriggered) cmds += eraseMarkups
+        cmds += eraseMarkups
         if (cmds.isNotEmpty()) {
             history.push(cmds.singleOrNull() ?: CompositeCommand(cmds))
             state.document.dirty = true
@@ -2007,10 +1984,6 @@ class InteractionController(
         eraseSnapshots.clear()
         eraseMarkups.clear()
         eraseUnfilled.clear()
-        wholePageSwipeCommands.clear()
-        wholePageSwipeStart = null
-        wholePageSwipePage = null
-        wholePageSwipeTriggered = false
         eraserCursor = null
         mode = PointerMode.IDLE
         requestRender()

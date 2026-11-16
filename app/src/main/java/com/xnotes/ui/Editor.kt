@@ -614,7 +614,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     private val liveOcrWordIdleMs = 1400L
 
     /** Reader mode: the note can be read, searched and followed through links, but not changed. */
-    var readerMode by mutableStateOf(false)
+    var readerMode by mutableStateOf(settings.readerModeEnabled)
         private set
     private var toolBeforeReader: Tool? = null
     var palette by mutableStateOf(state.palette)
@@ -3095,6 +3095,11 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         selectTool(settings.lastTool)
         pushToolsToCanvas()
         applyPagePrefsToState(settings.prefs)
+        if (readerMode) {
+            toolBeforeReader = settings.lastTool
+            selectTool(Tool.PAN)
+            controller.readOnly = true
+        }
     }
 
     /** The appearance mode to render: "system" follows the OS dark/light state. */
@@ -7060,23 +7065,46 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
     // --- tools & colour ---
 
+    /** Apply Reader/Annotation mode to this editor only; the setting is owned app-wide. */
+    private fun setReaderModeLocal(enabled: Boolean) {
+        if (enabled) {
+            if (readerMode) {
+                controller.readOnly = true
+                return
+            }
+            escape()
+            controller.clearSelection()
+            toolBeforeReader = tool
+            selectTool(Tool.PAN)
+            controller.readOnly = true
+            readerMode = true
+        } else {
+            if (!readerMode) {
+                controller.readOnly = false
+                return
+            }
+            readerMode = false
+            controller.readOnly = false
+            notePeek = null
+            toolBeforeReader?.let { selectTool(it) }
+            toolBeforeReader = null
+        }
+    }
+
     fun enterReader() {
-        if (readerMode) return
-        escape()
-        controller.clearSelection()
-        toolBeforeReader = tool
-        selectTool(Tool.PAN)
-        controller.readOnly = true
-        readerMode = true
+        if (!settings.readerModeEnabled) {
+            settings = settings.copy(readerModeEnabled = true)
+            settingsRepo.save(settings)
+        }
+        listOfNotNull(this, sibling).forEach { it.setReaderModeLocal(true) }
     }
 
     fun exitReader() {
-        if (!readerMode) return
-        readerMode = false
-        controller.readOnly = false
-        notePeek = null
-        toolBeforeReader?.let { selectTool(it) }
-        toolBeforeReader = null
+        if (settings.readerModeEnabled) {
+            settings = settings.copy(readerModeEnabled = false)
+            settingsRepo.save(settings)
+        }
+        listOfNotNull(this, sibling).forEach { it.setReaderModeLocal(false) }
     }
 
     fun selectTool(t: Tool) {
@@ -7458,6 +7486,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     }
 
     override fun setAllTapePeeled(peeled: Boolean) = controller.setAllTapePeeled(peeled)
+    override fun clearCurrentPage() = controller.clearCurrentPage()
 
     /** Show (or re-arm) the transient "lock zoom" hint after a pinch snaps to fit-to-width. */
     fun showZoomLockHint() { zoomLockHint += 1 }
@@ -10183,7 +10212,6 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             }
             return
         }
-        exitReader()
         commitText() // commit an open text box before leaving (also hides its keyboard)
         flowText.endSession() // end any live flow caret (flushes typing, hides the keyboard)
         saveViewState() // remember this folder note's view before leaving

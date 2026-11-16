@@ -90,6 +90,8 @@ data class Settings(
     val prefs: Preferences = Preferences(),
     /** One-shot flag: the first-run stylus check (which may auto-enable finger-draw) has run. */
     val fingerDrawAutoChecked: Boolean = false,
+    /** App-wide Reader/Annotation mode, shared by every note and persisted across launches. */
+    val readerModeEnabled: Boolean = false,
 ) {
     fun configFor(tool: Tool): ToolConfig = tools[tool] ?: ToolDefaults.configFor(tool)
 
@@ -128,6 +130,7 @@ data class Settings(
             }
             .apply { browseRoot?.let { put("browse_root", it) } }
             .put("start_on_home", startOnHome)
+            .put("reader_mode_enabled", readerModeEnabled)
             .put("sidebar_visible", sidebarVisible)
             .put("backstage_rail", backstageRail)
             .put("pinned_folders", JSONArray().apply { pinnedFolders.forEach { put(JSONObject().put("uri", it.uri).put("name", it.name)) } })
@@ -208,6 +211,7 @@ data class Settings(
                 newTable = tableDefaults(o.optJSONObject("new_table")),
                 prefs = Preferences.fromJson(o.optJSONObject("prefs")),
                 fingerDrawAutoChecked = o.optBoolean("finger_draw_auto_checked", false),
+                readerModeEnabled = o.optBoolean("reader_mode_enabled", false),
             )
         }
 

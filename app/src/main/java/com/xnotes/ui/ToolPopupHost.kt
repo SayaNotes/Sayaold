@@ -78,4 +78,6 @@ interface ToolPopupHost : SwatchHost, SwatchStore {
 
     /** Peel back every tape in the open note or canvas, or cover them all again. */
     fun setAllTapePeeled(peeled: Boolean)
+    /** Clear the current page's items and PDF markups as one undoable action. */
+    fun clearCurrentPage()
 }
