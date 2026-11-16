@@ -393,6 +393,10 @@ class InfiniteInteraction(
                     palmGuardSuppressedPointers.add(id)
                 } else if (palmGuardOwnerPointerId == -1) {
                     palmGuardOwnerPointerId = id
+                    tapCandidate = true
+                    tapDownAt = Pt(e.getX(index).toDouble(), e.getY(index).toDouble())
+                    tapDownTime = e.eventTime
+                    tapDownSelected = selection()?.items?.toHashSet() ?: emptySet()
                     val down = singlePointerEvent(e, index, MotionEvent.ACTION_DOWN)
                     try { handleDown(down) } finally { down.recycle() }
                 } else if (id !in palmGuardSuppressedPointers) {
@@ -520,7 +524,7 @@ class InfiniteInteraction(
         val properties = arrayOf(MotionEvent.PointerProperties()).also { source.getPointerProperties(index, it[0]) }
         val coords = arrayOf(MotionEvent.PointerCoords()).also { source.getPointerCoords(index, it[0]) }
         return MotionEvent.obtain(
-            source.downTime, source.eventTime, action, 1, properties, coords,
+            if (action == MotionEvent.ACTION_DOWN) source.eventTime else source.downTime, source.eventTime, action, 1, properties, coords,
             source.metaState, source.buttonState, source.xPrecision, source.yPrecision,
             source.deviceId, source.edgeFlags, source.source, source.flags,
         )
