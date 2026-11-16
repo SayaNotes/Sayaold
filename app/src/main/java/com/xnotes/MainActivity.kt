@@ -210,6 +210,9 @@ class MainActivity : ComponentActivity() {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     com.xnotes.platform.FontCatalog.init(context.applicationContext)
                 }
+                // Editor is constructed before this background init; refresh its font picker list now.
+                ed.customFonts.clear()
+                ed.customFonts.addAll(com.xnotes.platform.FontCatalog.customFonts())
                 ed.restoreSession()
                 ready = true
                 ed.prewarmBackstage() // warm recents/explorer caches so the first backstage open is instant
