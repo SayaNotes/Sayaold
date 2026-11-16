@@ -61,6 +61,11 @@ object ShapeRecognizer {
     /** Points the path is resampled to before measuring roundness / corners. */
     private const val RESAMPLE_N = 64
 
+    /** Denser resample used to retry corners hidden by the default wide window. */
+    private const val FINE_RESAMPLE_N = 128
+    private val FINE_CORNER_K = intArrayOf(5, 3, 2)
+    private const val FINE_MAX_VERTS = 6
+
     /** RMS normalized ellipse residual at or under this is an ellipse/circle. */
     private const val ELLIPSE_RESIDUAL_FRAC = 0.11
 
@@ -177,8 +182,24 @@ object ShapeRecognizer {
             }
         }
 
-        // No clean corners: a round outline snaps to an ellipse (a circle when nearly round).
+        // A round outline still wins over a polygon retry.
         if (ellipseResidual(loop, bbox) <= ELLIPSE_RESIDUAL_FRAC) return ellipseOrCircle(bbox)
+
+        // The default window can span a short edge and merge its two adjacent corners.
+        // Retry on a denser loop with progressively tighter windows; cap this pass at six
+        // vertices so a noisy outline cannot turn into a many-sided polygon.
+        val fine = resampleClosed(points, FINE_RESAMPLE_N)
+        for (window in FINE_CORNER_K) {
+            val finePeaks = cornerPeaks(fine, wrap = true, window = window)
+            if (finePeaks.size !in 3..FINE_MAX_VERTS) continue
+            if (!edgesStraight(fine, finePeaks, wrap = true, diag)) continue
+            val verts = finePeaks.map { fine[it] }
+            return if (verts.size == 4 && isAxisAlignedRect(verts, bbox, diag)) {
+                RecognizedShape(ShapeKind.RECTANGLE, topLeft, bottomRight)
+            } else {
+                RecognizedShape(ShapeKind.POLYGON, topLeft, bottomRight, verts)
+            }
+        }
         return null
     }
 
@@ -297,12 +318,12 @@ object ShapeRecognizer {
      * sharpest point. A closed loop ([wrap]) starts the scan at its straightest point so no corner
      * straddles the seam; an open path never treats its two ends as corners.
      */
-    private fun cornerPeaks(path: List<Pt>, wrap: Boolean): List<Int> {
+    private fun cornerPeaks(path: List<Pt>, wrap: Boolean, window: Int = 0): List<Int> {
         val n = path.size
         if (n < 8) return emptyList()
         // Wide window detects overall direction change; tight window rejects the middle
         // of a short edge so two nearby vertices are not merged into one corner.
-        val k = (n / 12).coerceAtLeast(2)
+        val k = if (window > 0) window else (n / 12).coerceAtLeast(2)
         val turns = DoubleArray(n) { i ->
             if (!wrap && (i - k < 0 || i + k >= n)) {
                 0.0
