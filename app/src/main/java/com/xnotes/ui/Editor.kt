@@ -3108,10 +3108,15 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         selectTool(settings.lastTool)
         pushToolsToCanvas()
         applyPagePrefsToState(settings.prefs)
+        if (readerMode != settings.readerModeEnabled) {
+            setReaderModeLocal(settings.readerModeEnabled)
+        }
         if (readerMode) {
-            toolBeforeReader = settings.lastTool
+            if (toolBeforeReader == null) toolBeforeReader = settings.lastTool
             selectTool(Tool.PAN)
             controller.readOnly = true
+        } else {
+            controller.readOnly = false
         }
     }
 
