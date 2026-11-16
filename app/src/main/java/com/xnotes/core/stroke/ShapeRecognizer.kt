@@ -69,6 +69,11 @@ object ShapeRecognizer {
 
     private val CORNER_ANGLE_RAD = CORNER_ANGLE_DEG * PI / 180.0
 
+    /** A candidate must also turn sharply over a tight window, separating close real vertices. */
+    private const val SHARP_CORNER_DEG = 42.0
+
+    private val SHARP_CORNER_RAD = SHARP_CORNER_DEG * PI / 180.0
+
     /** Shorter axis / longer axis at or above this snaps a recognized ellipse to a circle. */
     private const val CIRCLE_ASPECT_MIN = 0.80
 
@@ -295,9 +300,9 @@ object ShapeRecognizer {
     private fun cornerPeaks(path: List<Pt>, wrap: Boolean): List<Int> {
         val n = path.size
         if (n < 8) return emptyList()
-        // Use a moderate chord window: wide enough to resist sample jitter on shallow
-        // corners, but short enough to keep adjacent vertices distinct on compact shapes.
-        val k = (n / 20).coerceAtLeast(3)
+        // Wide window detects overall direction change; tight window rejects the middle
+        // of a short edge so two nearby vertices are not merged into one corner.
+        val k = (n / 12).coerceAtLeast(2)
         val turns = DoubleArray(n) { i ->
             if (!wrap && (i - k < 0 || i + k >= n)) {
                 0.0
@@ -308,53 +313,31 @@ object ShapeRecognizer {
                 angleBetween(cur - prev, next - cur)
             }
         }
+        val sharp = BooleanArray(n) { i ->
+            turns[i] >= CORNER_ANGLE_RAD && isSharpCorner(path, i, wrap)
+        }
         val startAt = if (wrap) {
             var minIdx = 0
             for (i in 1 until n) if (turns[i] < turns[minIdx]) minIdx = i
             minIdx
-        } else {
-            0
-        }
+        } else 0
+
         val peaks = ArrayList<Int>()
         var i = 0
         while (i < n) {
             val gi = (startAt + i) % n
-            if (turns[gi] >= CORNER_ANGLE_RAD) {
+            if (sharp[gi]) {
                 var bestIdx = gi
                 var bestTurn = turns[gi]
                 i++
-                // A noisy hand-drawn corner can contain a short dip below the threshold.
-                // Bridge up to two samples only when the dip still carries a meaningful turn;
-                // a genuinely straight edge between two nearby vertices has a much lower turn
-                // and therefore starts a separate corner. This avoids both splitting one noisy
-                // triangle corner and merging the closely spaced points of stars/crosses.
                 while (i < n) {
                     val gj = (startAt + i) % n
-                    if (turns[gj] >= CORNER_ANGLE_RAD) {
-                        if (turns[gj] > bestTurn) {
-                            bestTurn = turns[gj]
-                            bestIdx = gj
-                        }
-                        i++
-                        continue
+                    if (!sharp[gj]) break
+                    if (turns[gj] > bestTurn) {
+                        bestTurn = turns[gj]
+                        bestIdx = gj
                     }
-
-                    var gapEnd = i
-                    var gapPeak = 0.0
-                    while (gapEnd < n && gapEnd - i < 6) {
-                        val gapIndex = (startAt + gapEnd) % n
-                        if (turns[gapIndex] >= CORNER_ANGLE_RAD) break
-                        gapPeak = max(gapPeak, turns[gapIndex])
-                        gapEnd++
-                    }
-                    val gapLength = gapEnd - i
-                    if (gapLength in 1..5 && gapPeak >= CORNER_ANGLE_RAD * 0.62 &&
-                        gapEnd < n && turns[(startAt + gapEnd) % n] >= CORNER_ANGLE_RAD
-                    ) {
-                        i = gapEnd
-                    } else {
-                        break
-                    }
+                    i++
                 }
                 peaks.add(bestIdx)
             } else {
@@ -363,6 +346,17 @@ object ShapeRecognizer {
         }
         peaks.sort()
         return peaks
+    }
+
+    /** Reject broad flowing bends: a real corner must also turn sharply over two samples. */
+    private fun isSharpCorner(path: List<Pt>, i: Int, wrap: Boolean): Boolean {
+        val n = path.size
+        val tight = 2
+        if (!wrap && (i - tight < 0 || i + tight >= n)) return true
+        val prev = path[(i - tight + n) % n]
+        val cur = path[i]
+        val next = path[(i + tight) % n]
+        return angleBetween(cur - prev, next - cur) >= SHARP_CORNER_RAD
     }
 
     /** True if every edge between consecutive vertices stays within [EDGE_DEV_FRAC]·diag of straight. */
