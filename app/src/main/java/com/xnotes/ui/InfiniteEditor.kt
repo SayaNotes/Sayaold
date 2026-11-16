@@ -451,7 +451,9 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
         if (next.isPenPanelStyle) lastPenTool = next
         if (next.isWritingPen) lastWritingTool = next
         if (next == Tool.SELECT || next == Tool.LASSO) lastLassoTool = next
-        commitText()
+        // Most tool changes happen with no label editor open. Avoid routing those common
+        // switches through the text-commit path; it is only needed when a label is actively edited.
+        if (editingLabel != null) commitText()
         // Leaving the selection tools drops the selection, so its chrome cannot linger over ink.
         if (tool != next && (tool == Tool.SELECT || tool == Tool.LASSO)) interaction.clearSelection()
         // After the clear, so a long-press grab's borrowed selection tool is never remembered.
