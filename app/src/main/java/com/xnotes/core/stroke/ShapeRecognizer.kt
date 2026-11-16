@@ -295,7 +295,10 @@ object ShapeRecognizer {
     private fun cornerPeaks(path: List<Pt>, wrap: Boolean): List<Int> {
         val n = path.size
         if (n < 8) return emptyList()
-        val k = (n / 20).coerceAtLeast(2)
+        // A tighter window keeps neighbouring corners distinct on dense outlines such as crosses.
+        // At the fixed 64-point resampling this uses a 2-sample chord on each side; the wider
+        // window merged adjacent right-angle corners into a single peak on compact polygons.
+        val k = (n / 28).coerceAtLeast(2)
         val turns = DoubleArray(n) { i ->
             if (!wrap && (i - k < 0 || i + k >= n)) {
                 0.0
