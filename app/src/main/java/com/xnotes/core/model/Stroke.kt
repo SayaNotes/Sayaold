@@ -460,11 +460,6 @@ class Stroke(
     }
 
     /**
-     * Stamp Pen lays the selected glyph along the captured path at fixed arc-length intervals.
-     * The stroke remains one model item, so selection, erasing, undo and export treat the whole
-     * stamped trail as a single gesture.
-     */
-    /**
      * Hit-test the actual stamped glyph boxes, not only the narrow centreline ribbon. The
      * circular eraser must catch an emoji anywhere it is visibly painted and remove the
      * stamp stroke as one item; cutting the centreline can otherwise leave glyph fragments.
@@ -504,6 +499,11 @@ class Stroke(
         return false
     }
 
+    /**
+     * Stamp Pen lays the selected glyph along the captured path at fixed arc-length intervals.
+     * The stroke remains one model item, so selection, erasing, undo and export treat the whole
+     * stamped trail as a single gesture.
+     */
     private fun paintStamps(r: Renderer, g: StrokeGeometry, color: Rgba) {
         if (g.pointCount == 0 || config.stampGlyph.isEmpty()) return
         val size = config.stampSize.coerceIn(8.0, 96.0)

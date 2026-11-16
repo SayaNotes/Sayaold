@@ -5594,7 +5594,7 @@ class InteractionController(
     private fun resumeLaserTrails() {
         if (!laserSessionPaused) return
         laserSessionPaused = false
-        scheduleLaserIdleTimer()
+        startLaserFadeClock()
     }
 
     /** Hold the stroke outside the document model; its visible-duration starts on pen-up. */
@@ -5605,14 +5605,14 @@ class InteractionController(
         }
         laserTrails.add(LaserTrail(stroke, pageIndex, Long.MAX_VALUE, duration, LASER_FADE_MS))
         frontInk?.holdFading(stroke)
-        scheduleLaserIdleTimer()
+        startLaserFadeClock()
     }
 
     /** Start each trail's selected visible-duration clock immediately after pen-up. */
-    private fun scheduleLaserIdleTimer() {
+    private fun startLaserFadeClock() {
         if (laserTrails.isEmpty()) return
         val now = System.nanoTime() / 1_000_000L
-        laserTrails.forEach { trail -> trail.fadeAtMs = now + trail.visibleDurationMs }
+        laserTrails.forEach { trail -> trail.fadeAtMs = LaserTrailTiming.fadeAt(now, trail.visibleDurationMs) }
         scheduleLaserTimer()
     }
 
