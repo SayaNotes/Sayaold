@@ -1,6 +1,7 @@
 package com.xnotes.core.model
 
 import com.xnotes.core.shapes.ShapeKind
+import com.xnotes.core.tools.Tool
 
 /**
  * How the circular stroke/area eraser treats fills and tape on both canvases: one it touches at

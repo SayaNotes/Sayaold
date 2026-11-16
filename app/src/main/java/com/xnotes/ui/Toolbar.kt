@@ -474,10 +474,12 @@ private fun ToolButton(
     val selectionModeActive = tool == Tool.SELECT && editor.tool == Tool.LASSO
     val armed = penFamilyActive || editor.tool == tool || selectionModeActive
     val configurable = tool.isStroke || tool == Tool.SHAPE || tool == Tool.ERASER || tool == Tool.SELECT || tool == Tool.LASSO || tool == Tool.TEXT || tool == Tool.TABLE || tool == Tool.MARKUP || tool == Tool.TAPE
-    // Four pen-family toolbar glyphs are purpose-drawn for the compact toolbar.
+    // Pen-family toolbar glyphs are purpose-drawn for the compact toolbar.
+    // Speed Pen uses the fountain-nib silhouette rather than its speed-mark badge.
     // Laser and Stamp intentionally keep their existing artwork unchanged.
     val toolbarNib = when (displayTool) {
         Tool.PEN -> ImageVector.vectorResource(R.drawable.ic_toolbar_ballpoint_up)
+        Tool.SPEED -> ImageVector.vectorResource(R.drawable.ic_toolbar_calligraphy_up)
         Tool.CALLIGRAPHY -> ImageVector.vectorResource(R.drawable.ic_toolbar_calligraphy_up)
         Tool.TAPER -> ImageVector.vectorResource(R.drawable.ic_toolbar_taper_up)
         Tool.HIGHLIGHTER -> ImageVector.vectorResource(R.drawable.ic_toolbar_highlighter_up)
