@@ -10,7 +10,7 @@ import java.util.Locale
  * aggregate counters while the existing debug HUD is visible, keeping the normal input path
  * unchanged and avoiding an unbounded MOVE-event log.
  */
-internal class TouchDiagnostics {
+class TouchDiagnostics {
     private var events = 0L
     private var moveEvents = 0L
     private var maxPointers = 0
