@@ -424,7 +424,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             settings = settings.copy(browseRoot = internalRoot)
             settingsRepo.save(settings)
         }
-        // The purge above took the files of what an earlier editor in this process copied.
+        // A fresh primary editor owns the process-wide clipboard state.
         if (pane == Pane.PRIMARY) {
             PageClipboard.put(null)
             com.xnotes.canvas.ItemClipboard.clip = null
