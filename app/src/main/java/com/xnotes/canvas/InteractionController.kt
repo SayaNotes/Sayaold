@@ -773,6 +773,23 @@ class InteractionController(
                 tapCandidate = false
                 val index = e.actionIndex
                 val id = e.getPointerId(index)
+
+                // Re-check the existing owner when another contact arrives. Some passive
+                // digitizers report a resting palm as a small contact on its initial DOWN,
+                // then expose its larger geometry only once the stylus tip is also touching.
+                // Without this second look, the palm remains the writer and the real tip is
+                // mistaken for a second finger (so no ink can begin).
+                val previousOwnerId = palmGuardOwnerPointerId
+                val previousOwnerIndex = if (previousOwnerId != MotionEvent.INVALID_POINTER_ID) {
+                    e.findPointerIndex(previousOwnerId)
+                } else -1
+                if (previousOwnerIndex >= 0 && isPalmContact(e, previousOwnerIndex)) {
+                    abortGesture() // discard any provisional stroke/pan started by the palm
+                    palmGuardSuppressedPointers.add(previousOwnerId)
+                    palmGuardOwnerPointerId = MotionEvent.INVALID_POINTER_ID
+                    tapCandidate = false
+                }
+
                 if (palmGuardOwnerPointerId == MotionEvent.INVALID_POINTER_ID &&
                     restoreAmbiguousFingerPairAsGesture(e, index)
                 ) {
