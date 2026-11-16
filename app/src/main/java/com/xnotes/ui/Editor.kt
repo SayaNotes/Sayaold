@@ -541,6 +541,9 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     @Volatile private var thumbnailGeneration = -1L
     private var thumbnailTheme: String? = null
     var thumbnailVersion by mutableStateOf(0)
+    /** Changes only when page geometry changes, not on ordinary ink edits. */
+    var pageGeometryVersion by mutableStateOf(0)
+        private set
         private set
     /** In-memory note-tile thumbnails keyed by SAF URI, bounded by bytes (Compose owns the pixels —
      *  no manual recycle). */
@@ -8145,6 +8148,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
     /** Lay the note out again round [pages], whose shape changed, and repaint them whole. */
     private fun afterReshape(pages: List<Page>) {
+        pageGeometryVersion++
         controller.clearSelection()
         for (page in pages) {
             state.invalidatePage(page)
