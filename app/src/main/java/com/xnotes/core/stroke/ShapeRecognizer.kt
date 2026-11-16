@@ -195,7 +195,7 @@ object ShapeRecognizer {
             // Choose the fewest genuine corners whose connecting edges explain the complete
             // contour. This rejects noise peaks on a straight edge instead of trying to remove
             // them one at a time (which can preserve a chain of mutually noisy neighbours).
-            val verts = bestClosedPolygonVertices(fine, finePeaks, diag * 0.035) ?: continue
+            val verts = bestClosedPolygonVertices(fine, finePeaks, diag * EDGE_DEV_FRAC) ?: continue
             return if (verts.size == 4 && isAxisAlignedRect(verts, bbox, diag)) {
                 RecognizedShape(ShapeKind.RECTANGLE, topLeft, bottomRight)
             } else {
