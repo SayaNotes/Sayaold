@@ -928,7 +928,6 @@ private fun ToolModeButton(
     val nibMask = when (tool) {
         Tool.PEN -> R.drawable.pen_nib_mask
         Tool.SPEED, Tool.CALLIGRAPHY -> R.drawable.calligraphy_nib_mask
-        Tool.CALLIGRAPHY -> R.drawable.calligraphy_nib_mask
         Tool.HIGHLIGHTER -> R.drawable.highlighter_nib_mask
         Tool.TAPER -> R.drawable.taper_nib_mask
         else -> 0
