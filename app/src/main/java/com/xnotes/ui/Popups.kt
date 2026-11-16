@@ -1789,10 +1789,10 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             horizontalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             Text(
-                                "Swipe to Erase Whole Page",
+                                "Swipe to Erase\nWhole Page",
                                 color = LocalPalette.current.text.toComposeColor(),
-                                fontSize = 9.sp,
-                                lineHeight = 10.sp,
+                                fontSize = 8.sp,
+                                lineHeight = 9.sp,
                                 modifier = Modifier.weight(1f),
                             )
                             Switch(
