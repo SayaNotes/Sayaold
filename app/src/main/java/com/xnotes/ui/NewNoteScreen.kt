@@ -619,7 +619,7 @@ internal fun NewNoteScreen(
                             Spacer(Modifier.size(12.dp))
                             val pct = look.ink.a * 100f / 255f
                             StyleCaption(stringResource(R.string.caption_opacity_percent, pct.roundToInt()))
-                            Slider(
+                            DesignedSizeSlider(
                                 value = pct,
                                 onValueChange = { v -> style = style.copy(patternColor = look.ink.copy(a = (v / 100f * 255f).roundToInt().coerceIn(0, 255))) },
                                 valueRange = 0f..100f,
