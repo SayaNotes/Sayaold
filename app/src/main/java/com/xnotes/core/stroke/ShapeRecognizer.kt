@@ -173,6 +173,16 @@ object ShapeRecognizer {
         if (peaks.size == 3) {
             recognizeSector(loop, peaks, bbox, diag)?.let { return it }
         }
+
+        // A noisy hand-drawn triangle can produce corner peaks that are slightly displaced
+        // from the true vertices. Fit a three-edge closed contour directly against the
+        // resampled loop before allowing the generic polygon path to return extra corners.
+        if (peaks.size in 3..6) {
+            bestClosedTriangleVertices(loop, diag * EDGE_DEV_FRAC)?.let { vertices ->
+                return RecognizedShape(ShapeKind.POLYGON, topLeft, bottomRight, vertices)
+            }
+        }
+
         if (peaks.size in 3..MAX_POLY_VERTS && edgesStraight(loop, peaks, wrap = true, diag)) {
             // The standard-resolution pass can detect extra jitter peaks on a real edge.
             // Simplify small candidate sets against the complete contour before returning;
@@ -296,6 +306,40 @@ object ShapeRecognizer {
         val cx = bbox.centerX
         val cy = bbox.centerY
         return RecognizedShape(ShapeKind.ELLIPSE, Pt(cx - r, cy - r), Pt(cx + r, cy + r))
+    }
+
+    /**
+     * Fallback for a three-corner stroke when local peak detection is noisy. Search ordered
+     * triples on the small (64-point) resampled contour and accept only a non-degenerate triangle
+     * whose three edges explain the entire loop within the normal polygon edge tolerance.
+     * This is deliberately gated by the caller to strokes already showing 3–6 corner candidates.
+     */
+    private fun bestClosedTriangleVertices(path: List<Pt>, tolerance: Double): List<Pt>? {
+        val n = path.size
+        if (n < 12) return null
+        var best: List<Pt>? = null
+        var bestArea = 0.0
+        for (a in 0 until n - 2) {
+            for (b in a + 1 until n - 1) {
+                for (c in b + 1 until n) {
+                    val chosen = listOf(a, b, c)
+                    if (!closedContourFits(path, chosen, tolerance)) continue
+                    val p = path[a]
+                    val q = path[b]
+                    val r = path[c]
+                    val area = kotlin.math.abs(
+                        p.x * (q.y - r.y) + q.x * (r.y - p.y) + r.x * (p.y - q.y)
+                    ) * 0.5
+                    if (area > bestArea) {
+                        bestArea = area
+                        best = listOf(p, q, r)
+                    }
+                }
+            }
+        }
+        val bounds = Rect.bounding(path)
+        val minArea = hypot(bounds.w, bounds.h).let { it * it * 0.02 }
+        return best?.takeIf { bestArea >= minArea }
     }
 
     /**
