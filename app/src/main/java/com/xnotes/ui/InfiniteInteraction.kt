@@ -419,6 +419,10 @@ class InfiniteInteraction(
                                 val remaining = if (e.actionIndex == 0) 1 else 0
                                 palmGuardOwnerPointerId = e.getPointerId(remaining)
                                 drawingPointerId = palmGuardOwnerPointerId
+                            } else if (mode == CanvasPointerMode.MULTI_TRANSFORM) {
+                                val remaining = (0 until e.pointerCount).firstOrNull { it != e.actionIndex }
+                                palmGuardOwnerPointerId = remaining?.let { e.getPointerId(it) } ?: -1
+                                if (palmGuardOwnerPointerId != -1) drawingPointerId = palmGuardOwnerPointerId
                             } else palmGuardOwnerPointerId = -1
                         } else {
                             val up = singlePointerEvent(e, e.actionIndex, MotionEvent.ACTION_UP)
