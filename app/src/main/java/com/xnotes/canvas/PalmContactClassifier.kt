@@ -95,9 +95,9 @@ internal class PalmContactClassifier(
         // Conservative starting values, expressed in dp rather than device-specific raw pixels.
         const val DEFAULT_PALM_MAJOR_FLOOR_DP = 9f
         const val DEFAULT_OUTLIER_RATIO = 2f
-        const val MIN_ACTIVE_TRAVEL_DP = 8f
+        const val MIN_ACTIVE_TRAVEL_DP = 5f
         private const val MOTION_OUTLIER_RATIO = 1.8f
         private const val MOTION_MARGIN_DP = 2f
-        private const val MIN_DISPLACEMENT_LEAD_DP = 2.5f
+        private const val MIN_DISPLACEMENT_LEAD_DP = 2f
     }
 }
