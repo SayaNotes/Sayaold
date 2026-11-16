@@ -570,8 +570,8 @@ class InfiniteInteraction(
 
     /**
      * Re-check the owner on MOVE because some passive digitizers refine touch geometry only
-     * after the initial DOWN. Transfer a provisional palm-owned gesture to a smaller concurrent
-     * finger-like contact before processing the current movement batch.
+     * after the initial DOWN. Relative pointer motion can also distinguish a writing tip from a
+     * same-sized resting contact; replay its early samples before processing the current batch.
      */
     private fun reassignPalmOwnerIfNeeded(e: MotionEvent): Boolean {
         val ownerId = palmGuardOwnerPointerId
