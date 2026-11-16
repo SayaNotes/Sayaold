@@ -43,7 +43,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -700,7 +699,7 @@ fun PreferencesPane(
                 FieldLabel(stringResource(R.string.pref_max_cache_px, prefs.maxCacheResolution))
                 DesignedSizeSlider(
                     value = prefs.maxCacheResolution.toFloat(),
-                    onValueChange = { update(prefs.copy(maxCacheResolution = Math.round(it)) },
+                    onValueChange = { update(prefs.copy(maxCacheResolution = Math.round(it))) },
                     valueRange = 1024f..4096f,
                     steps = 5,
                     modifier = Modifier.width(280.dp),
