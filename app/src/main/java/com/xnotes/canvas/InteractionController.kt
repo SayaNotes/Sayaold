@@ -901,13 +901,13 @@ class InteractionController(
     private fun restoreAmbiguousFingerPairAsGesture(e: MotionEvent, newIndex: Int): Boolean {
         val scale = state.devicePxPerDp.toFloat().takeIf { it.isFinite() && it > 0f } ?: 1f
         val newMajor = e.getTouchMajor(newIndex) / scale
-        if (!newMajor.isFinite() || newMajor < PalmContactClassifier.DEFAULT_PALM_MAJOR_FLOOR_DP) return false
+        if (!newMajor.isFinite()) return false
         val pendingIndex = (0 until e.pointerCount).firstOrNull { i ->
             i != newIndex && e.getPointerId(i) in palmGuardSuppressedPointers &&
                 e.getToolType(i) == MotionEvent.TOOL_TYPE_FINGER
         } ?: return false
         val pendingMajor = e.getTouchMajor(pendingIndex) / scale
-        if (!pendingMajor.isFinite() || pendingMajor < PalmContactClassifier.DEFAULT_PALM_MAJOR_FLOOR_DP) return false
+        if (!pendingMajor.isFinite()) return false
         if (!palmContactClassifier.areSimilarPalmSizedContacts(newMajor, pendingMajor)) return false
 
         val firstId = e.getPointerId(pendingIndex)
