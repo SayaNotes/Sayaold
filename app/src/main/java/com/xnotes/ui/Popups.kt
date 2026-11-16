@@ -305,9 +305,8 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (tool != Tool.SPEED) {
-                    // Keep the original six-tool box dimensions and bottom alignment.
-                    Row(
+                // Keep the pen family switcher available from the Speed Pen panel too.
+                Row(
                         modifier = Modifier.weight(1f)
                             .clip(RoundedCornerShape(16.dp))
                             .background(LocalPalette.current.surface.toComposeColor())
@@ -328,7 +327,6 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                             ) { onSelectTool(candidate) }
                         }
                     }
-                }
 
                 Column(
                     modifier = Modifier.width(144.dp)
