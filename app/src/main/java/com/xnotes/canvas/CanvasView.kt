@@ -457,9 +457,9 @@ class CanvasView @JvmOverloads constructor(
                     Pt(-neighbourOriginX / st.zoom, -neighbourOriginY / st.zoom),
                     Pt((st.viewportW - neighbourOriginX) / st.zoom, (st.viewportH - neighbourOriginY) / st.zoom),
                 )
-                for (i in neighbourPages.orEmpty()) {
-                    val pr = st.pageRects.getOrNull(i) ?: continue
-                    if (!pr.intersects(neighbourVisible)) continue
+                neighbourPages?.forEach { i ->
+                    val pr = st.pageRects.getOrNull(i) ?: return@forEach
+                    if (!pr.intersects(neighbourVisible)) return@forEach
                     val page = st.document.pages[i]
                     r.fillRect(pr, st.paperColor(page))
                     st.backgroundForOrSchedule(page)?.let { blitPageSurface(r, st, page, pr, it.surface) }
@@ -570,7 +570,7 @@ class CanvasView @JvmOverloads constructor(
                 if (pr.intersects(visible)) drawPageBorder(canvas, pr, st.zoom, origin)
             }
             neighbour?.let { (row, offset) ->
-                for (i in neighbourPages.orEmpty()) {
+                neighbourPages?.forEach { i ->
                     st.pageRects.getOrNull(i)?.let { drawPageBorder(canvas, it, st.zoom, origin + offset) }
                 }
             }
