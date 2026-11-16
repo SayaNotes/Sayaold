@@ -679,7 +679,9 @@ class InteractionController(
         }
         // Pen-family switches have no gesture or selection cleanup to perform. Avoid the full
         // controller reset on the common pen-to-pen path so the next down can start immediately.
-        if (tool.isStroke && t.isStroke && mode == PointerMode.IDLE && liveStrokeField == null) {
+        if (tool.isStroke && t.isStroke && mode == PointerMode.IDLE && liveStrokeField == null &&
+            selection.isEmpty() && screenshotRect == null && polygonDraft == null && flowText?.active != true
+        ) {
             previousTool = tool
             tool = t
             onToolChanged(t)
