@@ -20,6 +20,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -1781,7 +1787,15 @@ private fun EditorPane(
                 }
                 ToolbarAround(bar, onCover = editor::setToolbarCover, allowCanvasUnderFloatingBar = true) { floatingBar ->
                     Row(modifier = Modifier.fillMaxSize()) {
-                        if (editor.sidebarVisible && !editor.sidebarOnRight) {
+                        AnimatedVisibility(
+                            visible = editor.sidebarVisible && !editor.sidebarOnRight,
+                            enter = fadeIn(tween(150, easing = FastOutSlowInEasing)) +
+                                expandHorizontally(expandFrom = Alignment.Start, animationSpec = tween(185, easing = FastOutSlowInEasing)) +
+                                slideInHorizontally(initialOffsetX = { -it / 12 }, animationSpec = tween(185, easing = FastOutSlowInEasing)),
+                            exit = fadeOut(tween(105, easing = FastOutSlowInEasing)) +
+                                shrinkHorizontally(shrinkTowards = Alignment.Start, animationSpec = tween(155, easing = FastOutSlowInEasing)) +
+                                slideOutHorizontally(targetOffsetX = { -it / 14 }, animationSpec = tween(155, easing = FastOutSlowInEasing)),
+                        ) {
                             com.xnotes.ui.SidePanel(
                                 editor,
                                 onSharePages = { pages, asPdf -> actions.onSharePages(editor, pages, asPdf) },
@@ -1825,7 +1839,15 @@ private fun EditorPane(
                             LinkBackPill(editor)
                             CanvasToastPill(editor)
                         }
-                        if (editor.sidebarVisible && editor.sidebarOnRight) {
+                        AnimatedVisibility(
+                            visible = editor.sidebarVisible && editor.sidebarOnRight,
+                            enter = fadeIn(tween(150, easing = FastOutSlowInEasing)) +
+                                expandHorizontally(expandFrom = Alignment.End, animationSpec = tween(185, easing = FastOutSlowInEasing)) +
+                                slideInHorizontally(initialOffsetX = { it / 12 }, animationSpec = tween(185, easing = FastOutSlowInEasing)),
+                            exit = fadeOut(tween(105, easing = FastOutSlowInEasing)) +
+                                shrinkHorizontally(shrinkTowards = Alignment.End, animationSpec = tween(155, easing = FastOutSlowInEasing)) +
+                                slideOutHorizontally(targetOffsetX = { it / 14 }, animationSpec = tween(155, easing = FastOutSlowInEasing)),
+                        ) {
                             com.xnotes.ui.SidePanel(
                                 editor,
                                 onSharePages = { pages, asPdf -> actions.onSharePages(editor, pages, asPdf) },
