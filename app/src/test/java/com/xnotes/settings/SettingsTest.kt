@@ -74,6 +74,11 @@ class SettingsTest {
         assertEquals(0.0, defaults.configFor(Tool.SPEED).stabilization, 0.0)
     }
 
+    @Test fun speedPenIsSelectableAsPartOfThePenFamily() {
+        assertTrue(Tool.SPEED.isPenPanelStyle)
+        assertTrue(Tool.SPEED in Tool.wheelOrder)
+    }
+
     @Test fun speedPenStylePersistsSeparatelyFromTheCorePenProfiles() {
         val speed = Settings().configFor(Tool.SPEED).copy(
             baseWidth = 5.5,
