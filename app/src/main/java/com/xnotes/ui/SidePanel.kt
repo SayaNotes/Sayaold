@@ -382,6 +382,9 @@ private val ROW_GAP = 10.dp
 /** A thumbnail's width in the panel. */
 private val THUMB_W = 150.dp
 
+/** Landscape pages use nearly the full panel width so their previews remain easy to inspect. */
+private fun thumbnailWidth(aspect: Float): Dp = if (aspect < 1f) 196.dp else THUMB_W
+
 /** Selected pages being carried; the one pressed lay at [from] in the panel and shows as [bitmap] at its [aspect]. */
 private class PageDrag(val pages: List<Page>, val from: Offset, val bitmap: ImageBitmap?, val aspect: Float)
 
@@ -419,7 +422,7 @@ private fun DragStack(drag: PageDrag, finger: Offset, room: IntSize) {
     LaunchedEffect(drag) { lift.animateTo(1f, tween(LIFT_MS)) }
     val t = lift.value
     val scale = 1f + (STACK_SCALE - 1f) * t
-    val cardW = THUMB_W * scale
+    val cardW = thumbnailWidth(drag.aspect) * scale
     val cardH = cardW * drag.aspect
     val behind = (drag.pages.size - 1).coerceAtMost(2)
     val step = 5.dp
@@ -503,12 +506,13 @@ private fun PageThumb(
     }
     // Reserve the row's height from the aspect ratio so it stays put before the bitmap loads.
     val aspect = editor.pageAspectRatio(page)
+    val thumbWidth = thumbnailWidth(aspect)
     val borderColor = if (selected || current) palette.accent else palette.border
     Column(rowModifier.alpha(if (carried) 0.35f else 1f), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier
-                .width(THUMB_W)
-                .height(THUMB_W * aspect)
+                .width(thumbWidth)
+                .height(thumbWidth * aspect)
                 .border(if (selected || current) 2.dp else 1.dp, borderColor.toComposeColor())
                 // Tap navigates (or toggles selection in select mode). Long-presses belong to the
                 // panel (see PagesTab), so a drag survives the row scrolling away.
