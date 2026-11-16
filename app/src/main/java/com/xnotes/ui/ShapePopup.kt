@@ -425,7 +425,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         ToggleRow("Fill shape", config.fill) { emit(config.copy(fill = it)) }
                         if (config.fill) {
                             SliderRow("Fill opacity", (config.fillAlpha * 100.0).toFloat(), 0f..100f, onChangeFinished = { emit(config) }) {
-                                emit(config.copy(fillAlpha = (it / 100.0).coerceIn(0.0, 1.0)))
+                                emit(config.copy(fillAlpha = (it / 100.0).coerceIn(0.0, 1.0)), preview = true)
                             }
                         }
                     }
