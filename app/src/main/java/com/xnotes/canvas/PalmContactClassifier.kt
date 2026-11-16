@@ -38,20 +38,18 @@ internal class PalmContactClassifier(
     fun isLikelyPalm(contact: Contact, peers: Iterable<Contact>): Boolean {
         if (!contact.isFingerLike) return false
         val major = contact.majorDp.takeIf { it.isFinite() && it > 0f } ?: return false
-        // Only contacts materially smaller than this candidate are useful comparators.
-        // Similar-sized palms must not mask one another when a small passive tip is also present.
-        val peerMajors = peers.asSequence()
+        val allPeerMajors = peers.asSequence()
             .filter { it.pointerId != contact.pointerId && it.isFingerLike }
             .mapNotNull { it.majorDp.takeIf { value -> value.isFinite() && value > 0f } }
-            .filter { it <= major / outlierRatio }
             .toList()
-
-        // A lone contact needs the full conservative floor. With a simultaneous small passive
-        // tip, lower the floor modestly and require a strong size outlier; this covers the
-        // observed 11 px palm / 5 px tip pair without treating similarly-sized fingers as palms.
-        val requiredFloor = if (peerMajors.isEmpty()) palmMajorFloorDp else palmMajorFloorDp * 0.65f
-        if (major < requiredFloor) return false
-        return peerMajors.isEmpty() || major >= (peerMajors.maxOrNull() ?: return true) * outlierRatio
+        // A lone contact needs the full conservative floor. With peers, only materially smaller
+        // contacts are useful comparators; similarly-sized palms must not mask one another.
+        if (allPeerMajors.isEmpty()) return major >= palmMajorFloorDp
+        val smallerPeers = allPeerMajors.filter { it <= major / outlierRatio }
+        if (smallerPeers.isEmpty() || major < palmMajorFloorDp * 0.65f) return false
+        // The relative test covers the observed 11 px palm / 5 px tip pair while leaving
+        // similarly-sized fingers eligible for intentional pinch gestures.
+        return major >= (smallerPeers.maxOrNull() ?: return false) * outlierRatio
     }
 
     /** True for two large, similarly-sized contacts: preserve them as a genuine multi-touch gesture. */
