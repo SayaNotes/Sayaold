@@ -66,12 +66,18 @@ class SettingsTest {
         assertTrue(back.viewDefaults.keepImages)
     }
 
-    @Test fun adaptiveStabilizationIsEnabledForTheThreeCoreHandwritingPens() {
-        val defaults = Settings()
-        for (tool in listOf(Tool.PEN, Tool.CALLIGRAPHY, Tool.TAPER)) {
-            assertEquals("$tool should start with stabilization enabled", 50.0, defaults.configFor(tool).stabilization, 0.0)
+    @Test fun stabilizationDefaultsOffForEveryPenOnFreshInstall() {
+        val defaults = Settings.fromJson(JSONObject())
+        for (tool in listOf(Tool.PEN, Tool.DASHED, Tool.CALLIGRAPHY, Tool.SPEED, Tool.TAPER, Tool.LASER, Tool.STAMP, Tool.HIGHLIGHTER)) {
+            assertEquals("$tool should start with stabilization off", 0.0, defaults.configFor(tool).stabilization, 0.0)
         }
-        assertEquals(0.0, defaults.configFor(Tool.SPEED).stabilization, 0.0)
+    }
+
+    @Test fun readerModeIsAppWideAndPersistsAcrossSettingsRoundTrips() {
+        assertFalse(Settings.fromJson(JSONObject()).readerModeEnabled)
+        val enabled = Settings.fromJson(Settings(readerModeEnabled = true).toJson())
+        assertTrue(enabled.readerModeEnabled)
+        assertFalse(Settings.fromJson(enabled.copy(readerModeEnabled = false).toJson()).readerModeEnabled)
     }
 
     @Test fun speedPenIsSelectableAsPartOfThePenFamily() {
@@ -87,7 +93,7 @@ class SettingsTest {
         val restored = Settings.fromJson(Settings(tools = mapOf(Tool.SPEED to speed)).toJson())
         assertEquals(5.5, restored.configFor(Tool.SPEED).baseWidth, 0.0)
         assertEquals(speed.speedStrength, restored.configFor(Tool.SPEED).speedStrength, 0.0)
-        assertEquals(50.0, restored.configFor(Tool.PEN).stabilization, 0.0)
+        assertEquals(0.0, restored.configFor(Tool.PEN).stabilization, 0.0)
         assertTrue(com.xnotes.core.tools.ToolDefaults.persistedTools.contains(Tool.SPEED))
     }
 

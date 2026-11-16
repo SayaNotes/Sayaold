@@ -157,9 +157,8 @@ data class Settings(
                 for (tool in ToolDefaults.persistedTools) {
                     toolsObj.optJSONObject(tool.id)?.let { saved ->
                         val config = toolConfig(saved, tool)
-                        // The initial stabilization release stored 0 for every pen. Upgrade
-                        // those existing profiles once so the requested core-pen defaults are
-                        // actually enabled for existing users as well as fresh installs.
+                        // Preserve the historical smoothing level for saved legacy profiles;
+                        // fresh installs use ToolDefaults, where stabilization starts off.
                         tools[tool] = if (
                             settingsVersion < 1 && tool in setOf(Tool.PEN, Tool.CALLIGRAPHY, Tool.TAPER)
                         ) config.copy(stabilization = 50.0) else config
