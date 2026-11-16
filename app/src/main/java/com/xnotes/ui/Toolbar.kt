@@ -484,6 +484,7 @@ private fun ToolButton(
         else -> null
     }
     val imageRes = when (displayTool) {
+        Tool.SPEED -> R.drawable.pen_tool_speed
         Tool.LASER -> R.drawable.pen_tool_laser
         Tool.STAMP -> R.drawable.pen_tool_stamp
         else -> null

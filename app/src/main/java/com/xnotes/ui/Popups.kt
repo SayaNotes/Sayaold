@@ -910,7 +910,8 @@ private fun ToolModeButton(
     val palette = LocalPalette.current
     val label = stringResource(tool.labelRes)
     val art = when (tool) {
-        Tool.PEN, Tool.SPEED -> R.drawable.pen_tool_pen_reference
+        Tool.PEN -> R.drawable.pen_tool_first_custom
+        Tool.SPEED -> R.drawable.pen_tool_speed
         Tool.CALLIGRAPHY -> R.drawable.pen_tool_calligraphy
         Tool.HIGHLIGHTER -> R.drawable.pen_tool_highlighter
         Tool.TAPER -> R.drawable.pen_tool_taper
@@ -919,7 +920,7 @@ private fun ToolModeButton(
         else -> 0
     }
     val nibMask = when (tool) {
-        Tool.PEN, Tool.SPEED -> R.drawable.pen_nib_mask
+        Tool.PEN -> R.drawable.pen_nib_mask
         Tool.CALLIGRAPHY -> R.drawable.calligraphy_nib_mask
         Tool.HIGHLIGHTER -> R.drawable.highlighter_nib_mask
         Tool.TAPER -> R.drawable.taper_nib_mask
@@ -931,7 +932,9 @@ private fun ToolModeButton(
     // a small vector mask so its complete bristle-and-tip silhouette can be tinted.
     val nibPainter = when (tool) {
         // The Normal Pen's mask includes the full brown bristle shoulder as well as its pointed tip.
-        Tool.PEN, Tool.SPEED -> painterResource(R.drawable.pen_nib_full_tint_mask)
+        Tool.PEN -> painterResource(R.drawable.pen_nib_full_tint_mask)
+        // Speed Pen artwork is metallic silver and must retain its original finish.
+        Tool.SPEED -> null
         else -> if (nibMask != 0) bitmapPainterResource(nibMask) else null
     }
     Column(
