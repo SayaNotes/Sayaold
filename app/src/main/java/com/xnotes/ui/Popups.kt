@@ -197,14 +197,12 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     var editingPaletteColor by remember(tool) { mutableStateOf<Int?>(null) }
     var advancedExpanded by remember(tool) { mutableStateOf(false) }
 
-    fun emit() {
+    fun emit(preview: Boolean = false) {
         val m = ToolConversions.sensitivityToMinFactor(sensitivity.toDouble())
         val ds = if (tool == Tool.CALLIGRAPHY) ToolConversions.multiplierToDirectionStrength(multiplier.toDouble()) else 0.0
         val tmf = if (tool == Tool.TAPER) taperTip.toDouble() / 100.0 else base.taperMinFactor
         val ha = if (tool == Tool.HIGHLIGHTER) ToolConversions.intensityToHighlighterAlpha(intensity.toDouble()) else base.highlighterAlpha
-        editor.updateToolConfig(
-            tool,
-            base.copy(
+        val nextConfig = base.copy(
                 baseWidth = width.toDouble(),
                 stampSize = if (tool == Tool.STAMP) width.toDouble() else base.stampSize,
                 pressureEnabled = pressure,
@@ -226,21 +224,19 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 stampGlyph = if (tool == Tool.STAMP) normalizeStampGlyph(stampGlyph) else base.stampGlyph,
                 stampSpacing = if (tool == Tool.STAMP) stampSpacing.toDouble() else base.stampSpacing,
                 laserDurationMs = if (tool == Tool.LASER) laserDuration.toLong() else base.laserDurationMs,
-            ),
-        )
+            )
+        if (preview) editor.previewToolConfig(tool, nextConfig) else editor.updateToolConfig(tool, nextConfig)
     }
 
-    fun emitStabilization() {
+    fun emitStabilization(preview: Boolean = false) {
         // Stabilization belongs to this pen's Advanced Settings; changing one pen must not
         // silently overwrite the Normal, Calligraphy, Taper or other tool configurations.
         val current = editor.toolConfig(tool)
-        editor.updateToolConfig(
-            tool,
-            current.copy(
-                stabilization = stabilization.toDouble().coerceIn(0.0, 100.0),
-                stabilizationCrossover = ToolConversions.crossoverToDpPerS(stabilizationCrossover.toDouble()),
-            ),
+        val nextConfig = current.copy(
+            stabilization = stabilization.toDouble().coerceIn(0.0, 100.0),
+            stabilizationCrossover = ToolConversions.crossoverToDpPerS(stabilizationCrossover.toDouble()),
         )
+        if (preview) editor.previewToolConfig(tool, nextConfig) else editor.updateToolConfig(tool, nextConfig)
     }
 
     // Twelve high-contrast presets arranged as the compact 3-column palette in the reference.
@@ -297,7 +293,8 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 DesignedSizeSlider(
                     value = width,
                     valueRange = ToolConversions.widthRange(tool).let { it.start.toFloat()..it.endInclusive.toFloat() },
-                    onValueChange = { width = it; emit() },
+                    onValueChange = { width = it; emit(preview = true) },
+                    onValueChangeFinished = { emit() },
                 )
             }
 
@@ -450,7 +447,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 val hasStabilization = tool in setOf(Tool.PEN, Tool.CALLIGRAPHY, Tool.HIGHLIGHTER, Tool.SPEED, Tool.TAPER, Tool.DASHED)
                 if (hasPressure) {
                     ToggleRow(stringResource(R.string.caption_pressure), pressure) { pressure = it; emit() }
-                    SliderRow(stringResource(R.string.caption_sensitivity), sensitivity, 0f..100f, enabled = pressure) { sensitivity = it; emit() }
+                    SliderRow(stringResource(R.string.caption_sensitivity), sensitivity, 0f..100f, enabled = pressure, onChangeFinished = { emit() }) { sensitivity = it; emit(preview = true) }
                 }
                 if (hasStabilization) {
                     ToggleRow("Stabilization", stabilization > 0f) {
@@ -458,8 +455,8 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         emitStabilization()
                     }
                     if (stabilization > 0f) {
-                        SliderRow("Strength", stabilization, 0f..100f) { stabilization = it; emitStabilization() }
-                        SliderRow("Crossover", stabilizationCrossover, 0f..100f) { stabilizationCrossover = it; emitStabilization() }
+                        SliderRow("Strength", stabilization, 0f..100f, onChangeFinished = { emitStabilization() }) { stabilization = it; emitStabilization(preview = true) }
+                        SliderRow("Crossover", stabilizationCrossover, 0f..100f, onChangeFinished = { emitStabilization() }) { stabilizationCrossover = it; emitStabilization(preview = true) }
                     }
                 }
                 if (tool == Tool.STAMP) {
@@ -471,16 +468,16 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                     }
                     OutlinedTextField(value = stampGlyph, onValueChange = { stampGlyph = normalizeStampGlyph(it); emit() },
                         label = { Text(stringResource(R.string.stamp_custom)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    SliderRow(stringResource(R.string.stamp_spacing), stampSpacing, 8f..160f) { stampSpacing = it; emit() }
+                    SliderRow(stringResource(R.string.stamp_spacing), stampSpacing, 8f..160f, onChangeFinished = { emit() }) { stampSpacing = it; emit(preview = true) }
                 }
-                if (tool == Tool.CALLIGRAPHY) SliderRow(stringResource(R.string.caption_multiplier), multiplier, 1f..5f) { multiplier = it; emit() }
-                if (tool == Tool.SPEED) SliderRow("Thinning", speedThinning, 0f..100f) { speedThinning = it; emit() }
+                if (tool == Tool.CALLIGRAPHY) SliderRow(stringResource(R.string.caption_multiplier), multiplier, 1f..5f, onChangeFinished = { emit() }) { multiplier = it; emit(preview = true) }
+                if (tool == Tool.SPEED) SliderRow("Thinning", speedThinning, 0f..100f, onChangeFinished = { emit() }) { speedThinning = it; emit(preview = true) }
                 if (tool == Tool.TAPER) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         StyleCaption(stringResource(R.string.caption_tip_width))
                         Text(taperTip.toInt().toString(), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
                     }
-                    DesignedSizeSlider(taperTip, 0f..100f) { taperTip = it; emit() }
+                    DesignedSizeSlider(taperTip, 0f..100f, onValueChangeFinished = { emit() }) { taperTip = it; emit(preview = true) }
                 }
                 if (tool == Tool.LASER) {
                     StyleCaption("Visible duration")
@@ -502,11 +499,11 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 }
                 if (tool != Tool.LASER) ToggleRow(stringResource(R.string.caption_scale), scale) { scale = it; emit() }
                 if (tool == Tool.DASHED) {
-                    SliderRow(stringResource(R.string.caption_dash), dashLen, 2f..40f) { dashLen = it; emit() }
-                    SliderRow(stringResource(R.string.caption_gap), gapLen, 2f..40f) { gapLen = it; emit() }
+                    SliderRow(stringResource(R.string.caption_dash), dashLen, 2f..40f, onChangeFinished = { emit() }) { dashLen = it; emit(preview = true) }
+                    SliderRow(stringResource(R.string.caption_gap), gapLen, 2f..40f, onChangeFinished = { emit() }) { gapLen = it; emit(preview = true) }
                 }
                 if (tool == Tool.HIGHLIGHTER) {
-                    SliderRow(stringResource(R.string.caption_intensity), intensity, 10f..100f) { intensity = it; emit() }
+                    SliderRow(stringResource(R.string.caption_intensity), intensity, 10f..100f, onChangeFinished = { emit() }) { intensity = it; emit(preview = true) }
                     ToggleRow(stringResource(R.string.caption_straight_line), straight) { straight = it; emit() }
                     ToggleRow(stringResource(R.string.caption_inverse), inverse) { inverse = it; emit() }
                 }
