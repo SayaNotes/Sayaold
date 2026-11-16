@@ -6,6 +6,7 @@ import com.xnotes.core.geometry.Rect
 import com.xnotes.core.shapes.ShapeKind
 import kotlin.math.PI
 import kotlin.math.acos
+import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -157,6 +158,11 @@ object ShapeRecognizer {
 
         // Sharp, straight-edged corners win: that is what tells a hexagon from a circle.
         val peaks = cornerPeaks(loop, wrap = true)
+        // A sector has two straight radii and one circular arc: unlike a polygon, one of its
+        // three boundary runs is curved. Keep the arc samples as an editable free polygon.
+        if (peaks.size == 3) {
+            recognizeSector(loop, peaks, bbox, diag)?.let { return it }
+        }
         if (peaks.size in 3..MAX_POLY_VERTS && edgesStraight(loop, peaks, wrap = true, diag)) {
             val verts = peaks.map { loop[it] }
             return if (verts.size == 4 && isAxisAlignedRect(verts, bbox, diag)) {
@@ -168,6 +174,75 @@ object ShapeRecognizer {
 
         // No clean corners: a round outline snaps to an ellipse (a circle when nearly round).
         if (ellipseResidual(loop, bbox) <= ELLIPSE_RESIDUAL_FRAC) return ellipseOrCircle(bbox)
+        return null
+    }
+
+    /**
+     * Recognize a hand-drawn circular sector without confusing an ordinary triangle for one.
+     * The candidate must have exactly three corners, two straight radial sides meeting at one
+     * corner, and a remaining boundary run whose samples stay at a nearly constant radius.
+     */
+    private fun recognizeSector(
+        loop: List<Pt>,
+        peaks: List<Int>,
+        bbox: Rect,
+        diag: Double,
+    ): RecognizedShape? {
+        val n = loop.size
+        fun walk(from: Int, to: Int): List<Int> {
+            val out = ArrayList<Int>()
+            var at = from
+            out.add(at)
+            while (at != to && out.size <= n) {
+                at = (at + 1) % n
+                out.add(at)
+            }
+            return out
+        }
+        fun straight(indices: List<Int>): Boolean {
+            if (indices.size < 2) return false
+            val a = loop[indices.first()]
+            val b = loop[indices.last()]
+            if (a.distanceTo(b) < 1e-6) return false
+            val tolerance = diag * 0.035
+            return indices.drop(1).dropLast(1).all {
+                Geometry.distancePointToSegment(loop[it], a, b) <= tolerance
+            }
+        }
+
+        for (centerIndex in peaks) {
+            val ends = peaks.filter { it != centerIndex }
+            val route = walk(ends[0], ends[1])
+            val arcIndices = if (centerIndex in route.drop(1).dropLast(1)) {
+                walk(ends[1], ends[0])
+            } else {
+                route
+            }
+            if (arcIndices.size < 6 || centerIndex in arcIndices) continue
+            val arcStart = arcIndices.first()
+            val arcEnd = arcIndices.last()
+            val firstRadius = walk(centerIndex, arcStart)
+            val secondRadius = walk(arcEnd, centerIndex)
+            if (!straight(firstRadius) || !straight(secondRadius)) continue
+
+            val center = loop[centerIndex]
+            val radii = arcIndices.map { loop[it].distanceTo(center) }
+            val meanRadius = radii.average()
+            if (meanRadius < diag * 0.15) continue
+            val radialRms = kotlin.math.sqrt(radii.sumOf { (it - meanRadius) * (it - meanRadius) } / radii.size)
+            if (radialRms / meanRadius > 0.10) continue
+
+            var sweep = 0.0
+            for (j in 1 until arcIndices.size) {
+                val a = loop[arcIndices[j - 1]] - center
+                val b = loop[arcIndices[j]] - center
+                sweep += kotlin.math.abs(atan2(a.x * b.y - a.y * b.x, a.x * b.x + a.y * b.y))
+            }
+            if (sweep !in 0.25..5.8) continue
+
+            val vertices = arcIndices.map { loop[it] } + center
+            return RecognizedShape(ShapeKind.POLYGON, bbox.topLeft, Pt(bbox.right, bbox.bottom), vertices)
+        }
         return null
     }
 
@@ -220,7 +295,7 @@ object ShapeRecognizer {
     private fun cornerPeaks(path: List<Pt>, wrap: Boolean): List<Int> {
         val n = path.size
         if (n < 8) return emptyList()
-        val k = (n / 12).coerceAtLeast(2)
+        val k = (n / 20).coerceAtLeast(2)
         val turns = DoubleArray(n) { i ->
             if (!wrap && (i - k < 0 || i + k >= n)) {
                 0.0
