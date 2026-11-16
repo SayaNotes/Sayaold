@@ -176,6 +176,12 @@ class CanvasState(
 
     /** How pages group into layout rows (Single / Double / Cover); see [rowRanges]. */
     var viewingMode: ViewingMode = ViewingMode.SINGLE
+        set(value) {
+            if (field != value) {
+                field = value
+                cachedRowRangesMode = null
+            }
+        }
 
     // Row grouping depends only on the page count and viewing mode. Canvas drawing and
     // gesture handling ask for it repeatedly, so keep the immutable ranges between layouts.
