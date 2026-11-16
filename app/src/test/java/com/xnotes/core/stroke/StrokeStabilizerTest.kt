@@ -26,6 +26,20 @@ class StrokeStabilizerTest {
         assertTrue("default enabled strength should reduce hand jitter", filteredError < rawError * 0.5)
     }
 
+    @Test fun crossoverChangesTheSpeedAtWhichTheFilterReleasesTheNib() {
+        val points = (0..80).map { i ->
+            val sign = if (i % 2 == 0) 1.0 else -1.0
+            Pt(100.0 + sign * 6.0, 200.0 - sign * 4.0)
+        }
+        val lowCrossover = StrokeStabilizer(50.0, 18.85, 1.0)
+        val highCrossover = StrokeStabilizer(50.0, 169.65, 1.0)
+        val low = points.mapIndexed { i, point -> lowCrossover.filter(point, i * 16L) }
+        val high = points.mapIndexed { i, point -> highCrossover.filter(point, i * 16L) }
+        val lowError = low.drop(1).map { it.distanceTo(Pt(100.0, 200.0)) }.average()
+        val highError = high.drop(1).map { it.distanceTo(Pt(100.0, 200.0)) }.average()
+        assertTrue("a lower crossover should hold more smoothing at the same strength", lowError < highError)
+    }
+
     @Test fun strongStabilizationReducesSlowHandJitter() {
         val filter = StrokeStabilizer(100.0, 2.0 * Math.PI * 9.0, 1.0)
         val points = (0..80).map { i ->
