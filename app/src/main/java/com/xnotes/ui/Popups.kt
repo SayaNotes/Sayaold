@@ -1804,6 +1804,15 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             ModeChip("Stroke Eraser", selected = eraseMode == EraseMode.STROKE, modifier = Modifier.fillMaxWidth().height(38.dp)) { eraseMode = EraseMode.STROKE; emit() }
                         }
                     }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                            ModeChip("Lasso Eraser", selected = eraseMode == EraseMode.LASSO, modifier = Modifier.fillMaxWidth().height(38.dp)) { eraseMode = EraseMode.LASSO; emit() }
+                        }
+                    }
                     ModeChip(
                         "Clear Whole Page",
                         selected = false,
