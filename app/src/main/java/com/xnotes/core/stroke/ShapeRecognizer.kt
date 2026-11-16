@@ -65,7 +65,7 @@ object ShapeRecognizer {
     private const val ELLIPSE_RESIDUAL_FRAC = 0.11
 
     /** Turn (direction change) at a vertex at or above this counts as a corner. */
-    private const val CORNER_ANGLE_DEG = 60.0
+    private const val CORNER_ANGLE_DEG = 50.0
 
     private val CORNER_ANGLE_RAD = CORNER_ANGLE_DEG * PI / 180.0
 
@@ -320,13 +320,21 @@ object ShapeRecognizer {
             if (turns[gi] >= CORNER_ANGLE_RAD) {
                 var bestIdx = gi
                 var bestTurn = turns[gi]
+                var quietRun = 0
                 i++
-                while (i < n) {
+                // Sampling noise can briefly dip below the corner threshold in the middle of
+                // one physical vertex. Bridge at most two quiet samples, but keep distinct
+                // vertices separate (their resampled runs are longer than this gap).
+                while (i < n && quietRun <= 2) {
                     val gj = (startAt + i) % n
-                    if (turns[gj] < CORNER_ANGLE_RAD) break
-                    if (turns[gj] > bestTurn) {
-                        bestTurn = turns[gj]
-                        bestIdx = gj
+                    if (turns[gj] >= CORNER_ANGLE_RAD) {
+                        quietRun = 0
+                        if (turns[gj] > bestTurn) {
+                            bestTurn = turns[gj]
+                            bestIdx = gj
+                        }
+                    } else {
+                        quietRun++
                     }
                     i++
                 }
