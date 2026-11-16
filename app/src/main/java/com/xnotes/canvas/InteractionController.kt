@@ -988,9 +988,9 @@ class InteractionController(
 
     /**
      * Re-evaluate ownership on MOVE as well as POINTER_DOWN. A few passive digitizers initially
-     * report a resting hand with tip-sized geometry, then refine the palm footprint on later
-     * batches. If a smaller simultaneous finger-like contact is present, restart the gesture on
-     * that contact instead of continuing to draw with the palm.
+     * report a resting hand with tip-sized geometry; relative pointer motion can then identify
+     * the writing tip even when contact sizes remain similar. Replay its early samples so no ink
+     * is lost while transferring ownership away from the resting hand.
      */
     private fun reassignPalmOwnerIfNeeded(e: MotionEvent): Boolean {
         val ownerId = palmGuardOwnerPointerId
