@@ -5,7 +5,7 @@ enum class Tool(val id: String) {
     PEN("pen"),
     DASHED("dashed"),
     CALLIGRAPHY("calligraphy"),
-    /** Legacy tool id retained so existing documents can still be opened; no longer user-selectable. */
+    /** Velocity-responsive Speed Pen; keeps its own persisted style and panel settings. */
     SPEED("speed"),
     TAPER("taper"),
     LASER("laser"),
@@ -35,8 +35,8 @@ enum class Tool(val id: String) {
     val isStroke: Boolean get() = this == PEN || this == DASHED || this == CALLIGRAPHY ||
         this == SPEED || this == TAPER || this == LASER || this == STAMP || this == HIGHLIGHTER
 
-    /** The six illustrated styles shown together in the pen selector (not the legacy Speed or dashed tools). */
-    val isPenPanelStyle: Boolean get() = this == PEN || this == CALLIGRAPHY ||
+    /** Illustrated styles shown together in the pen selector; dashed remains a separate toolbar tool. */
+    val isPenPanelStyle: Boolean get() = this == PEN || this == CALLIGRAPHY || this == SPEED ||
         this == HIGHLIGHTER || this == TAPER || this == LASER || this == STAMP
 
     /**
@@ -62,6 +62,6 @@ enum class Tool(val id: String) {
         val DEFAULT = TAPER
 
         /** Quick-tool-wheel order (spec 06 §11 / 10 §7). */
-        val wheelOrder = listOf(PEN, DASHED, CALLIGRAPHY, TAPER, LASER, STAMP, HIGHLIGHTER, ERASER, SELECT, LASSO, INSERT_SPACE, SCREENSHOT, TAPE, SHAPE, TEXT, MARKUP, PAN)
+        val wheelOrder = listOf(PEN, DASHED, CALLIGRAPHY, SPEED, TAPER, LASER, STAMP, HIGHLIGHTER, ERASER, SELECT, LASSO, INSERT_SPACE, SCREENSHOT, TAPE, SHAPE, TEXT, MARKUP, PAN)
     }
 }
