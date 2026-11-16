@@ -1,5 +1,7 @@
 package com.xnotes.canvas
 
+import com.xnotes.core.geometry.Pt
+
 import com.xnotes.core.FakeSurfaceFactory
 import com.xnotes.core.model.Document
 import com.xnotes.ui.theme.Palette
