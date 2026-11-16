@@ -784,7 +784,9 @@ class InteractionController(
                     e.findPointerIndex(previousOwnerId)
                 } else -1
                 if (previousOwnerIndex >= 0 && isPalmContact(e, previousOwnerIndex)) {
-                    abortGesture() // discard any provisional stroke/pan started by the palm
+                    // Restore the original viewport too if this provisional palm contact had
+                    // already moved it before its geometry became distinguishable.
+                    takeBackTouch()
                     palmGuardSuppressedPointers.add(previousOwnerId)
                     palmGuardOwnerPointerId = MotionEvent.INVALID_POINTER_ID
                     tapCandidate = false
