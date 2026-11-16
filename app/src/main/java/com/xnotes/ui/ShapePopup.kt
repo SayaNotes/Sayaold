@@ -84,9 +84,9 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     var editingPaletteColor by remember { mutableStateOf<Int?>(null) }
     var advancedExpanded by remember { mutableStateOf(false) }
 
-    fun emit(next: ShapeConfig) {
+    fun emit(next: ShapeConfig, preview: Boolean = false) {
         config = next
-        editor.updateShapeConfig(next)
+        if (preview) editor.previewShapeConfig(next) else editor.updateShapeConfig(next)
     }
 
     // Cache the flattened preset list against the actual preference inputs. Building a fresh
@@ -171,9 +171,11 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             Text("Outline size", color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
                             Text("%.1f".format(config.strokeWidth), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
                         }
-                        DesignedSizeSlider(config.strokeWidth.toFloat(), 1f..20f) {
-                            emit(config.copy(strokeWidth = it.toDouble()))
-                        }
+                        DesignedSizeSlider(
+                            value = config.strokeWidth.toFloat(),
+                            valueRange = 1f..20f,
+                            onValueChangeFinished = { emit(config) },
+                        ) { emit(config.copy(strokeWidth = it.toDouble()), preview = true) }
                     }
 
                     Column(
