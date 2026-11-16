@@ -47,7 +47,7 @@ internal class PalmContactClassifier(
 
         // With no comparison contact, only a distinctly large contact crosses the palm floor.
         // With peers, require a clear outlier so similarly-sized fingers can still pinch.
-        return peerMajors.isEmpty() || major >= (peerMajors.minOrNull() ?: return true) * outlierRatio
+        return peerMajors.isEmpty() || major >= (peerMajors.maxOrNull() ?: return true) * outlierRatio
     }
 
     companion object {
