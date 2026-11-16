@@ -65,6 +65,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
@@ -1710,6 +1711,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     var scale by remember { mutableStateOf(base.scale) }
     var markups by remember { mutableStateOf(base.eraseMarkups) }
     var scribble by remember { mutableStateOf(base.scribbleErase) }
+    var eraseWholePage by remember { mutableStateOf(base.eraseWholePageOnSwipe) }
 
     fun emit() = editor.updateToolConfig(
         Tool.ERASER,
@@ -1720,6 +1722,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             scale = scale,
             eraseMarkups = markups,
             scribbleErase = scribble,
+            eraseWholePageOnSwipe = eraseWholePage,
         ),
     )
 
@@ -1766,8 +1769,35 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             ModeChip("Stroke Eraser", selected = eraseMode == EraseMode.STROKE) { eraseMode = EraseMode.STROKE; emit() }
                         }
                     }
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
-                        ModeChip("Lasso Eraser", selected = eraseMode == EraseMode.LASSO) { eraseMode = EraseMode.LASSO; emit() }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                            ModeChip("Lasso Eraser", selected = eraseMode == EraseMode.LASSO) { eraseMode = EraseMode.LASSO; emit() }
+                        }
+                        Row(
+                            Modifier.weight(1f).height(38.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(10.dp))
+                                .padding(horizontal = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                "Swipe to Erase Whole Page",
+                                color = LocalPalette.current.text.toComposeColor(),
+                                fontSize = 9.sp,
+                                lineHeight = 10.sp,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Switch(
+                                checked = eraseWholePage,
+                                onCheckedChange = { eraseWholePage = it; emit() },
+                                modifier = Modifier.scale(0.72f),
+                            )
+                        }
                     }
                     val r = ToolConversions.widthRange(Tool.ERASER)
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
