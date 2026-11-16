@@ -574,7 +574,7 @@ fun PreferencesPane(
                     update(prefs.copy(hidePageBorders = it))
                 }
                 FieldLabel(stringResource(R.string.pref_side_margin_px, prefs.sideMargin.toInt()))
-                Slider(
+                DesignedSizeSlider(
                     value = prefs.sideMargin.toFloat(),
                     onValueChange = { update(prefs.copy(sideMargin = it.toDouble())) },
                     valueRange = 0f..64f,
@@ -698,9 +698,9 @@ fun PreferencesPane(
                 if (all) HorizontalDivider(color = palette.border.toComposeColor())
                 if (all) SectionTitle(stringResource(R.string.pref_performance))
                 FieldLabel(stringResource(R.string.pref_max_cache_px, prefs.maxCacheResolution))
-                Slider(
+                DesignedSizeSlider(
                     value = prefs.maxCacheResolution.toFloat(),
-                    onValueChange = { update(prefs.copy(maxCacheResolution = Math.round(it))) },
+                    onValueChange = { update(prefs.copy(maxCacheResolution = Math.round(it)) },
                     valueRange = 1024f..4096f,
                     steps = 5,
                     modifier = Modifier.width(280.dp),
@@ -799,7 +799,7 @@ fun PreferencesPane(
                     }
                 }
                 FieldLabel(stringResource(R.string.pref_toolbar_colours_n, editor.toolbarColorCount))
-                Slider(
+                DesignedSizeSlider(
                     value = editor.toolbarColorCount.toFloat(),
                     onValueChange = { editor.applyToolbarColorCount(Math.round(it)) },
                     valueRange = 1f..InkPalette.MAX_SWATCHES.toFloat(),
@@ -1350,7 +1350,7 @@ private fun CustomMaterialControls(prefs: Preferences, update: (Preferences) -> 
     Text(stringResource(description), color = palette.textDim.toComposeColor(), fontSize = 12.sp)
     val percent = Math.round(prefs.materialContrast * 100).toInt()
     FieldLabel(stringResource(R.string.material_contrast, if (percent > 0) "+$percent%" else "$percent%"))
-    Slider(
+    DesignedSizeSlider(
         value = prefs.materialContrast.toFloat(),
         onValueChange = { update(prefs.copy(materialContrast = Math.round(it * 10) / 10.0)) },
         valueRange = -1f..1f,
