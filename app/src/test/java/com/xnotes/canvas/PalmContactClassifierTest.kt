@@ -29,6 +29,15 @@ class PalmContactClassifierTest {
     }
 
     @Test
+    fun observedElevenPixelPalmAndFivePixelTipStillClassifyAfterDpConversion() {
+        // Approximate 2 px/dp conversion from the tablet's reported contact dimensions.
+        val tip = contact(1, 2.5f)
+        val palm = contact(2, 5.5f)
+        assertTrue(classifier.isLikelyPalm(palm, listOf(tip)))
+        assertFalse(classifier.isLikelyPalm(tip, listOf(palm)))
+    }
+
+    @Test
     fun mixedPalmAndSmallPassiveTipUsesRelativeSizeEvenBelowSingleContactFloor() {
         val tip = contact(1, 3.3f)
         val palm = contact(2, 7.3f)
