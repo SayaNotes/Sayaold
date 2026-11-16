@@ -14,6 +14,7 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -79,6 +80,7 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -136,9 +138,16 @@ fun SidePanel(
         )
     }
     val panelShape = RoundedCornerShape(22.dp)
-    Column(
+    BoxWithConstraints {
+        val hasLandscapePages = remember(editor.contentVersion, editor.pdfThumbTick) {
+            editor.pagesSnapshot().any { editor.pageAspectRatio(it) < 1f }
+        }
+        val widePages = tab == SidePanelTab.PAGES && hasLandscapePages
+        val panelWidth = if (widePages) minOf(440.dp, maxWidth * 0.9f) else 224.dp
+        val landscapeThumbWidth = (panelWidth - 44.dp).coerceAtLeast(120.dp)
+        Column(
         Modifier
-            .width(224.dp)
+            .width(panelWidth)
             .fillMaxHeight()
             .padding(horizontal = 8.dp, vertical = 12.dp)
             .liquidGlassSurface(
@@ -170,7 +179,7 @@ fun SidePanel(
                     translationX = (1f - tabMotion.value) * 7f
                 }) {
                     when (tab) {
-                        SidePanelTab.PAGES -> PagesTab(editor, onSharePages, onSavePagesAsPdf, onSavePagesAsImages, onInsertPages) { pickingCover = true }
+                        SidePanelTab.PAGES -> PagesTab(editor, onSharePages, onSavePagesAsPdf, onSavePagesAsImages, onInsertPages, landscapeThumbWidth) { pickingCover = true }
                         SidePanelTab.CONTENTS -> ContentsTab(editor)
                         SidePanelTab.BOOKMARKS -> BookmarksTab(editor)
                         SidePanelTab.SEARCH -> SearchTab(editor)
@@ -180,6 +189,7 @@ fun SidePanel(
         }
         if (tab == SidePanelTab.PAGES && editor.inPageSelectionMode) {
             PageSelectionBar(editor, onSharePages, onSavePagesAsPdf, onSavePagesAsImages)
+        }
         }
     }
 }
@@ -206,6 +216,7 @@ private fun PagesTab(
     onSavePagesAsPdf: (List<Int>) -> Unit,
     onSavePagesAsImages: (List<Int>) -> Unit,
     onInsertPages: (PageInsert, Int) -> Unit,
+    landscapeThumbWidth: Dp,
     onPickCover: () -> Unit,
 ) {
     val listState = rememberLazyListState()
@@ -272,7 +283,7 @@ private fun PagesTab(
             // Long-presses live on the panel, not the rows, so a drag keeps running while the list
             // scrolls its pressed row away: the first selects a page, a second on a selected page
             // picks the whole selection up. Taps stay with the rows.
-            .pointerInput(editor) {
+            .pointerInput(editor, landscapeThumbWidth) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     // Only a held, near-still single finger qualifies; a lift, a scroll or a second finger ends the wait first.
@@ -300,10 +311,12 @@ private fun PagesTab(
                         if (tapped && editor.inPageSelectionMode) editor.clearPageSelection()
                         return@awaitEachGesture
                     }
-                    val half = THUMB_W.toPx() / 2f
-                    if (abs(down.position.x - size.width / 2f) > half) return@awaitEachGesture
                     val row = listState.layoutInfo.visibleItemsInfo.firstOrNull { down.position.y - pad in it.offset.toFloat()..(it.offset + it.size).toFloat() }
                     val page = row?.let { r -> pagesNow.value.getOrNull(r.index)?.takeIf { it.uid == r.key } } ?: return@awaitEachGesture
+                    val pageAspect = editor.pageAspectRatio(page)
+                    val thumbWidth = if (pageAspect < 1f) landscapeThumbWidth else THUMB_W
+                    val half = thumbWidth.toPx() / 2f
+                    if (abs(down.position.x - size.width / 2f) > half) return@awaitEachGesture
                     // Claim the gesture to the up, ahead of the row, so its click can't undo what the press did.
                     suspend fun AwaitPointerEventScope.holdToUp() {
                         do {
@@ -323,10 +336,10 @@ private fun PagesTab(
                         return@awaitEachGesture
                     }
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    val from = Offset((size.width - THUMB_W.toPx()) / 2f, pad + row.offset)
+                    val from = Offset((size.width - thumbWidth.toPx()) / 2f, pad + row.offset)
                     finger = down.position
                     gap = gapAt(down.position.y)
-                    drag = PageDrag(carried, from, editor.cachedPageThumbnail(page), editor.pageAspectRatio(page))
+                    drag = PageDrag(carried, from, editor.cachedPageThumbnail(page), pageAspect, thumbWidth)
                     var dropped = false
                     // Lifted and let go where it lay (the line never left), the pages go back as they were.
                     val startGap = gap
@@ -363,12 +376,12 @@ private fun PagesTab(
         ) {
             itemsIndexed(pages, key = { _, page -> page.uid }) { index, page ->
                 val carried = drag?.pages?.any { it === page } == true
-                PageThumb(editor, index, page, selecting, settled, carried, Modifier.animateItem(), onSharePages, onSavePagesAsPdf, onSavePagesAsImages, onInsertPages, onPickCover)
+                PageThumb(editor, index, page, selecting, settled, carried, Modifier.animateItem(), landscapeThumbWidth, onSharePages, onSavePagesAsPdf, onSavePagesAsImages, onInsertPages, onPickCover)
             }
             if (!selecting && pages.isNotEmpty()) item(key = "add") { AddPageButton(editor, pages.lastIndex, onInsertPages) }
         }
         drag?.let { d ->
-            DropLine(listState, gap, pad)
+            DropLine(listState, gap, pad, d.thumbWidth)
             DragStack(d, finger, boxSize)
         }
         VerticalScrollbar(listState, Modifier.align(Alignment.CenterEnd))
@@ -383,11 +396,11 @@ private val ROW_GAP = 10.dp
 private val THUMB_W = 150.dp
 
 /** Selected pages being carried; the one pressed lay at [from] in the panel and shows as [bitmap] at its [aspect]. */
-private class PageDrag(val pages: List<Page>, val from: Offset, val bitmap: ImageBitmap?, val aspect: Float)
+private class PageDrag(val pages: List<Page>, val from: Offset, val bitmap: ImageBitmap?, val aspect: Float, val thumbWidth: Dp)
 
 /** The accent line across the gap the carried pages would land in, while that gap is in view. */
 @Composable
-private fun BoxScope.DropLine(listState: LazyListState, gap: Int, pad: Float) {
+private fun BoxScope.DropLine(listState: LazyListState, gap: Int, pad: Float, thumbWidth: Dp) {
     val density = LocalDensity.current
     val rows = listState.layoutInfo.visibleItemsInfo
     val half = with(density) { ROW_GAP.toPx() } / 2f
@@ -399,7 +412,7 @@ private fun BoxScope.DropLine(listState: LazyListState, gap: Int, pad: Float) {
         Modifier
             .align(Alignment.TopCenter)
             .offset { IntOffset(0, (y - thick / 2f).roundToInt()) }
-            .size(THUMB_W + 12.dp, DROP_LINE)
+            .size(thumbWidth + 12.dp, DROP_LINE)
             .clip(CircleShape)
             .background(LocalPalette.current.accent.toComposeColor()),
     )
@@ -419,7 +432,7 @@ private fun DragStack(drag: PageDrag, finger: Offset, room: IntSize) {
     LaunchedEffect(drag) { lift.animateTo(1f, tween(LIFT_MS)) }
     val t = lift.value
     val scale = 1f + (STACK_SCALE - 1f) * t
-    val cardW = THUMB_W * scale
+    val cardW = drag.thumbWidth * scale
     val cardH = cardW * drag.aspect
     val behind = (drag.pages.size - 1).coerceAtMost(2)
     val step = 5.dp
@@ -471,6 +484,7 @@ private fun PageThumb(
     /** Lifted in a drag: the row dims while the pages are carried. */
     carried: Boolean,
     rowModifier: Modifier,
+    landscapeThumbWidth: Dp,
     onSharePages: (List<Int>, Boolean) -> Unit,
     onSavePagesAsPdf: (List<Int>) -> Unit,
     onSavePagesAsImages: (List<Int>) -> Unit,
@@ -487,8 +501,11 @@ private fun PageThumb(
             PageSizeDialog(initial, onApply = { sizing = false; editor.resizePages(listOf(index), it) }) { sizing = false }
         } ?: run { sizing = false }
     }
+    val aspect = editor.pageAspectRatio(page)
+    val thumbWidth = if (aspect < 1f) landscapeThumbWidth else THUMB_W
+    val thumbWidthPx = with(LocalDensity.current) { thumbWidth.roundToPx() }
     val bitmap by key(editor.thumbnailVersion) {
-        produceState<ImageBitmap?>(editor.cachedPageThumbnail(page), page, editor.contentVersion, editor.pdfThumbTick, settled) {
+        produceState<ImageBitmap?>(editor.cachedPageThumbnail(page), page, editor.contentVersion, editor.pdfThumbTick, settled, thumbWidth) {
             val cached = editor.cachedPageThumbnail(page)
             if (cached != null) {
                 value = cached
@@ -496,19 +513,18 @@ private fun PageThumb(
                 // Render only once the panel has stopped moving (see the panel-wide `settled` flag in
                 // PagesTab): a scroll keeps `settled` false, so rows swept past never render — the
                 // producer relaunches and renders this row when motion settles.
-                value = editor.pageThumbnail(page, 300)
+                value = editor.pageThumbnail(page, if (aspect < 1f) maxOf(300, thumbWidthPx) else 300)
             }
             // not cached and not settled: leave value as-is (placeholder); relaunch on settle renders it.
         }
     }
     // Reserve the row's height from the aspect ratio so it stays put before the bitmap loads.
-    val aspect = editor.pageAspectRatio(page)
     val borderColor = if (selected || current) palette.accent else palette.border
     Column(rowModifier.alpha(if (carried) 0.35f else 1f), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier
-                .width(THUMB_W)
-                .height(THUMB_W * aspect)
+                .width(thumbWidth)
+                .height(thumbWidth * aspect)
                 .border(if (selected || current) 2.dp else 1.dp, borderColor.toComposeColor())
                 // Tap navigates (or toggles selection in select mode). Long-presses belong to the
                 // panel (see PagesTab), so a drag survives the row scrolling away.
