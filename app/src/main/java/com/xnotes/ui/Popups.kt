@@ -661,25 +661,23 @@ fun LaserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     var advancedExpanded by remember { mutableStateOf(false) }
     val laserRed = Rgba(255, 0, 0, 255)
 
-    fun emit() {
-        editor.updateToolConfig(
-            Tool.LASER,
-            base.copy(
-                baseWidth = width.toDouble(),
-                laserDurationMs = duration.toLong(),
-                rgba = laserRed,
-                colorOverride = laserRed,
-                pressureEnabled = true,
-                pressureMinFactor = 0.45,
-                directionStrength = 0.0,
-                speedStrength = 0.0,
-                taperEnabled = true,
-                taperMinFactor = 0.50,
-                neon = true,
-                neonStrength = 1.0,
-                highlighterAlpha = 1.0,
-            ),
+    fun emit(preview: Boolean = false) {
+        val next = base.copy(
+            baseWidth = width.toDouble(),
+            laserDurationMs = duration.toLong(),
+            rgba = laserRed,
+            colorOverride = laserRed,
+            pressureEnabled = true,
+            pressureMinFactor = 0.45,
+            directionStrength = 0.0,
+            speedStrength = 0.0,
+            taperEnabled = true,
+            taperMinFactor = 0.50,
+            neon = true,
+            neonStrength = 1.0,
+            highlighterAlpha = 1.0,
         )
+        if (preview) editor.previewToolConfig(Tool.LASER, next) else editor.updateToolConfig(Tool.LASER, next)
     }
 
     DropdownMenu(
@@ -722,7 +720,7 @@ fun LaserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 StyleCaption(stringResource(R.string.laser_width))
                 Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
             }
-            DesignedSizeSlider(width, 1f..20f) { width = it; emit() }
+            DesignedSizeSlider(width, 1f..20f, onValueChangeFinished = { emit() }) { width = it; emit(preview = true) }
             Row(
                 Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
@@ -795,20 +793,18 @@ fun StampConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     var spacing by remember { mutableStateOf(base.stampSpacing.toFloat().coerceIn(8f, 160f)) }
     val presets = listOf("⭐", "✨", "❤️", "✓", "✔", "★", "🌸", "🔥", "⚡", "•", "♥", "✦")
 
-    fun emit() {
+    fun emit(preview: Boolean = false) {
         val clean = normalizeStampGlyph(glyph)
-        editor.updateToolConfig(
-            Tool.STAMP,
-            base.copy(
-                baseWidth = size.toDouble(),
-                pressureEnabled = false,
-                pressureMinFactor = 1.0,
-                directionStrength = 0.0,
-                stampGlyph = clean,
-                stampSize = size.toDouble(),
-                stampSpacing = spacing.toDouble(),
-            ),
+        val next = base.copy(
+            baseWidth = size.toDouble(),
+            pressureEnabled = false,
+            pressureMinFactor = 1.0,
+            directionStrength = 0.0,
+            stampGlyph = clean,
+            stampSize = size.toDouble(),
+            stampSpacing = spacing.toDouble(),
         )
+        if (preview) editor.previewToolConfig(Tool.STAMP, next) else editor.updateToolConfig(Tool.STAMP, next)
     }
 
     DropdownMenu(
@@ -882,7 +878,7 @@ fun StampConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     Text(size.toInt().toString(), color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
                 }
             }
-            DesignedSizeSlider(size, 8f..96f) { size = it; emit() }
+            DesignedSizeSlider(size, 8f..96f, onValueChangeFinished = { emit() }) { size = it; emit(preview = true) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 StyleCaption(stringResource(R.string.stamp_spacing))
                 Box(
@@ -896,7 +892,8 @@ fun StampConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             DesignedSizeSlider(
                 value = spacing,
                 valueRange = 8f..160f,
-                onValueChange = { spacing = it; emit() },
+                onValueChange = { spacing = it; emit(preview = true) },
+                onValueChangeFinished = { emit() },
             )
         }
     }
@@ -1713,9 +1710,8 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     var scribble by remember { mutableStateOf(base.scribbleErase) }
     var eraseWholePage by remember { mutableStateOf(base.eraseWholePageOnSwipe) }
 
-    fun emit() = editor.updateToolConfig(
-        Tool.ERASER,
-        base.copy(
+    fun emit(preview: Boolean = false) {
+        val next = base.copy(
             baseWidth = size.toDouble(),
             eraseMode = eraseMode,
             switchBackAfterErase = switchBack,
@@ -1723,8 +1719,9 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             eraseMarkups = markups,
             scribbleErase = scribble,
             eraseWholePageOnSwipe = eraseWholePage,
-        ),
-    )
+        )
+        if (preview) editor.previewToolConfig(Tool.ERASER, next) else editor.updateToolConfig(Tool.ERASER, next)
+    }
 
     DropdownMenu(
         expanded = true,
@@ -1805,7 +1802,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             StyleCaption(stringResource(R.string.caption_size))
                             Text("%.1f".format(size), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
                         }
-                        DesignedSizeSlider(size, r.start.toFloat()..r.endInclusive.toFloat()) { size = it; emit() }
+                        DesignedSizeSlider(size, r.start.toFloat()..r.endInclusive.toFloat(), onValueChangeFinished = { emit() }) { size = it; emit(preview = true) }
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
