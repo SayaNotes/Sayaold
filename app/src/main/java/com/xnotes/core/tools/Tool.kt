@@ -35,8 +35,8 @@ enum class Tool(val id: String) {
     val isStroke: Boolean get() = this == PEN || this == DASHED || this == CALLIGRAPHY ||
         this == SPEED || this == TAPER || this == LASER || this == STAMP || this == HIGHLIGHTER
 
-    /** Illustrated styles shown together in the pen selector; dashed remains a separate toolbar tool. */
-    val isPenPanelStyle: Boolean get() = this == PEN || this == CALLIGRAPHY || this == SPEED ||
+    /** The six illustrated styles shown together in the pen selector; Speed Pen has its own settings. */
+    val isPenPanelStyle: Boolean get() = this == PEN || this == CALLIGRAPHY ||
         this == HIGHLIGHTER || this == TAPER || this == LASER || this == STAMP
 
     /**
