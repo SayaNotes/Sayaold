@@ -701,6 +701,8 @@ private fun BackstageMain(
             key(view) {
                 Box(Modifier.fillMaxSize().graphicsLayer {
                     alpha = tabMotion.value
+                    scaleX = tabMotion.value
+                    scaleY = tabMotion.value
                     translationX = (1f - tabMotion.value) * 8f
                 }) {
                     when (view) {
