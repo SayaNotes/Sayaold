@@ -175,7 +175,10 @@ class InfiniteInteraction(
         }
     private val palmContactClassifier = com.xnotes.canvas.PalmContactClassifier()
     private val palmGuardSuppressedPointers = mutableSetOf<Int>()
-    private data class PalmPointerMotion(val start: Pt, var last: Pt, var travelPx: Double = 0.0)
+    private data class PalmMotionSample(val point: Pt, val eventTime: Long)
+    private data class PalmPointerMotion(val start: Pt, var last: Pt, val downTime: Long, var travelPx: Double = 0.0) {
+        val samples = arrayListOf(PalmMotionSample(start, downTime))
+    }
     private val palmGuardMotion = mutableMapOf<Int, PalmPointerMotion>()
     private var palmGuardOwnerPointerId = -1
 
@@ -371,7 +374,7 @@ class InfiniteInteraction(
             MotionEvent.ACTION_DOWN -> {
                 palmGuardMotion.clear()
                 val at = Pt(e.x.toDouble(), e.y.toDouble())
-                palmGuardMotion[e.getPointerId(0)] = PalmPointerMotion(at, at)
+                palmGuardMotion[e.getPointerId(0)] = PalmPointerMotion(at, at, e.eventTime)
             }
             MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_MOVE,
             MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_UP -> updatePalmGuardMotion(e)
@@ -429,8 +432,7 @@ class InfiniteInteraction(
                     tapDownAt = Pt(e.getX(index).toDouble(), e.getY(index).toDouble())
                     tapDownTime = e.eventTime
                     tapDownSelected = selection()?.items?.toHashSet() ?: emptySet()
-                    val down = singlePointerEvent(e, index, MotionEvent.ACTION_DOWN)
-                    try { handleDown(down) } finally { down.recycle() }
+                    replayPalmGuardPointer(e, index)
                 } else if (mode == CanvasPointerMode.DRAW && !drawingIsStylus &&
                     e.getToolType(index) == MotionEvent.TOOL_TYPE_FINGER &&
                     e.findPointerIndex(palmGuardOwnerPointerId).let { ownerIndex ->
@@ -610,8 +612,7 @@ class InfiniteInteraction(
         tapDownAt = Pt(e.getX(candidateIndex).toDouble(), e.getY(candidateIndex).toDouble())
         tapDownTime = e.eventTime
         tapDownSelected = selection()?.items?.toHashSet() ?: emptySet()
-        val down = singlePointerEvent(e, candidateIndex, MotionEvent.ACTION_DOWN)
-        try { handleDown(down) } finally { down.recycle() }
+        replayPalmGuardPointer(e, candidateIndex)
         return true
     }
 
@@ -632,7 +633,7 @@ class InfiniteInteraction(
         for (index in 0 until e.pointerCount) {
             val id = e.getPointerId(index)
             val current = Pt(e.getX(index).toDouble(), e.getY(index).toDouble())
-            val motion = palmGuardMotion.getOrPut(id) { PalmPointerMotion(current, current) }
+            val motion = palmGuardMotion.getOrPut(id) { PalmPointerMotion(current, current, e.eventTime) }
             for (history in 0 until e.historySize) {
                 val point = Pt(
                     e.getHistoricalX(index, history).toDouble(),
@@ -640,10 +641,60 @@ class InfiniteInteraction(
                 )
                 motion.travelPx += motion.last.distanceTo(point)
                 motion.last = point
+                motion.samples.add(PalmMotionSample(point, e.getHistoricalEventTime(history)))
             }
             motion.travelPx += motion.last.distanceTo(current)
             motion.last = current
+            motion.samples.add(PalmMotionSample(current, e.eventTime))
+            if (motion.samples.size > 128) motion.samples.removeAt(1)
         }
+    }
+
+    /**
+     * Replay the promoted contact from its original down position so ownership recovery does not
+     * discard the first samples of a passive-stylus stroke.
+     */
+    private fun replayPalmGuardPointer(e: MotionEvent, index: Int) {
+        val id = e.getPointerId(index)
+        val motion = palmGuardMotion[id]
+        val samples = motion?.samples?.toList().orEmpty()
+        val first = samples.firstOrNull() ?: PalmMotionSample(
+            Pt(e.getX(index).toDouble(), e.getY(index).toDouble()), e.eventTime,
+        )
+        val downTime = motion?.downTime ?: first.eventTime
+        tapCandidate = true
+        tapDownAt = first.point
+        tapDownTime = first.eventTime
+        tapDownSelected = selection()?.items?.toHashSet() ?: emptySet()
+        val down = singlePointerEventAt(e, index, MotionEvent.ACTION_DOWN, first.point, first.eventTime, downTime)
+        try { handleDown(down) } finally { down.recycle() }
+        if (samples.size > 2) {
+            for (sample in samples.drop(1).dropLast(1)) {
+                val move = singlePointerEventAt(e, index, MotionEvent.ACTION_MOVE, sample.point, sample.eventTime, downTime)
+                try { handleMove(move) } finally { move.recycle() }
+            }
+        }
+    }
+
+    private fun singlePointerEventAt(
+        source: MotionEvent,
+        index: Int,
+        action: Int,
+        point: Pt,
+        eventTime: Long,
+        downTime: Long,
+    ): MotionEvent {
+        val properties = arrayOf(MotionEvent.PointerProperties()).also { source.getPointerProperties(index, it[0]) }
+        val coords = arrayOf(MotionEvent.PointerCoords()).also {
+            source.getPointerCoords(index, it[0])
+            it[0].x = point.x.toFloat()
+            it[0].y = point.y.toFloat()
+        }
+        return MotionEvent.obtain(
+            downTime, eventTime, action, 1, properties, coords,
+            source.metaState, source.buttonState, source.xPrecision, source.yPrecision,
+            source.deviceId, source.edgeFlags, source.source, source.flags,
+        )
     }
 
     private fun isPalmContact(e: MotionEvent, index: Int): Boolean {
