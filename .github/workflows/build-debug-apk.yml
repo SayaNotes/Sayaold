@@ -3,6 +3,12 @@ name: Build Debug APK
 # Manual only. Editing or pushing source must not start a build.
 on:
   workflow_dispatch:
+    inputs:
+      build_apk:
+        description: "Build the APK after tests pass (leave off for a test-only run)"
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -43,11 +49,13 @@ jobs:
         run: ./gradlew --no-daemon :app:testDebugUnitTest
 
       - name: Build debug APK
+        if: inputs.build_apk
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon :app:assembleDebug
 
       - name: Upload debug APK
+        if: inputs.build_apk
         uses: actions/upload-artifact@v4
         with:
           name: saya-debug-apk
