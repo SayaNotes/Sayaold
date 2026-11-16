@@ -32,6 +32,18 @@ class EraseRuleTest {
         assertTrue("an outline takes its shape", EraseRule.takes(box(), 100.0, 0.0, 6.0))
     }
 
+    @Test fun stampEraserHitsTheVisibleEmojiAndTakesTheWholeStampStroke() {
+        val config = ToolConfig(baseWidth = 4.0, stampSize = 40.0, stampSpacing = 80.0)
+        val stamp = Stroke(Tool.STAMP, config, listOf(
+            Sample(0.0, 100.0, 1.0),
+            Sample(100.0, 100.0, 1.0),
+        ))
+        // The point is well outside the 4 px centreline but still inside the 40 px emoji.
+        assertTrue(EraseRule.takes(stamp, 0.0, 118.0, 2.0))
+        assertTrue(EraseRule.whole(stamp))
+        assertFalse(EraseRule.takes(stamp, 0.0, 124.0, 2.0))
+    }
+
     @Test fun aFilledShapeTouchedInsideLosesOnlyItsFill() {
         assertTrue(EraseRule.takesFill(box(), 100.0, 100.0, 6.0))
         assertFalse(EraseRule.takes(box(), 100.0, 100.0, 6.0))

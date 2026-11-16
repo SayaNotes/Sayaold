@@ -18,7 +18,8 @@ object EraseRule {
             item.shape == ShapeKind.GLYPHS -> item.intersectsCircle(cx, cy, r)
             else -> item.outlineMeets(cx, cy, r)
         }
-        is Stroke, is ConnectorItem -> item.intersectsCircle(cx, cy, r)
+        is Stroke -> if (item.tool == Tool.STAMP) item.stampIntersectsCircle(cx, cy, r) else item.intersectsCircle(cx, cy, r)
+        is ConnectorItem -> item.intersectsCircle(cx, cy, r)
         else -> false
     }
 
@@ -27,7 +28,8 @@ object EraseRule {
         item is ShapeItem && item.shape != ShapeKind.GLYPHS && item.fillMeets(cx, cy, r)
 
     /** True when the eraser takes [item] whole rather than cutting it, in either mode: a dropped colour or a tape. */
-    fun whole(item: CanvasItem): Boolean = (item is ShapeItem && item.isFill) || item is TapeItem
+    fun whole(item: CanvasItem): Boolean =
+        (item is ShapeItem && item.isFill) || item is TapeItem || (item is Stroke && item.tool == Tool.STAMP)
 
     /** True when a whole-item eraser takes [item] at the circle: a line it touches, or a dropped colour or tape it touches anywhere. */
     fun takes(item: CanvasItem, cx: Double, cy: Double, r: Double): Boolean = erasable(item) &&

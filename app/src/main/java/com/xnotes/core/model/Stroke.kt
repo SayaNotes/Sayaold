@@ -461,6 +461,46 @@ class Stroke(
      * The stroke remains one model item, so selection, erasing, undo and export treat the whole
      * stamped trail as a single gesture.
      */
+    /**
+     * Hit-test the actual stamped glyph boxes, not only the narrow centreline ribbon. The
+     * circular eraser must catch an emoji anywhere it is visibly painted and remove the
+     * stamp stroke as one item; cutting the centreline can otherwise leave glyph fragments.
+     */
+    fun stampIntersectsCircle(cx: Double, cy: Double, radius: Double): Boolean {
+        if (tool != Tool.STAMP || config.stampGlyph.isEmpty()) return false
+        val g = geometry()
+        if (g.pointCount == 0) return false
+        val half = config.stampSize.coerceIn(8.0, 96.0) * 0.5
+        val step = config.stampSpacing.coerceIn(8.0, 160.0)
+        val radiusSquared = radius * radius
+        fun touches(x: Double, y: Double): Boolean {
+            val nearestX = cx.coerceIn(x - half, x + half)
+            val nearestY = cy.coerceIn(y - half, y + half)
+            val dx = nearestX - cx
+            val dy = nearestY - cy
+            if (dx * dx + dy * dy > radiusSquared) return false
+            return cuts.isEmpty() || CutEdges.keeps(cuts, nearestX, nearestY)
+        }
+        if (touches(g.cx(0), g.cy(0))) return true
+        var next = step
+        var travelled = 0.0
+        for (i in 1 until g.pointCount) {
+            val x0 = g.cx(i - 1)
+            val y0 = g.cy(i - 1)
+            val dx = g.cx(i) - x0
+            val dy = g.cy(i) - y0
+            val length = kotlin.math.hypot(dx, dy)
+            if (length <= 1e-6) continue
+            while (next <= travelled + length) {
+                val t = ((next - travelled) / length).coerceIn(0.0, 1.0)
+                if (touches(x0 + dx * t, y0 + dy * t)) return true
+                next += step
+            }
+            travelled += length
+        }
+        return false
+    }
+
     private fun paintStamps(r: Renderer, g: StrokeGeometry, color: Rgba) {
         if (g.pointCount == 0 || config.stampGlyph.isEmpty()) return
         val size = config.stampSize.coerceIn(8.0, 96.0)
