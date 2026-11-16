@@ -100,8 +100,8 @@ object AudioPlayback {
     }
 
     fun init(context: Context) {
+        // Keep cold-start work minimal; saved play positions are only needed when audio is opened.
         app = context.applicationContext
-        AudioPositions.init(context)
     }
 
     /** Open the player on [item] for [owner], closing any other, at [from] or where it was left; [play] starts it. */
@@ -118,6 +118,7 @@ object AudioPlayback {
         }
         close()
         val ctx = app ?: return
+        AudioPositions.init(ctx)
         val remembered = owner.audioPositionKey(item.rid)?.let { AudioPositions.get(it) } ?: 0
         val start = (from ?: remembered).coerceIn(0, item.audio.durationMs.coerceAtLeast(0))
         val s = Session(owner, item).also { it.position = start }
