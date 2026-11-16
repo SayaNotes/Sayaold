@@ -297,7 +297,7 @@ object ShapeRecognizer {
         if (n < 8) return emptyList()
         // Use a moderate chord window: wide enough to resist sample jitter on shallow
         // corners, but short enough to keep adjacent vertices distinct on compact shapes.
-        val k = (n / 24).coerceAtLeast(2)
+        val k = (n / 16).coerceAtLeast(3)
         val turns = DoubleArray(n) { i ->
             if (!wrap && (i - k < 0 || i + k >= n)) {
                 0.0
