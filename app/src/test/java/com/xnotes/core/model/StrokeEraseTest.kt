@@ -34,6 +34,15 @@ class StrokeEraseTest {
         assertTrue(erased!!.isEmpty())
     }
 
+    @Test fun stampGapBetweenGlyphsIsNotTreatedAsPaintedInk() {
+        val stamp = Stroke(
+            Tool.STAMP,
+            ToolConfig(stampSize = 24.0, stampSpacing = 55.0),
+            listOf(Sample(0.0, 0.0, 1.0), Sample(55.0, 0.0, 1.0)),
+        )
+        assertNull(stamp.erasedBy(27.5, 0.0, 5.0))
+    }
+
     @Test fun stampGestureOutsideEveryGlyphFootprintIsUntouched() {
         val stamp = Stroke(
             Tool.STAMP,
