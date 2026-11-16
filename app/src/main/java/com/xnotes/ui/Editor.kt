@@ -379,15 +379,22 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     var fullscreen by mutableStateOf(settings.prefs.startFullscreen ?: !deviceHasDisplayCutout)
         private set
 
-    /** Prepares one of the shared temp dirs. The launch purge drops temps orphaned by a crash, which
-     *  is safe for the primary editor because no real note is open yet at construction. A secondary
-     *  pane is built mid-session, with the primary's note already live in these dirs, so it only
-     *  takes the handle. */
+    /** Prepare shared temp dirs without scanning/deleting their contents on the UI thread. */
     private fun tempDir(name: String): java.io.File =
-        java.io.File(appContext.filesDir, name).apply {
-            mkdirs()
-            if (pane == Pane.PRIMARY) listFiles()?.forEach { it.delete() }
+        java.io.File(appContext.filesDir, name).apply { mkdirs() }
+
+    /**
+     * Remove crash-orphaned temporary files before restoring the last session. This deliberately
+     * runs from the launch coroutine on Dispatchers.IO: a large temp directory must never delay
+     * Activity construction or the first Compose frame. The primary editor owns this one-time purge;
+     * a secondary pane is created while the primary document is already live and must not purge it.
+     */
+    fun purgeLaunchTemps() {
+        if (pane != Pane.PRIMARY) return
+        for (dir in listOf(pdfDir, imageDir, saveTmpDir, batchDir)) {
+            dir.listFiles()?.forEach { file -> runCatching { file.delete() } }
         }
+    }
 
     /** Private dir holding each note's source PDF as a file, so a large PDF is never held whole in
      *  RAM (the renderer memory-maps it). Under filesDir, not the reclaimable cacheDir: the OS could
@@ -430,7 +437,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     private val stickerDir = java.io.File(appContext.filesDir, "stamps").apply { mkdirs() }
 
     /** Sticker files, oldest first (names embed the add time so a plain name sort is stable). */
-    var stickers: List<java.io.File> by mutableStateOf(listStickers())
+    var stickers: List<java.io.File> by mutableStateOf(emptyList())
         private set
 
     private fun listStickers(): List<java.io.File> = stickerDir.listFiles()?.sortedBy { it.name }.orEmpty()
