@@ -156,6 +156,7 @@ private val visiblePrefCategories = listOf(
     PrefCategory.OCR,
     PrefCategory.PERFORMANCE,
     PrefCategory.TOOLBAR,
+    PrefCategory.HOME,
     PrefCategory.CLOUD_SYNC,
     PrefCategory.ABOUT,
 )

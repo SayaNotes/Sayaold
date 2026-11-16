@@ -416,10 +416,8 @@ class InteractionController(
     private val laserTrails = mutableListOf<LaserTrail>()
     private var laserFrameRunning = false
     private var laserTimerRunnable: Runnable? = null
-    private var laserIdleRunnable: Runnable? = null
     private var laserSessionPaused = false
     private val laserFrame = Choreographer.FrameCallback { t -> stepLaserTrails(t) }
-    private val laserIdleDelayMs = 2500L
 
     // SELECTION
     private val selection = mutableListOf<Selected>()
@@ -5603,8 +5601,6 @@ class InteractionController(
      */
     private fun pauseLaserTrails() {
         laserSessionPaused = true
-        laserIdleRunnable?.let { handler.removeCallbacks(it) }
-        laserIdleRunnable = null
         laserTimerRunnable?.let { handler.removeCallbacks(it) }
         laserTimerRunnable = null
         if (laserFrameRunning) choreographer.removeFrameCallback(laserFrame)
@@ -5630,21 +5626,12 @@ class InteractionController(
         scheduleLaserIdleTimer()
     }
 
-    /** Start the configured visible-duration clock only after 2.5 seconds without a new stroke. */
+    /** Start each trail's selected visible-duration clock immediately after pen-up. */
     private fun scheduleLaserIdleTimer() {
-        laserIdleRunnable?.let { handler.removeCallbacks(it) }
-        if (laserTrails.isEmpty()) {
-            laserIdleRunnable = null
-            return
-        }
-        val task = Runnable {
-            laserIdleRunnable = null
-            val now = System.nanoTime() / 1_000_000L
-            laserTrails.forEach { trail -> trail.fadeAtMs = now + trail.visibleDurationMs }
-            scheduleLaserTimer()
-        }
-        laserIdleRunnable = task
-        handler.postDelayed(task, laserIdleDelayMs)
+        if (laserTrails.isEmpty()) return
+        val now = System.nanoTime() / 1_000_000L
+        laserTrails.forEach { trail -> trail.fadeAtMs = now + trail.visibleDurationMs }
+        scheduleLaserTimer()
     }
 
     /** Sleep during the steady hold; animate only while at least one trail is fading. */
