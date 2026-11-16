@@ -29,6 +29,21 @@ class PalmContactClassifierTest {
     }
 
     @Test
+    fun mixedPalmAndSmallPassiveTipUsesRelativeSizeEvenBelowSingleContactFloor() {
+        val tip = contact(1, 3.3f)
+        val palm = contact(2, 7.3f)
+        assertTrue(classifier.isLikelyPalm(palm, listOf(tip)))
+        assertFalse(classifier.isLikelyPalm(tip, listOf(palm)))
+    }
+
+    @Test
+    fun twoSimilarlySizedLargeContactsRemainEligibleForPinch() {
+        assertTrue(classifier.areSimilarPalmSizedContacts(10f, 8f))
+        assertFalse(classifier.areSimilarPalmSizedContacts(12f, 3.5f))
+        assertFalse(classifier.areSimilarPalmSizedContacts(Float.NaN, 10f))
+    }
+
+    @Test
     fun similarlySizedFingersRemainEligibleForPinch() {
         val first = contact(1, 10f)
         val second = contact(2, 8f)
