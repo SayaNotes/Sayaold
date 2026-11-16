@@ -37,6 +37,16 @@ class PalmContactClassifierTest {
     }
 
     @Test
+    fun multiplePalmContactsRemainClassifiableAgainstTheSmallPassiveTip() {
+        val tip = contact(1, 3.3f)
+        val palmA = contact(2, 7.3f)
+        val palmB = contact(3, 7.1f)
+        val peers = listOf(tip, palmA)
+        assertTrue(classifier.isLikelyPalm(palmB, peers))
+        assertTrue(classifier.isLikelyPalm(palmA, listOf(tip, palmB)))
+    }
+
+    @Test
     fun twoSimilarlySizedLargeContactsRemainEligibleForPinch() {
         assertTrue(classifier.areSimilarPalmSizedContacts(10f, 8f))
         assertFalse(classifier.areSimilarPalmSizedContacts(12f, 3.5f))
