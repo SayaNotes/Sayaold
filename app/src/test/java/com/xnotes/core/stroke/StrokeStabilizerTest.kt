@@ -40,6 +40,17 @@ class StrokeStabilizerTest {
         assertTrue("a lower crossover should hold more smoothing at the same strength", lowError < highError)
     }
 
+    @Test fun adaptiveFilterReleasesTheNibDuringFastStrokes() {
+        val filter = StrokeStabilizer(50.0, 2.0 * Math.PI * 9.0, 1.0)
+        var filtered = Pt(0.0, 0.0)
+        for (i in 0..30) {
+            filtered = filter.filter(Pt(i * 8.0, 0.0), i * 16L)
+        }
+        // At 500 px/s the adaptive cutoff should follow the moving nib without a long tail.
+        assertTrue("fast strokes should stay within 24 px of the nib", 240.0 - filtered.x < 24.0)
+        assertTrue("the filter must not overshoot the nib", filtered.x <= 240.0)
+    }
+
     @Test fun strongStabilizationReducesSlowHandJitter() {
         val filter = StrokeStabilizer(100.0, 2.0 * Math.PI * 9.0, 1.0)
         val points = (0..80).map { i ->
