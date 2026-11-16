@@ -442,6 +442,13 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
     private fun listStickers(): List<java.io.File> = stickerDir.listFiles()?.sortedBy { it.name }.orEmpty()
 
+    /** Load the sticker list after the first screen is ready, keeping directory enumeration off startup. */
+    suspend fun loadStickerLibrary() {
+        val loaded = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { listStickers() }
+        stickers = loaded
+        sibling?.let { it.stickers = loaded }
+    }
+
     /** Re-read the library into both panes: they browse one shared directory, so a sticker added
      *  or removed on one toolbar has to show up on the other. */
     private fun refreshStickers() {
