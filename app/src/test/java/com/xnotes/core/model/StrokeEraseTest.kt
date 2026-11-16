@@ -16,6 +16,33 @@ class StrokeEraseTest {
     private fun stroke(vararg pts: Pair<Double, Double>): Stroke =
         Stroke(Tool.PEN, ToolConfig(), pts.map { Sample(it.first, it.second, 1.0) }.toMutableList())
 
+    @Test fun stampGlyphFootprintErasesTheWholeStampGesture() {
+        val stamp = Stroke(
+            Tool.STAMP,
+            ToolConfig(stampSize = 24.0, stampSpacing = 55.0),
+            listOf(
+                Sample(0.0, 0.0, 1.0),
+                Sample(55.0, 0.0, 1.0),
+                Sample(110.0, 0.0, 1.0),
+            ),
+        )
+        // The eraser centre is outside its radius from the glyph centre (18 > 10),
+        // but inside the glyph's visible half-size plus the eraser radius (22).
+        assertTrue(stamp.intersectsCircle(55.0, 18.0, 10.0))
+        val erased = stamp.erasedBy(55.0, 18.0, 10.0)
+        assertNotNull(erased)
+        assertTrue(erased!!.isEmpty())
+    }
+
+    @Test fun stampGestureOutsideEveryGlyphFootprintIsUntouched() {
+        val stamp = Stroke(
+            Tool.STAMP,
+            ToolConfig(stampSize = 24.0, stampSpacing = 55.0),
+            listOf(Sample(0.0, 0.0, 1.0), Sample(55.0, 0.0, 1.0)),
+        )
+        assertNull(stamp.erasedBy(27.5, 40.0, 5.0))
+    }
+
     @Test fun untouchedReturnsNull() {
         val s = stroke(0.0 to 0.0, 10.0 to 0.0, 20.0 to 0.0)
         assertNull(s.erasedBy(100.0, 100.0, 5.0)) // far away -> bbox reject -> null
