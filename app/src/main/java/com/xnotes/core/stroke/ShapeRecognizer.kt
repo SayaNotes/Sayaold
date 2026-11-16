@@ -268,6 +268,16 @@ object ShapeRecognizer {
             val secondRadius = walk(arcEnd, centerIndex)
             if (!straight(firstRadius) || !straight(secondRadius)) continue
 
+            // Radial consistency alone is not enough: the opposite side of an equilateral
+            // triangle is almost equidistant from its third vertex and can look like a shallow
+            // circular arc. A real sector boundary must also bow measurably away from its chord.
+            val chordStart = loop[arcStart]
+            val chordEnd = loop[arcEnd]
+            val maxArcBow = arcIndices.maxOf {
+                Geometry.distancePointToSegment(loop[it], chordStart, chordEnd)
+            }
+            if (maxArcBow <= diag * 0.03) continue
+
             val center = loop[centerIndex]
             val radii = arcIndices.map { loop[it].distanceTo(center) }
             val meanRadius = radii.average()
