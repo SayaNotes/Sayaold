@@ -56,6 +56,10 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.key
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -594,12 +598,26 @@ internal fun DesignedSizeSlider(
     modifier: Modifier = Modifier.fillMaxWidth(),
     onValueChange: (Float) -> Unit,
 ) {
-    // Keep the artwork and the touch/semantics layer in one control. The native Slider remains
-    // responsible for pointer tracking, keyboard/accessibility semantics and continuous updates;
-    // its own thumb and track are transparent so every caller gets this exact shared design.
+    // Keep drag feedback local to this control and publish at most once per display frame.
+    // High-rate stylus/touch move events otherwise recompose every popup row and update several
+    // tool/config observers for values the display cannot show in the same frame.
+    val latestOnValueChange by rememberUpdatedState(onValueChange)
+    var dragValue by remember(valueRange) { mutableStateOf(value) }
+    var dragging by remember { mutableStateOf(false) }
+    LaunchedEffect(value) {
+        if (!dragging) dragValue = value
+    }
+    LaunchedEffect(dragging) {
+        if (dragging) {
+            snapshotFlow { dragValue }.collect { latest ->
+                withFrameNanos { }
+                latestOnValueChange(latest)
+            }
+        }
+    }
     val span = valueRange.endInclusive - valueRange.start
     val fraction = if (span > 0f) {
-        ((value - valueRange.start) / span).coerceIn(0f, 1f)
+        ((dragValue - valueRange.start) / span).coerceIn(0f, 1f)
     } else 0f
     val trackPainter = bitmapPainterResource(R.drawable.pen_size_track)
     val thumbPainter = bitmapPainterResource(R.drawable.pen_size_thumb)
@@ -634,9 +652,16 @@ internal fun DesignedSizeSlider(
             )
         }
         Slider(
-            value = value,
-            onValueChange = onValueChange,
-            onValueChangeFinished = onValueChangeFinished,
+            value = dragValue,
+            onValueChange = {
+                dragValue = it
+                dragging = true
+            },
+            onValueChangeFinished = {
+                dragging = false
+                latestOnValueChange(dragValue)
+                onValueChangeFinished?.invoke()
+            },
             valueRange = valueRange,
             steps = steps,
             enabled = enabled,
