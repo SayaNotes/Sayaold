@@ -275,7 +275,10 @@ class InteractionController(
 
     private val palmContactClassifier = PalmContactClassifier()
     private val palmGuardSuppressedPointers = mutableSetOf<Int>()
-    private data class PalmPointerMotion(val start: Pt, var last: Pt, var travelPx: Double = 0.0)
+    private data class PalmMotionSample(val point: Pt, val eventTime: Long)
+    private data class PalmPointerMotion(val start: Pt, var last: Pt, val downTime: Long, var travelPx: Double = 0.0) {
+        val samples = arrayListOf(PalmMotionSample(start, downTime))
+    }
     private val palmGuardMotion = mutableMapOf<Int, PalmPointerMotion>()
     private var palmGuardOwnerPointerId: Int = MotionEvent.INVALID_POINTER_ID
 
@@ -760,7 +763,7 @@ class InteractionController(
             MotionEvent.ACTION_DOWN -> {
                 palmGuardMotion.clear()
                 val at = Pt(e.x.toDouble(), e.y.toDouble())
-                palmGuardMotion[e.getPointerId(0)] = PalmPointerMotion(at, at)
+                palmGuardMotion[e.getPointerId(0)] = PalmPointerMotion(at, at, e.eventTime)
             }
             MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_MOVE,
             MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_UP -> updatePalmGuardMotion(e)
@@ -818,13 +821,7 @@ class InteractionController(
                     // A small passive tip arrived after a palm-first touch. Promote only that
                     // pointer into the normal single-pointer input path; the palm remains ignored.
                     palmGuardOwnerPointerId = id
-                    val down = singlePointerEvent(e, index, MotionEvent.ACTION_DOWN)
-                    try {
-                        tapDown(down)
-                        handleDown(down)
-                    } finally {
-                        down.recycle()
-                    }
+                    replayPalmGuardPointer(e, index)
                 } else if (mode == PointerMode.DRAW && !drawingIsStylus &&
                     e.getToolType(index) == MotionEvent.TOOL_TYPE_FINGER &&
                     e.findPointerIndex(palmGuardOwnerPointerId).let { ownerIndex ->
@@ -1030,13 +1027,7 @@ class InteractionController(
         val candidateId = e.getPointerId(candidateIndex)
         palmGuardSuppressedPointers.remove(candidateId)
         palmGuardOwnerPointerId = candidateId
-        val down = singlePointerEvent(e, candidateIndex, MotionEvent.ACTION_DOWN)
-        try {
-            tapDown(down)
-            handleDown(down)
-        } finally {
-            down.recycle()
-        }
+        replayPalmGuardPointer(e, candidateIndex)
         return true
     }
 
@@ -1059,7 +1050,7 @@ class InteractionController(
         for (index in 0 until e.pointerCount) {
             val id = e.getPointerId(index)
             val current = Pt(e.getX(index).toDouble(), e.getY(index).toDouble())
-            val motion = palmGuardMotion.getOrPut(id) { PalmPointerMotion(current, current) }
+            val motion = palmGuardMotion.getOrPut(id) { PalmPointerMotion(current, current, e.eventTime) }
             for (history in 0 until e.historySize) {
                 val point = Pt(
                     e.getHistoricalX(index, history).toDouble(),
@@ -1067,10 +1058,62 @@ class InteractionController(
                 )
                 motion.travelPx += motion.last.distanceTo(point)
                 motion.last = point
+                motion.samples.add(PalmMotionSample(point, e.getHistoricalEventTime(history)))
             }
             motion.travelPx += motion.last.distanceTo(current)
             motion.last = current
+            motion.samples.add(PalmMotionSample(current, e.eventTime))
+            if (motion.samples.size > 128) motion.samples.removeAt(1)
         }
+    }
+
+    /**
+     * Start a promoted contact at its original down point and replay its batched samples before
+     * the current event is dispatched. This prevents a palm-first recovery from dropping the
+     * first few millimetres of handwriting while motion ownership becomes clear.
+     */
+    private fun replayPalmGuardPointer(e: MotionEvent, index: Int) {
+        val id = e.getPointerId(index)
+        val motion = palmGuardMotion[id]
+        val samples = motion?.samples?.toList().orEmpty()
+        val first = samples.firstOrNull() ?: PalmMotionSample(
+            Pt(e.getX(index).toDouble(), e.getY(index).toDouble()), e.eventTime,
+        )
+        val downTime = motion?.downTime ?: first.eventTime
+        val down = singlePointerEventAt(e, index, MotionEvent.ACTION_DOWN, first.point, first.eventTime, downTime)
+        try {
+            tapDown(down)
+            handleDown(down)
+        } finally {
+            down.recycle()
+        }
+        if (samples.size > 2) {
+            for (sample in samples.drop(1).dropLast(1)) {
+                val move = singlePointerEventAt(e, index, MotionEvent.ACTION_MOVE, sample.point, sample.eventTime, downTime)
+                try { handleMove(move) } finally { move.recycle() }
+            }
+        }
+    }
+
+    private fun singlePointerEventAt(
+        source: MotionEvent,
+        index: Int,
+        action: Int,
+        point: Pt,
+        eventTime: Long,
+        downTime: Long,
+    ): MotionEvent {
+        val properties = arrayOf(MotionEvent.PointerProperties()).also { source.getPointerProperties(index, it[0]) }
+        val coords = arrayOf(MotionEvent.PointerCoords()).also {
+            source.getPointerCoords(index, it[0])
+            it[0].x = point.x.toFloat()
+            it[0].y = point.y.toFloat()
+        }
+        return MotionEvent.obtain(
+            downTime, eventTime, action, 1, properties, coords,
+            source.metaState, source.buttonState, source.xPrecision, source.yPrecision,
+            source.deviceId, source.edgeFlags, source.source, source.flags,
+        )
     }
 
     private fun isPalmContact(e: MotionEvent, index: Int): Boolean {
