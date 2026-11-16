@@ -1092,11 +1092,12 @@ class InteractionController(
         } finally {
             down.recycle()
         }
-        if (samples.size > 2) {
-            for (sample in samples.drop(1).dropLast(1)) {
-                val move = singlePointerEventAt(e, index, MotionEvent.ACTION_MOVE, sample.point, sample.eventTime, downTime)
-                try { handleMove(move) } finally { move.recycle() }
-            }
+        // The current MotionEvent still owns its historical batch; replay only older samples
+        // here so handleMove(e) below consumes each digitizer sample exactly once.
+        val firstUnprocessedTime = if (e.historySize > 0) e.getHistoricalEventTime(0) else e.eventTime
+        for (sample in samples.drop(1).filter { it.eventTime < firstUnprocessedTime }) {
+            val move = singlePointerEventAt(e, index, MotionEvent.ACTION_MOVE, sample.point, sample.eventTime, downTime)
+            try { handleMove(move) } finally { move.recycle() }
         }
     }
 
