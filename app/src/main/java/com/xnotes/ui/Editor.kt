@@ -7290,22 +7290,6 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         saveSettingsSoon()
     }
 
-    override fun updateStabilizationForPenTools(strength: Double, crossoverDpPerSecond: Double) {
-        val pens = listOf(Tool.PEN, Tool.CALLIGRAPHY, Tool.HIGHLIGHTER, Tool.TAPER, Tool.SPEED, Tool.DASHED)
-        val updated = pens.associateWith { candidate ->
-            controller.configFor(candidate).copy(
-                stabilization = strength.coerceIn(0.0, 100.0),
-                stabilizationCrossover = crossoverDpPerSecond.coerceAtLeast(0.0),
-            )
-        }
-        updated.forEach { (candidate, config) ->
-            controller.setToolConfig(candidate, config)
-        }
-        infiniteOrNull?.updateStabilizationForPenTools(strength, crossoverDpPerSecond)
-        settings = settings.copy(tools = settings.tools + updated)
-        saveSettingsSoon()
-    }
-
     val recentColors: List<Rgba> get() = settings.recentColors
 
     // --- history ---
