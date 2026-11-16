@@ -1,11 +1,7 @@
 name: Build Debug APK
 
-# Manual only. Editing or pushing source must not start a build.
+# Manual only. Source pushes must never start tests or APK builds.
 on:
-  # Run unit tests on this feature branch after each source update. APK builds remain manual only.
-  push:
-    branches:
-      - fix/pen-freeze-nov-2026
   workflow_dispatch:
     inputs:
       build_apk:
