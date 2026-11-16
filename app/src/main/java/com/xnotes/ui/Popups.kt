@@ -230,7 +230,8 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     }
 
     fun emitStabilization() {
-        emit()
+        // This host operation updates the active and sibling pen configs in one batch. Calling
+        // emit() first would update the active config a second time on every slider frame.
         editor.updateStabilizationForPenTools(
             stabilization.toDouble(),
             ToolConversions.crossoverToDpPerS(stabilizationCrossover.toDouble()),
