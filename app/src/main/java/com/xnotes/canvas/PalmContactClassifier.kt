@@ -24,6 +24,10 @@ internal class PalmContactClassifier(
         val isFingerLike: Boolean,
         val majorDp: Float,
         val minorDp: Float,
+        /** Accumulated pointer travel since contact-down, in dp. */
+        val travelDp: Float = 0f,
+        /** Straight-line displacement from contact-down, in dp. */
+        val displacementDp: Float = 0f,
     )
 
     init {
@@ -38,10 +42,14 @@ internal class PalmContactClassifier(
     fun isLikelyPalm(contact: Contact, peers: Iterable<Contact>): Boolean {
         if (!contact.isFingerLike) return false
         val major = contact.majorDp.takeIf { it.isFinite() && it > 0f } ?: return false
-        val allPeerMajors = peers.asSequence()
-            .filter { it.pointerId != contact.pointerId && it.isFingerLike }
+        val fingerPeers = peers.filter { it.pointerId != contact.pointerId && it.isFingerLike }
+        // A passive stylus tip and a little finger can report nearly identical contact sizes.
+        // During writing, the tip travels while the resting hand contacts remain nearly still;
+        // use that temporal difference as a second, independent palm signal.
+        if (fingerPeers.any { isClearlyMoreActive(it, contact) }) return true
+
+        val allPeerMajors = fingerPeers
             .mapNotNull { it.majorDp.takeIf { value -> value.isFinite() && value > 0f } }
-            .toList()
         // A lone contact needs the full conservative floor. With peers, only materially smaller
         // contacts are useful comparators; similarly-sized palms must not mask one another.
         if (allPeerMajors.isEmpty()) return major >= palmMajorFloorDp
@@ -50,6 +58,26 @@ internal class PalmContactClassifier(
         // The relative test covers the observed 11 px palm / 5 px tip pair even on higher-density screens while leaving
         // similarly-sized fingers eligible for intentional pinch gestures.
         return major >= (smallerPeers.maxOrNull() ?: return false) * outlierRatio
+    }
+
+    /**
+     * A moving finger-like contact is likely the passive stylus tip when a peer remains nearly
+     * stationary. Require meaningful travel and a clear lead so coordinated pinch movement is
+     * not mistaken for palm contact.
+     */
+    fun isClearlyMoreActive(candidate: Contact, resting: Contact): Boolean {
+        if (!candidate.travelDp.isFinite() || !resting.travelDp.isFinite() ||
+            !candidate.displacementDp.isFinite() || !resting.displacementDp.isFinite()
+        ) return false
+        return candidate.travelDp >= MIN_ACTIVE_TRAVEL_DP &&
+            candidate.travelDp >= resting.travelDp * MOTION_OUTLIER_RATIO + MOTION_MARGIN_DP &&
+            candidate.displacementDp >= resting.displacementDp + MIN_DISPLACEMENT_LEAD_DP
+    }
+
+    /** Contact-aware version: similarly-sized contacts with strongly different motion are not a pinch pair. */
+    fun areSimilarPalmSizedContacts(first: Contact, second: Contact): Boolean {
+        if (isClearlyMoreActive(first, second) || isClearlyMoreActive(second, first)) return false
+        return areSimilarPalmSizedContacts(first.majorDp, second.majorDp)
     }
 
     /** True for two large, similarly-sized contacts: preserve them as a genuine multi-touch gesture. */
@@ -66,5 +94,9 @@ internal class PalmContactClassifier(
         // Conservative starting values, expressed in dp rather than device-specific raw pixels.
         const val DEFAULT_PALM_MAJOR_FLOOR_DP = 9f
         const val DEFAULT_OUTLIER_RATIO = 2f
+        const val MIN_ACTIVE_TRAVEL_DP = 8f
+        private const val MOTION_OUTLIER_RATIO = 1.8f
+        private const val MOTION_MARGIN_DP = 2f
+        private const val MIN_DISPLACEMENT_LEAD_DP = 2.5f
     }
 }
