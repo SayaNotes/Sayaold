@@ -917,8 +917,33 @@ class CanvasState(
     /** Index of the page whose rect contains a content-space point, or null. Hidden paginated
      *  neighbours never hit, so ink/erases/taps can't land on a page that isn't shown. */
     fun pageIndexAtContent(p: Pt): Int? {
-        val drawable = drawablePageRange()
-        for (i in pageRects.indices) if (i in drawable && pageRects[i].contains(p)) return i
+        val drawable = if (verticalScroll) {
+            // Page rows are laid out top-to-bottom. Find the only row that can contain this
+            // point instead of walking every page for each stylus/touch sample.
+            val rows = rowRanges()
+            var low = 0
+            var high = rows.lastIndex
+            var found: IntRange? = null
+            while (low <= high) {
+                val mid = (low + high) ushr 1
+                val bounds = rowBounds(rows[mid])
+                when {
+                    p.y < bounds.top -> high = mid - 1
+                    p.y > bounds.bottom -> low = mid + 1
+                    else -> {
+                        found = rows[mid]
+                        break
+                    }
+                }
+            }
+            found ?: return null
+        } else {
+            drawablePageRange()
+        }
+        for (i in drawable) {
+            val rect = pageRects.getOrNull(i) ?: continue
+            if (rect.contains(p)) return i
+        }
         return null
     }
 
