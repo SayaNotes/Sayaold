@@ -172,29 +172,44 @@ fun Toolbar(
         onRecordAudio = onRecordAudio,
     )
     if (editor.readerMode) {
-        // The file reader's bar for a note: where you are and how you see it, and the way back to editing.
+        // Reader mode keeps only navigation and reading controls: Home + Page Overview at left,
+        // page/search/view controls and the return-to-annotation switch at right.
         ToolbarFrame(
             armed = null,
-            trailing = {
-                ToolbarIcon(Icons.Outlined.AutoStories, stringResource(R.string.reader_exit), active = true) { editor.exitReader() }
-                onClosePane?.let { ClosePaneButton(it) }
-            },
+            trailing = onClosePane?.let { { ClosePaneButton(it) } },
+            separateSections = true,
         ) {
-            Item(ToolbarItem.HOME)
-            Item(ToolbarItem.TITLE)
-            Separator()
-            Item(ToolbarItem.SIDEBAR)
-            Separator()
-            Icon(XnotesIcons.lock, null, tint = LocalPalette.current.textDim.toComposeColor(), modifier = Modifier.padding(4.dp).size(16.dp))
-            if (!LocalBar.current.vertical) Label(stringResource(R.string.reader_read_only))
-            Separator()
-            Item(ToolbarItem.PAGE_NAV)
-            Item(ToolbarItem.SEARCH)
-            Separator()
-            Item(ToolbarItem.ZOOM)
-            Item(ToolbarItem.FIT)
-            Separator()
-            Item(ToolbarItem.FULLSCREEN)
+            val palette = LocalPalette.current
+            val island = Modifier.liquidGlassSurface(
+                shape = MaterialTheme.shapes.extraLarge,
+                fill = palette.panel.toComposeColor(),
+                edge = palette.border.toComposeColor().copy(alpha = 0.86f),
+                elevation = 12.dp,
+            )
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    island.padding(horizontal = 5.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Item(ToolbarItem.HOME)
+                    Item(ToolbarItem.SIDEBAR)
+                }
+                Spacer(Modifier.weight(1f))
+                Row(
+                    island.padding(horizontal = 5.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Item(ToolbarItem.PAGE_NAV)
+                    Item(ToolbarItem.SEARCH)
+                    Item(ToolbarItem.ZOOM)
+                    Item(ToolbarItem.FIT)
+                    Item(ToolbarItem.FULLSCREEN)
+                    ToolbarIcon(Icons.Outlined.AutoStories, stringResource(R.string.reader_exit), active = true) { editor.exitReader() }
+                }
+            }
         }
     } else {
         // Pinned outside the scrolling strip so closing a split pane is always one tap away.
