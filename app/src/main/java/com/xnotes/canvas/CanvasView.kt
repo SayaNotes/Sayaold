@@ -441,6 +441,9 @@ class CanvasView @JvmOverloads constructor(
         // Draw the adjacent spread throughout the gesture and settlement animation,
         // with clipping to the actual viewport and no stale sharp overlay.
         val neighbour = st.linkedNeighbourRow()?.let { it to st.linkedNeighbourOffset(it) }
+        // rowRanges() builds the pagination ranges; reuse the selected neighbour row for
+        // both its page draw and border pass instead of rebuilding/scanning it each frame.
+        val neighbourPages = neighbour?.let { (row, _) -> st.rowRanges().getOrNull(row) }
         neighbour?.let { (neighbourRow, offset) ->
             // The neighbour is positioned relative to the current page and viewport;
             // clipping here avoids painting the offscreen part of the strip.
@@ -455,7 +458,7 @@ class CanvasView @JvmOverloads constructor(
                     Pt(-neighbourOriginX / st.zoom, -neighbourOriginY / st.zoom),
                     Pt((st.viewportW - neighbourOriginX) / st.zoom, (st.viewportH - neighbourOriginY) / st.zoom),
                 )
-                for (i in st.rowRanges()[neighbourRow]) {
+                for (i in neighbourPages.orEmpty()) {
                     val pr = st.pageRects.getOrNull(i) ?: continue
                     if (!pr.intersects(neighbourVisible)) continue
                     val page = st.document.pages[i]
@@ -568,7 +571,7 @@ class CanvasView @JvmOverloads constructor(
                 if (pr.intersects(visible)) drawPageBorder(canvas, pr, st.zoom, origin)
             }
             neighbour?.let { (row, offset) ->
-                for (i in st.rowRanges()[row]) {
+                for (i in neighbourPages.orEmpty()) {
                     st.pageRects.getOrNull(i)?.let { drawPageBorder(canvas, it, st.zoom, origin + offset) }
                 }
             }
