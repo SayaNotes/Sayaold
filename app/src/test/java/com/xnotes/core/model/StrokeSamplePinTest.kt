@@ -56,6 +56,29 @@ class StrokeSamplePinTest {
         assertEquals(9.0, s.samples[1].x, 1e-9)
     }
 
+    @Test fun primitiveAppendKeepsSpeedTimingWithoutBuildingSampleObjects() {
+        val s = Stroke(Tool.SPEED, ToolConfig(), emptyList())
+        s.addSample(10.0, 20.0, 0.8, 0.0)
+        s.addSample(18.0, 24.0, 0.7, 16.0)
+
+        assertEquals(2, s.sampleCount)
+        assertEquals(10.0, s.xAt(0), 1e-6)
+        assertEquals(24.0, s.yAt(1), 1e-6)
+        assertEquals(0.7, s.pAt(1), 1e-6)
+        assertEquals(16.0, s.tAt(1), 1e-6)
+    }
+
+    @Test fun primitiveStraightEndpointKeepsThePinnedSampleViewStable() {
+        val s = stroke(0.0 to 0.0, straight = true)
+        s.setStraightEnd(5.0, 0.0, 1.0)
+        val pinned = s.samples
+
+        s.setStraightEnd(9.0, 0.0, 1.0)
+
+        assertEquals(5.0, pinned[1].x, 1e-9)
+        assertEquals(9.0, s.samples[1].x, 1e-9)
+    }
+
     @Test fun aTransformDoesNotMoveAViewAlreadyTaken() {
         val s = stroke(0.0 to 0.0, 2.0 to 0.0)
         val pinned = s.samples
