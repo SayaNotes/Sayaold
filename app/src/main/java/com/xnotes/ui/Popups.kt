@@ -587,6 +587,8 @@ internal fun DesignedSizeSlider(
     onValueChange: (Float) -> Unit,
     enabled: Boolean = true,
     onValueChangeFinished: (() -> Unit)? = null,
+    steps: Int = 0,
+    modifier: Modifier = Modifier.fillMaxWidth(),
 ) {
     // Keep the artwork and the touch/semantics layer in one control. The native Slider remains
     // responsible for pointer tracking, keyboard/accessibility semantics and continuous updates;
@@ -600,7 +602,7 @@ internal fun DesignedSizeSlider(
     val density = LocalDensity.current
     var measuredWidth by remember { mutableStateOf(0.dp) }
     Box(
-        Modifier.fillMaxWidth().height(36.dp)
+        modifier.height(36.dp)
             .onSizeChanged { measuredWidth = with(density) { it.width.toDp() } }
             .graphicsLayer { alpha = if (enabled) 1f else 0.42f },
         contentAlignment = Alignment.CenterStart,
@@ -632,6 +634,7 @@ internal fun DesignedSizeSlider(
             onValueChange = onValueChange,
             onValueChangeFinished = onValueChangeFinished,
             valueRange = valueRange,
+            steps = steps,
             enabled = enabled,
             modifier = Modifier.fillMaxWidth(),
             colors = SliderDefaults.colors(
@@ -889,15 +892,10 @@ fun StampConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     Text(spacing.toInt().toString(), color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
                 }
             }
-            Slider(
+            DesignedSizeSlider(
                 value = spacing,
-                onValueChange = { spacing = it; emit() },
                 valueRange = 8f..160f,
-                colors = SliderDefaults.colors(
-                    thumbColor = LocalPalette.current.accent.toComposeColor(),
-                    activeTrackColor = LocalPalette.current.accent.toComposeColor(),
-                    inactiveTrackColor = LocalPalette.current.border.toComposeColor(),
-                ),
+                onValueChange = { spacing = it; emit() },
             )
         }
     }
@@ -1252,12 +1250,12 @@ private fun TemplateCustomizer(
             Spacer(Modifier.size(12.dp))
             val opacityPct = look.ink.a * 100f / 255f
             StyleCaption(stringResource(R.string.caption_opacity_percent, opacityPct.roundToInt()))
-            Slider(
+            DesignedSizeSlider(
                 value = opacityPct,
+                valueRange = 0f..100f,
                 onValueChange = { pct ->
                     apply(style.copy(patternColor = look.ink.copy(a = (pct / 100f * 255f).roundToInt().coerceIn(0, 255))))
                 },
-                valueRange = 0f..100f,
             )
         }
         if (t.usesAccent) {
@@ -1334,10 +1332,10 @@ fun MarginsPopup(editor: Editor, onDismiss: () -> Unit) {
             StyleCaption(stringResource(R.string.caption_value_percent, stringResource(edge.labelRes), percent.roundToInt()) + if (own == null) stringResource(R.string.default_suffix) else "")
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ModeChip(stringResource(R.string.default_choice), own == null) { apply(margins.withEdge(edge, null)) }
-                Slider(
+                DesignedSizeSlider(
                     value = percent,
-                    onValueChange = { apply(margins.withEdge(edge, it.toDouble() / 100.0)) },
                     valueRange = 0f..100f,
+                    onValueChange = { apply(margins.withEdge(edge, it.toDouble() / 100.0)) },
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -1378,10 +1376,10 @@ internal fun TemplateParamControls(
         StyleCaption("$label  ${"%.1f mm".format(spacing / k)}" + if (style.spacing == null) stringResource(R.string.default_suffix) else "")
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ModeChip(stringResource(R.string.default_choice), style.spacing == null) { apply(style.copy(spacing = null)) }
-            Slider(
+            DesignedSizeSlider(
                 value = spacing.toFloat().coerceIn(lo, hi),
-                onValueChange = { apply(style.copy(spacing = it.toDouble())) },
                 valueRange = lo..hi,
+                onValueChange = { apply(style.copy(spacing = it.toDouble())) },
                 modifier = Modifier.weight(1f),
             )
         }
@@ -1419,7 +1417,7 @@ internal fun TemplateParamControls(
                 apply(style.copy(params = style.params?.minus(p.name)?.takeIf { it.isNotEmpty() }))
             }
             val integer = p.type == com.xnotes.core.template.ParamType.INTEGER
-            Slider(
+            DesignedSizeSlider(
                 value = value.toFloat().coerceIn(lo.toFloat(), hi.toFloat()),
                 onValueChange = { v -> apply(style.copy(params = (style.params ?: emptyMap()) + (p.name to p.clamp(v.toDouble())))) },
                 valueRange = lo.toFloat()..hi.toFloat(),
@@ -1502,7 +1500,7 @@ fun ViewMenuPopup(editor: Editor, onDismiss: () -> Unit) {
 
             Spacer(Modifier.size(10.dp))
             StyleCaption(stringResource(R.string.caption_rotate_degrees, vs.rotation))
-            Slider(
+            DesignedSizeSlider(
                 value = vs.rotation.toFloat(),
                 onValueChange = { setRotation((it / 90f).roundToInt() * 90) },
                 valueRange = 0f..270f,
