@@ -177,6 +177,12 @@ class CanvasState(
     /** How pages group into layout rows (Single / Double / Cover); see [rowRanges]. */
     var viewingMode: ViewingMode = ViewingMode.SINGLE
 
+    // Row grouping depends only on the page count and viewing mode. Canvas drawing and
+    // gesture handling ask for it repeatedly, so keep the immutable ranges between layouts.
+    private var cachedRowRangesPageCount = -1
+    private var cachedRowRangesMode: ViewingMode? = null
+    private var cachedRowRanges: List<IntRange> = emptyList()
+
     /**
      * True = continuous vertical scrolling (rows stack top-down). False = paginated: rows
      * lay out as a horizontal strip, the scroll window is clamped to [currentRow]'s span,
@@ -641,8 +647,9 @@ class CanvasState(
      */
     fun rowRanges(): List<IntRange> {
         val n = document.pages.size
-        if (n == 0) return emptyList()
-        return when (viewingMode) {
+        val mode = viewingMode
+        if (n == cachedRowRangesPageCount && mode == cachedRowRangesMode) return cachedRowRanges
+        val rows = if (n == 0) emptyList() else when (mode) {
             ViewingMode.SINGLE -> (0 until n).map { it..it }
             ViewingMode.DOUBLE -> (0 until n step 2).map { it..min(it + 1, n - 1) }
             ViewingMode.COVER -> buildList {
@@ -654,6 +661,10 @@ class CanvasState(
                 }
             }
         }
+        cachedRowRangesPageCount = n
+        cachedRowRangesMode = mode
+        cachedRowRanges = rows
+        return rows
     }
 
     /** The layout row containing [pageIndex]. */
