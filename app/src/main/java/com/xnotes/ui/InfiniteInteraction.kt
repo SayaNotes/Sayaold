@@ -580,11 +580,12 @@ class InfiniteInteraction(
         val ownerContact = palmGuardContact(e, ownerIndex)
         val candidates = (0 until e.pointerCount)
             .filter { it != ownerIndex && e.getToolType(it) == MotionEvent.TOOL_TYPE_FINGER }
-            .filter { e.getPointerId(it) !in palmGuardSuppressedPointers }
             .map { index -> index to palmGuardContact(e, index) }
-            .filter { (_, contact) ->
+            .filter { (index, contact) ->
                 contact.majorDp.isFinite() && contact.majorDp > 0f &&
                     (ownerContact.majorDp >= contact.majorDp * com.xnotes.canvas.PalmContactClassifier.DEFAULT_OUTLIER_RATIO ||
+                        palmContactClassifier.isClearlyMoreActive(contact, ownerContact)) &&
+                    (e.getPointerId(index) !in palmGuardSuppressedPointers ||
                         palmContactClassifier.isClearlyMoreActive(contact, ownerContact))
             }
         val candidateIndex = candidates.maxByOrNull { (_, contact) ->
@@ -603,6 +604,7 @@ class InfiniteInteraction(
         }
 
         val candidateId = e.getPointerId(candidateIndex)
+        palmGuardSuppressedPointers.remove(candidateId)
         palmGuardOwnerPointerId = candidateId
         tapCandidate = true
         tapDownAt = Pt(e.getX(candidateIndex).toDouble(), e.getY(candidateIndex).toDouble())
