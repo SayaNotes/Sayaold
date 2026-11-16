@@ -932,10 +932,9 @@ private fun ToolModeButton(
         else -> 0
     }
     val artPainter = if (art != 0) bitmapPainterResource(art) else null
-    // Nib artwork is decorative: never fall back to painterResource here. On some Android
-    // resource configurations painterResource throws while resolving the PNG (rather than
-    // returning a missing painter), which crashes the entire Pen Panel. A failed decode should
-    // only omit the preview mask; the tool button itself must remain usable.
+    // Bitmap nib artwork is decorative: a failed bitmap decode should only omit that preview
+    // mask, never prevent the pen button or its settings from being used. The Normal Pen uses
+    // a small vector mask so its complete bristle-and-tip silhouette can be tinted.
     val nibPainter = when (tool) {
         // The Normal Pen's mask includes the full brown bristle shoulder as well as its pointed tip.
         Tool.PEN, Tool.SPEED -> painterResource(R.drawable.pen_nib_full_tint_mask)
@@ -1767,10 +1766,10 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                            ModeChip("Pixel Eraser", selected = eraseMode == EraseMode.AREA) { eraseMode = EraseMode.AREA; emit() }
+                            ModeChip("Pixel Eraser", selected = eraseMode == EraseMode.AREA, modifier = Modifier.fillMaxWidth().height(38.dp)) { eraseMode = EraseMode.AREA; emit() }
                         }
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                            ModeChip("Stroke Eraser", selected = eraseMode == EraseMode.STROKE) { eraseMode = EraseMode.STROKE; emit() }
+                            ModeChip("Stroke Eraser", selected = eraseMode == EraseMode.STROKE, modifier = Modifier.fillMaxWidth().height(38.dp)) { eraseMode = EraseMode.STROKE; emit() }
                         }
                     }
                     Row(
@@ -1779,7 +1778,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                            ModeChip("Lasso Eraser", selected = eraseMode == EraseMode.LASSO) { eraseMode = EraseMode.LASSO; emit() }
+                            ModeChip("Lasso Eraser", selected = eraseMode == EraseMode.LASSO, modifier = Modifier.fillMaxWidth().height(38.dp)) { eraseMode = EraseMode.LASSO; emit() }
                         }
                         Row(
                             Modifier.weight(1f).height(38.dp)
@@ -2299,10 +2298,15 @@ internal fun ChoiceMenuItem(
 }
 
 @Composable
-internal fun ModeChip(label: String, selected: Boolean, onClick: () -> Unit) {
+internal fun ModeChip(
+    label: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
     val palette = LocalPalette.current
     Box(
-        Modifier
+        modifier
             .clip(MaterialTheme.shapes.extraSmall)
             .background(if (selected) palette.selectionBackground.toComposeColor() else palette.surface.toComposeColor())
             .border(1.dp, if (selected) palette.accent.toComposeColor() else palette.border.toComposeColor(), MaterialTheme.shapes.extraSmall)
