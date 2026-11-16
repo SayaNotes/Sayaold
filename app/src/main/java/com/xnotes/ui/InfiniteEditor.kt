@@ -1297,6 +1297,19 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
         requestRender()
     }
 
+    /** Clear the one unbounded canvas as a single undoable action. */
+    override fun clearCurrentPage() {
+        val items = document.items.toList()
+        if (items.isEmpty()) return
+        val command = EraseCanvasItems.capture(document, items)
+        document.removeAll(items)
+        history.push(command)
+        interaction.clearSelection()
+        markDirty()
+        refresh()
+        publishOverlay()
+    }
+
     override fun updateShapeConfig(config: ShapeConfig) {
         val marked = interaction.connecting
         shapeConfig = config
