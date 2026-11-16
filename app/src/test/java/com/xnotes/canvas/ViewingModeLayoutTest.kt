@@ -4,6 +4,8 @@ import com.xnotes.core.FakeSurfaceFactory
 import com.xnotes.core.model.Document
 import com.xnotes.ui.theme.Palette
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -58,6 +60,18 @@ class ViewingModeLayoutTest {
             val st = state(7, mode)
             for (row in st.rowRanges()) for (i in row) assertEquals(row, st.rowOf(i))
         }
+    }
+
+    @Test fun rowRangesAreReusedUntilTheLayoutModeChanges() {
+        val st = state(6, ViewingMode.DOUBLE)
+        val first = st.rowRanges()
+        assertSame(first, st.rowRanges())
+
+        st.viewingMode = ViewingMode.COVER
+        val cover = st.rowRanges()
+        assertNotSame(first, cover)
+        assertEquals(listOf(0..0, 1..2, 3..4, 5..5), cover)
+        assertSame(cover, st.rowRanges())
     }
 
     @Test fun pageNavStepsByRow() {
