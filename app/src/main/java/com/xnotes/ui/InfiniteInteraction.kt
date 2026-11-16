@@ -673,13 +673,15 @@ class InfiniteInteraction(
         // both override the armed tool, and a finger pans unless finger-draw is on. This mirrors
         // the paged canvas so a pen behaves the same on either surface.
         val toolType = e.getToolType(0)
-        val fingerDrawsThisContact = fingerDraws ||
-            (palmGuardEnabled && toolType == MotionEvent.TOOL_TYPE_FINGER &&
-                e.getPointerId(0) == palmGuardOwnerPointerId)
+        val palmGuardWritingContact = palmGuardEnabled && toolType == MotionEvent.TOOL_TYPE_FINGER &&
+            e.getPointerId(0) == palmGuardOwnerPointerId
+        val fingerDrawsThisContact = fingerDraws || palmGuardWritingContact
         val buttonHeld = stylusButtons.heldFor(e)
         val at = viewport.viewportToContent(Pt(vx, vy))
+        // Keep the established finger-selection hit behaviour unchanged; only the Palm Guard's
+        // promoted passive tip receives stylus-like selection ownership.
         val drawing = (tool.isStroke || tool == Tool.SHAPE || tool == Tool.TAPE) &&
-            (toolType != MotionEvent.TOOL_TYPE_FINGER || fingerDrawsThisContact)
+            (toolType != MotionEvent.TOOL_TYPE_FINGER || palmGuardWritingContact)
         // Taken before a draft is finished below, since that selects its polygon.
         val selected = hasSelection()
         // With a connector armed, a press on a point it can glue to starts one, or only dismisses what is selected.
