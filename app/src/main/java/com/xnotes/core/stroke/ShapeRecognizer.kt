@@ -193,7 +193,10 @@ object ShapeRecognizer {
             val finePeaks = cornerPeaks(fine, wrap = true, window = window)
             if (finePeaks.size !in 3..FINE_MAX_VERTS) continue
             if (!edgesStraight(fine, finePeaks, wrap = true, diag)) continue
-            val verts = finePeaks.map { fine[it] }
+            // Tight windows can leave extra noisy peaks along a genuinely straight edge.
+            // Collapse those near-collinear points before committing the polygon.
+            val verts = simplifyClosedVertices(finePeaks.map { fine[it] }, diag * 0.035)
+            if (verts.size !in 3..FINE_MAX_VERTS) continue
             return if (verts.size == 4 && isAxisAlignedRect(verts, bbox, diag)) {
                 RecognizedShape(ShapeKind.RECTANGLE, topLeft, bottomRight)
             } else {
@@ -284,6 +287,28 @@ object ShapeRecognizer {
         val cx = bbox.centerX
         val cy = bbox.centerY
         return RecognizedShape(ShapeKind.ELLIPSE, Pt(cx - r, cy - r), Pt(cx + r, cy + r))
+    }
+
+    /**
+     * Remove redundant vertices introduced by tight-window detection. A point is redundant
+     * when it lies close to the segment joining its neighbours; real corners remain untouched.
+     */
+    private fun simplifyClosedVertices(vertices: List<Pt>, tolerance: Double): List<Pt> {
+        val out = vertices.toMutableList()
+        var changed = true
+        while (changed && out.size > 3) {
+            changed = false
+            for (i in out.indices) {
+                val prev = out[(i - 1 + out.size) % out.size]
+                val next = out[(i + 1) % out.size]
+                if (Geometry.distancePointToSegment(out[i], prev, next) <= tolerance) {
+                    out.removeAt(i)
+                    changed = true
+                    break
+                }
+            }
+        }
+        return out
     }
 
     /** True if the four [verts] each sit near a distinct corner of [bbox] (an upright rectangle). */
