@@ -3146,6 +3146,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             thumbnailVersion++
         }
         controller.fingerDraws = p.fingerDraws
+        controller.palmGuardEnabled = p.palmGuardEnabled
         controller.zoomLockPan = p.zoomLockPan
         controller.snapRotation90 = p.snapRotation90
         controller.detectShapes = p.detectShapes
