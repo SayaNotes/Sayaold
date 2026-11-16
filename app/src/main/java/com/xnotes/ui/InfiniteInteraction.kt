@@ -170,10 +170,13 @@ class InfiniteInteraction(
         set(value) {
             field = value
             palmGuardSuppressedPointers.clear()
+            palmGuardMotion.clear()
             palmGuardOwnerPointerId = -1
         }
     private val palmContactClassifier = com.xnotes.canvas.PalmContactClassifier()
     private val palmGuardSuppressedPointers = mutableSetOf<Int>()
+    private data class PalmPointerMotion(val start: Pt, var last: Pt, var travelPx: Double = 0.0)
+    private val palmGuardMotion = mutableMapOf<Int, PalmPointerMotion>()
     private var palmGuardOwnerPointerId = -1
 
     /** Tool the stylus side button arms while it is held; null leaves the button alone. */
@@ -366,6 +369,16 @@ class InfiniteInteraction(
         if (touchTakenBack && e.actionMasked != MotionEvent.ACTION_DOWN) return true
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                palmGuardMotion.clear()
+                val at = Pt(e.x.toDouble(), e.y.toDouble())
+                palmGuardMotion[e.getPointerId(0)] = PalmPointerMotion(at, at)
+            }
+            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_MOVE,
+            MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_UP -> updatePalmGuardMotion(e)
+            else -> Unit
+        }
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
                 touchTakenBack = false
                 tapCandidate = true
                 tapDownAt = Pt(e.x.toDouble(), e.y.toDouble())
@@ -419,10 +432,15 @@ class InfiniteInteraction(
                     val down = singlePointerEvent(e, index, MotionEvent.ACTION_DOWN)
                     try { handleDown(down) } finally { down.recycle() }
                 } else if (mode == CanvasPointerMode.DRAW && !drawingIsStylus &&
-                    e.getToolType(index) == MotionEvent.TOOL_TYPE_FINGER
+                    e.getToolType(index) == MotionEvent.TOOL_TYPE_FINGER &&
+                    e.findPointerIndex(palmGuardOwnerPointerId).let { ownerIndex ->
+                        ownerIndex >= 0 &&
+                            palmGuardContact(e, ownerIndex).travelDp >= com.xnotes.canvas.PalmContactClassifier.MIN_ACTIVE_TRAVEL_DP
+                    }
                 ) {
-                    // Preserve the active passive-stylus stroke when the resting hand adds
-                    // another finger-like contact; it must not be interpreted as a pinch.
+                    // Suppress extra hand contacts only after the current finger-like owner has
+                    // actually travelled as a writing tip; a stationary palm-first contact must
+                    // not block the real tip when it begins moving.
                     palmGuardSuppressedPointers.add(id)
                 } else if (id !in palmGuardSuppressedPointers) {
                     handlePointerDown(e)
@@ -441,6 +459,7 @@ class InfiniteInteraction(
                     touchTakenBack = true
                     takeBackTouch()
                     palmGuardSuppressedPointers.clear()
+                    palmGuardMotion.clear()
                     palmGuardOwnerPointerId = -1
                     return true
                 }
@@ -470,6 +489,7 @@ class InfiniteInteraction(
                     }
                     else -> handlePointerUp(e)
                 }
+                palmGuardMotion.remove(liftedId)
             }
             MotionEvent.ACTION_UP -> {
                 if (e.getPointerId(0) == palmGuardOwnerPointerId) {
@@ -477,11 +497,13 @@ class InfiniteInteraction(
                     tapUp(e)
                 }
                 palmGuardSuppressedPointers.clear()
+                palmGuardMotion.clear()
                 palmGuardOwnerPointerId = -1
             }
             MotionEvent.ACTION_CANCEL -> {
                 if (palmGuardOwnerPointerId != -1) takeBackTouch()
                 palmGuardSuppressedPointers.clear()
+                palmGuardMotion.clear()
                 palmGuardOwnerPointerId = -1
             }
         }
@@ -533,8 +555,9 @@ class InfiniteInteraction(
             i != newIndex && e.getPointerId(i) in palmGuardSuppressedPointers &&
                 e.getToolType(i) == MotionEvent.TOOL_TYPE_FINGER
         } ?: return false
-        val pendingMajor = e.getTouchMajor(pendingIndex) / scale
-        if (!palmContactClassifier.areSimilarPalmSizedContacts(newMajor, pendingMajor)) return false
+        val pendingContact = palmGuardContact(e, pendingIndex)
+        val newContact = palmGuardContact(e, newIndex)
+        if (!palmContactClassifier.areSimilarPalmSizedContacts(newContact, pendingContact)) return false
         val id = e.getPointerId(pendingIndex)
         palmGuardSuppressedPointers.remove(id)
         palmGuardOwnerPointerId = id
@@ -554,16 +577,23 @@ class InfiniteInteraction(
         val ownerIndex = e.findPointerIndex(ownerId)
         if (ownerIndex < 0 || !isPalmContact(e, ownerIndex)) return false
 
-        val scale = devicePxPerDp().toFloat().takeIf { it.isFinite() && it > 0f } ?: 1f
-        val ownerMajor = e.getTouchMajor(ownerIndex) / scale
-        val candidateIndex = (0 until e.pointerCount)
+        val ownerContact = palmGuardContact(e, ownerIndex)
+        val candidates = (0 until e.pointerCount)
             .filter { it != ownerIndex && e.getToolType(it) == MotionEvent.TOOL_TYPE_FINGER }
             .filter { e.getPointerId(it) !in palmGuardSuppressedPointers }
-            .filter {
-                val major = e.getTouchMajor(it) / scale
-                major.isFinite() && major > 0f && ownerMajor >= major * com.xnotes.canvas.PalmContactClassifier.DEFAULT_OUTLIER_RATIO
+            .map { index -> index to palmGuardContact(e, index) }
+            .filter { (_, contact) ->
+                contact.majorDp.isFinite() && contact.majorDp > 0f &&
+                    (ownerContact.majorDp >= contact.majorDp * com.xnotes.canvas.PalmContactClassifier.DEFAULT_OUTLIER_RATIO ||
+                        palmContactClassifier.isClearlyMoreActive(contact, ownerContact))
             }
-            .minByOrNull { e.getTouchMajor(it) / scale }
+        val candidateIndex = candidates.maxByOrNull { (_, contact) ->
+            if (palmContactClassifier.isClearlyMoreActive(contact, ownerContact)) {
+                1000f + contact.travelDp
+            } else {
+                ownerContact.majorDp / contact.majorDp
+            }
+        }?.first
 
         takeBackTouch()
         palmGuardSuppressedPointers.add(ownerId)
@@ -583,20 +613,45 @@ class InfiniteInteraction(
         return true
     }
 
+    private fun palmGuardContact(e: MotionEvent, index: Int): com.xnotes.canvas.PalmContactClassifier.Contact {
+        val scale = devicePxPerDp().toFloat().takeIf { it.isFinite() && it > 0f } ?: 1f
+        val id = e.getPointerId(index)
+        val motion = palmGuardMotion[id]
+        val at = Pt(e.getX(index).toDouble(), e.getY(index).toDouble())
+        return com.xnotes.canvas.PalmContactClassifier.Contact(
+            id, e.getToolType(index) == MotionEvent.TOOL_TYPE_FINGER,
+            e.getTouchMajor(index) / scale, e.getTouchMinor(index) / scale,
+            ((motion?.travelPx ?: 0.0) / scale).toFloat(),
+            ((motion?.start?.distanceTo(at) ?: 0.0) / scale).toFloat(),
+        )
+    }
+
+    private fun updatePalmGuardMotion(e: MotionEvent) {
+        for (index in 0 until e.pointerCount) {
+            val id = e.getPointerId(index)
+            val current = Pt(e.getX(index).toDouble(), e.getY(index).toDouble())
+            val motion = palmGuardMotion.getOrPut(id) { PalmPointerMotion(current, current) }
+            for (history in 0 until e.historySize) {
+                val point = Pt(
+                    e.getHistoricalX(index, history).toDouble(),
+                    e.getHistoricalY(index, history).toDouble(),
+                )
+                motion.travelPx += motion.last.distanceTo(point)
+                motion.last = point
+            }
+            motion.travelPx += motion.last.distanceTo(current)
+            motion.last = current
+        }
+    }
+
     private fun isPalmContact(e: MotionEvent, index: Int): Boolean {
         if (e.getToolType(index) != MotionEvent.TOOL_TYPE_FINGER) return false
-        val scale = devicePxPerDp().toFloat().takeIf { it.isFinite() && it > 0f } ?: 1f
-        val contact = com.xnotes.canvas.PalmContactClassifier.Contact(
-            e.getPointerId(index), true, e.getTouchMajor(index) / scale, e.getTouchMinor(index) / scale,
-        )
+        val candidate = palmGuardContact(e, index)
         val peers = (0 until e.pointerCount).asSequence()
             .filter { it != index && e.getToolType(it) == MotionEvent.TOOL_TYPE_FINGER }
-            .map {
-                com.xnotes.canvas.PalmContactClassifier.Contact(
-                    e.getPointerId(it), true, e.getTouchMajor(it) / scale, e.getTouchMinor(it) / scale,
-                )
-            }.toList()
-        return palmContactClassifier.isLikelyPalm(contact, peers)
+            .map { palmGuardContact(e, it) }
+            .toList()
+        return palmContactClassifier.isLikelyPalm(candidate, peers)
     }
 
     private fun singlePointerEvent(source: MotionEvent, index: Int, action: Int): MotionEvent {
