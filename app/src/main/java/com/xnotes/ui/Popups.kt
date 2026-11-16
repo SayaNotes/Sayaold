@@ -330,7 +330,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                     }
 
                 Column(
-                    modifier = Modifier.width(180.dp).height(154.dp)
+                    modifier = Modifier.width(180.dp).height(180.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(10.dp))
                         .padding(horizontal = 7.dp, vertical = 5.dp),
