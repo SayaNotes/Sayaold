@@ -914,6 +914,33 @@ class CanvasState(
         return rows[currentRow.coerceIn(0, rows.lastIndex)]
     }
 
+    /**
+     * Smallest page-index span whose vertical bounds can intersect a content-space band.
+     * In continuous scrolling, page rects are ordered top-to-bottom, so a binary search finds
+     * the first candidate and only the pages inside the eraser's vertical reach are visited.
+     * Paginated mode deliberately remains limited to the currently visible spread.
+     */
+    fun pageRangeIntersectingVerticalBand(top: Double, bottom: Double): IntRange? {
+        if (pageRects.isEmpty() || bottom < top) return null
+        if (!verticalScroll) return drawablePageRange()
+        var low = 0
+        var high = pageRects.lastIndex
+        var first = pageRects.size
+        while (low <= high) {
+            val mid = (low + high) ushr 1
+            if (pageRects[mid].bottom < top) low = mid + 1
+            else {
+                first = mid
+                high = mid - 1
+            }
+        }
+        if (first > pageRects.lastIndex) return null
+        var last = first
+        while (last <= pageRects.lastIndex && pageRects[last].top <= bottom) last++
+        last--
+        return if (last < first) null else first..last
+    }
+
     /** Index of the page whose rect contains a content-space point, or null. Hidden paginated
      *  neighbours never hit, so ink/erases/taps can't land on a page that isn't shown. */
     fun pageIndexAtContent(p: Pt): Int? {
