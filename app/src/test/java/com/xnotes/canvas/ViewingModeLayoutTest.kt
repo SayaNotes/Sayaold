@@ -85,6 +85,24 @@ class ViewingModeLayoutTest {
         assertNull(st.pageIndexAtContent(Pt(first.centerX, first.bottom + st.pageGap / 2.0)))
     }
 
+    @Test fun eraserPageRangeOnlyIncludesPagesWithinItsVerticalReach() {
+        val st = state(20, ViewingMode.SINGLE)
+        val target = st.pageRects[12]
+        assertEquals(12..12, st.pageRangeIntersectingVerticalBand(
+            target.centerY - 2.0,
+            target.centerY + 2.0,
+        ))
+        val first = st.pageRects[0]
+        assertNull(st.pageRangeIntersectingVerticalBand(
+            first.bottom + 1.0,
+            first.bottom + st.pageGap - 1.0,
+        ))
+        assertEquals(11..13, st.pageRangeIntersectingVerticalBand(
+            st.pageRects[11].top,
+            st.pageRects[13].bottom,
+        ))
+    }
+
     @Test fun pageNavStepsByRow() {
         val st = state(6, ViewingMode.DOUBLE)
         assertEquals(2, st.nextPageIndex(0))
