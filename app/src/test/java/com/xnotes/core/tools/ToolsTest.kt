@@ -29,12 +29,18 @@ class ToolsTest {
     }
 
     @Test fun factoryDefaultsMatchSpec() {
-        assertEquals(ToolConfig(3.0, true, 0.35, 0.0), ToolDefaults.configFor(Tool.PEN).copy(rgba = ToolConfig().rgba))
+        assertEquals(
+            ToolConfig(3.0, true, 0.35, 0.0, stabilization = 50.0),
+            ToolDefaults.configFor(Tool.PEN).copy(rgba = ToolConfig().rgba),
+        )
         val cal = ToolDefaults.configFor(Tool.CALLIGRAPHY)
         assertEquals(6.0, cal.baseWidth, 1e-9)
         assertTrue(cal.pressureEnabled)
         assertEquals(0.40, cal.pressureMinFactor, 1e-9)
         assertEquals(0.60, cal.directionStrength, 1e-9)
+        assertEquals(50.0, cal.stabilization, 1e-9)
+        val taper = ToolDefaults.configFor(Tool.TAPER)
+        assertTrue(taper.stabilization > 0.0)
         val hi = ToolDefaults.configFor(Tool.HIGHLIGHTER)
         assertEquals(16.0, hi.baseWidth, 1e-9)
         assertFalse(hi.pressureEnabled)
@@ -122,7 +128,7 @@ class ToolsTest {
 
     @Test fun toolIdRoundTrip() {
         for (t in Tool.entries) assertEquals(t, Tool.fromId(t.id))
-        assertEquals(17, Tool.wheelOrder.size)
+        assertEquals(18, Tool.wheelOrder.size)
         assertTrue(Tool.STAMP in Tool.wheelOrder)
     }
 }
