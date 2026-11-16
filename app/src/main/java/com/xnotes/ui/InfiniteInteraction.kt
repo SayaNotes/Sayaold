@@ -658,13 +658,17 @@ class InfiniteInteraction(
         // both override the armed tool, and a finger pans unless finger-draw is on. This mirrors
         // the paged canvas so a pen behaves the same on either surface.
         val toolType = e.getToolType(0)
+        val fingerDrawsThisContact = fingerDraws ||
+            (palmGuardEnabled && toolType == MotionEvent.TOOL_TYPE_FINGER &&
+                e.getPointerId(0) == palmGuardOwnerPointerId)
         val buttonHeld = stylusButtons.heldFor(e)
         val at = viewport.viewportToContent(Pt(vx, vy))
-        val drawing = (tool.isStroke || tool == Tool.SHAPE || tool == Tool.TAPE) && toolType != MotionEvent.TOOL_TYPE_FINGER
+        val drawing = (tool.isStroke || tool == Tool.SHAPE || tool == Tool.TAPE) &&
+            (toolType != MotionEvent.TOOL_TYPE_FINGER || fingerDrawsThisContact)
         // Taken before a draft is finished below, since that selects its polygon.
         val selected = hasSelection()
         // With a connector armed, a press on a point it can glue to starts one, or only dismisses what is selected.
-        val inks = toolType != MotionEvent.TOOL_TYPE_FINGER || fingerDraws
+        val inks = toolType != MotionEvent.TOOL_TYPE_FINGER || fingerDrawsThisContact
         if (connecting && inks && !buttonHeld && toolType != MotionEvent.TOOL_TYPE_ERASER && glueHitAt(at) != null) {
             cancelLongPress()
             clearSelection()
@@ -681,9 +685,9 @@ class InfiniteInteraction(
             // and a finger may grab it even with finger-draw off. Both are the paged canvas's
             // rules; without them a selection could only be handled by a stylus.
             onSelection && drawing -> Tool.SELECT
-            toolType == MotionEvent.TOOL_TYPE_FINGER && !fingerDraws && tool.fingerPansWhenOff &&
+            toolType == MotionEvent.TOOL_TYPE_FINGER && !fingerDrawsThisContact && tool.fingerPansWhenOff &&
                 onSelection -> Tool.SELECT
-            toolType == MotionEvent.TOOL_TYPE_FINGER && !fingerDraws && tool.fingerPansWhenOff -> Tool.PAN
+            toolType == MotionEvent.TOOL_TYPE_FINGER && !fingerDrawsThisContact && tool.fingerPansWhenOff -> Tool.PAN
             else -> tool
         }
         // A press that lands off the selection with anything but the selection tools dismisses it,
@@ -842,16 +846,20 @@ class InfiniteInteraction(
     }
 
     private fun handleMove(e: MotionEvent) {
+        val pointerIndex = e.findPointerIndex(drawingPointerId)
+        if (pointerIndex < 0) return
+        val vx = e.getX(pointerIndex).toDouble()
+        val vy = e.getY(pointerIndex).toDouble()
         // A finger that wanders is panning or drawing, not holding still for the menu.
         if (longPressRunnable != null) {
-            val moved = Pt(e.getX(0).toDouble(), e.getY(0).toDouble()).distanceTo(longPressAt)
+            val moved = Pt(vx, vy).distanceTo(longPressAt)
             if (moved > InteractionController.LONG_PRESS_SLOP) cancelLongPress()
         }
         if (temporaryEraserRunnable != null &&
-            Pt(e.getX(0).toDouble(), e.getY(0).toDouble()).distanceTo(temporaryEraserDown) > InteractionController.LONG_PRESS_SLOP
+            Pt(vx, vy).distanceTo(temporaryEraserDown) > InteractionController.LONG_PRESS_SLOP
         ) cancelTemporaryEraser()
         when (mode) {
-            CanvasPointerMode.PAN -> extendPan(e.getX(0).toDouble(), e.getY(0).toDouble())
+            CanvasPointerMode.PAN -> extendPan(vx, vy)
             CanvasPointerMode.PINCH -> updatePinch(e)
             CanvasPointerMode.MULTI_TRANSFORM -> extendMultiTransform(e)
             CanvasPointerMode.DRAW -> extendDraw(e)
