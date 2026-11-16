@@ -86,6 +86,26 @@ class PalmContactClassifierTest {
         assertFalse(classifier.isLikelyPalm(first, listOf(second)))
         assertFalse(classifier.isLikelyPalm(second, listOf(first)))
         assertTrue(classifier.areSimilarPalmSizedContacts(first, second))
+        assertTrue(classifier.areCoordinatedContactsForPinch(first, second))
+    }
+
+    @Test
+    fun similarSizedWristAndMovingPassiveTipAreNotMistakenForPinch() {
+        val restingWrist = PalmContactClassifier.Contact(
+            1, true, 10f, 9f, travelDp = 0.5f, displacementDp = 0.2f,
+        )
+        val movingTip = PalmContactClassifier.Contact(
+            2, true, 9.5f, 8f, travelDp = 14f, displacementDp = 9f,
+        )
+        assertFalse(classifier.areCoordinatedContactsForPinch(restingWrist, movingTip))
+        assertTrue(classifier.isClearlyMoreActive(movingTip, restingWrist))
+    }
+
+    @Test
+    fun similarSizedContactsAreNotAssumedToBePinchBeforeTheyMove() {
+        val first = PalmContactClassifier.Contact(1, true, 10f, 9f)
+        val second = PalmContactClassifier.Contact(2, true, 9.5f, 8f)
+        assertFalse(classifier.areCoordinatedContactsForPinch(first, second))
     }
 
     @Test

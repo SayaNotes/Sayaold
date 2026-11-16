@@ -829,9 +829,19 @@ class InteractionController(
                             palmGuardContact(e, ownerIndex).travelDp >= PalmContactClassifier.MIN_ACTIVE_TRAVEL_DP
                     }
                 ) {
-                    // Once the finger-like owner has actually travelled as a writing tip, later
-                    // contacts are the resting hand. A stationary palm-first owner is not allowed
-                    // to claim the stylus that begins moving after it.
+                    // Once the finger-like owner has travelled as a writing tip, later contacts
+                    // are the resting hand.
+                    palmGuardSuppressedPointers.add(id)
+                } else if (mode == PointerMode.DRAW && !drawingIsStylus &&
+                    e.getToolType(index) == MotionEvent.TOOL_TYPE_FINGER &&
+                    e.findPointerIndex(palmGuardOwnerPointerId).let { ownerIndex ->
+                        ownerIndex >= 0 &&
+                            palmGuardContact(e, ownerIndex).travelDp < PalmContactClassifier.MIN_ACTIVE_TRAVEL_DP
+                    }
+                ) {
+                    // Do not turn an ambiguous passive-tip + wrist pair into a pinch immediately.
+                    // Keep the new contact provisional. MOVE will promote whichever contact moves
+                    // clearly more, or restore a pinch if both contacts move together.
                     palmGuardSuppressedPointers.add(id)
                 } else if (id !in palmGuardSuppressedPointers) {
                     tapCandidate = false
@@ -839,10 +849,20 @@ class InteractionController(
                 }
             }
             MotionEvent.ACTION_MOVE -> {
-                // Some digitizers refine contact geometry only after the next move batch. If
-                // the provisional owner now looks like a palm beside a smaller finger-like
-                // contact, transfer ownership before dispatching this batch.
-                reassignPalmOwnerIfNeeded(e)
+                // Similar-sized contacts are ambiguous at DOWN: they may be a passive tip plus
+                // wrist, or a genuine two-finger gesture. Only restore a pinch after both have
+                // actually moved together; otherwise let relative motion identify the writing tip.
+                val currentOwnerIndex = e.findPointerIndex(palmGuardOwnerPointerId)
+                val restoredPinch = currentOwnerIndex >= 0 &&
+                    restoreAmbiguousFingerPairAsGesture(e, currentOwnerIndex)
+                if (restoredPinch) {
+                    tapCandidate = false
+                } else {
+                    // Some digitizers refine contact geometry only after the next move batch. If
+                    // the provisional owner now looks like a palm beside a more active contact,
+                    // transfer ownership before dispatching this batch.
+                    reassignPalmOwnerIfNeeded(e)
+                }
                 if (palmGuardOwnerPointerId != MotionEvent.INVALID_POINTER_ID &&
                     e.findPointerIndex(palmGuardOwnerPointerId) >= 0) {
                     if (tapCandidate) {
@@ -971,7 +991,7 @@ class InteractionController(
         } ?: return false
         val pendingContact = palmGuardContact(e, pendingIndex)
         val newContact = palmGuardContact(e, newIndex)
-        if (!palmContactClassifier.areSimilarPalmSizedContacts(newContact, pendingContact)) return false
+        if (!palmContactClassifier.areCoordinatedContactsForPinch(newContact, pendingContact)) return false
 
         val firstId = e.getPointerId(pendingIndex)
         palmGuardSuppressedPointers.remove(firstId)

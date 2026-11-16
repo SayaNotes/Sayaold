@@ -81,6 +81,19 @@ internal class PalmContactClassifier(
         return areSimilarPalmSizedContacts(first.majorDp, second.majorDp)
     }
 
+    /**
+     * Do not decide that two similarly-sized contacts are a pinch at POINTER_DOWN. A passive
+     * writing tip and a resting wrist can report nearly identical sizes. Wait until both contacts
+     * have moved together; a tip moving while the wrist stays still is deliberately not a pinch.
+     */
+    fun areCoordinatedContactsForPinch(first: Contact, second: Contact): Boolean {
+        if (first.travelDp < MIN_ACTIVE_TRAVEL_DP || second.travelDp < MIN_ACTIVE_TRAVEL_DP) return false
+        if (first.displacementDp < MIN_PINCH_DISPLACEMENT_DP ||
+            second.displacementDp < MIN_PINCH_DISPLACEMENT_DP
+        ) return false
+        return areSimilarPalmSizedContacts(first, second)
+    }
+
     /** True for two large, similarly-sized contacts: preserve them as a genuine multi-touch gesture. */
     fun areSimilarPalmSizedContacts(firstMajorDp: Float, secondMajorDp: Float): Boolean {
         if (!firstMajorDp.isFinite() || !secondMajorDp.isFinite() ||
@@ -96,6 +109,7 @@ internal class PalmContactClassifier(
         const val DEFAULT_PALM_MAJOR_FLOOR_DP = 9f
         const val DEFAULT_OUTLIER_RATIO = 2f
         const val MIN_ACTIVE_TRAVEL_DP = 5f
+        private const val MIN_PINCH_DISPLACEMENT_DP = 2f
         private const val MOTION_OUTLIER_RATIO = 1.8f
         private const val MOTION_MARGIN_DP = 2f
         private const val MIN_DISPLACEMENT_LEAD_DP = 2f
