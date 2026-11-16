@@ -79,7 +79,7 @@ class ViewingModeLayoutTest {
         val st = state(8, ViewingMode.DOUBLE)
         for (i in st.document.pages.indices) {
             val rect = st.pageRects[i]
-            assertEquals(i, st.pageIndexAtContent(Pt(rect.centerX, rect.centerY)))
+            assertEquals(i, st.pageIndexAtContent(Pt(rect.centerX, rect.centerY)) ?: -1)
         }
         val first = st.pageRects[0]
         assertNull(st.pageIndexAtContent(Pt(first.centerX, first.bottom + st.pageGap / 2.0)))
