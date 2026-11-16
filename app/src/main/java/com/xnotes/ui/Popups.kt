@@ -509,7 +509,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 }
                 if (tool.isStroke && tool != Tool.HIGHLIGHTER && tool != Tool.DASHED && tool != Tool.LASER) {
                     ToggleRow(stringResource(R.string.caption_neon), glow) { glow = it; emit() }
-                    if (glow) SliderRow(stringResource(R.string.caption_glow_intensity), glowIntensity, 0f..100f) { glowIntensity = it; emit() }
+                    if (glow) SliderRow(stringResource(R.string.caption_glow_intensity), glowIntensity, 0f..100f, onChangeFinished = { emit() }) { glowIntensity = it; emit(preview = true) }
                 }
             }
         }
