@@ -7108,7 +7108,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     fun enterReader() {
         if (!settings.readerModeEnabled) {
             settings = settings.copy(readerModeEnabled = true)
-            settingsRepo.save(settings)
+            saveSettingsSoon()
         }
         listOfNotNull(this, sibling).forEach { it.setReaderModeLocal(true) }
     }
@@ -7116,7 +7116,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     fun exitReader() {
         if (settings.readerModeEnabled) {
             settings = settings.copy(readerModeEnabled = false)
-            settingsRepo.save(settings)
+            saveSettingsSoon()
         }
         listOfNotNull(this, sibling).forEach { it.setReaderModeLocal(false) }
     }
