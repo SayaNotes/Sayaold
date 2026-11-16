@@ -2404,8 +2404,10 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
         zoomLockPan: String,
         snapRotation90: Boolean = false,
         detectShapes: Boolean = false,
+        palmGuardEnabled: Boolean = false,
     ) {
         interaction.fingerDraws = fingerDraws
+        interaction.palmGuardEnabled = palmGuardEnabled
         this.detectShapes = detectShapes
         interaction.detectShapes = detectShapes
         interaction.penButtonTool = penButtonTool
