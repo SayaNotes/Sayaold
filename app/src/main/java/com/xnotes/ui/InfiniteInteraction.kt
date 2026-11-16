@@ -846,7 +846,7 @@ class InfiniteInteraction(
     }
 
     private fun handleMove(e: MotionEvent) {
-        val pointerIndex = e.findPointerIndex(drawingPointerId)
+        val pointerIndex = if (palmGuardEnabled) e.findPointerIndex(drawingPointerId) else 0
         if (pointerIndex < 0) return
         val vx = e.getX(pointerIndex).toDouble()
         val vy = e.getY(pointerIndex).toDouble()
