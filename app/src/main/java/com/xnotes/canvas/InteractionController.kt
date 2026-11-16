@@ -772,7 +772,13 @@ class InteractionController(
             MotionEvent.ACTION_POINTER_DOWN -> {
                 val index = e.actionIndex
                 val id = e.getPointerId(index)
-                if (isPalmContact(e, index)) {
+                if (palmGuardOwnerPointerId == MotionEvent.INVALID_POINTER_ID &&
+                    restoreAmbiguousFingerPairAsGesture(e, index)
+                ) {
+                    // Two similarly-sized contacts are a deliberate multi-touch gesture, not
+                    // a palm + passive tip. Restore the first contact and preserve pinch zoom.
+                    handlePointerDown(e)
+                } else if (isPalmContact(e, index)) {
                     palmGuardSuppressedPointers.add(id)
                 } else if (palmGuardOwnerPointerId == MotionEvent.INVALID_POINTER_ID) {
                     // A small passive tip arrived after a palm-first touch. Promote only that
@@ -806,17 +812,27 @@ class InteractionController(
                 when {
                     liftedId in palmGuardSuppressedPointers -> palmGuardSuppressedPointers.remove(liftedId)
                     liftedId == palmGuardOwnerPointerId -> {
-                        val up = singlePointerEvent(e, e.actionIndex, MotionEvent.ACTION_UP)
-                        try {
-                            handleUp(up)
-                            sideButtonEraseActive = false
-                            sideButtonResumeTool = null
-                            sideButtonHeldOnLastMove = false
-                            tapUp(up)
-                        } finally {
-                            up.recycle()
+                        if (mode == PointerMode.PINCH || mode == PointerMode.MULTI_TRANSFORM ||
+                            mode == PointerMode.RULER_TRANSFORM
+                        ) {
+                            handlePointerUp(e)
+                            palmGuardOwnerPointerId = if (mode == PointerMode.RULER_MOVE) {
+                                (0 until e.pointerCount).firstOrNull { it != e.actionIndex }
+                                    ?.let { e.getPointerId(it) } ?: MotionEvent.INVALID_POINTER_ID
+                            } else MotionEvent.INVALID_POINTER_ID
+                        } else {
+                            val up = singlePointerEvent(e, e.actionIndex, MotionEvent.ACTION_UP)
+                            try {
+                                handleUp(up)
+                                sideButtonEraseActive = false
+                                sideButtonResumeTool = null
+                                sideButtonHeldOnLastMove = false
+                                tapUp(up)
+                            } finally {
+                                up.recycle()
+                            }
+                            palmGuardOwnerPointerId = MotionEvent.INVALID_POINTER_ID
                         }
-                        palmGuardOwnerPointerId = MotionEvent.INVALID_POINTER_ID
                     }
                     else -> handlePointerUp(e)
                 }
@@ -876,6 +892,34 @@ class InteractionController(
                 tapUp(e)
             }
             MotionEvent.ACTION_CANCEL -> takeBackTouch()
+        }
+        return true
+    }
+
+    /** If two large contacts arrive at similar sizes after a palm-first down, restore them
+     * as a normal two-finger gesture rather than swallowing a deliberate pinch. */
+    private fun restoreAmbiguousFingerPairAsGesture(e: MotionEvent, newIndex: Int): Boolean {
+        val scale = state.devicePxPerDp.toFloat().takeIf { it.isFinite() && it > 0f } ?: 1f
+        val newMajor = e.getTouchMajor(newIndex) / scale
+        if (!newMajor.isFinite() || newMajor < PalmContactClassifier.DEFAULT_PALM_MAJOR_FLOOR_DP) return false
+        val pendingIndex = (0 until e.pointerCount).firstOrNull { i ->
+            i != newIndex && e.getPointerId(i) in palmGuardSuppressedPointers &&
+                e.getToolType(i) == MotionEvent.TOOL_TYPE_FINGER
+        } ?: return false
+        val pendingMajor = e.getTouchMajor(pendingIndex) / scale
+        if (!pendingMajor.isFinite() || pendingMajor < PalmContactClassifier.DEFAULT_PALM_MAJOR_FLOOR_DP) return false
+        val ratio = maxOf(newMajor, pendingMajor) / minOf(newMajor, pendingMajor).coerceAtLeast(0.1f)
+        if (ratio >= PalmContactClassifier.DEFAULT_OUTLIER_RATIO) return false
+
+        val firstId = e.getPointerId(pendingIndex)
+        palmGuardSuppressedPointers.remove(firstId)
+        palmGuardOwnerPointerId = firstId
+        val down = singlePointerEvent(e, pendingIndex, MotionEvent.ACTION_DOWN)
+        try {
+            tapDown(down)
+            handleDown(down)
+        } finally {
+            down.recycle()
         }
         return true
     }
@@ -1050,10 +1094,10 @@ class InteractionController(
                 fingerHitsSelection(content) -> Tool.SELECT
             // A finger may grab/resize the ACTIVE selection even when finger-draw is off;
             // off the selection it still pans.
-            toolType == MotionEvent.TOOL_TYPE_FINGER && !fingerDraws && tool.fingerPansWhenOff &&
+            toolType == MotionEvent.TOOL_TYPE_FINGER && !fingerDrawsThisContact && tool.fingerPansWhenOff &&
                 fingerHitsSelection(content) -> Tool.SELECT
             // A finger otherwise pans instead of drawing/selecting/shaping/erasing (text stays usable by finger).
-            toolType == MotionEvent.TOOL_TYPE_FINGER && !fingerDraws && tool.fingerPansWhenOff -> Tool.PAN
+            toolType == MotionEvent.TOOL_TYPE_FINGER && !fingerDrawsThisContact && tool.fingerPansWhenOff -> Tool.PAN
             else -> tool
         }
         sideButtonEraseActive = buttonHeld && penButtonTool == Tool.ERASER &&
@@ -1061,6 +1105,10 @@ class InteractionController(
         sideButtonResumeTool = if (sideButtonEraseActive) tool else null
         sideButtonHeldOnLastMove = buttonHeld
         val isFinger = toolType == MotionEvent.TOOL_TYPE_FINGER
+        // When Palm Guard is enabled, a non-palm finger-like contact is the passive writing tip;
+        // it must reach the armed tool even when ordinary finger drawing is disabled.
+        val fingerDrawsThisContact = fingerDraws ||
+            (palmGuardEnabled && isFinger && e.getPointerId(0) == palmGuardOwnerPointerId)
         val free = FreePointer.isFree(tool, effectiveTool, isFinger)
 
         // A press off the box while editing. With a finger we defer: a tap commits (re-arming the
@@ -1135,7 +1183,7 @@ class InteractionController(
         val selected = hasSelection
 
         // With a connector armed, a press on a point it can glue to starts one, or only dismisses what is selected.
-        val inks = toolType != MotionEvent.TOOL_TYPE_FINGER || fingerDraws
+        val inks = toolType != MotionEvent.TOOL_TYPE_FINGER || fingerDrawsThisContact
         if (connecting && inks && !buttonHeld && toolType != MotionEvent.TOOL_TYPE_ERASER && glueHitAt(content) != null) {
             cancelLongPress()
             if (polygonDraft != null) finishPolygonDraft()
