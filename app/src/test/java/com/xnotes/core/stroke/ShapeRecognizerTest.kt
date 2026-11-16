@@ -157,6 +157,58 @@ class ShapeRecognizerTest {
         assertTrue("expected the zig-zag corners preserved", rec.vertices!!.size in 4..6)
     }
 
+    @Test fun commonQuadrilateralFamiliesStayEditablePolygons() {
+        val quadrilaterals = listOf(
+            listOf(Pt(50.0, 80.0), Pt(280.0, 50.0), Pt(330.0, 190.0), Pt(100.0, 220.0)), // parallelogram
+            listOf(Pt(60.0, 70.0), Pt(300.0, 70.0), Pt(250.0, 220.0), Pt(110.0, 220.0)), // trapezium
+            listOf(Pt(200.0, 40.0), Pt(340.0, 180.0), Pt(200.0, 320.0), Pt(60.0, 180.0)), // rhombus
+            listOf(Pt(200.0, 40.0), Pt(320.0, 180.0), Pt(200.0, 300.0), Pt(100.0, 180.0)), // kite
+        )
+        quadrilaterals.forEach { vertices ->
+            val rec = ShapeRecognizer.recognizePoints(polygon(vertices, perEdge = 20, noise = 1.5))
+            assertNotNull(rec)
+            assertEquals(ShapeKind.POLYGON, rec!!.kind)
+            assertEquals(4, rec.vertices!!.size)
+        }
+    }
+
+    @Test fun starAndCrossRemainEditablePolygons() {
+        val star = (0 until 10).map { i ->
+            val angle = -PI / 2.0 + i * PI / 5.0
+            val radius = if (i % 2 == 0) 150.0 else 65.0
+            Pt(200.0 + radius * cos(angle), 200.0 + radius * sin(angle))
+        }
+        val starRec = ShapeRecognizer.recognizePoints(polygon(star, perEdge = 12, noise = 1.0))
+        assertNotNull(starRec)
+        assertEquals(ShapeKind.POLYGON, starRec!!.kind)
+        assertEquals(10, starRec.vertices!!.size)
+
+        val cross = listOf(
+            Pt(150.0, 50.0), Pt(250.0, 50.0), Pt(250.0, 150.0), Pt(350.0, 150.0),
+            Pt(350.0, 250.0), Pt(250.0, 250.0), Pt(250.0, 350.0), Pt(150.0, 350.0),
+            Pt(150.0, 250.0), Pt(50.0, 250.0), Pt(50.0, 150.0), Pt(150.0, 150.0),
+        )
+        val crossRec = ShapeRecognizer.recognizePoints(polygon(cross, perEdge = 12, noise = 1.0))
+        assertNotNull(crossRec)
+        assertEquals(ShapeKind.POLYGON, crossRec!!.kind)
+        assertEquals(12, crossRec.vertices!!.size)
+    }
+
+    @Test fun circularSectorSnapsToEditablePolygon() {
+        val sector = buildList {
+            add(Pt(200.0, 200.0))
+            for (degree in 0..90 step 2) {
+                val angle = degree * PI / 180.0
+                add(Pt(200.0 + 150.0 * cos(angle), 200.0 + 150.0 * sin(angle)))
+            }
+            add(Pt(200.0, 200.0))
+        }
+        val rec = ShapeRecognizer.recognizePoints(sector)
+        assertNotNull(rec)
+        assertEquals(ShapeKind.POLYGON, rec!!.kind)
+        assertTrue("sector keeps a sampled curved edge", rec.vertices!!.size >= 20)
+    }
+
     @Test fun clearOvalStaysEllipse() {
         val rec = ShapeRecognizer.recognizePoints(ellipse(200.0, 200.0, 200.0, 80.0, 56, 4.0))
         assertNotNull(rec)
