@@ -112,6 +112,7 @@ data class Settings(
         }
         toolsObj.put("shape", shapeConfigJson(shapeConfig))
         return JSONObject()
+            .put("settings_version", 1)
             .put("tools", toolsObj)
             .put("toolbar_colors", JSONArray().apply { toolbarColors.forEach { put(rgbaArr(it)) } })
             .put("toolbar_color_count", toolbarColorCount)
@@ -147,10 +148,19 @@ data class Settings(
     companion object {
         fun fromJson(o: JSONObject): Settings {
             val toolsObj = o.optJSONObject("tools")
+            val settingsVersion = o.optInt("settings_version", 0)
             val tools = HashMap<Tool, ToolConfig>()
             if (toolsObj != null) {
                 for (tool in ToolDefaults.persistedTools) {
-                    toolsObj.optJSONObject(tool.id)?.let { tools[tool] = toolConfig(it, tool) }
+                    toolsObj.optJSONObject(tool.id)?.let { saved ->
+                        val config = toolConfig(saved, tool)
+                        // The initial stabilization release stored 0 for every pen. Upgrade
+                        // those existing profiles once so the requested core-pen defaults are
+                        // actually enabled for existing users as well as fresh installs.
+                        tools[tool] = if (
+                            settingsVersion < 1 && tool in setOf(Tool.PEN, Tool.CALLIGRAPHY, Tool.TAPER)
+                        ) config.copy(stabilization = 50.0) else config
+                    }
                 }
             }
             val shape = toolsObj?.optJSONObject("shape")?.let { shapeConfig(it) } ?: ShapeConfig()
