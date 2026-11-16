@@ -112,20 +112,26 @@ class ShapeRecognizerTest {
         assertEquals(150.0, abs(rec.end.y - rec.start.y), 35.0)
     }
 
-    @Test fun equilateralTriangleStaysAsFreehandInk() {
+    @Test fun noisyEquilateralTriangleSnapsToThreeSidedPolygon() {
         val tri = polygon(
             listOf(Pt(200.0, 40.0), Pt(338.6, 280.0), Pt(61.4, 280.0)),
             perEdge = 22, noise = 5.0,
         )
-        assertNull(ShapeRecognizer.recognizePoints(tri))
+        val rec = ShapeRecognizer.recognizePoints(tri)
+        assertNotNull(rec)
+        assertEquals(ShapeKind.POLYGON, rec!!.kind)
+        assertEquals(3, rec.vertices!!.size)
     }
 
-    @Test fun scaleneTriangleStaysAsFreehandInk() {
+    @Test fun imperfectScaleneTriangleSnapsToThreeSidedPolygon() {
         val tri = polygon(
             listOf(Pt(40.0, 40.0), Pt(360.0, 40.0), Pt(40.0, 340.0)),
             perEdge = 22, noise = 3.0,
         )
-        assertNull(ShapeRecognizer.recognizePoints(tri))
+        val rec = ShapeRecognizer.recognizePoints(tri)
+        assertNotNull(rec)
+        assertEquals(ShapeKind.POLYGON, rec!!.kind)
+        assertEquals(3, rec.vertices!!.size)
     }
 
     @Test fun pentagonSnapsToPolygon() {
