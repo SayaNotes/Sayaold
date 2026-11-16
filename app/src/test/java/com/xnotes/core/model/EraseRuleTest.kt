@@ -32,6 +32,17 @@ class EraseRuleTest {
         assertTrue("an outline takes its shape", EraseRule.takes(box(), 100.0, 0.0, 6.0))
     }
 
+    @Test fun stampBoundsIncludeTheRenderedGlyphForClippingAndCacheRepair() {
+        val stamp = Stroke(
+            Tool.STAMP,
+            ToolConfig(baseWidth = 4.0, stampSize = 40.0, stampSpacing = 80.0),
+            listOf(Sample(100.0, 100.0, 1.0), Sample(110.0, 100.0, 1.0)),
+        )
+        val bounds = stamp.bounds()
+        assertTrue(bounds.right - bounds.left >= 40.0)
+        assertTrue(bounds.bottom - bounds.top >= 40.0)
+    }
+
     @Test fun stampEraserHitsTheVisibleEmojiAndTakesTheWholeStampStroke() {
         val config = ToolConfig(baseWidth = 4.0, stampSize = 40.0, stampSpacing = 80.0)
         val stamp = Stroke(Tool.STAMP, config, listOf(

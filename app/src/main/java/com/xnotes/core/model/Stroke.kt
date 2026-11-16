@@ -685,9 +685,18 @@ class Stroke(
 
     override fun bounds(): Rect {
         val c = cuts
-        if (c.isEmpty()) return ribbonBounds()
-        cachedClipped?.let { return it }
-        return clippedBounds(c).also { cachedClipped = it }
+        val ribbon = if (c.isEmpty()) ribbonBounds() else {
+            cachedClipped ?: clippedBounds(c).also { cachedClipped = it }
+        }
+        if (tool != Tool.STAMP) return ribbon
+
+        // Stamp glyphs are rendered in stampSize-sized boxes, independently of baseWidth.
+        // Include those boxes in the clip/dirty bounds so neither drawing nor cache repair clips
+        // their outer pixels and leaves fragments behind after an erase.
+        val maxRibbonHalfWidth = geometry().halfWidths.maxOrNull()?.toDouble() ?: 0.0
+        val stampHalfSize = config.stampSize.coerceIn(8.0, 96.0) * 0.5
+        val extra = (stampHalfSize - maxRibbonHalfWidth).coerceAtLeast(0.0) + 2.0
+        return ribbon.outset(extra)
     }
 
     /**
