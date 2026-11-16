@@ -954,7 +954,7 @@ class InteractionController(
             source.getPointerCoords(index, it[0])
         }
         return MotionEvent.obtain(
-            source.downTime, source.eventTime, action, 1, properties, coords,
+            if (action == MotionEvent.ACTION_DOWN) source.eventTime else source.downTime, source.eventTime, action, 1, properties, coords,
             source.metaState, source.buttonState, source.xPrecision, source.yPrecision,
             source.deviceId, source.edgeFlags, source.source, source.flags,
         )
