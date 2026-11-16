@@ -98,6 +98,9 @@ class CanvasView @JvmOverloads constructor(
     /** Transparent debug HUD (frame rate / cache / heap), toggled by a four-finger tap. */
     val debugOverlay = DebugOverlay()
 
+    /** Bounded, opt-in touch telemetry. Active only while the four-finger debug HUD is visible. */
+    private val touchDiagnostics = TouchDiagnostics()
+
     /** Whether the canvas scrollbar is shown (the View menu's per-note toggle). */
     var scrollbarEnabled = false
 
@@ -158,6 +161,8 @@ class CanvasView @JvmOverloads constructor(
 
     @Suppress("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        // Diagnostic capture is observational only: it never consumes or modifies the MotionEvent.
+        if (debugOverlay.enabled) touchDiagnostics.record(event)
         if (trackScrollbar(event)) return true
         if (trackFourFingerTap(event)) return true
         if (trackMultiFingerTap(event)) return true
@@ -589,7 +594,7 @@ class CanvasView @JvmOverloads constructor(
 
         // Debug HUD on top, reading the just-pruned cache state (viewport space).
         debugOverlay.sampleFrame(System.nanoTime())
-        debugOverlay.draw(r, st)
+        debugOverlay.draw(r, st, touchDiagnostics)
 
         // A formula still being set shimmers in its place; keep the sweep moving until it lands.
         if (r.standIns > 0) postInvalidateDelayed(SHIMMER_FRAME_MS)
