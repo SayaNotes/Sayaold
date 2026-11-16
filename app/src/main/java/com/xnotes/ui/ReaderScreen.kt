@@ -37,7 +37,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.RestartAlt
-import androidx.compose.material3.Slider
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
