@@ -5632,7 +5632,7 @@ class InteractionController(
         scheduleLaserIdleTimer()
     }
 
-    /** Start the configured visible-duration clock only after 2.5 seconds without a new stroke. */
+    /** Start each held trail's configured fully-visible duration immediately after pen-up. */
     private fun scheduleLaserIdleTimer() {
         laserIdleRunnable?.let { handler.removeCallbacks(it) }
         if (laserTrails.isEmpty()) {
