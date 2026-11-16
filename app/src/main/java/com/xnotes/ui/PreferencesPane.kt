@@ -458,6 +458,14 @@ fun PreferencesPane(
                 if (all) HorizontalDivider(color = palette.border.toComposeColor())
                 if (all) SectionTitle(stringResource(R.string.pref_input))
                 CheckRow(stringResource(R.string.pref_finger_draws), prefs.fingerDraws) { update(prefs.copy(fingerDraws = it)) }
+                CheckRow("Palm Guard", prefs.palmGuardEnabled) {
+                    update(prefs.copy(palmGuardEnabled = it))
+                }
+                Text(
+                    "Ignore likely palm-sized finger contacts on passive-stylus screens. Experimental; ambiguous touches are kept so ordinary pinch gestures continue to work.",
+                    color = palette.textDim.toComposeColor(),
+                    fontSize = 12.sp,
+                )
                 CheckRow(stringResource(R.string.pref_detect_shapes), prefs.detectShapes) { update(prefs.copy(detectShapes = it)) }
                 FieldLabel(stringResource(R.string.pref_zoom_lock_pan))
                 FlowRow(
