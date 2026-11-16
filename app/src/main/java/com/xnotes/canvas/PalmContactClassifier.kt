@@ -1,12 +1,13 @@
 package com.xnotes.canvas
 
 /**
- * Geometry-only palm heuristic for finger-like contacts (for example, passive capacitive tips).
+ * Conservative contact-size and motion heuristic for finger-like contacts (for example, passive
+ * capacitive stylus tips).
  *
- * Android reports a passive stylus and a fingertip as TOOL_TYPE_FINGER on some tablets. In that
- * case tool type cannot establish ownership. This classifier therefore only identifies a contact
- * as a *likely* palm when its reported major axis is both large in density-independent pixels and
- * clearly larger than smaller simultaneous finger-like contacts.
+ * Android reports a passive stylus and a fingertip as TOOL_TYPE_FINGER on some tablets. Tool type
+ * therefore cannot establish ownership. This classifier combines contact dimensions with the
+ * relative movement of simultaneous contacts: broad contacts and resting contacts beside a clearly
+ * moving tip can be treated as likely palms.
  *
  * The absolute floor also allows a palm-first contact to be recognised before a writing contact
  * arrives. It is intentionally conservative: ambiguous contacts are not classified as palms.
@@ -36,8 +37,8 @@ internal class PalmContactClassifier(
     }
 
     /**
-     * Returns true only when [contact] is a finger-like contact whose major axis is palm-sized
-     * and, when peers exist, is a strong size outlier compared with the other contacts.
+     * Returns true when [contact] is finger-like and either palm-sized relative to its peers or
+     * much more stationary than a simultaneous contact that is moving like a writing tip.
      */
     fun isLikelyPalm(contact: Contact, peers: Iterable<Contact>): Boolean {
         if (!contact.isFingerLike) return false
