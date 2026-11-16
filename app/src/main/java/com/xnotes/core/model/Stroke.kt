@@ -329,11 +329,14 @@ class Stroke(
      *  that never rendered instead of walking their items. */
     val hasGeometry get() = wet != null || cachedGeometry != null || cachedPreviewGeometry != null
 
-    fun addSample(s: Sample) {
+    fun addSample(s: Sample) = addSample(s.x, s.y, s.pressure, s.t)
+
+    /** Primitive hot-path overload: do not allocate a temporary [Sample] for every pointer event. */
+    fun addSample(x: Double, y: Double, pressure: Double, time: Double = 0.0) {
         val cur = pts
         val n = cur.n
-        val ox = if (n == 0) s.x else cur.ox
-        val oy = if (n == 0) s.y else cur.oy
+        val ox = if (n == 0) x else cur.ox
+        val oy = if (n == 0) y else cur.oy
         var xa = cur.xa
         var ya = cur.ya
         var pa = cur.pa
@@ -346,29 +349,28 @@ class Stroke(
             pa = pa.copyOf(c)
             ta = ta?.copyOf(c)
         }
-        if (s.t != 0.0 && ta == null) ta = FloatArray(xa.size)
+        if (time != 0.0 && ta == null) ta = FloatArray(xa.size)
         // Index n only, which is past the count every published [Samples] carries, so filling the
         // slack a doubling left cannot disturb a reader holding the previous one.
-        xa[n] = (s.x - ox).toFloat()
-        ya[n] = (s.y - oy).toFloat()
-        pa[n] = s.pressure.toFloat()
-        ta?.set(n, s.t.toFloat())
+        xa[n] = (x - ox).toFloat()
+        ya[n] = (y - oy).toFloat()
+        pa[n] = pressure.toFloat()
+        ta?.set(n, time.toFloat())
         pts = Samples(ox, oy, xa, ya, pa, ta, n + 1)
         val ribbon = wetOrStart()
         if (ribbon == null) {
             invalidate()
             return
         }
-        // Fed from the packed arrays, not from [s]: the samples are stored as floats, and the
-        // ribbon has to see the same rounded numbers a rebuild would, or the ink would shift a
-        // hair as the stroke crosses from one to the other.
+        // Fed from the packed arrays, not from the input: the samples are stored as floats, and
+        // the ribbon has to see the same rounded numbers a rebuild would, or the ink would shift
+        // a hair as the stroke crosses from the front buffer to the page cache.
         ribbon.append(xAt(n), yAt(n), pAt(n), tAt(n))
         cachedGeometry = null
         cachedPreviewGeometry = null
         cachedRawBounds = null
         cachedBounds = null
     }
-
     /**
      * The live ribbon, started on the first sample of a stroke whose pen settles as it is drawn.
      * Anything that edits the samples wholesale drops it; the next sample builds a fresh one over
@@ -400,12 +402,15 @@ class Stroke(
      * replacing any prior moving endpoint. The first sample's origin stays fixed while the far
      * end tracks the pointer, so the live preview and committed stroke are one straight ribbon.
      */
-    fun setStraightEnd(end: Sample) {
+    fun setStraightEnd(end: Sample) = setStraightEnd(end.x, end.y, end.pressure, end.t)
+
+    /** Primitive endpoint update used by the straight-line pointer path. */
+    fun setStraightEnd(x: Double, y: Double, pressure: Double, time: Double = 0.0) {
         val cur = pts
         // Dropping back to one sample means the next [addSample] rewrites index 1, which a reader
         // holding the two-sample tuple would be reading; hand it its own arrays instead.
         if (cur.n > 1) pts = Samples(cur.ox, cur.oy, cur.xa.copyOf(2), cur.ya.copyOf(2), cur.pa.copyOf(2), cur.ta?.copyOf(2), 1)
-        addSample(end)
+        addSample(x, y, pressure, time)
     }
 
     override fun paint(r: Renderer) {
