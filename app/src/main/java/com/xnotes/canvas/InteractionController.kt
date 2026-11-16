@@ -812,12 +812,23 @@ class InteractionController(
                     } finally {
                         down.recycle()
                     }
+                } else if (mode == PointerMode.DRAW && !drawingIsStylus &&
+                    e.getToolType(index) == MotionEvent.TOOL_TYPE_FINGER
+                ) {
+                    // A passive stylus is also reported as FINGER on this tablet. Once that
+                    // finger-like contact owns a live ink stroke, later finger-like contacts
+                    // are hand contacts; never let them turn the stroke into a pinch.
+                    palmGuardSuppressedPointers.add(id)
                 } else if (id !in palmGuardSuppressedPointers) {
                     tapCandidate = false
                     handlePointerDown(e)
                 }
             }
             MotionEvent.ACTION_MOVE -> {
+                // Some digitizers refine contact geometry only after the next move batch. If
+                // the provisional owner now looks like a palm beside a smaller finger-like
+                // contact, transfer ownership before dispatching this batch.
+                reassignPalmOwnerIfNeeded(e)
                 if (palmGuardOwnerPointerId != MotionEvent.INVALID_POINTER_ID &&
                     e.findPointerIndex(palmGuardOwnerPointerId) >= 0) {
                     if (tapCandidate) {
@@ -948,6 +959,48 @@ class InteractionController(
         palmGuardSuppressedPointers.remove(firstId)
         palmGuardOwnerPointerId = firstId
         val down = singlePointerEvent(e, pendingIndex, MotionEvent.ACTION_DOWN)
+        try {
+            tapDown(down)
+            handleDown(down)
+        } finally {
+            down.recycle()
+        }
+        return true
+    }
+
+    /**
+     * Re-evaluate ownership on MOVE as well as POINTER_DOWN. A few passive digitizers initially
+     * report a resting hand with tip-sized geometry, then refine the palm footprint on later
+     * batches. If a smaller simultaneous finger-like contact is present, restart the gesture on
+     * that contact instead of continuing to draw with the palm.
+     */
+    private fun reassignPalmOwnerIfNeeded(e: MotionEvent): Boolean {
+        val ownerId = palmGuardOwnerPointerId
+        if (ownerId == MotionEvent.INVALID_POINTER_ID) return false
+        val ownerIndex = e.findPointerIndex(ownerId)
+        if (ownerIndex < 0 || !isPalmContact(e, ownerIndex)) return false
+
+        val scale = state.devicePxPerDp.toFloat().takeIf { it.isFinite() && it > 0f } ?: 1f
+        val ownerMajor = e.getTouchMajor(ownerIndex) / scale
+        val candidateIndex = (0 until e.pointerCount)
+            .filter { it != ownerIndex && e.getToolType(it) == MotionEvent.TOOL_TYPE_FINGER }
+            .filter { e.getPointerId(it) !in palmGuardSuppressedPointers }
+            .filter {
+                val major = e.getTouchMajor(it) / scale
+                major.isFinite() && major > 0f && ownerMajor >= major * PalmContactClassifier.DEFAULT_OUTLIER_RATIO
+            }
+            .minByOrNull { e.getTouchMajor(it) / scale }
+
+        takeBackTouch()
+        palmGuardSuppressedPointers.add(ownerId)
+        if (candidateIndex == null) {
+            palmGuardOwnerPointerId = MotionEvent.INVALID_POINTER_ID
+            return true
+        }
+
+        val candidateId = e.getPointerId(candidateIndex)
+        palmGuardOwnerPointerId = candidateId
+        val down = singlePointerEvent(e, candidateIndex, MotionEvent.ACTION_DOWN)
         try {
             tapDown(down)
             handleDown(down)
