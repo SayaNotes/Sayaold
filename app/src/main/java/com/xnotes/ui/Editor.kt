@@ -7300,6 +7300,12 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     override val hostHiddenShapes: Set<String> get() = settings.prefs.hiddenShapes
     override val hostShapeOrder: List<String> get() = settings.prefs.shapeOrder
 
+    override fun previewToolConfig(tool: Tool, config: com.xnotes.core.tools.ToolConfig) {
+        val updated = config.copy(rgba = controller.inkColor)
+        controller.setToolConfig(tool, updated)
+        infiniteOrNull?.previewToolConfig(tool, updated)
+    }
+
     override fun updateToolConfig(tool: Tool, config: com.xnotes.core.tools.ToolConfig) {
         val updated = config.copy(rgba = controller.inkColor)
         controller.setToolConfig(tool, updated)
