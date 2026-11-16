@@ -927,14 +927,11 @@ private fun ToolModeButton(
         else -> 0
     }
     val artPainter = if (art != 0) bitmapPainterResource(art) else null
-    // Bitmap nib artwork is decorative: a failed bitmap decode should only omit that preview
-    // mask, never prevent the pen button or its settings from being used. The Normal Pen uses
-    // a small vector mask so its complete bristle-and-tip silhouette can be tinted.
+    // The supplied First Pen and Speed Pen images are finished artwork, not tint masks.
+    // Preserve their original gold and silver finishes exactly; other pen styles may still
+    // tint their purpose-built silhouette overlays to the selected ink colour.
     val nibPainter = when (tool) {
-        // The Normal Pen's mask includes the full brown bristle shoulder as well as its pointed tip.
-        Tool.PEN -> painterResource(R.drawable.pen_nib_full_tint_mask)
-        // Speed Pen artwork is metallic silver and must retain its original finish.
-        Tool.SPEED -> null
+        Tool.PEN, Tool.SPEED -> null
         else -> if (nibMask != 0) bitmapPainterResource(nibMask) else null
     }
     Column(
