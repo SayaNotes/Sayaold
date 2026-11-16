@@ -1050,7 +1050,12 @@ class InteractionController(
         for (index in 0 until e.pointerCount) {
             val id = e.getPointerId(index)
             val current = Pt(e.getX(index).toDouble(), e.getY(index).toDouble())
-            val motion = palmGuardMotion.getOrPut(id) { PalmPointerMotion(current, current, e.eventTime) }
+            val motion = palmGuardMotion[id]
+            if (motion == null) {
+                // A newly added pointer has no historical samples from before its DOWN.
+                palmGuardMotion[id] = PalmPointerMotion(current, current, e.eventTime)
+                continue
+            }
             for (history in 0 until e.historySize) {
                 val point = Pt(
                     e.getHistoricalX(index, history).toDouble(),
