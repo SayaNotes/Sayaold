@@ -71,6 +71,24 @@ class PalmContactClassifierTest {
     }
 
     @Test
+    fun stationaryFingerLikeContactIsPalmWhenAnotherContactMovesLikeTheStylus() {
+        val resting = PalmContactClassifier.Contact(1, true, 3.5f, 3.5f, travelDp = 0f, displacementDp = 0f)
+        val movingTip = PalmContactClassifier.Contact(2, true, 3.5f, 3.5f, travelDp = 12f, displacementDp = 8f)
+        assertTrue(classifier.isLikelyPalm(resting, listOf(movingTip)))
+        assertFalse(classifier.isLikelyPalm(movingTip, listOf(resting)))
+        assertFalse(classifier.areSimilarPalmSizedContacts(resting, movingTip))
+    }
+
+    @Test
+    fun coordinatedFingerMovementRemainsEligibleForPinch() {
+        val first = PalmContactClassifier.Contact(1, true, 10f, 9f, travelDp = 12f, displacementDp = 8f)
+        val second = PalmContactClassifier.Contact(2, true, 9f, 8f, travelDp = 11f, displacementDp = 7.5f)
+        assertFalse(classifier.isLikelyPalm(first, listOf(second)))
+        assertFalse(classifier.isLikelyPalm(second, listOf(first)))
+        assertTrue(classifier.areSimilarPalmSizedContacts(first, second))
+    }
+
+    @Test
     fun hardwareStylusIsNeverClassifiedAsPalm() {
         assertFalse(classifier.isLikelyPalm(contact(1, 20f, finger = false), emptyList()))
     }
