@@ -125,9 +125,9 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     ) {
         AnimatedVisibility(
             visible = true,
-            enter = fadeIn(tween(95, easing = FastOutSlowInEasing)) +
-                scaleIn(initialScale = 0.985f, animationSpec = tween(125, easing = FastOutSlowInEasing)) +
-                slideInVertically(initialOffsetY = { it / 32 }, animationSpec = tween(115, easing = FastOutSlowInEasing)),
+            enter = fadeIn(tween(80, easing = FastOutSlowInEasing)) +
+                scaleIn(initialScale = 0.985f, animationSpec = tween(100, easing = FastOutSlowInEasing)) +
+                slideInVertically(initialOffsetY = { it / 32 }, animationSpec = tween(95, easing = FastOutSlowInEasing)),
         ) {
         Column(
             Modifier.widthIn(max = 560.dp).fillMaxWidth()
