@@ -41,7 +41,11 @@ class ToolsTest {
         assertEquals(0.0, cal.stabilization, 1e-9)
         val taper = ToolDefaults.configFor(Tool.TAPER)
         assertEquals(0.0, taper.stabilization, 1e-9)
-        // Every fresh pen starts with stabilization disabled; users can enable it per tool.\n        for (tool in listOf(Tool.PEN, Tool.DASHED, Tool.CALLIGRAPHY, Tool.SPEED, Tool.TAPER, Tool.LASER, Tool.STAMP, Tool.HIGHLIGHTER)) {\n            assertEquals(\"$tool stabilization default\", 0.0, ToolDefaults.configFor(tool).stabilization, 1e-9)\n        }\n        val hi = ToolDefaults.configFor(Tool.HIGHLIGHTER)
+        // Every fresh pen starts with stabilization disabled; users can enable it per tool.
+        for (tool in listOf(Tool.PEN, Tool.DASHED, Tool.CALLIGRAPHY, Tool.SPEED, Tool.TAPER, Tool.LASER, Tool.STAMP, Tool.HIGHLIGHTER)) {
+            assertEquals("$tool stabilization default", 0.0, ToolDefaults.configFor(tool).stabilization, 1e-9)
+        }
+        val hi = ToolDefaults.configFor(Tool.HIGHLIGHTER)
         assertEquals(16.0, hi.baseWidth, 1e-9)
         assertFalse(hi.pressureEnabled)
         assertEquals(0.90, hi.highlighterAlpha, 1e-9)
