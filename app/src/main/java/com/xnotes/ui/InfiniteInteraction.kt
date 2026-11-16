@@ -418,11 +418,20 @@ class InfiniteInteraction(
                     tapDownSelected = selection()?.items?.toHashSet() ?: emptySet()
                     val down = singlePointerEvent(e, index, MotionEvent.ACTION_DOWN)
                     try { handleDown(down) } finally { down.recycle() }
+                } else if (mode == CanvasPointerMode.DRAW && !drawingIsStylus &&
+                    e.getToolType(index) == MotionEvent.TOOL_TYPE_FINGER
+                ) {
+                    // Preserve the active passive-stylus stroke when the resting hand adds
+                    // another finger-like contact; it must not be interpreted as a pinch.
+                    palmGuardSuppressedPointers.add(id)
                 } else if (id !in palmGuardSuppressedPointers) {
                     handlePointerDown(e)
                 }
             }
             MotionEvent.ACTION_MOVE -> {
+                // Contact geometry can be refined after the initial DOWN. Promote a smaller
+                // simultaneous finger-like contact if the current owner is now palm-sized.
+                reassignPalmOwnerIfNeeded(e)
                 if (palmGuardOwnerPointerId != -1 && e.findPointerIndex(palmGuardOwnerPointerId) >= 0) {
                     handleMove(e)
                 }
@@ -530,6 +539,46 @@ class InfiniteInteraction(
         palmGuardSuppressedPointers.remove(id)
         palmGuardOwnerPointerId = id
         val down = singlePointerEvent(e, pendingIndex, MotionEvent.ACTION_DOWN)
+        try { handleDown(down) } finally { down.recycle() }
+        return true
+    }
+
+    /**
+     * Re-check the owner on MOVE because some passive digitizers refine touch geometry only
+     * after the initial DOWN. Transfer a provisional palm-owned gesture to a smaller concurrent
+     * finger-like contact before processing the current movement batch.
+     */
+    private fun reassignPalmOwnerIfNeeded(e: MotionEvent): Boolean {
+        val ownerId = palmGuardOwnerPointerId
+        if (ownerId == -1) return false
+        val ownerIndex = e.findPointerIndex(ownerId)
+        if (ownerIndex < 0 || !isPalmContact(e, ownerIndex)) return false
+
+        val scale = devicePxPerDp().toFloat().takeIf { it.isFinite() && it > 0f } ?: 1f
+        val ownerMajor = e.getTouchMajor(ownerIndex) / scale
+        val candidateIndex = (0 until e.pointerCount)
+            .filter { it != ownerIndex && e.getToolType(it) == MotionEvent.TOOL_TYPE_FINGER }
+            .filter { e.getPointerId(it) !in palmGuardSuppressedPointers }
+            .filter {
+                val major = e.getTouchMajor(it) / scale
+                major.isFinite() && major > 0f && ownerMajor >= major * com.xnotes.canvas.PalmContactClassifier.DEFAULT_OUTLIER_RATIO
+            }
+            .minByOrNull { e.getTouchMajor(it) / scale }
+
+        takeBackTouch()
+        palmGuardSuppressedPointers.add(ownerId)
+        if (candidateIndex == null) {
+            palmGuardOwnerPointerId = -1
+            return true
+        }
+
+        val candidateId = e.getPointerId(candidateIndex)
+        palmGuardOwnerPointerId = candidateId
+        tapCandidate = true
+        tapDownAt = Pt(e.getX(candidateIndex).toDouble(), e.getY(candidateIndex).toDouble())
+        tapDownTime = e.eventTime
+        tapDownSelected = selection()?.items?.toHashSet() ?: emptySet()
+        val down = singlePointerEvent(e, candidateIndex, MotionEvent.ACTION_DOWN)
         try { handleDown(down) } finally { down.recycle() }
         return true
     }
