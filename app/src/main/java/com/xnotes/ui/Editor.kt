@@ -3333,7 +3333,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
                 toolbarColors = toolbarColors,
                 toolbarColorCount = toolbarColorCount,
                 activeColor = activeColorIndex,
-                lastTool = tool,
+                lastTool = if (readerMode) toolBeforeReader ?: settings.lastTool else tool,
                 sidebarVisible = sidebarVisible,
                 renderScale = renderScale,
             )
