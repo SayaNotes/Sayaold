@@ -116,17 +116,19 @@ fun Toolbar(
     val penIcon = ImageVector.vectorResource(R.drawable.ic_stroke_regular)
     val dashedIcon = ImageVector.vectorResource(R.drawable.ic_stroke_dashed)
     val calligraphyIcon = ImageVector.vectorResource(R.drawable.ic_stroke_calligraphy)
+    val speedIcon = ImageVector.vectorResource(R.drawable.ic_stroke_speed)
     val taperIcon = ImageVector.vectorResource(R.drawable.ic_stroke_taper)
     val laserIcon = ImageVector.vectorResource(R.drawable.ic_laser_pen)
     val stampIcon = ImageVector.vectorResource(R.drawable.ic_stamp_pen)
     val highlighterIcon = ImageVector.vectorResource(R.drawable.ic_stroke_highlighter)
     val toolIcons: Map<Tool, ImageVector> = remember(
-        penIcon, dashedIcon, calligraphyIcon, taperIcon, laserIcon, stampIcon, highlighterIcon,
+        penIcon, dashedIcon, calligraphyIcon, speedIcon, taperIcon, laserIcon, stampIcon, highlighterIcon,
     ) {
         mapOf(
             Tool.PEN to penIcon,
             Tool.DASHED to dashedIcon,
             Tool.CALLIGRAPHY to calligraphyIcon,
+            Tool.SPEED to speedIcon,
             Tool.TAPER to taperIcon,
             Tool.LASER to laserIcon,
             Tool.STAMP to stampIcon,
@@ -421,12 +423,20 @@ private fun ToolButton(
     configForTool: Tool?,
     setConfigForTool: (Tool?) -> Unit,
 ) {
-    if (icon == null) return
+    val displayIcon = when (tool) {
+        Tool.SHAPE -> when {
+            editor.hostShapeRecognitionEnabled -> XnotesIcons.shapeRecognize
+            editor.hostShapeConfig.connector != null -> ShapeIcons.connector(editor.hostShapeConfig.connector!!)
+            else -> ShapeIcons.of(editor.hostShapeConfig.chip)
+        }
+        else -> icon
+    }
+    if (displayIcon == null) return
     if (tool == Tool.LASSO) {
         val selectionActive = editor.tool == Tool.SELECT || editor.tool == Tool.LASSO
         Box {
             ToolbarIcon(
-                icon = icon,
+                icon = displayIcon,
                 contentDescription = stringResource(R.string.tool_lasso),
                 active = selectionActive,
                 glideKey = Tool.LASSO,
@@ -493,7 +503,7 @@ private fun ToolButton(
     val stampGlyph = if (displayTool == Tool.STAMP) editor.toolConfig(Tool.STAMP).stampGlyph else null
     Box {
         ToolbarIcon(
-            icon,
+            displayIcon,
             stringResource(displayTool.labelRes),
             active = armed,
             glideKey = displayTool,
