@@ -41,6 +41,9 @@ interface ToolPopupHost : SwatchHost, SwatchStore {
     /** Apply and persist a tool's style. */
     fun updateToolConfig(tool: Tool, config: ToolConfig)
 
+    /** Apply a drag preview without serializing preferences on every pointer sample. */
+    fun previewToolConfig(tool: Tool, config: ToolConfig) = updateToolConfig(tool, config)
+
     /** The shape tool's style. */
     val hostShapeConfig: ShapeConfig
 
