@@ -1004,11 +1004,12 @@ class InteractionController(
         val ownerContact = palmGuardContact(e, ownerIndex)
         val candidates = (0 until e.pointerCount)
             .filter { it != ownerIndex && e.getToolType(it) == MotionEvent.TOOL_TYPE_FINGER }
-            .filter { e.getPointerId(it) !in palmGuardSuppressedPointers }
             .map { index -> index to palmGuardContact(e, index) }
-            .filter { (_, contact) ->
+            .filter { (index, contact) ->
                 contact.majorDp.isFinite() && contact.majorDp > 0f &&
                     (ownerContact.majorDp >= contact.majorDp * PalmContactClassifier.DEFAULT_OUTLIER_RATIO ||
+                        palmContactClassifier.isClearlyMoreActive(contact, ownerContact)) &&
+                    (e.getPointerId(index) !in palmGuardSuppressedPointers ||
                         palmContactClassifier.isClearlyMoreActive(contact, ownerContact))
             }
         val candidateIndex = candidates.maxByOrNull { (_, contact) ->
@@ -1027,6 +1028,7 @@ class InteractionController(
         }
 
         val candidateId = e.getPointerId(candidateIndex)
+        palmGuardSuppressedPointers.remove(candidateId)
         palmGuardOwnerPointerId = candidateId
         val down = singlePointerEvent(e, candidateIndex, MotionEvent.ACTION_DOWN)
         try {
