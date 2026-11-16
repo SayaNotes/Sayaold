@@ -1126,7 +1126,7 @@ class InfiniteInteraction(
             )
         }
         val straight = drawTool == Tool.HIGHLIGHTER && config.straightLine
-        strokeStabilizer = StrokeStabilizer(
+        strokeStabilizer = if (straight) null else StrokeStabilizer(
             config.stabilization,
             config.stabilizationCrossover,
             devicePxPerDp(),
