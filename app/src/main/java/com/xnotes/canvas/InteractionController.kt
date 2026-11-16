@@ -677,6 +677,15 @@ class InteractionController(
         if (t == tool) {
             return
         }
+        // Pen-family switches have no gesture or selection cleanup to perform. Avoid the full
+        // controller reset on the common pen-to-pen path so the next down can start immediately.
+        if (tool.isStroke && t.isStroke && mode == PointerMode.IDLE && liveStrokeField == null) {
+            previousTool = tool
+            tool = t
+            onToolChanged(t)
+            requestRender()
+            return
+        }
         // Remember what to re-arm if the eraser/select/screenshot/text later switches back (the tool it replaced).
         if (t == Tool.ERASER) toolBeforeEraser = tool
         if (t == Tool.SELECT) toolBeforeSelect = tool

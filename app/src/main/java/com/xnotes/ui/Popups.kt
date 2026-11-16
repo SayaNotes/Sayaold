@@ -56,10 +56,12 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.flow.collect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -604,8 +606,8 @@ internal fun DesignedSizeSlider(
     val latestOnValueChange by rememberUpdatedState(onValueChange)
     var dragValue by remember(valueRange) { mutableStateOf(value) }
     var dragging by remember { mutableStateOf(false) }
-    LaunchedEffect(value) {
-        if (!dragging) dragValue = value
+    SideEffect {
+        if (!dragging && dragValue != value) dragValue = value
     }
     LaunchedEffect(dragging) {
         if (dragging) {
