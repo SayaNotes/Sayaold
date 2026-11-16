@@ -441,8 +441,7 @@ class CanvasView @JvmOverloads constructor(
         // Draw the adjacent spread throughout the gesture and settlement animation,
         // with clipping to the actual viewport and no stale sharp overlay.
         val neighbour = st.linkedNeighbourRow()?.let { it to st.linkedNeighbourOffset(it) }
-        // rowRanges() builds the pagination ranges; reuse the selected neighbour row for
-        // both its page draw and border pass instead of rebuilding/scanning it each frame.
+        // Reuse the selected neighbour row for the whole neighbour-page draw pass.
         val neighbourPages = neighbour?.let { (row, _) -> st.rowRanges().getOrNull(row) }
         neighbour?.let { (neighbourRow, offset) ->
             // The neighbour is positioned relative to the current page and viewport;
