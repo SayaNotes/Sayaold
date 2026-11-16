@@ -584,11 +584,11 @@ internal fun bitmapPainterResource(resId: Int): BitmapPainter? {
 internal fun DesignedSizeSlider(
     value: Float,
     valueRange: ClosedFloatingPointRange<Float>,
-    onValueChange: (Float) -> Unit,
     enabled: Boolean = true,
     onValueChangeFinished: (() -> Unit)? = null,
     steps: Int = 0,
     modifier: Modifier = Modifier.fillMaxWidth(),
+    onValueChange: (Float) -> Unit,
 ) {
     // Keep the artwork and the touch/semantics layer in one control. The native Slider remains
     // responsible for pointer tracking, keyboard/accessibility semantics and continuous updates;
