@@ -51,6 +51,16 @@ internal class PalmContactClassifier(
         return peerMajors.isEmpty() || major >= (peerMajors.maxOrNull() ?: return true) * outlierRatio
     }
 
+    /** True for two large, similarly-sized contacts: preserve them as a genuine multi-touch gesture. */
+    fun areSimilarPalmSizedContacts(firstMajorDp: Float, secondMajorDp: Float): Boolean {
+        if (!firstMajorDp.isFinite() || !secondMajorDp.isFinite() ||
+            firstMajorDp < palmMajorFloorDp || secondMajorDp < palmMajorFloorDp
+        ) return false
+        val ratio = maxOf(firstMajorDp, secondMajorDp) /
+            minOf(firstMajorDp, secondMajorDp).coerceAtLeast(0.1f)
+        return ratio < outlierRatio
+    }
+
     companion object {
         // Conservative starting values, expressed in dp rather than device-specific raw pixels.
         const val DEFAULT_PALM_MAJOR_FLOOR_DP = 9f
