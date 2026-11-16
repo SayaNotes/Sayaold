@@ -409,6 +409,13 @@ class InfiniteInteraction(
                 }
             }
             MotionEvent.ACTION_POINTER_UP -> {
+                if (movingView() && InteractionController.isCancelledLift(e)) {
+                    touchTakenBack = true
+                    takeBackTouch()
+                    palmGuardSuppressedPointers.clear()
+                    palmGuardOwnerPointerId = -1
+                    return true
+                }
                 val liftedId = e.getPointerId(e.actionIndex)
                 when {
                     liftedId in palmGuardSuppressedPointers -> palmGuardSuppressedPointers.remove(liftedId)
