@@ -462,7 +462,7 @@ fun PreferencesPane(
                     update(prefs.copy(palmGuardEnabled = it))
                 }
                 Text(
-                    "Filter likely palm-sized contacts on passive-stylus screens. While a finger-like ink stroke is active, extra finger contacts are ignored to prevent accidental pinch gestures; multi-touch remains available between strokes.",
+                    "Filter likely palm contacts on passive-stylus screens using contact size and relative movement. During an active finger-like ink stroke, extra resting contacts are ignored; multi-touch remains available between strokes.",
                     color = palette.textDim.toComposeColor(),
                     fontSize = 12.sp,
                 )
