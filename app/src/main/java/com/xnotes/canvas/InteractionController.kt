@@ -419,7 +419,8 @@ class InteractionController(
     private var laserIdleRunnable: Runnable? = null
     private var laserSessionPaused = false
     private val laserFrame = Choreographer.FrameCallback { t -> stepLaserTrails(t) }
-    private val laserIdleDelayMs = 2500L
+    // The configured visible duration starts at pen-up; do not insert an extra inactivity delay.
+    private val laserIdleDelayMs = 0L
 
     // SELECTION
     private val selection = mutableListOf<Selected>()
