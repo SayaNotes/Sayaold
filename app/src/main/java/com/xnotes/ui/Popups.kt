@@ -329,23 +329,23 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                     }
 
                 Column(
-                    modifier = Modifier.width(144.dp)
+                    modifier = Modifier.width(180.dp).height(154.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(10.dp))
-                        .padding(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                        .padding(horizontal = 7.dp, vertical = 5.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     StyleCaption(stringResource(R.string.caption_colour))
                     FlowRow(
-                        maxItemsInEachRow = 3,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                        maxItemsInEachRow = 4,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         paletteColors.forEachIndexed { paletteIndex, swatch ->
                             val swatchColor = swatch.toComposeColor()
                             val selected = effectivePenColor == swatch
                             Box(
-                                Modifier.size(38.dp).clip(RoundedCornerShape(7.dp))
+                                Modifier.size(34.dp).clip(RoundedCornerShape(7.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (selected) Modifier
