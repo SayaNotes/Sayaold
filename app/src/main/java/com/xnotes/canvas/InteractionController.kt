@@ -5608,14 +5608,14 @@ class InteractionController(
         laserTrails.forEach { it.fadeAtMs = Long.MAX_VALUE }
     }
 
-    /** Re-arm the idle window after a stroke is cancelled or released. */
+    /** Resume held trails when the active laser stroke is cancelled or released. */
     private fun resumeLaserTrails() {
         if (!laserSessionPaused) return
         laserSessionPaused = false
         scheduleLaserIdleTimer()
     }
 
-    /** Hold the stroke outside the document model; visible-duration starts after inactivity. */
+    /** Hold the stroke outside the document model; its visible-duration starts on pen-up. */
     private fun holdLaserTrail(stroke: Stroke, pageIndex: Int) {
         val duration = when (stroke.config.laserDurationMs) {
             3000L, 5000L, 15000L -> stroke.config.laserDurationMs
@@ -5681,8 +5681,6 @@ class InteractionController(
         laserTimerRunnable = null
         if (laserFrameRunning) choreographer.removeFrameCallback(laserFrame)
         laserFrameRunning = false
-        laserIdleRunnable?.let { handler.removeCallbacks(it) }
-        laserIdleRunnable = null
         laserSessionPaused = false
         laserTrails.clear()
     }
