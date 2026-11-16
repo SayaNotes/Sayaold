@@ -817,10 +817,16 @@ class InteractionController(
                             mode == PointerMode.RULER_TRANSFORM
                         ) {
                             handlePointerUp(e)
-                            palmGuardOwnerPointerId = if (mode == PointerMode.RULER_MOVE) {
-                                (0 until e.pointerCount).firstOrNull { it != e.actionIndex }
-                                    ?.let { e.getPointerId(it) } ?: MotionEvent.INVALID_POINTER_ID
-                            } else MotionEvent.INVALID_POINTER_ID
+                            palmGuardOwnerPointerId = when (mode) {
+                                PointerMode.RULER_MOVE, PointerMode.MULTI_TRANSFORM -> {
+                                    (0 until e.pointerCount).firstOrNull { it != e.actionIndex }
+                                        ?.let { e.getPointerId(it) } ?: MotionEvent.INVALID_POINTER_ID
+                                }
+                                else -> MotionEvent.INVALID_POINTER_ID
+                            }
+                            if (mode == PointerMode.MULTI_TRANSFORM && palmGuardOwnerPointerId != MotionEvent.INVALID_POINTER_ID) {
+                                drawingPointerId = palmGuardOwnerPointerId
+                            }
                         } else {
                             val up = singlePointerEvent(e, e.actionIndex, MotionEvent.ACTION_UP)
                             try {
