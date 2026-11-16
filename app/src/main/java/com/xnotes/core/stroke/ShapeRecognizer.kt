@@ -174,20 +174,17 @@ object ShapeRecognizer {
             recognizeSector(loop, peaks, bbox, diag)?.let { return it }
         }
 
-        // Triangle recognition is intentionally disabled; triangular outlines stay as ink.
+        // Confident closed polygons include triangles. Sector detection above takes
+        // precedence, so a circular sector is not mistaken for a triangle.
         if (peaks.size in 3..MAX_POLY_VERTS && edgesStraight(loop, peaks, wrap = true, diag)) {
-            // The standard-resolution pass can detect extra jitter peaks on a real edge.
             // Simplify small candidate sets against the complete contour before returning;
-            // allow three vertices so a noisy hand-drawn triangle is retained as a polygon.
-            // Sector detection above takes precedence, so a circular sector is not mistaken
-            // for a triangle.
+            // this removes jitter peaks while preserving the intended 3–12 sided outline.
             val rawVertices = peaks.map { loop[it] }
             val fittedVertices = if (peaks.size in 3..FINE_MAX_VERTS) {
                 bestClosedPolygonVertices(loop, peaks, diag * EDGE_DEV_FRAC)
                     ?.takeIf { it.size < rawVertices.size }
             } else null
             val verts = fittedVertices ?: rawVertices
-            if (verts.size == 3) return null
             return if (verts.size == 4 && isAxisAlignedRect(verts, bbox, diag)) {
                 RecognizedShape(ShapeKind.RECTANGLE, topLeft, bottomRight)
             } else {
@@ -198,7 +195,7 @@ object ShapeRecognizer {
         // Retry corner detection at higher resolution BEFORE ellipse classification.
         // A hand-drawn triangle can have jitter that hides one corner in the standard pass;
         // if ellipse fitting runs first, its three broad sides can be mistaken for an oval.
-        // A contour that fits three straight edges is a triangle and must remain ordinary ink.
+        // A contour that fits three straight edges is a triangle, not an ellipse.
         val fine = resampleClosed(points, FINE_RESAMPLE_N)
         for (window in FINE_CORNER_K) {
             val finePeaks = cornerPeaks(fine, wrap = true, window = window)
@@ -207,7 +204,6 @@ object ShapeRecognizer {
             // contour. This rejects noise peaks on a straight edge instead of trying to remove
             // them one at a time (which can preserve a chain of mutually noisy neighbours).
             val verts = bestClosedPolygonVertices(fine, finePeaks, diag * EDGE_DEV_FRAC) ?: continue
-            if (verts.size == 3) return null
             return if (verts.size == 4 && isAxisAlignedRect(verts, bbox, diag)) {
                 RecognizedShape(ShapeKind.RECTANGLE, topLeft, bottomRight)
             } else {
