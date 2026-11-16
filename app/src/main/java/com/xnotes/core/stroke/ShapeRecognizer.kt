@@ -39,7 +39,7 @@ data class RecognizedShape(
  *  - open smooth arc -> [ShapeKind.SPLINE] (fitted cubic sampled as a smooth editable spline)
  *  - closed round blob -> [ShapeKind.ELLIPSE] (snapped to a circle when nearly round)
  *  - closed n-gon with sharp corners -> [ShapeKind.RECTANGLE] when it is an upright box,
- *    else [ShapeKind.POLYGON] (four or more vertices preserved; triangle snapping is intentionally disabled)
+ *    else [ShapeKind.POLYGON] (three or more vertices preserved; sectors are handled separately)
  *
  * Corners drive the closed-shape decision: a smooth outline (no sharp turns) is the only
  * thing that becomes an ellipse, so a hexagon stays a polygon and a circle never does.
@@ -173,12 +173,14 @@ object ShapeRecognizer {
         if (peaks.size == 3) {
             recognizeSector(loop, peaks, bbox, diag)?.let { return it }
         }
-        if (peaks.size in 4..MAX_POLY_VERTS && edgesStraight(loop, peaks, wrap = true, diag)) {
+        if (peaks.size in 3..MAX_POLY_VERTS && edgesStraight(loop, peaks, wrap = true, diag)) {
             // The standard-resolution pass can detect extra jitter peaks on a real edge.
             // Simplify small candidate sets against the complete contour before returning;
-            // otherwise this early path bypasses the denser fine-resample retry entirely.
+            // allow three vertices so a noisy hand-drawn triangle is retained as a polygon.
+            // Sector detection above takes precedence, so a circular sector is not mistaken
+            // for a triangle.
             val rawVertices = peaks.map { loop[it] }
-            val fittedVertices = if (peaks.size in 4..FINE_MAX_VERTS) {
+            val fittedVertices = if (peaks.size in 3..FINE_MAX_VERTS) {
                 bestClosedPolygonVertices(loop, peaks, diag * EDGE_DEV_FRAC)
                     ?.takeIf { it.size < rawVertices.size }
             } else null
@@ -199,7 +201,7 @@ object ShapeRecognizer {
         val fine = resampleClosed(points, FINE_RESAMPLE_N)
         for (window in FINE_CORNER_K) {
             val finePeaks = cornerPeaks(fine, wrap = true, window = window)
-            if (finePeaks.size !in 4..FINE_MAX_VERTS) continue
+            if (finePeaks.size !in 3..FINE_MAX_VERTS) continue
             // Choose the fewest genuine corners whose connecting edges explain the complete
             // contour. This rejects noise peaks on a straight edge instead of trying to remove
             // them one at a time (which can preserve a chain of mutually noisy neighbours).
@@ -307,7 +309,7 @@ object ShapeRecognizer {
         tolerance: Double,
     ): List<Pt>? {
         val maxCorners = min(FINE_MAX_VERTS, candidates.size)
-        for (targetSize in 4..maxCorners) {
+        for (targetSize in 3..maxCorners) {
             val chosen = ArrayList<Int>(targetSize)
             var result: List<Int>? = null
 
