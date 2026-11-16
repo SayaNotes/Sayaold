@@ -779,6 +779,7 @@ class InteractionController(
                     // Two similarly-sized contacts are a deliberate multi-touch gesture, not
                     // a palm + passive tip. Restore the first contact and preserve pinch zoom.
                     handlePointerDown(e)
+                    tapCandidate = false
                 } else if (isPalmContact(e, index)) {
                     palmGuardSuppressedPointers.add(id)
                 } else if (palmGuardOwnerPointerId == MotionEvent.INVALID_POINTER_ID) {
