@@ -162,6 +162,18 @@ class SettingsTest {
         assertTrue(enabled.enableFrontBuffering)
     }
 
+    @Test fun palmGuardIsOptInAndPersistsAcrossSettingsRoundTrips() {
+        assertFalse(Settings.fromJson(JSONObject()).prefs.palmGuardEnabled)
+        val enabled = Settings.fromJson(
+            Settings(prefs = Preferences(palmGuardEnabled = true)).toJson(),
+        ).prefs
+        assertTrue(enabled.palmGuardEnabled)
+        val disabled = Settings.fromJson(
+            Settings(prefs = Preferences(palmGuardEnabled = false)).toJson(),
+        ).prefs
+        assertFalse(disabled.palmGuardEnabled)
+    }
+
     @Test fun headingBookmarksAreOnUntilTurnedOff() {
         assertTrue(Settings.fromJson(JSONObject()).prefs.pdfHeadingBookmarks)
         val back = Settings.fromJson(Settings(prefs = Preferences(pdfHeadingBookmarks = false)).toJson()).prefs
