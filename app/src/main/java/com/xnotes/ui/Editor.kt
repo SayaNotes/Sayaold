@@ -7274,6 +7274,13 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     override fun updateShapeConfig(config: ShapeConfig) {
         shapeConfig = config
         controller.shapeConfig = config
+        infiniteOrNull?.updateShapeConfig(config)
+    }
+
+    override fun previewShapeConfig(config: ShapeConfig) {
+        shapeConfig = config
+        controller.shapeConfig = config
+        infiniteOrNull?.previewShapeConfig(config)
     }
 
     /** The live config for a stroke tool (read by its config popup). */
