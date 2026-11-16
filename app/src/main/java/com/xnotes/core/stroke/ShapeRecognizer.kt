@@ -174,22 +174,7 @@ object ShapeRecognizer {
             recognizeSector(loop, peaks, bbox, diag)?.let { return it }
         }
 
-        // Keep triangle snapping deliberately conservative: only a near-equilateral
-        // three-corner outline is auto-snapped. Other triangular strokes remain ordinary ink.
-        // A slightly wider contour tolerance accommodates natural hand jitter, while the
-        // side-length check prevents scalene triangles from being forced into this category.
-        if (peaks.size in 3..6) {
-            val fittedTriangle = bestClosedPolygonVertices(loop, peaks, diag * 0.09)
-                ?.takeIf { it.size == 3 }
-            if (fittedTriangle != null) {
-                return if (isNearEquilateral(fittedTriangle)) {
-                    RecognizedShape(ShapeKind.POLYGON, topLeft, bottomRight, fittedTriangle)
-                } else {
-                    null
-                }
-            }
-        }
-
+        // Triangle recognition is intentionally disabled; triangular outlines stay as ink.
         if (peaks.size in 3..MAX_POLY_VERTS && edgesStraight(loop, peaks, wrap = true, diag)) {
             // The standard-resolution pass can detect extra jitter peaks on a real edge.
             // Simplify small candidate sets against the complete contour before returning;
@@ -202,7 +187,7 @@ object ShapeRecognizer {
                     ?.takeIf { it.size < rawVertices.size }
             } else null
             val verts = fittedVertices ?: rawVertices
-            if (verts.size == 3 && !isNearEquilateral(verts)) return null
+            if (verts.size == 3) return null
             return if (verts.size == 4 && isAxisAlignedRect(verts, bbox, diag)) {
                 RecognizedShape(ShapeKind.RECTANGLE, topLeft, bottomRight)
             } else {
@@ -224,6 +209,7 @@ object ShapeRecognizer {
             // contour. This rejects noise peaks on a straight edge instead of trying to remove
             // them one at a time (which can preserve a chain of mutually noisy neighbours).
             val verts = bestClosedPolygonVertices(fine, finePeaks, diag * EDGE_DEV_FRAC) ?: continue
+            if (verts.size == 3) continue
             return if (verts.size == 4 && isAxisAlignedRect(verts, bbox, diag)) {
                 RecognizedShape(ShapeKind.RECTANGLE, topLeft, bottomRight)
             } else {
@@ -314,17 +300,6 @@ object ShapeRecognizer {
         val cx = bbox.centerX
         val cy = bbox.centerY
         return RecognizedShape(ShapeKind.ELLIPSE, Pt(cx - r, cy - r), Pt(cx + r, cy + r))
-    }
-
-    /** Accept only roughly equal side lengths; the allowance covers ordinary hand jitter. */
-    private fun isNearEquilateral(vertices: List<Pt>): Boolean {
-        if (vertices.size != 3) return false
-        val sides = vertices.indices.map { i ->
-            vertices[i].distanceTo(vertices[(i + 1) % vertices.size])
-        }
-        val shortest = sides.minOrNull() ?: return false
-        val longest = sides.maxOrNull() ?: return false
-        return shortest > 1e-6 && longest / shortest <= 1.20
     }
 
     /**
