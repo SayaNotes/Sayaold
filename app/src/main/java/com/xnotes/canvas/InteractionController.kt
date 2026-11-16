@@ -1817,9 +1817,10 @@ class InteractionController(
         val eraserBox = Rect(content.x - radius, content.y - radius, radius * 2, radius * 2)
         val area = areaErase()
         var changed = false
-        val drawable = state.drawablePageRange()
-        for (pi in state.document.pages.indices) {
-            if (pi !in drawable) continue // a hidden paginated neighbour can't be erased
+        val candidates = state.pageRangeIntersectingVerticalBand(eraserBox.top, eraserBox.bottom)
+        val firstPage = candidates?.first ?: 0
+        val lastPage = candidates?.last ?: -1
+        for (pi in firstPage..lastPage) {
             val pr = state.pageRects.getOrNull(pi) ?: continue
             if (!pr.intersects(eraserBox)) continue // skip pages the eraser isn't over
             val page = state.document.pages[pi]
