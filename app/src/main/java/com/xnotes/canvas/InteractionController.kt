@@ -1072,7 +1072,10 @@ class InteractionController(
         val content = state.viewportToContent(Pt(vx, vy))
         drawingPointerId = e.getPointerId(0)
         drawingIsStylus = toolType == MotionEvent.TOOL_TYPE_STYLUS
-
+        // With Palm Guard, an unfiltered finger-like contact is treated as the passive writing tip.
+        val fingerDrawsThisContact = fingerDraws ||
+            (palmGuardEnabled && toolType == MotionEvent.TOOL_TYPE_FINGER &&
+                e.getPointerId(0) == palmGuardOwnerPointerId)
 
         // Resolve which tool this pointer drives:
         //  - the stylus eraser end, or the held side button, force the eraser/side-button tool;
@@ -1105,10 +1108,6 @@ class InteractionController(
         sideButtonResumeTool = if (sideButtonEraseActive) tool else null
         sideButtonHeldOnLastMove = buttonHeld
         val isFinger = toolType == MotionEvent.TOOL_TYPE_FINGER
-        // When Palm Guard is enabled, a non-palm finger-like contact is the passive writing tip;
-        // it must reach the armed tool even when ordinary finger drawing is disabled.
-        val fingerDrawsThisContact = fingerDraws ||
-            (palmGuardEnabled && isFinger && e.getPointerId(0) == palmGuardOwnerPointerId)
         val free = FreePointer.isFree(tool, effectiveTool, isFinger)
 
         // A press off the box while editing. With a finger we defer: a tap commits (re-arming the
