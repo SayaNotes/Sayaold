@@ -1943,10 +1943,10 @@ fun TapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     var scale by remember { mutableStateOf(base.scale) }
     var colorOverride by remember { mutableStateOf(base.colorOverride) }
 
-    fun emit() = editor.updateToolConfig(
-        Tool.TAPE,
-        base.copy(tapeMode = mode, tapePattern = pattern, baseWidth = width.toDouble(), scale = scale, colorOverride = colorOverride),
-    )
+    fun emit(preview: Boolean = false) {
+        val next = base.copy(tapeMode = mode, tapePattern = pattern, baseWidth = width.toDouble(), scale = scale, colorOverride = colorOverride)
+        if (preview) editor.previewToolConfig(Tool.TAPE, next) else editor.updateToolConfig(Tool.TAPE, next)
+    }
 
     DropdownMenu(
         expanded = true,
@@ -2008,7 +2008,7 @@ fun TapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     StyleCaption(stringResource(R.string.caption_width))
                     Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
                 }
-                DesignedSizeSlider(width, range.start.toFloat()..range.endInclusive.toFloat()) { width = it; emit() }
+                DesignedSizeSlider(width, range.start.toFloat()..range.endInclusive.toFloat(), onValueChangeFinished = { emit() }) { width = it; emit(preview = true) }
                 ToggleRow(stringResource(R.string.caption_scale), scale) { scale = it; emit() }
             }
             Spacer(Modifier.size(8.dp))
