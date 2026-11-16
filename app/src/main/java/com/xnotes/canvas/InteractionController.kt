@@ -1495,22 +1495,28 @@ class InteractionController(
             // Straight-line mode: the stroke is always pen-down → current point, so the moving
             // endpoint just tracks the pointer (decimation/spacing gates don't apply). Near an axis
             // it snaps flat like a dragged line, unless the ruler is already steering the angle.
-            val start = stroke.samples.firstOrNull()
-            val end = if (start != null && !ruler.visible) ResizeMath.snapAxis(Pt(start.x, start.y), local) else local
+            val start = if (stroke.sampleCount > 0) Pt(stroke.xAt(0), stroke.yAt(0)) else null
+            val end = if (start != null && !ruler.visible) ResizeMath.snapAxis(start, local) else local
             stroke.setStraightEnd(Sample(end.x, end.y, pressure.coerceIn(0.0, 1.0), (timeMs - strokeStartTimeMs).toDouble()))
             return
         }
-        val last = stroke.samples.lastOrNull()
+        // Read the last sample from primitive arrays. The List<Sample> compatibility view
+        // allocates a view and a Sample on every get(), which is avoidable on the stylus hot path.
+        val lastIndex = stroke.sampleCount - 1
         // Decimate by on-screen spacing, not content spacing: the gate is MIN_SAMPLE_DIST
         // viewport px (content px ÷ zoom), capped so it never coarsens past the old 1-content-px
         // floor when zoomed out. A fixed content-px gate discarded ever-finer detail the more you
         // zoomed in, so strokes drawn while zoomed faceted into ~zoom-px chords.
         val gate = (MIN_SAMPLE_DIST / state.zoom).coerceAtMost(MIN_SAMPLE_DIST)
-        if (force || last == null || Pt(last.x, last.y).manhattanTo(local) >= gate) {
+        val farEnough = lastIndex < 0 ||
+            abs(stroke.xAt(lastIndex) - local.x) + abs(stroke.yAt(lastIndex) - local.y) >= gate
+        if (force || farEnough) {
             stroke.addSample(Sample(local.x, local.y, pressure.coerceIn(0.0, 1.0), (timeMs - strokeStartTimeMs).toDouble()))
         }
         // Movement beyond the original slop restarts the 500 ms hold; small digitizer jitter does not.
-        if (dwellEligible && Pt(vx, vy).distanceTo(dwellAnchor) > SHAPE_DWELL_SLOP) {
+        val dwellDx = vx - dwellAnchor.x
+        val dwellDy = vy - dwellAnchor.y
+        if (dwellEligible && dwellDx * dwellDx + dwellDy * dwellDy > SHAPE_DWELL_SLOP * SHAPE_DWELL_SLOP) {
             dwellAnchor = Pt(vx, vy)
             armDwell()
         }
@@ -1533,7 +1539,12 @@ class InteractionController(
         pressure: Double,
         timeMs: Long,
     ) {
-        val last = stroke.samples.lastOrNull()
+        val lastIndex = stroke.sampleCount - 1
+        val hasLast = lastIndex >= 0
+        val lastX = if (hasLast) stroke.xAt(lastIndex) else 0.0
+        val lastY = if (hasLast) stroke.yAt(lastIndex) else 0.0
+        val lastPressure = if (hasLast) stroke.pAt(lastIndex) else 1.0
+        val lastTime = if (hasLast) stroke.tAt(lastIndex) else 0.0
         retireCrossedSegment(stroke, fromPage)
         val next = Stroke(
             stroke.tool,
@@ -1542,9 +1553,9 @@ class InteractionController(
             smoothScale = stroke.smoothScale,
         )
         next.finished = false
-        if (last != null) {
-            val bridge = state.toPageSpace(toPage, state.fromPageSpace(fromPage, Pt(last.x, last.y)))
-            next.addSample(Sample(bridge.x, bridge.y, last.pressure, last.t))
+        if (hasLast) {
+            val bridge = state.toPageSpace(toPage, state.fromPageSpace(fromPage, Pt(lastX, lastY)))
+            next.addSample(Sample(bridge.x, bridge.y, lastPressure, lastTime))
         }
         val local = state.toPageSpace(toPage, content)
         next.addSample(
