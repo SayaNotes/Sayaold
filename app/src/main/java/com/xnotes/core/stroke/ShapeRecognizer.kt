@@ -174,7 +174,15 @@ object ShapeRecognizer {
             recognizeSector(loop, peaks, bbox, diag)?.let { return it }
         }
         if (peaks.size in 3..MAX_POLY_VERTS && edgesStraight(loop, peaks, wrap = true, diag)) {
-            val verts = peaks.map { loop[it] }
+            // The standard-resolution pass can detect extra jitter peaks on a real edge.
+            // Simplify small candidate sets against the complete contour before returning;
+            // otherwise this early path bypasses the denser fine-resample retry entirely.
+            val rawVertices = peaks.map { loop[it] }
+            val fittedVertices = if (peaks.size in 4..FINE_MAX_VERTS) {
+                bestClosedPolygonVertices(loop, peaks, diag * EDGE_DEV_FRAC)
+                    ?.takeIf { it.size < rawVertices.size }
+            } else null
+            val verts = fittedVertices ?: rawVertices
             return if (verts.size == 4 && isAxisAlignedRect(verts, bbox, diag)) {
                 RecognizedShape(ShapeKind.RECTANGLE, topLeft, bottomRight)
             } else {
