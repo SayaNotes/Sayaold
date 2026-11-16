@@ -1263,6 +1263,11 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
         onToolStyleChanged?.invoke()
     }
 
+    /** Live slider preview; the final value is persisted when the gesture finishes. */
+    override fun previewToolConfig(tool: Tool, config: ToolConfig) {
+        toolConfigs[tool] = config
+    }
+
     override val hostShapeConfig: ShapeConfig get() = shapeConfig
     override val hostShapeRecognitionEnabled: Boolean get() = shapeRecognitionEnabled
 
