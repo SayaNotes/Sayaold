@@ -1419,7 +1419,8 @@ class InteractionController(
             )
         }
         val straight = drawTool == Tool.HIGHLIGHTER && cfg.straightLine
-        strokeStabilizer = if (straight) null else StrokeStabilizer(cfg.stabilization, cfg.stabilizationCrossover, state.devicePxPerDp)
+        // Skip allocating/calling the filter entirely when stabilization is disabled (the default).
+        strokeStabilizer = if (straight || cfg.stabilization <= 0.0) null else StrokeStabilizer(cfg.stabilization, cfg.stabilizationCrossover, state.devicePxPerDp)
         val stroke = Stroke(
             drawTool, cfg, speedScale = speedScale, straight = straight,
             smoothScale = smoothScaleFor(state.zoom),
