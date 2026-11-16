@@ -192,11 +192,10 @@ object ShapeRecognizer {
         for (window in FINE_CORNER_K) {
             val finePeaks = cornerPeaks(fine, wrap = true, window = window)
             if (finePeaks.size !in 3..FINE_MAX_VERTS) continue
-            if (!edgesStraight(fine, finePeaks, wrap = true, diag)) continue
-            // Tight windows can leave extra noisy peaks along a genuinely straight edge.
-            // Collapse those near-collinear points before committing the polygon.
-            val verts = simplifyClosedVertices(finePeaks.map { fine[it] }, diag * 0.035)
-            if (verts.size !in 3..FINE_MAX_VERTS) continue
+            // Choose the fewest genuine corners whose connecting edges explain the complete
+            // contour. This rejects noise peaks on a straight edge instead of trying to remove
+            // them one at a time (which can preserve a chain of mutually noisy neighbours).
+            val verts = bestClosedPolygonVertices(fine, finePeaks, diag * 0.035) ?: continue
             return if (verts.size == 4 && isAxisAlignedRect(verts, bbox, diag)) {
                 RecognizedShape(ShapeKind.RECTANGLE, topLeft, bottomRight)
             } else {
@@ -290,25 +289,56 @@ object ShapeRecognizer {
     }
 
     /**
-     * Remove redundant vertices introduced by tight-window detection. A point is redundant
-     * when it lies close to the segment joining its neighbours; real corners remain untouched.
+     * Finds the smallest subset of detected corner candidates whose closed edges stay close
+     * to every point in the resampled contour. Enumerating the small candidate set (at most six)
+     * avoids retaining chains of false peaks caused by hand jitter along one real straight edge.
      */
-    private fun simplifyClosedVertices(vertices: List<Pt>, tolerance: Double): List<Pt> {
-        val out = vertices.toMutableList()
-        var changed = true
-        while (changed && out.size > 3) {
-            changed = false
-            for (i in out.indices) {
-                val prev = out[(i - 1 + out.size) % out.size]
-                val next = out[(i + 1) % out.size]
-                if (Geometry.distancePointToSegment(out[i], prev, next) <= tolerance) {
-                    out.removeAt(i)
-                    changed = true
-                    break
+    private fun bestClosedPolygonVertices(
+        path: List<Pt>,
+        candidates: List<Int>,
+        tolerance: Double,
+    ): List<Pt>? {
+        val maxCorners = min(FINE_MAX_VERTS, candidates.size)
+        for (targetSize in 3..maxCorners) {
+            val chosen = ArrayList<Int>(targetSize)
+            var result: List<Int>? = null
+
+            fun search(start: Int) {
+                if (result != null) return
+                if (chosen.size == targetSize) {
+                    if (closedContourFits(path, chosen, tolerance)) result = chosen.toList()
+                    return
+                }
+                val needed = targetSize - chosen.size
+                for (i in start..(candidates.size - needed)) {
+                    chosen.add(candidates[i])
+                    search(i + 1)
+                    chosen.removeAt(chosen.lastIndex)
+                    if (result != null) return
                 }
             }
+
+            search(0)
+            result?.let { indices -> return indices.map { path[it] } }
         }
-        return out
+        return null
+    }
+
+    /** Every contour sample must lie within [tolerance] of one of the proposed polygon edges. */
+    private fun closedContourFits(path: List<Pt>, vertices: List<Int>, tolerance: Double): Boolean {
+        val n = path.size
+        for (edge in vertices.indices) {
+            val from = vertices[edge]
+            val to = vertices[(edge + 1) % vertices.size]
+            val a = path[from]
+            val b = path[to]
+            var at = from
+            while (at != to) {
+                if (Geometry.distancePointToSegment(path[at], a, b) > tolerance) return false
+                at = (at + 1) % n
+            }
+        }
+        return true
     }
 
     /** True if the four [verts] each sit near a distinct corner of [bbox] (an upright rectangle). */
