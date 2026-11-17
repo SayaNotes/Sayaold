@@ -3,8 +3,8 @@
     android:height="188dp"
     android:viewportWidth="84"
     android:viewportHeight="188">
-    <!-- Full brown/gold bristle, following the pointed tip and both sloping shoulders. -->
+    <!-- Gold/brown bristle only; leave the small black metal tip above it untinted. -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M42,3 C38,12 33,27 27,41 C21,55 15,64 9,68 L75,68 C69,58 63,43 57,28 C51,14 46,5 42,3 Z" />
+        android:pathData="M41,15 C37,21 33,31 28,42 C22,55 15,64 9,68 L75,68 C69,58 62,43 56,31 C51,21 46,15 41,15 Z" />
 </vector>
