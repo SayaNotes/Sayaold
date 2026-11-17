@@ -1,10 +1,11 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="84dp"
-    android:height="188dp"
-    android:viewportWidth="84"
-    android:viewportHeight="188">
-    <!-- Brown brush/bristle only: follow the irregular tuft edge and keep the black tip/body clear. -->
+    android:width="70dp"
+    android:height="133dp"
+    android:viewportWidth="70"
+    android:viewportHeight="133">
+    <!-- Taper artwork is a 70x133 canvas. This silhouette follows the complete brown tuft
+         while excluding the dark cap above it and the black shaft below it. -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M34,25 C30,27 26,31 22,35 C18,39 16,44 18,49 C20,54 26,58 33,59 C40,60 47,56 50,50 C53,44 51,36 47,31 C43,27 38,25 34,25 Z" />
+        android:pathData="M34,26 C31,26 29,28 27,29 L25,28 L22,30 L20,33 L18,33 L18,37 L17,40 L18,44 L17,47 L19,51 L21,54 L25,56 L29,57 L33,59 L38,58 L42,56 L46,54 L49,50 L50,46 L49,42 L50,38 L48,34 L45,31 L42,30 L40,27 L36,27 Z" />
 </vector>
