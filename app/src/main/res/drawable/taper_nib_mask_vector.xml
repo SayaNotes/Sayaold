@@ -3,8 +3,20 @@
     android:height="133dp"
     android:viewportWidth="70"
     android:viewportHeight="133">
-    <!-- Irregular tuft silhouette only: follow the bristle edge and exclude the dark ferrule and shaft. -->
+    <!-- Narrow, asymmetric bristle tuft. The lower contour follows the brown tuft edge;
+         ferrule and long black shaft below it remain excluded. -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M35,26 C32,25 29,27 27,30 L23,29 L22,33 L19,34 L19,39 L16,41 L18,45 L17,49 L20,52 L22,56 L27,57 L30,60 L35,58 L39,59 L43,56 L47,55 L49,51 L51,48 L49,44 L51,40 L48,36 L48,33 L44,31 L41,28 L37,28 Z" />
+        android:pathData="M31,26
+            C27,27 25,30 24,34
+            L21,35
+            C19,38 20,41 18,44
+            C17,48 19,51 21,53
+            C22,56 25,57 28,58
+            C31,60 34,59 37,58
+            C41,59 44,57 46,54
+            C49,52 50,48 48,45
+            C50,41 48,38 46,36
+            C45,32 42,30 39,29
+            C36,26 34,25 31,26 Z" />
 </vector>
