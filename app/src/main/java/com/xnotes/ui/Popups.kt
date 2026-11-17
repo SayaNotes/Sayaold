@@ -322,7 +322,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                                 selected = candidate == tool,
                                 // Keep a small inset on each tile so the selector buttons
                                 // read narrower without changing the tray's overall dimensions.
-                                modifier = Modifier.weight(1f).padding(horizontal = 2.dp),
+                                modifier = Modifier.weight(1f),
                                 nibColor = (if (candidate == tool) effectivePenColor else editor.toolConfig(candidate).colorOverride)
                                     ?.toComposeColor()
                                     ?: (editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor() ?: Color.Black),
@@ -1015,7 +1015,7 @@ private fun ToolModeButton(
         Tool.CALLIGRAPHY -> R.drawable.calligraphy_nib_mask
         Tool.SPEED -> R.drawable.speed_nib_mask
         Tool.HIGHLIGHTER -> R.drawable.highlighter_nib_mask
-        Tool.TAPER -> R.drawable.taper_nib_mask
+        Tool.TAPER -> R.drawable.taper_nib_mask_vector
         else -> 0
     }
     val artPainter = if (art != 0) bitmapPainterResource(art) else null
