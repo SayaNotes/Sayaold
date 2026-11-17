@@ -5,6 +5,13 @@ package com.xnotes.canvas
  * fade time, then fades monotonically to zero. No pulse/blink envelope is applied.
  */
 internal object LaserTrailTiming {
+    /** Start fading late enough that the complete trail lifetime equals the selected duration. */
+    fun fadeAtMs(penUpAtMs: Long, totalDurationMs: Long, fadeDurationMs: Long): Long {
+        val total = totalDurationMs.coerceAtLeast(0L)
+        val fade = fadeDurationMs.coerceAtLeast(0L).coerceAtMost(total)
+        return penUpAtMs + (total - fade)
+    }
+
     fun alpha(nowMs: Long, fadeAtMs: Long, fadeDurationMs: Long): Double {
         if (nowMs < fadeAtMs) return 1.0
         if (fadeDurationMs <= 0L) return 0.0
