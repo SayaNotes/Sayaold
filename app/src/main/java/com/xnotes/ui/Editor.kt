@@ -2623,9 +2623,12 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
      * only when its revision still matches, and republish the layout.
      */
     private fun scheduleHighlight() {
-        // Most notes have no code blocks. Avoid loading the native syntax engine for them.
-        if (state.document.flow.paragraphs.none { !it.codeLang.isNullOrEmpty() }) return
         highlightJob?.cancel()
+        // Most notes have no code blocks. Avoid loading the native syntax engine for them.
+        if (state.document.flow.paragraphs.none { !it.codeLang.isNullOrEmpty() }) {
+            highlightCache.clear()
+            return
+        }
         highlightJob = autosaveScope.launch {
             kotlinx.coroutines.delay(150)
             // Native library loading can be noticeable; keep it off the UI thread as well.
