@@ -7,9 +7,17 @@ import com.xnotes.platform.JsonStore
 class SettingsRepository(context: Context) {
     private val store = JsonStore.settings(context.applicationContext)
 
-    fun load(): Settings = Settings.fromJson(store.read())
+    fun load(): Settings = synchronized(writeLock) { Settings.fromJson(store.read()) }
 
-    fun save(settings: Settings) = store.write(settings.toJson())
+    fun save(settings: Settings) {
+        synchronized(writeLock) { store.write(settings.toJson()) }
+    }
+
+    private companion object {
+        // Primary and secondary panes share one settings file and may finish background writes
+        // at different times. Serialize reads/writes across repository instances.
+        val writeLock = Any()
+    }
 }
 
 /**
