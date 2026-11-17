@@ -1055,8 +1055,8 @@ private fun ToolModeButton(
                         // without changing its aspect ratio or moving the other selector artwork.
                         .graphicsLayer {
                             if (tool == Tool.STAMP) {
-                                scaleX = 1.12f
-                                scaleY = 1.12f
+                                scaleX = 1.22f
+                                scaleY = 1.22f
                                 transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
                             }
                         }
