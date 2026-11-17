@@ -5870,7 +5870,6 @@ class InteractionController(
         cancelDwell()
         dwellEligible = false
         snappedSelectionPendingMenu = false
-        resumeLaserTrails()
         cancelTemporaryEraser()
         cancelLongPress()
         strokeDismissedSelection = false
@@ -6429,7 +6428,7 @@ class InteractionController(
         /** Magic wand: fade-out duration (ms) once the batch starts disappearing. */
         const val WAND_FADE_MS = 500.0
 
-        /** Three visible-to-dim pulses after the configured laser hold, then full removal. */
+        /** Final fade interval applied within the selected total laser lifetime. */
         const val LASER_FADE_MS = 1500L
 
         /** Ruler: a stylus-down within this (dp) of a long edge snaps the stroke to that edge. */
