@@ -956,20 +956,23 @@ private fun ToolModeButton(
                 Image(
                     artPainter,
                     contentDescription = label,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize().padding(top = 10.dp)
+                    // Every pen illustration occupies the same full slot. FillBounds
+                    // normalizes source assets with differing intrinsic ratios so their visible
+                    // silhouettes have a consistent size and share the tray's bottom baseline.
+                    contentScale = ContentScale.FillBounds,
+                    modifier = Modifier.fillMaxSize()
                         .align(Alignment.BottomCenter),
                 )
                 if (nibPainter != null) {
                     Image(
                         nibPainter,
                         contentDescription = null,
-                        contentScale = ContentScale.Fit,
+                        contentScale = ContentScale.FillBounds,
                         colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(
                             nibColor,
                             androidx.compose.ui.graphics.BlendMode.SrcIn,
                         ),
-                        modifier = Modifier.fillMaxSize().padding(top = 10.dp)
+                        modifier = Modifier.fillMaxSize()
                             .align(Alignment.BottomCenter),
                     )
                 }
