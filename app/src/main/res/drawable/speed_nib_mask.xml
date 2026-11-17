@@ -3,9 +3,10 @@
     android:height="368dp"
     android:viewportWidth="256"
     android:viewportHeight="368">
-    <!-- Silver nib above the grey grip. The even-odd inner contour keeps the black breather hole clear. -->
+    <!-- Follow the complete silver nib and stop at its lower edge, above the grey collar.
+         The even-odd inner contour preserves the breather hole in its actual artwork position. -->
     <path
         android:fillColor="#FFFFFFFF"
         android:fillType="evenOdd"
-        android:pathData="M128,17 C120,39 108,68 99,101 C90,133 91,165 95,194 C98,216 92,235 84,248 L172,248 C164,235 158,216 161,194 C165,165 166,133 157,101 C148,68 136,39 128,17 Z M128,171 m-9,0 a9,9 0,1 0,18 0 a9,9 0,1 0,-18 0" />
+        android:pathData="M128,17 C121,38 109,69 100,100 C92,126 92,158 96,184 C98,198 96,207 88,216 L168,216 C160,207 158,198 160,184 C164,158 164,126 156,100 C147,69 135,38 128,17 Z M128,108 m-9,0 a9,9 0,1 0,18 0 a9,9 0,1 0,-18 0" />
 </vector>
