@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="84dp"
+    android:height="188dp"
+    android:viewportWidth="84"
+    android:viewportHeight="188">
+    <!-- Brown brush/bristle only: follow the irregular tuft edge and keep the black tip/body clear. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M34,25 C30,27 26,31 22,35 C18,39 16,44 18,49 C20,54 26,58 33,59 C40,60 47,56 50,50 C53,44 51,36 47,31 C43,27 38,25 34,25 Z" />
+</vector>
