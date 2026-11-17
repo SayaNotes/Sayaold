@@ -3,21 +3,19 @@
     android:height="133dp"
     android:viewportWidth="70"
     android:viewportHeight="133">
-    <!--
-        Solid silhouette traced to the original Taper brush-head artwork.
-        Includes the full dark pointed upper nib and the complete irregular bristle tuft.
-        The mask ends at the bottom contour of the tuft, before the narrow black neck/handle.
-    -->
+    <!-- Asymmetric, fluid brush-head silhouette traced to the original artwork.
+         It follows the slanted pointed dark tip into the full brown bristle tuft,
+         and stops at the base of the tuft before the narrow black handle. -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M35,0
-            C32,6 29,13 26,20
-            C23,26 20,31 18,37
-            C16,42 16,48 18,53
-            C20,58 23,62 28,64
-            C32,66 39,66 43,64
-            C48,61 51,56 52,50
-            C53,45 51,39 49,34
-            C46,27 42,20 39,13
-            C37,8 36,3 35,0 Z" />
+        android:pathData="M42,3
+            C39,7 35,12 32,17
+            C29,21 24,26 21,31
+            C18,36 16,42 17,48
+            C17,54 21,59 26,62
+            C31,65 38,66 43,63
+            C48,60 51,54 51,48
+            C51,42 48,35 44,29
+            C41,24 38,19 38,14
+            C39,10 41,6 42,3 Z" />
 </vector>
