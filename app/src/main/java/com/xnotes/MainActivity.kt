@@ -225,10 +225,13 @@ class MainActivity : ComponentActivity() {
                 // Editor is constructed before this background init; refresh its font picker list now.
                 ed.customFonts.clear()
                 ed.customFonts.addAll(com.xnotes.platform.FontCatalog.customFonts())
-                ed.restoreSession()
+                // Home does not depend on restoring the previous document. Show it as soon as
+                // launch-only cleanup and font indexing finish, then restore the session and warm
+                // secondary caches without holding the first frame hostage.
                 ready = true
                 ed.prewarmBackstage()
-                ed.loadStickerLibrary() // warm recents/explorer caches so the first backstage open is instant
+                launch { ed.loadStickerLibrary() } // warm explorer caches off the first frame
+                launch { ed.restoreSession() }
             }
             XnotesTheme(ed.palette, ed.cornerStyle) {
                 CompositionLocalProvider(com.xnotes.ui.LocalToolbarLook provides ed.toolbarLook) {
@@ -1210,8 +1213,7 @@ private fun EditorScreen(
                 BackHandler(enabled = focused.editingField == null && !focused.flowEditingActive) {
                     guarded(focused) { focused.goHome() }
                 }
-                // Reader mode is left before the note is.
-                BackHandler(enabled = focused.readerMode) { focused.exitReader() }
+                // Back returns to Home; the app-wide Reader Mode preference stays enabled.
             }
 
             val actions = PaneActions(
