@@ -7724,6 +7724,12 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         afterPageEdit()
     }
 
+    override fun clearWholePage() {
+        val index = state.currentPageIndex()
+        if (pageAt(index) == null) return
+        erasePages(listOf(index))
+    }
+
     /** Put copies of the pages at [indices] (note order) on the page clipboard, for a paste in any note. */
     fun copyPages(indices: List<Int>) = putPagesBy(indices, cut = false)
 
