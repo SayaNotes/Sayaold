@@ -5601,7 +5601,7 @@ class InteractionController(
             3000L, 5000L, 15000L -> stroke.config.laserDurationMs
             else -> com.xnotes.core.tools.ToolConfig.DEFAULT_LASER_DURATION_MS
         }
-        val fadeDuration = minOf(LASER_FADE_MS, duration)
+        val fadeDuration = LaserTrailTiming.fadeDurationMs(duration, LASER_FADE_MS)
         val penUpAt = System.nanoTime() / 1_000_000L
         val fadeAt = LaserTrailTiming.fadeAtMs(penUpAt, duration, fadeDuration)
         laserTrails.add(LaserTrail(stroke, pageIndex, fadeAt, fadeDuration))
