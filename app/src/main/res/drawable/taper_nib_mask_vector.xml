@@ -4,21 +4,19 @@
     android:viewportWidth="70"
     android:viewportHeight="133">
     <!--
-        Full colour-change silhouette for the Taper tool: include the pointed black nib
-        and the complete brown bristle tuft as one continuous upper section. Stop at the
-        shoulder above the long black handle so the body remains untinted.
+        Colour the complete Taper brush head: the black pointed nib/cap and the full
+        brown bristle tuft are one continuous tint region. Stop at the lower head edge
+        so the long black handle/body remains original.
     -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M35,0
-            C32,8 28,17 24,26
-            C21,30 20,35 18,44
-            C17,48 19,51 21,53
-            C22,56 25,57 28,58
-            C31,60 34,59 37,58
-            C41,59 44,57 46,54
-            C49,52 50,48 48,45
-            C50,41 48,38 46,36
-            C43,32 40,29 39,26
-            C38,17 37,8 35,0 Z" />
+        android:pathData="M34,3
+            C30,6 27,14 24,22
+            C22,27 19,31 16,35
+            C14,39 15,45 18,49
+            C21,54 26,57 31,58
+            C35,59 40,57 43,54
+            C47,50 49,44 47,38
+            C46,33 43,29 41,24
+            C39,16 36,7 34,3 Z" />
 </vector>
