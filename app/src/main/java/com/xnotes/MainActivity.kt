@@ -243,7 +243,7 @@ class MainActivity : ComponentActivity() {
                 // cleanup, session restoration and cache warming behind the first frame.
                 ready = true
                 ed.prewarmBackstage()
-                launch {
+                launch(kotlinx.coroutines.Dispatchers.IO) {
                     val started = android.os.SystemClock.elapsedRealtime()
                     ed.purgeLaunchTemps()
                     android.util.Log.i(
