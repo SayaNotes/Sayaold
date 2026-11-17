@@ -113,6 +113,9 @@ class CanvasView @JvmOverloads constructor(
     // The page outline sits on whole device pixels, so it needs no antialiasing.
     private val borderPaint = Paint()
 
+    /** Reused for screen frames so drawing does not allocate a fresh renderer and Paint set. */
+    private var frameRenderer: AndroidRenderer? = null
+
     // Reused paints for the elastic "pull to add page" badge, so onDraw allocates nothing.
     private val overscrollStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
     private val overscrollText = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
@@ -403,7 +406,10 @@ class CanvasView @JvmOverloads constructor(
         st.roomView?.let { v -> if (!v.live && st.roomSettled(v.page)) st.roomView = null }
         val room = st.roomView
 
-        val r = AndroidRenderer(canvas).apply { mathPace = MathRendering.Pace.LIVE }
+        val r = (frameRenderer ?: AndroidRenderer(canvas).also { frameRenderer = it }).apply {
+            rebind(canvas)
+            mathPace = MathRendering.Pace.LIVE
+        }
         val origin = st.origin()
         r.save()
         r.translate(origin.x, origin.y)
