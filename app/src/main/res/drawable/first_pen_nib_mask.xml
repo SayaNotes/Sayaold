@@ -3,8 +3,8 @@
     android:height="188dp"
     android:viewportWidth="84"
     android:viewportHeight="188">
-    <!-- Gold/brown bristle only; leave the small black metal tip above it untinted. -->
+    <!-- Cover the full gold bristle from its true shoulder, leaving the black metal point clear. -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M41,15 C37,21 33,31 28,42 C22,55 15,64 9,68 L75,68 C69,58 62,43 56,31 C51,21 46,15 41,15 Z" />
+        android:pathData="M41,20 C37,25 33,34 28,45 C22,57 15,65 9,68 L75,68 C69,58 62,45 56,34 C51,25 46,20 41,20 Z" />
 </vector>
