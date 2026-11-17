@@ -3,19 +3,21 @@
     android:height="368dp"
     android:viewportWidth="256"
     android:viewportHeight="368">
-    <!-- Silver nib only. Narrow shoulder edge ends above the dark collar/body.
-         The central breather hole is deliberately cut out. -->
+    <!-- Narrow silver-nib silhouette only. It stops above the collar/body.
+         Keep the breather hole clear for the original artwork to show through. -->
     <path
         android:fillColor="#FFFFFFFF"
         android:fillType="evenOdd"
         android:pathData="M128,18
-            C122,39 111,67 101,96
-            C91,124 88,145 91,166
-            C93,180 92,190 86,198
-            L170,198
-            C164,190 163,180 165,166
-            C168,145 165,124 155,96
-            C145,67 134,39 128,18 Z
+            C124,32 118,50 112,68
+            C105,87 98,105 94,123
+            C91,136 95,151 99,165
+            C102,176 103,185 101,192
+            L155,192
+            C153,185 154,176 157,165
+            C161,151 165,136 162,123
+            C158,105 151,87 144,68
+            C138,50 132,32 128,18 Z
             M128,108
             m-9,0
             a9,9 0,1 0,18 0
