@@ -410,7 +410,6 @@ class InteractionController(
         val stroke: Stroke,
         val pageIndex: Int,
         var fadeAtMs: Long,
-        val visibleDurationMs: Long,
         val fadeDurationMs: Long,
     )
     private val laserTrails = mutableListOf<LaserTrail>()
