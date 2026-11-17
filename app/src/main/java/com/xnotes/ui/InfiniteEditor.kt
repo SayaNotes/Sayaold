@@ -1288,6 +1288,18 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     override val hostHiddenShapes: Set<String> get() = hiddenShapes()
     var shapeOrder: () -> List<String> = { emptyList() }
     override val hostShapeOrder: List<String> get() = shapeOrder()
+    override fun clearWholePage() {
+        val items = document.items.toList()
+        if (items.isEmpty()) return
+        val command = EraseCanvasItems.capture(document, items)
+        document.removeAll(items)
+        history.push(command)
+        interaction.clearSelection()
+        markDirty()
+        refresh()
+        view.publish()
+    }
+
     /** Peel [tape] back, or cover it again: the mesh changes, the history and the file do not. */
     private fun peelTape(tape: TapeItem) {
         tape.peeled = !tape.peeled
