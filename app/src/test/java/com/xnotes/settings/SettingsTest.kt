@@ -636,5 +636,15 @@ class SettingsTest {
         assertEquals(shape, back)
         assertEquals("uml_aggregation_elbow", back.connector!!.key)
     }
+
+    @Test fun readerModePreferencePersistsGloballyAcrossSettingsRoundTrip() {
+        val original = Settings(readerModeEnabled = true)
+        val restored = Settings.fromJson(original.toJson())
+        assertTrue(restored.readerModeEnabled)
+    }
+
+    @Test fun readerModeDefaultsOffForExistingSettingsFiles() {
+        assertFalse(Settings.fromJson(JSONObject()).readerModeEnabled)
+    }
 }
 
