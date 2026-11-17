@@ -311,7 +311,9 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                             .border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(16.dp))
                             .padding(start = 6.dp, end = 6.dp, top = 7.dp, bottom = 0.dp)
                             .height(154.dp),
-                        horizontalArrangement = Arrangement.spacedBy(0.dp),
+                        // A small fixed gap makes the five selector tiles feel distinct.
+                        // The tray height and shared bottom baseline stay exactly unchanged.
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.Bottom,
                     ) {
                         penTools.forEach { candidate ->
@@ -525,57 +527,101 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
  * A missing decorative asset simply leaves the control's native fallback visible.
  */
 @Composable
-internal fun bitmapPainterResource(resId: Int): BitmapPainter? {
+internal fun bitmapPainterResource(resId: Int, cropToArtRes: Int? = null): BitmapPainter? {
     val context = LocalContext.current
-    val bitmap = remember(context, resId) {
+    val bitmap = remember(context, resId, cropToArtRes) {
         runCatching {
-            val decoded = BitmapFactory.decodeResource(context.resources, resId) ?: return@runCatching null
-            val isPenToolArtwork = resId in setOf(
-                R.drawable.pen_tool_first_custom,
-                R.drawable.pen_tool_speed,
-                R.drawable.pen_tool_calligraphy,
-                R.drawable.pen_tool_highlighter,
-                R.drawable.pen_tool_taper,
-                R.drawable.pen_tool_laser,
-                R.drawable.pen_tool_stamp,
-            )
-            if (isPenToolArtwork) {
-                // Remove transparent source margins before placing every pen in the same
-                // preview slot. This makes the visible artwork, not just its bitmap canvas,
-                // use the same bounds across all seven pen styles.
-                val width = decoded.width
-                val height = decoded.height
-                val pixels = IntArray(width * height)
-                decoded.getPixels(pixels, 0, width, 0, 0, width, height)
-                var left = width
-                var top = height
+            var decoded = BitmapFactory.decodeResource(context.resources, resId)
+            if (decoded == null) {
+                // Vector tint masks (such as the Speed Pen's metal nib) are rasterized at
+                // their intrinsic aspect ratio so they can share the same crop pipeline.
+                val drawable = context.getDrawable(resId) ?: return@runCatching null
+                val width = drawable.intrinsicWidth.coerceAtLeast(1)
+                val height = drawable.intrinsicHeight.coerceAtLeast(1)
+                decoded = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                drawable.setBounds(0, 0, width, height)
+                drawable.draw(android.graphics.Canvas(decoded))
+            }
+            var source = decoded ?: return@runCatching null
+
+            if (cropToArtRes != null) {
+                // Crop the mask using the artwork's visible alpha bounds, scaled into the
+                // mask's own pixel grid. The mask and art therefore occupy the same visual
+                // rectangle even when their source bitmaps have different dimensions.
+                val art = BitmapFactory.decodeResource(context.resources, cropToArtRes)
+                    ?: return@runCatching null
+                val artWidth = art.width
+                val artHeight = art.height
+                val artPixels = IntArray(artWidth * artHeight)
+                art.getPixels(artPixels, 0, artWidth, 0, 0, artWidth, artHeight)
+                var left = artWidth
+                var top = artHeight
                 var right = -1
                 var bottom = -1
-                for (y in 0 until height) for (x in 0 until width) {
-                    if (AndroidColor.alpha(pixels[y * width + x]) > 8) {
+                for (y in 0 until artHeight) for (x in 0 until artWidth) {
+                    if (AndroidColor.alpha(artPixels[y * artWidth + x]) > 8) {
                         left = minOf(left, x)
                         top = minOf(top, y)
                         right = maxOf(right, x)
                         bottom = maxOf(bottom, y)
                     }
                 }
+                art.recycle()
                 if (right >= left && bottom >= top) {
-                    val cropped = Bitmap.createBitmap(decoded, left, top, right - left + 1, bottom - top + 1)
-                    decoded.recycle()
-                    cropped.asImageBitmap()
-                } else {
-                    decoded.asImageBitmap()
+                    val maskLeft = (left.toDouble() * source.width / artWidth).toInt().coerceIn(0, source.width - 1)
+                    val maskTop = (top.toDouble() * source.height / artHeight).toInt().coerceIn(0, source.height - 1)
+                    val maskRight = (((right + 1).toDouble() * source.width / artWidth).toInt())
+                        .coerceIn(maskLeft + 1, source.width)
+                    val maskBottom = (((bottom + 1).toDouble() * source.height / artHeight).toInt())
+                        .coerceIn(maskTop + 1, source.height)
+                    val cropped = Bitmap.createBitmap(
+                        source, maskLeft, maskTop, maskRight - maskLeft, maskBottom - maskTop,
+                    )
+                    if (cropped !== source) source.recycle()
+                    source = cropped
                 }
-            } else if (resId != R.drawable.taper_nib_mask) {
-                decoded.asImageBitmap()
             } else {
-                // The supplied taper mask is a PNG while the other nib masks are WebP. Normalize
-                // both transparent masks and opaque black/white masks to a white alpha silhouette
-                // before SrcIn tinting, so its preview always follows the selected ink colour.
-                val width = decoded.width
-                val height = decoded.height
+                val isPenToolArtwork = resId in setOf(
+                    R.drawable.pen_tool_first_custom,
+                    R.drawable.pen_tool_speed,
+                    R.drawable.pen_tool_calligraphy,
+                    R.drawable.pen_tool_highlighter,
+                    R.drawable.pen_tool_taper,
+                    R.drawable.pen_tool_laser,
+                    R.drawable.pen_tool_stamp,
+                )
+                if (isPenToolArtwork) {
+                    val width = source.width
+                    val height = source.height
+                    val pixels = IntArray(width * height)
+                    source.getPixels(pixels, 0, width, 0, 0, width, height)
+                    var left = width
+                    var top = height
+                    var right = -1
+                    var bottom = -1
+                    for (y in 0 until height) for (x in 0 until width) {
+                        if (AndroidColor.alpha(pixels[y * width + x]) > 8) {
+                            left = minOf(left, x)
+                            top = minOf(top, y)
+                            right = maxOf(right, x)
+                            bottom = maxOf(bottom, y)
+                        }
+                    }
+                    if (right >= left && bottom >= top) {
+                        val cropped = Bitmap.createBitmap(source, left, top, right - left + 1, bottom - top + 1)
+                        if (cropped !== source) source.recycle()
+                        source = cropped
+                    }
+                }
+            }
+
+            if (resId == R.drawable.taper_nib_mask) {
+                // The taper mask is an opaque black/white PNG. Normalize it to a white
+                // alpha silhouette before tinting; transparent masks retain their alpha.
+                val width = source.width
+                val height = source.height
                 val pixels = IntArray(width * height)
-                decoded.getPixels(pixels, 0, width, 0, 0, width, height)
+                source.getPixels(pixels, 0, width, 0, 0, width, height)
                 var borderAlpha = 0L
                 var borderLuminance = 0L
                 var borderCount = 0L
@@ -608,8 +654,10 @@ internal fun bitmapPainterResource(resId: Int): BitmapPainter? {
                     pixels[i] = AndroidColor.argb(alpha, 255, 255, 255)
                 }
                 normalized.setPixels(pixels, 0, width, 0, 0, width, height)
-                decoded.recycle()
+                source.recycle()
                 normalized.asImageBitmap()
+            } else {
+                source.asImageBitmap()
             }
         }.getOrNull()
     }
@@ -958,18 +1006,18 @@ private fun ToolModeButton(
     val nibMask = when (tool) {
         Tool.PEN -> R.drawable.pen_nib_mask
         Tool.CALLIGRAPHY -> R.drawable.calligraphy_nib_mask
+        Tool.SPEED -> R.drawable.speed_nib_mask
         Tool.HIGHLIGHTER -> R.drawable.highlighter_nib_mask
         Tool.TAPER -> R.drawable.taper_nib_mask
         else -> 0
     }
     val artPainter = if (art != 0) bitmapPainterResource(art) else null
-    // The supplied First Pen and Speed Pen images are finished artwork, not tint masks.
-    // Preserve their original gold and silver finishes exactly; other pen styles may still
-    // tint their purpose-built silhouette overlays to the selected ink colour.
-    val nibPainter = when (tool) {
-        Tool.PEN, Tool.SPEED -> null
-        else -> if (nibMask != 0) bitmapPainterResource(nibMask) else null
-    }
+    // Every tint mask is cropped with the same transparent-art bounds as its pen artwork.
+    // This keeps the mask locked to the rendered nib when source canvas sizes differ.
+    // Laser and Stamp deliberately have no tint mask and retain their original artwork.
+    val nibPainter = if (nibMask != 0 && art != 0) {
+        bitmapPainterResource(nibMask, cropToArtRes = art)
+    } else null
     Column(
         modifier = modifier
             // Fill the tray's available height so every tool rests on the same bottom line.
