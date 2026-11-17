@@ -13,12 +13,13 @@ class LaserTrailTimingTest {
     }
 
     @Test fun selectedDurationIncludesTheFadeAndEndsAtTheExactDeadline() {
-        val fadeAt = LaserTrailTiming.fadeAtMs(10_000L, 3_000L, 1_500L)
-        assertEquals(11_500L, fadeAt)
-        assertEquals(1.0, LaserTrailTiming.alpha(11_499L, fadeAt, 1_500L), 0.0)
-        assertEquals(0.5, LaserTrailTiming.alpha(12_250L, fadeAt, 1_500L), 0.0)
-        assertTrue(LaserTrailTiming.expired(13_000L, fadeAt, 1_500L))
-        assertFalse(LaserTrailTiming.expired(12_999L, fadeAt, 1_500L))
+        val fadeDuration = LaserTrailTiming.fadeDurationMs(3_000L, 1_500L)
+        val fadeAt = LaserTrailTiming.fadeAtMs(10_000L, 3_000L, fadeDuration)
+        assertEquals(12_000L, fadeAt)
+        assertEquals(1.0, LaserTrailTiming.alpha(11_999L, fadeAt, fadeDuration), 0.0)
+        assertEquals(0.5, LaserTrailTiming.alpha(12_500L, fadeAt, fadeDuration), 0.0)
+        assertTrue(LaserTrailTiming.expired(13_000L, fadeAt, fadeDuration))
+        assertFalse(LaserTrailTiming.expired(12_999L, fadeAt, fadeDuration))
     }
 
     @Test fun trailStaysFullyVisibleUntilItsConfiguredFadeTime() {
