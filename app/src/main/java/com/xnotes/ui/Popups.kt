@@ -536,8 +536,13 @@ internal fun bitmapPainterResource(resId: Int, cropToArtRes: Int? = null): Bitma
                 // Vector tint masks (such as the Speed Pen's metal nib) are rasterized at
                 // their intrinsic aspect ratio so they can share the same crop pipeline.
                 val drawable = context.getDrawable(resId) ?: return@runCatching null
-                val width = drawable.intrinsicWidth.coerceAtLeast(1)
-                val height = drawable.intrinsicHeight.coerceAtLeast(1)
+                val intrinsicWidth = drawable.intrinsicWidth.coerceAtLeast(1)
+                val intrinsicHeight = drawable.intrinsicHeight.coerceAtLeast(1)
+                // Keep vector masks at the source artwork's 1x scale instead of allocating
+                // density-multiplied bitmaps for a tiny selector preview.
+                val rasterScale = minOf(1f, 368f / maxOf(intrinsicWidth, intrinsicHeight).toFloat())
+                val width = (intrinsicWidth * rasterScale).toInt().coerceAtLeast(1)
+                val height = (intrinsicHeight * rasterScale).toInt().coerceAtLeast(1)
                 decoded = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
                 drawable.setBounds(0, 0, width, height)
                 drawable.draw(android.graphics.Canvas(decoded))
