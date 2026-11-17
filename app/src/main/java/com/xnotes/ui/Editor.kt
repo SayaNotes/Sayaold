@@ -3102,7 +3102,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             prefs = prefs.copy(fingerDraws = true)
         }
         settings = settings.copy(prefs = prefs, fingerDrawAutoChecked = true)
-        settingsRepo.save(settings)
+        saveSettingsSoon()
     }
 
     private fun applySettings() {
@@ -3217,7 +3217,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     /** Set the Markdown shortcuts preference, applying it to both panes and persisting it. */
     fun setMarkdownInputPref(on: Boolean) {
         settings = settings.copy(prefs = settings.prefs.copy(markdownInput = on))
-        settingsRepo.save(settings)
+        saveSettingsSoon()
         for (editor in listOfNotNull(this, sibling)) {
             editor.markdownInput = on
             editor.flowText.markdownInput = on
@@ -3231,7 +3231,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     /** Set the Slash commands preference, applying it to both panes and persisting it. */
     fun setSlashCommandsPref(on: Boolean) {
         settings = settings.copy(prefs = settings.prefs.copy(slashCommands = on))
-        settingsRepo.save(settings)
+        saveSettingsSoon()
         for (editor in listOfNotNull(this, sibling)) {
             editor.slashCommands = on
             editor.flowText.slashCommands = on
@@ -3244,7 +3244,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     fun setFullscreenPref(v: Boolean) {
         fullscreen = v
         settings = settings.copy(prefs = settings.prefs.copy(startFullscreen = v))
-        settingsRepo.save(settings)
+        saveSettingsSoon()
     }
 
     fun toggleFullscreen() = setFullscreenPref(!fullscreen)
@@ -3265,7 +3265,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             editor.prefsVersion++
             editor.view.requestRender()
         }
-        settingsRepo.save(settings)
+        saveSettingsSoon()
     }
 
     /** Apply preferences only the home screen reads, without the canvas refresh [applyPreferences] does. */
@@ -3281,7 +3281,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     fun applyToolbarLayout(layout: ToolbarLayout) {
         toolbarLayout = layout
         settings = settings.copy(toolbarLayout = layout)
-        settingsRepo.save(settings)
+        saveSettingsSoon()
     }
 
     /** The same, for the infinite canvas's bar. */
@@ -3289,7 +3289,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         canvasToolbarLayout = layout
         infiniteOrNull?.toolbarLayout = layout
         settings = settings.copy(canvasToolbarLayout = layout)
-        settingsRepo.save(settings)
+        saveSettingsSoon()
     }
 
     /** Set how many colour swatches the toolbar shows (1-15) and persist. */
@@ -3299,7 +3299,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         infiniteOrNull?.toolbarColorCount = c
         if (activeColorIndex >= c) pickColor(c - 1)
         settings = settings.copy(toolbarColorCount = c)
-        settingsRepo.save(settings)
+        saveSettingsSoon()
     }
 
     /**
@@ -3536,7 +3536,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         style.template?.let { if (TemplateLibrary.entry(it) == null) keepNoteTemplate(it) }
         newNoteStyle = style
         settings = settings.copy(newNoteStyle = style)
-        settingsRepo.save(settings)
+        saveSettingsSoon()
     }
 
     /** The flow defaults stamped onto newly created notes: the saved ones, else [factoryFlow]. */
@@ -3548,7 +3548,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         if (newNoteFlow == defaults) return
         newNoteFlow = defaults
         settings = settings.copy(newNoteFlow = defaults.takeIf { it != factoryFlow })
-        settingsRepo.save(settings)
+        saveSettingsSoon()
     }
 
     /** The saved background stamped onto newly created canvases (null ⇒ app built-ins). */
@@ -3560,7 +3560,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         if (newCanvasBackground == background) return
         newCanvasBackground = background
         settings = settings.copy(newCanvasBackground = background)
-        settingsRepo.save(settings)
+        saveSettingsSoon()
     }
 
     override fun swatches(role: SwatchRole): List<Rgba> = settings.swatchesFor(role)
@@ -4561,7 +4561,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     fun setStartOnHome(home: Boolean) {
         if (settings.startOnHome != home) {
             settings = settings.copy(startOnHome = home)
-            settingsRepo.save(settings)
+            saveSettingsSoon()
         }
     }
 
@@ -4571,7 +4571,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         colorNames = emptyMap()
         browseRoot = treeUri
         settings = settings.copy(browseRoot = treeUri)
-        settingsRepo.save(settings)
+        saveSettingsSoon()
         browseCache.clear()
         rootNameCache.clear()
         reloadTemplateLibrary()
@@ -4604,7 +4604,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         if (pins == pinnedFolders) return
         pinnedFolders = pins
         settings = settings.copy(pinnedFolders = pins)
-        settingsRepo.save(settings)
+        saveSettingsSoon()
     }
 
     /** The explorer's (doc id, name) stack from [treeUri]'s root down to [folderUri], or null when it can't be reached. IO. */
@@ -4639,7 +4639,14 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     /** Persist [settings] a moment after the tap that changed them; changes in between share the one write. */
     private fun saveSettingsSoon() {
         settingsSaveJob?.cancel()
-        settingsSaveJob = autosaveScope.launch { delay(SETTINGS_SAVE_DELAY_MS); settingsRepo.save(settings) }
+        settingsSaveJob = autosaveScope.launch {
+            delay(SETTINGS_SAVE_DELAY_MS)
+            // Snapshot on Main, serialize and write on IO so a settings gesture never stalls a frame.
+            val snapshot = settings
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                settingsRepo.save(snapshot)
+            }
+        }
     }
 
     /** Notes and canvases opened on this device, newest first. */
@@ -4747,7 +4754,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         colorNames = emptyMap()
         browseRoot = null
         settings = settings.copy(browseRoot = null)
-        settingsRepo.save(settings)
+        saveSettingsSoon()
         browseCache.clear()
         rootNameCache.clear()
         viewStates.clear() // forget every remembered per-note view for the released folder
@@ -6114,7 +6121,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         if (viewDefaults == new) return
         viewDefaults = new
         settings = settings.copy(viewDefaults = new)
-        settingsRepo.save(settings)
+        saveSettingsSoon()
         applyResolvedViewSettings()
     }
 
@@ -9038,7 +9045,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             flowStartCode(token)
         }
         settings = settings.copy(prefs = settings.prefs.copy(lastCodeLanguage = token))
-        settingsRepo.save(settings)
+        saveSettingsSoon()
     }
 
     /** Make the selected paragraph(s) code lines in [token]'s language. */
@@ -9083,7 +9090,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         if (newTableDefaults == d) return
         newTableDefaults = d
         settings = settings.copy(newTable = d)
-        settingsRepo.save(settings)
+        saveSettingsSoon()
     }
 
     /** A table's Auto rule colour: a grey, lighter on dark paper and darker on light paper. */
@@ -9384,7 +9391,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             return
         }
         settings = next
-        settingsRepo.save(next)
+        saveSettingsSoon()
         for (editor in listOfNotNull(this, sibling)) {
             editor.applySettings()
             editor.explorerView = next.explorerView
