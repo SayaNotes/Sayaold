@@ -3399,9 +3399,14 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         }
     }
 
+    /** Wait for a user-initiated note open to either succeed or fail before applying an older session. */
+    private suspend fun awaitCurrentOpen() {
+        while (opening) kotlinx.coroutines.delay(16L)
+    }
+
     /** Reopen the last session (document + view state). The heavy load runs off the
      *  main thread; the apply runs on the caller's (main) dispatcher. A no-op when
-     *  there is no saved session. Drives the launch loader, so it's safe to await. */
+     *  there is no saved session. */
     suspend fun restoreSession() {
         // Home is shown before this potentially large session read finishes. If the user has
         // already started opening or creating a document, that newer action wins over the old
@@ -3410,7 +3415,11 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             sessionLoaded = true
             return
         }
-        if (opening) return
+        awaitCurrentOpen()
+        if (noteOpen) {
+            sessionLoaded = true
+            return
+        }
 
         // A canvas was open last time: it takes precedence, since only one document is ever on top.
         val canvasDoc = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -3420,7 +3429,11 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             sessionLoaded = true
             return
         }
-        if (opening) return
+        awaitCurrentOpen()
+        if (noteOpen) {
+            sessionLoaded = true
+            return
+        }
         if (canvasDoc != null) {
             openCanvasDocument(canvasDoc, canvasDoc.path, canvasDoc.displayName, fromSession = true)
             sessionLoaded = true
@@ -3431,7 +3444,11 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             sessionLoaded = true
             return
         }
-        if (opening) return
+        awaitCurrentOpen()
+        if (noteOpen) {
+            sessionLoaded = true
+            return
+        }
         if (snap != null) {
             state.document = snap.document
             rebuildPdfSource()
@@ -4072,7 +4089,11 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
      * ignored, so two reads never race to swap in a document.
      */
     suspend fun openAsync(uri: String, name: String? = null) {
-        if (opening) return
+        awaitCurrentOpen()
+        if (noteOpen) {
+            sessionLoaded = true
+            return
+        }
         openCancelled.set(false)
         opening = true
         val t0 = System.nanoTime()
