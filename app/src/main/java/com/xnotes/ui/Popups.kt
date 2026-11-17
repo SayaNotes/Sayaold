@@ -1050,6 +1050,16 @@ private fun ToolModeButton(
                     // Preserve each illustration's natural proportions inside the narrower selector slot.
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize()
+                        // The stamp artwork has a shorter visual footprint than the pen assets.
+                        // Enlarge it uniformly from its bottom edge so it meets the shared baseline
+                        // without changing its aspect ratio or moving the other selector artwork.
+                        .graphicsLayer {
+                            if (tool == Tool.STAMP) {
+                                scaleX = 1.12f
+                                scaleY = 1.12f
+                                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+                            }
+                        }
                         .align(Alignment.BottomCenter),
                 )
                 if (nibPainter != null) {
