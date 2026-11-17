@@ -3,9 +3,8 @@
     android:height="133dp"
     android:viewportWidth="70"
     android:viewportHeight="133">
-    <!-- Taper artwork is a 70x133 canvas. This silhouette follows the complete brown tuft
-         while excluding the dark cap above it and the black shaft below it. -->
+    <!-- Irregular tuft silhouette only: follow the bristle edge and exclude the dark ferrule and shaft. -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M34,26 C31,26 29,28 27,29 L25,28 L22,30 L20,33 L18,33 L18,37 L17,40 L18,44 L17,47 L19,51 L21,54 L25,56 L29,57 L33,59 L38,58 L42,56 L46,54 L49,50 L50,46 L49,42 L50,38 L48,34 L45,31 L42,30 L40,27 L36,27 Z" />
+        android:pathData="M35,26 C32,25 29,27 27,30 L23,29 L22,33 L19,34 L19,39 L16,41 L18,45 L17,49 L20,52 L22,56 L27,57 L30,60 L35,58 L39,59 L43,56 L47,55 L49,51 L51,48 L49,44 L51,40 L48,36 L48,33 L44,31 L41,28 L37,28 Z" />
 </vector>
