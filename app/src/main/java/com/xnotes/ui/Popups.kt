@@ -1078,6 +1078,10 @@ private fun ToolModeButton(
                             // a small transparent/visual bottom inset, so translate only the image
                             // down to the same visible baseline as the pen illustrations.
                             if (tool == Tool.STAMP) {
+                                // Slightly increase height only, keeping the previously approved
+                                // bottom alignment and the original width unchanged.
+                                scaleY = 1.06f
+                                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
                                 translationY = 12.dp.toPx()
                             }
                         }
