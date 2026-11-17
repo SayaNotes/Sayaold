@@ -189,8 +189,12 @@ class MainActivity : ComponentActivity() {
                 applyEditorSystemBars(fullscreen = ed.fullscreen, noteOpen = ed.noteOpen)
             }
             KeepScreenOn(ed)
-            // Re-arm the periodic cloud sync to match the saved preferences.
-            LaunchedEffect(Unit) { com.xnotes.sync.SyncManager.reschedule(context) }
+            // WorkManager setup and its settings read are not part of the first frame.
+            LaunchedEffect(Unit) {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    com.xnotes.sync.SyncManager.reschedule(context)
+                }
+            }
             // Template discovery and imported-template scanning touch disk and bundled assets;
             // do that off the UI thread so the first screen can appear without waiting for it.
             LaunchedEffect(Unit) {
