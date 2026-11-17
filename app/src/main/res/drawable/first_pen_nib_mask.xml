@@ -3,8 +3,8 @@
     android:height="188dp"
     android:viewportWidth="84"
     android:viewportHeight="188">
-    <!-- Cover the full gold bristle from its true shoulder, leaving the black metal point clear. -->
+    <!-- Follow the full gold bristle from shoulder to lower edge; keep the black point clear. -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M41,20 C37,25 33,34 28,45 C22,57 15,65 9,68 L75,68 C69,58 62,45 56,34 C51,25 46,20 41,20 Z" />
+        android:pathData="M42,18 C35,20 30,26 26,34 C20,46 13,59 7,68 L77,68 C71,57 64,45 58,34 C54,26 49,20 42,18 Z" />
 </vector>
