@@ -3,8 +3,16 @@
     android:height="188dp"
     android:viewportWidth="84"
     android:viewportHeight="188">
-    <!-- Follow the full gold bristle from shoulder to lower edge; keep the black point clear. -->
+    <!-- One continuous silhouette over the complete exposed nib: black point plus gold ferrule.
+         The lower boundary follows the gold shoulder and does not enter the black shaft. -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M42,18 C35,20 30,26 26,34 C20,46 13,59 7,68 L77,68 C71,57 64,45 58,34 C54,26 49,20 42,18 Z" />
+        android:pathData="M42,2
+            C38,8 34,14 31,21
+            C27,29 22,39 17,49
+            C13,57 10,63 7,68
+            L77,68
+            C74,63 71,57 67,49
+            C62,39 57,29 53,21
+            C50,14 46,8 42,2 Z" />
 </vector>
