@@ -611,7 +611,7 @@ private fun ViewButton(editor: Editor) {
     }
 }
 
-private const val SELECT_FADE_MS = 150
+private const val SELECT_FADE_MS = 105
 
 /**
  * The armed-tool circle of one bar, drawn once behind the row so it can glide from the old tool to
@@ -694,9 +694,9 @@ internal fun Modifier.toolGlide(glide: ToolGlide, armed: Any?): Modifier {
 private val GLIDE_MAX_STRETCH = 48.dp
 private const val GLIDE_REACH_DP = 120f
 private const val GLIDE_LEAD = 0.65f
-private const val GLIDE_MS_PER_DP = 0.6f
-private const val GLIDE_BASE_MS = 80f
-private const val GLIDE_MAX_MS = 300
+private const val GLIDE_MS_PER_DP = 0.35f
+private const val GLIDE_BASE_MS = 55f
+private const val GLIDE_MAX_MS = 180
 
 /**
  * A toolbar button, named by a tooltip when the pen hovers it. With a [glideKey] it is one of the
