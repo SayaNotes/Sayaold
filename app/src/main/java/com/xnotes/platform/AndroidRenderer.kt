@@ -30,7 +30,18 @@ import com.xnotes.core.vector.VectorSeg
  * Only translation and uniform scaling are used; the cumulative scale is tracked
  * so a cosmetic pen's width stays constant in device pixels regardless of zoom.
  */
-class AndroidRenderer(private val canvas: Canvas) : Renderer {
+class AndroidRenderer(private var canvas: Canvas) : Renderer {
+
+    /**
+     * Rebind this renderer to the next screen frame. Paints, paths and other reusable drawing
+     * state stay allocated; only the frame-owned Canvas and transform stack are reset.
+     */
+    fun rebind(canvas: Canvas) {
+        this.canvas = canvas
+        scaleStack.clear()
+        scaleX = 1f
+        scaleY = 1f
+    }
 
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
