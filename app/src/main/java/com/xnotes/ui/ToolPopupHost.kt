@@ -82,6 +82,9 @@ interface ToolPopupHost : SwatchHost, SwatchStore {
     /** Whether the open note has a PDF, whose text markups the eraser can take. */
     val hostHasPdf: Boolean get() = false
 
+    /** Clear the content of the page/canvas currently being edited as one undoable action. */
+    fun clearWholePage()
+
     /** Peel back every tape in the open note or canvas, or cover them all again. */
     fun setAllTapePeeled(peeled: Boolean)
 }
