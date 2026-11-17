@@ -320,7 +320,9 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                             ToolModeButton(
                                 candidate,
                                 selected = candidate == tool,
-                                modifier = Modifier.weight(1f),
+                                // Keep a small inset on each tile so the selector buttons
+                                // read narrower without changing the tray's overall dimensions.
+                                modifier = Modifier.weight(1f).padding(horizontal = 2.dp),
                                 nibColor = (if (candidate == tool) effectivePenColor else editor.toolConfig(candidate).colorOverride)
                                     ?.toComposeColor()
                                     ?: (editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor() ?: Color.Black),
@@ -1009,7 +1011,7 @@ private fun ToolModeButton(
         else -> 0
     }
     val nibMask = when (tool) {
-        Tool.PEN -> R.drawable.pen_nib_mask
+        Tool.PEN -> R.drawable.first_pen_nib_mask
         Tool.CALLIGRAPHY -> R.drawable.calligraphy_nib_mask
         Tool.SPEED -> R.drawable.speed_nib_mask
         Tool.HIGHLIGHTER -> R.drawable.highlighter_nib_mask
@@ -1017,8 +1019,8 @@ private fun ToolModeButton(
         else -> 0
     }
     val artPainter = if (art != 0) bitmapPainterResource(art) else null
-    // Every tint mask is cropped with the same transparent-art bounds as its pen artwork.
-    // This keeps the mask locked to the rendered nib when source canvas sizes differ.
+    // Each mask is cropped to the artwork's visible bounds, then rendered with the same
+    // fit scaling so its silhouette remains aligned without stretching the pen artwork.
     // Laser and Stamp deliberately have no tint mask and retain their original artwork.
     val nibPainter = if (nibMask != 0 && art != 0) {
         bitmapPainterResource(nibMask, cropToArtRes = art)
@@ -1045,10 +1047,8 @@ private fun ToolModeButton(
                 Image(
                     artPainter,
                     contentDescription = label,
-                    // Every pen illustration occupies the same full slot. FillBounds
-                    // normalizes source assets with differing intrinsic ratios so their visible
-                    // silhouettes have a consistent size and share the tray's bottom baseline.
-                    contentScale = ContentScale.FillBounds,
+                    // Preserve each illustration's natural proportions inside the narrower selector slot.
+                    contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize()
                         .align(Alignment.BottomCenter),
                 )
@@ -1056,7 +1056,7 @@ private fun ToolModeButton(
                     Image(
                         nibPainter,
                         contentDescription = null,
-                        contentScale = ContentScale.FillBounds,
+                        contentScale = ContentScale.Fit,
                         colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(
                             nibColor,
                             androidx.compose.ui.graphics.BlendMode.SrcIn,
