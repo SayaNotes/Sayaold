@@ -6,6 +6,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LaserTrailTimingTest {
+    @Test fun fadeDurationAdaptsToTheSelectedLifetime() {
+        assertEquals(1_000L, LaserTrailTiming.fadeDurationMs(3_000L, 1_500L))
+        assertEquals(1_500L, LaserTrailTiming.fadeDurationMs(5_000L, 1_500L))
+        assertEquals(1_500L, LaserTrailTiming.fadeDurationMs(15_000L, 1_500L))
+    }
+
     @Test fun selectedDurationIncludesTheFadeAndEndsAtTheExactDeadline() {
         val fadeAt = LaserTrailTiming.fadeAtMs(10_000L, 3_000L, 1_500L)
         assertEquals(11_500L, fadeAt)
