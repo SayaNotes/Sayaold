@@ -383,17 +383,27 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     private fun tempDir(name: String): java.io.File =
         java.io.File(appContext.filesDir, name)
 
+    /** Files created after this editor was constructed belong to the live process, not crash cleanup. */
+    private val launchStartedAt = System.currentTimeMillis()
+
+    /** Create the shared temp directories on IO before the first document can use them. */
+    fun prepareLaunchDirs() {
+        if (pane != Pane.PRIMARY) return
+        for (dir in listOf(pdfDir, imageDir, saveTmpDir, batchDir)) dir.mkdirs()
+    }
+
     /**
-     * Remove crash-orphaned temporary files before restoring the last session. This deliberately
-     * runs from the launch coroutine on Dispatchers.IO: a large temp directory must never delay
-     * Activity construction or the first Compose frame. The primary editor owns this one-time purge;
-     * a secondary pane is created while the primary document is already live and must not purge it.
+     * Remove only files left by an earlier process. Cleanup runs after Home is visible, and the
+     * launch-time cutoff prevents it from deleting PDFs/images created by a session restore or a
+     * document the user has already opened while cleanup is running.
      */
     fun purgeLaunchTemps() {
         if (pane != Pane.PRIMARY) return
         for (dir in listOf(pdfDir, imageDir, saveTmpDir, batchDir)) {
             dir.mkdirs()
-            dir.listFiles()?.forEach { file -> runCatching { file.delete() } }
+            dir.listFiles()?.forEach { file ->
+                if (file.lastModified() < launchStartedAt) runCatching { file.delete() }
+            }
         }
     }
 
