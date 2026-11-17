@@ -61,6 +61,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -528,148 +529,179 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
  * resolve to another drawable implementation on some Android versions and crash popup composition.
  * A missing decorative asset simply leaves the control's native fallback visible.
  */
+private data class ToolbarArtworkKey(val resourceId: Int, val cropToArtResourceId: Int?)
+
+private object ToolbarArtworkCache {
+    private val bitmaps = object : android.util.LruCache<ToolbarArtworkKey, ImageBitmap>(24 * 1024 * 1024) {
+        override fun sizeOf(key: ToolbarArtworkKey, value: ImageBitmap): Int =
+            (value.width.toLong() * value.height * 4L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+    }
+
+    fun get(key: ToolbarArtworkKey): ImageBitmap? = bitmaps.get(key)
+
+    fun put(key: ToolbarArtworkKey, bitmap: ImageBitmap) {
+        bitmaps.put(key, bitmap)
+    }
+}
+
+/**
+ * Decode selector artwork away from the UI thread. Opening the pen panel can request several
+ * full-size PNG/WebP assets and masks at once; decoding and scanning their alpha bounds during
+ * composition made the first panel frame compete with touch handling. Keep the decoded ImageBitmaps
+ * in a small process-wide LRU so subsequent panel openings are immediate.
+ */
 @Composable
 internal fun bitmapPainterResource(resId: Int, cropToArtRes: Int? = null): BitmapPainter? {
-    val context = LocalContext.current
-    val bitmap = remember(context, resId, cropToArtRes) {
-        runCatching {
-            var decoded = BitmapFactory.decodeResource(context.resources, resId)
-            if (decoded == null) {
-                // Vector tint masks (such as the Speed Pen's metal nib) are rasterized at
-                // their intrinsic aspect ratio so they can share the same crop pipeline.
-                val drawable = context.getDrawable(resId) ?: return@runCatching null
-                val intrinsicWidth = drawable.intrinsicWidth.coerceAtLeast(1)
-                val intrinsicHeight = drawable.intrinsicHeight.coerceAtLeast(1)
-                // Keep vector masks at the source artwork's 1x scale instead of allocating
-                // density-multiplied bitmaps for a tiny selector preview.
-                val rasterScale = minOf(1f, 368f / maxOf(intrinsicWidth, intrinsicHeight).toFloat())
-                val width = (intrinsicWidth * rasterScale).toInt().coerceAtLeast(1)
-                val height = (intrinsicHeight * rasterScale).toInt().coerceAtLeast(1)
-                decoded = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-                drawable.setBounds(0, 0, width, height)
-                drawable.draw(android.graphics.Canvas(decoded))
-            }
-            var source = decoded ?: return@runCatching null
-
-            if (cropToArtRes != null) {
-                // Crop the mask using the artwork's visible alpha bounds, scaled into the
-                // mask's own pixel grid. The mask and art therefore occupy the same visual
-                // rectangle even when their source bitmaps have different dimensions.
-                val art = BitmapFactory.decodeResource(context.resources, cropToArtRes)
-                    ?: return@runCatching null
-                val artWidth = art.width
-                val artHeight = art.height
-                val artPixels = IntArray(artWidth * artHeight)
-                art.getPixels(artPixels, 0, artWidth, 0, 0, artWidth, artHeight)
-                var left = artWidth
-                var top = artHeight
-                var right = -1
-                var bottom = -1
-                for (y in 0 until artHeight) for (x in 0 until artWidth) {
-                    if (AndroidColor.alpha(artPixels[y * artWidth + x]) > 8) {
-                        left = minOf(left, x)
-                        top = minOf(top, y)
-                        right = maxOf(right, x)
-                        bottom = maxOf(bottom, y)
-                    }
-                }
-                art.recycle()
-                if (right >= left && bottom >= top) {
-                    val maskLeft = (left.toDouble() * source.width / artWidth).toInt().coerceIn(0, source.width - 1)
-                    val maskTop = (top.toDouble() * source.height / artHeight).toInt().coerceIn(0, source.height - 1)
-                    val maskRight = (((right + 1).toDouble() * source.width / artWidth).toInt())
-                        .coerceIn(maskLeft + 1, source.width)
-                    val maskBottom = (((bottom + 1).toDouble() * source.height / artHeight).toInt())
-                        .coerceIn(maskTop + 1, source.height)
-                    val cropped = Bitmap.createBitmap(
-                        source, maskLeft, maskTop, maskRight - maskLeft, maskBottom - maskTop,
-                    )
-                    if (cropped !== source) source.recycle()
-                    source = cropped
-                }
-            } else {
-                val isPenToolArtwork = resId in setOf(
-                    R.drawable.pen_tool_first_custom,
-                    R.drawable.pen_tool_speed,
-                    R.drawable.pen_tool_calligraphy,
-                    R.drawable.pen_tool_highlighter,
-                    R.drawable.pen_tool_taper,
-                    R.drawable.pen_tool_laser,
-                    R.drawable.pen_tool_stamp,
-                )
-                if (isPenToolArtwork) {
-                    val width = source.width
-                    val height = source.height
-                    val pixels = IntArray(width * height)
-                    source.getPixels(pixels, 0, width, 0, 0, width, height)
-                    var left = width
-                    var top = height
-                    var right = -1
-                    var bottom = -1
-                    for (y in 0 until height) for (x in 0 until width) {
-                        if (AndroidColor.alpha(pixels[y * width + x]) > 8) {
-                            left = minOf(left, x)
-                            top = minOf(top, y)
-                            right = maxOf(right, x)
-                            bottom = maxOf(bottom, y)
-                        }
-                    }
-                    if (right >= left && bottom >= top) {
-                        val cropped = Bitmap.createBitmap(source, left, top, right - left + 1, bottom - top + 1)
-                        if (cropped !== source) source.recycle()
-                        source = cropped
-                    }
+    val context = LocalContext.current.applicationContext
+    val key = remember(resId, cropToArtRes) { ToolbarArtworkKey(resId, cropToArtRes) }
+    val cached = remember(key) { ToolbarArtworkCache.get(key) }
+    val image by androidx.compose.runtime.produceState<ImageBitmap?>(
+        initialValue = cached,
+        context,
+        key,
+    ) {
+        if (value == null) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                ToolbarArtworkCache.get(key) ?: decodeToolbarArtwork(context, resId, cropToArtRes)?.also {
+                    ToolbarArtworkCache.put(key, it)
                 }
             }
-
-            if (resId == R.drawable.taper_nib_mask) {
-                // The taper mask is an opaque black/white PNG. Normalize it to a white
-                // alpha silhouette before tinting; transparent masks retain their alpha.
-                val width = source.width
-                val height = source.height
-                val pixels = IntArray(width * height)
-                source.getPixels(pixels, 0, width, 0, 0, width, height)
-                var borderAlpha = 0L
-                var borderLuminance = 0L
-                var borderCount = 0L
-                for (y in 0 until height) for (x in 0 until width) {
-                    if (x != 0 && y != 0 && x != width - 1 && y != height - 1) continue
-                    val pixel = pixels[y * width + x]
-                    borderAlpha += AndroidColor.alpha(pixel)
-                    borderLuminance += (
-                        AndroidColor.red(pixel) * 0.299 +
-                            AndroidColor.green(pixel) * 0.587 +
-                            AndroidColor.blue(pixel) * 0.114
-                        ).toLong()
-                    borderCount++
-                }
-                val transparentBackground = borderCount > 0 && borderAlpha / borderCount < 250L
-                val lightBackground = borderCount > 0 && borderLuminance / borderCount >= 128L
-                val normalized = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-                for (i in pixels.indices) {
-                    val pixel = pixels[i]
-                    val alpha = if (transparentBackground) {
-                        AndroidColor.alpha(pixel)
-                    } else {
-                        val luminance = (
-                            AndroidColor.red(pixel) * 0.299 +
-                                AndroidColor.green(pixel) * 0.587 +
-                                AndroidColor.blue(pixel) * 0.114
-                            ).toInt().coerceIn(0, 255)
-                        if (lightBackground) 255 - luminance else luminance
-                    }
-                    pixels[i] = AndroidColor.argb(alpha, 255, 255, 255)
-                }
-                normalized.setPixels(pixels, 0, width, 0, 0, width, height)
-                source.recycle()
-                normalized.asImageBitmap()
-            } else {
-                source.asImageBitmap()
-            }
-        }.getOrNull()
+        }
     }
-    return bitmap?.let { BitmapPainter(it) }
+    return image?.let { remember(it) { BitmapPainter(it) } }
 }
+
+private fun decodeToolbarArtwork(
+    context: android.content.Context,
+    resId: Int,
+    cropToArtRes: Int?,
+): ImageBitmap? = runCatching {
+    var decoded = BitmapFactory.decodeResource(context.resources, resId)
+    if (decoded == null) {
+        // Vector masks are rasterized at their intrinsic aspect ratio, off the UI thread.
+        val drawable = context.getDrawable(resId) ?: return@runCatching null
+        val intrinsicWidth = drawable.intrinsicWidth.coerceAtLeast(1)
+        val intrinsicHeight = drawable.intrinsicHeight.coerceAtLeast(1)
+        val rasterScale = minOf(1f, 368f / maxOf(intrinsicWidth, intrinsicHeight).toFloat())
+        val width = (intrinsicWidth * rasterScale).toInt().coerceAtLeast(1)
+        val height = (intrinsicHeight * rasterScale).toInt().coerceAtLeast(1)
+        decoded = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        drawable.setBounds(0, 0, width, height)
+        drawable.draw(android.graphics.Canvas(decoded))
+    }
+    var source = decoded ?: return@runCatching null
+
+    if (cropToArtRes != null) {
+        // Crop the mask to the artwork's visible alpha bounds in the mask's own pixel grid.
+        val art = BitmapFactory.decodeResource(context.resources, cropToArtRes)
+            ?: return@runCatching null
+        val artWidth = art.width
+        val artHeight = art.height
+        val artPixels = IntArray(artWidth * artHeight)
+        art.getPixels(artPixels, 0, artWidth, 0, 0, artWidth, artHeight)
+        var left = artWidth
+        var top = artHeight
+        var right = -1
+        var bottom = -1
+        for (y in 0 until artHeight) for (x in 0 until artWidth) {
+            if (AndroidColor.alpha(artPixels[y * artWidth + x]) > 8) {
+                left = minOf(left, x)
+                top = minOf(top, y)
+                right = maxOf(right, x)
+                bottom = maxOf(bottom, y)
+            }
+        }
+        art.recycle()
+        if (right >= left && bottom >= top) {
+            val maskLeft = (left.toDouble() * source.width / artWidth).toInt().coerceIn(0, source.width - 1)
+            val maskTop = (top.toDouble() * source.height / artHeight).toInt().coerceIn(0, source.height - 1)
+            val maskRight = ((right + 1).toDouble() * source.width / artWidth).toInt()
+                .coerceIn(maskLeft + 1, source.width)
+            val maskBottom = ((bottom + 1).toDouble() * source.height / artHeight).toInt()
+                .coerceIn(maskTop + 1, source.height)
+            val cropped = Bitmap.createBitmap(source, maskLeft, maskTop, maskRight - maskLeft, maskBottom - maskTop)
+            if (cropped !== source) source.recycle()
+            source = cropped
+        }
+    } else {
+        val isPenToolArtwork = resId in setOf(
+            R.drawable.pen_tool_first_custom,
+            R.drawable.pen_tool_speed,
+            R.drawable.pen_tool_calligraphy,
+            R.drawable.pen_tool_highlighter,
+            R.drawable.pen_tool_taper,
+            R.drawable.pen_tool_laser,
+            R.drawable.pen_tool_stamp,
+        )
+        if (isPenToolArtwork) {
+            val width = source.width
+            val height = source.height
+            val pixels = IntArray(width * height)
+            source.getPixels(pixels, 0, width, 0, 0, width, height)
+            var left = width
+            var top = height
+            var right = -1
+            var bottom = -1
+            for (y in 0 until height) for (x in 0 until width) {
+                if (AndroidColor.alpha(pixels[y * width + x]) > 8) {
+                    left = minOf(left, x)
+                    top = minOf(top, y)
+                    right = maxOf(right, x)
+                    bottom = maxOf(bottom, y)
+                }
+            }
+            if (right >= left && bottom >= top) {
+                val cropped = Bitmap.createBitmap(source, left, top, right - left + 1, bottom - top + 1)
+                if (cropped !== source) source.recycle()
+                source = cropped
+            }
+        }
+    }
+
+    if (resId == R.drawable.taper_nib_mask) {
+        // Normalize the monochrome source mask to a white alpha silhouette before tinting.
+        val width = source.width
+        val height = source.height
+        val pixels = IntArray(width * height)
+        source.getPixels(pixels, 0, width, 0, 0, width, height)
+        var borderAlpha = 0L
+        var borderLuminance = 0L
+        var borderCount = 0L
+        for (y in 0 until height) for (x in 0 until width) {
+            if (x != 0 && y != 0 && x != width - 1 && y != height - 1) continue
+            val pixel = pixels[y * width + x]
+            borderAlpha += AndroidColor.alpha(pixel)
+            borderLuminance += (
+                AndroidColor.red(pixel) * 0.299 +
+                    AndroidColor.green(pixel) * 0.587 +
+                    AndroidColor.blue(pixel) * 0.114
+                ).toLong()
+            borderCount++
+        }
+        val transparentBackground = borderCount > 0 && borderAlpha / borderCount < 250L
+        val lightBackground = borderCount > 0 && borderLuminance / borderCount >= 128L
+        val normalized = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        for (i in pixels.indices) {
+            val pixel = pixels[i]
+            val alpha = if (transparentBackground) {
+                AndroidColor.alpha(pixel)
+            } else {
+                val luminance = (
+                    AndroidColor.red(pixel) * 0.299 +
+                        AndroidColor.green(pixel) * 0.587 +
+                        AndroidColor.blue(pixel) * 0.114
+                    ).toInt().coerceIn(0, 255)
+                if (lightBackground) 255 - luminance else luminance
+            }
+            pixels[i] = AndroidColor.argb(alpha, 255, 255, 255)
+        }
+        normalized.setPixels(pixels, 0, width, 0, 0, width, height)
+        source.recycle()
+        normalized.asImageBitmap()
+    } else {
+        source.asImageBitmap()
+    }
+}.getOrNull()
 
 /** The supplied metallic size control, with its thumb kept live and draggable. */
 @Composable
