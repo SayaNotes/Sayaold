@@ -205,7 +205,20 @@ class MainActivity : ComponentActivity() {
                     com.xnotes.ui.AudioRecording.cleanupStaleRecordings(context.applicationContext)
                 }
             }
+            val startupStartedAt = remember { android.os.SystemClock.elapsedRealtime() }
             var ready by remember { mutableStateOf(false) }
+            LaunchedEffect(ready) {
+                if (ready) {
+                    // Mark the actual first Home frame for Android startup reporting and keep a
+                    // lightweight timing in logcat for cold/warm device comparisons.
+                    androidx.compose.runtime.withFrameNanos { }
+                    this@MainActivity.reportFullyDrawn()
+                    android.util.Log.i(
+                        "SayaStartup",
+                        "home_first_frame_ms=${android.os.SystemClock.elapsedRealtime() - startupStartedAt}",
+                    )
+                }
+            }
             LaunchedEffect(Unit) {
                 // FontCatalog.init scans imported font files; do it before restoring/rendering
                 // documents, but off the main thread so cold start can draw its first frame promptly.
@@ -230,9 +243,23 @@ class MainActivity : ComponentActivity() {
                 // cleanup, session restoration and cache warming behind the first frame.
                 ready = true
                 ed.prewarmBackstage()
-                launch { ed.purgeLaunchTemps() }
+                launch {
+                    val started = android.os.SystemClock.elapsedRealtime()
+                    ed.purgeLaunchTemps()
+                    android.util.Log.i(
+                        "SayaStartup",
+                        "temp_cleanup_ms=${android.os.SystemClock.elapsedRealtime() - started}",
+                    )
+                }
                 launch { ed.loadStickerLibrary() } // warm explorer caches off the first frame
-                launch { ed.restoreSession() }
+                launch {
+                    val started = android.os.SystemClock.elapsedRealtime()
+                    ed.restoreSession()
+                    android.util.Log.i(
+                        "SayaStartup",
+                        "session_restore_ms=${android.os.SystemClock.elapsedRealtime() - started}",
+                    )
+                }
             }
             XnotesTheme(ed.palette, ed.cornerStyle) {
                 CompositionLocalProvider(com.xnotes.ui.LocalToolbarLook provides ed.toolbarLook) {
