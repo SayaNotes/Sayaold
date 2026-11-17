@@ -1036,7 +1036,7 @@ private fun ToolModeButton(
         Tool.CALLIGRAPHY -> R.drawable.calligraphy_nib_mask
         Tool.SPEED -> R.drawable.speed_nib_mask
         Tool.HIGHLIGHTER -> R.drawable.highlighter_nib_mask
-        Tool.TAPER -> R.drawable.taper_nib_mask
+        Tool.TAPER -> R.drawable.taper_nib_mask_vector
         else -> 0
     }
     val artPainter = if (art != 0) bitmapPainterResource(art) else null
@@ -1075,10 +1075,11 @@ private fun ToolModeButton(
                         // Enlarge it uniformly from its bottom edge so it meets the shared baseline
                         // without changing its aspect ratio or moving the other selector artwork.
                         .graphicsLayer {
+                            // Keep the Stamp at its original natural size. Its source artwork has
+                            // a small transparent/visual bottom inset, so translate only the image
+                            // down to the same visible baseline as the pen illustrations.
                             if (tool == Tool.STAMP) {
-                                scaleX = 1.22f
-                                scaleY = 1.22f
-                                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+                                translationY = 12.dp.toPx()
                             }
                         }
                         .align(Alignment.BottomCenter),
