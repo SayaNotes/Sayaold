@@ -504,9 +504,12 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     private class PublishedFlow(val frame: FlowFrame, val indexOf: Map<Page, Int>)
     private val flowLayout = FlowLayout(textMeasurer, com.xnotes.platform.MathRendering)
 
-    private val treeSitter = com.xnotes.platform.TreeSitterHighlighter(appContext)
-    private val highlighter: com.xnotes.core.text.CodeHighlighter? =
+    // Tree-sitter is only needed for documents containing code blocks. In particular, do not
+    // load its native library while constructing the editor on a cold launch to the Home screen.
+    private val treeSitter by lazy { com.xnotes.platform.TreeSitterHighlighter(appContext) }
+    private val highlighter: com.xnotes.core.text.CodeHighlighter? by lazy {
         treeSitter.takeIf { com.xnotes.platform.TreeSitterNative.loaded }
+    }
 
     /** A user-imported Helix code theme (parsed once); null = the built-in dark/light pair. */
     private var customCodeTheme: com.xnotes.core.text.HighlightTheme? =
@@ -2620,10 +2623,14 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
      * only when its revision still matches, and republish the layout.
      */
     private fun scheduleHighlight() {
-        val hl = highlighter ?: return
+        // Most notes have no code blocks. Avoid loading the native syntax engine for them.
+        if (state.document.flow.paragraphs.none { !it.codeLang.isNullOrEmpty() }) return
         highlightJob?.cancel()
         highlightJob = autosaveScope.launch {
             kotlinx.coroutines.delay(150)
+            // Native library loading can be noticeable; keep it off the UI thread as well.
+            val hl = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { highlighter }
+                ?: return@launch
             val flow = state.document.flow
             highlightCache.keys.retainAll(flow.paragraphs.toHashSet())
             class Block(val paras: List<Paragraph>, val revs: IntArray, val text: String, val lang: String)
@@ -3023,6 +3030,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         layout.accentColor = { accent }
         val rule = tableRuleColor()
         layout.ruleColor = { rule }
+        // Exporting ordinary notes should not initialize the optional native code highlighter.
+        if (flow.paragraphs.none { !it.codeLang.isNullOrEmpty() }) return layout
         val hl = highlighter ?: return layout
         val spans = HashMap<Paragraph, List<com.xnotes.core.text.CodeSpan>>()
         var i = 0
