@@ -1071,9 +1071,8 @@ private fun ToolModeButton(
                     // Preserve each illustration's natural proportions inside the narrower selector slot.
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize()
-                        // The stamp artwork has a shorter visual footprint than the pen assets.
-                        // Enlarge it uniformly from its bottom edge so it meets the shared baseline
-                        // without changing its aspect ratio or moving the other selector artwork.
+                        // Preserve the Stamp artwork's original size and proportions; only
+                        // translate it down to align its visible bottom edge with the other tools.
                         .graphicsLayer {
                             // Keep the Stamp at its original natural size. Its source artwork has
                             // a small transparent/visual bottom inset, so translate only the image
