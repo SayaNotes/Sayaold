@@ -530,7 +530,43 @@ internal fun bitmapPainterResource(resId: Int): BitmapPainter? {
     val bitmap = remember(context, resId) {
         runCatching {
             val decoded = BitmapFactory.decodeResource(context.resources, resId) ?: return@runCatching null
-            if (resId != R.drawable.taper_nib_mask) {
+            val isPenToolArtwork = resId in setOf(
+                R.drawable.pen_tool_first_custom,
+                R.drawable.pen_tool_speed,
+                R.drawable.pen_tool_calligraphy,
+                R.drawable.pen_tool_highlighter,
+                R.drawable.pen_tool_taper,
+                R.drawable.pen_tool_laser,
+                R.drawable.pen_tool_stamp,
+            )
+            if (isPenToolArtwork) {
+                // Remove transparent source margins before placing every pen in the same
+                // preview slot. This makes the visible artwork, not just its bitmap canvas,
+                // use the same bounds across all seven pen styles.
+                val width = decoded.width
+                val height = decoded.height
+                val pixels = IntArray(width * height)
+                decoded.getPixels(pixels, 0, width, 0, 0, width, height)
+                var left = width
+                var top = height
+                var right = -1
+                var bottom = -1
+                for (y in 0 until height) for (x in 0 until width) {
+                    if (AndroidColor.alpha(pixels[y * width + x]) > 8) {
+                        left = minOf(left, x)
+                        top = minOf(top, y)
+                        right = maxOf(right, x)
+                        bottom = maxOf(bottom, y)
+                    }
+                }
+                if (right >= left && bottom >= top) {
+                    val cropped = Bitmap.createBitmap(decoded, left, top, right - left + 1, bottom - top + 1)
+                    decoded.recycle()
+                    cropped.asImageBitmap()
+                } else {
+                    decoded.asImageBitmap()
+                }
+            } else if (resId != R.drawable.taper_nib_mask) {
                 decoded.asImageBitmap()
             } else {
                 // The supplied taper mask is a PNG while the other nib masks are WebP. Normalize
@@ -974,14 +1010,6 @@ private fun ToolModeButton(
                         ),
                         modifier = Modifier.fillMaxSize()
                             .align(Alignment.BottomCenter),
-                    )
-                }
-                if (tool == Tool.SPEED) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_stroke_speed),
-                        contentDescription = "Speed Pen",
-                        tint = palette.accent.toComposeColor(),
-                        modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(18.dp),
                     )
                 }
             }
