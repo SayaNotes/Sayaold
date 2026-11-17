@@ -3,16 +3,16 @@
     android:height="188dp"
     android:viewportWidth="84"
     android:viewportHeight="188">
-    <!-- Full top point and gold nib in the artwork's native 84x188 canvas.
-         The lower edge follows the gold shoulder and stops before the black shaft. -->
+    <!-- Full pointed nib and gold shoulder. The right edge is extended slightly
+         to close the visible uncovered strip while remaining inside the nib artwork. -->
     <path
         android:fillColor="#FFFFFFFF"
         android:pathData="M42,0
             C38,5 34,11 31,19
             C27,28 22,39 17,49
             C13,57 10,63 7,68
-            L77,68
-            C74,63 71,57 67,49
-            C62,39 57,28 53,19
+            L79,68
+            C76,63 73,57 69,49
+            C64,39 58,28 53,19
             C50,11 46,5 42,0 Z" />
 </vector>
