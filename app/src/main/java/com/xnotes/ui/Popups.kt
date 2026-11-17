@@ -1739,7 +1739,6 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     var scale by remember { mutableStateOf(base.scale) }
     var markups by remember { mutableStateOf(base.eraseMarkups) }
     var scribble by remember { mutableStateOf(base.scribbleErase) }
-    var eraseWholePage by remember { mutableStateOf(base.eraseWholePageOnSwipe) }
 
     fun emit(preview: Boolean = false) {
         val next = base.copy(
@@ -1749,7 +1748,6 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             scale = scale,
             eraseMarkups = markups,
             scribbleErase = scribble,
-            eraseWholePageOnSwipe = eraseWholePage,
         )
         if (preview) editor.previewToolConfig(Tool.ERASER, next) else editor.updateToolConfig(Tool.ERASER, next)
     }
@@ -1805,25 +1803,19 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                             ModeChip("Lasso Eraser", selected = eraseMode == EraseMode.LASSO, modifier = Modifier.fillMaxWidth().height(38.dp)) { eraseMode = EraseMode.LASSO; emit() }
                         }
-                        Row(
+                        Box(
                             Modifier.weight(1f).height(38.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(10.dp))
-                                .padding(horizontal = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                .clickable { editor.clearWholePage() }
+                                .padding(horizontal = 6.dp),
+                            contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                "Swipe to Erase\nWhole Page",
+                                "Clear whole page",
                                 color = LocalPalette.current.text.toComposeColor(),
-                                fontSize = 8.sp,
-                                lineHeight = 9.sp,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Switch(
-                                checked = eraseWholePage,
-                                onCheckedChange = { eraseWholePage = it; emit() },
-                                modifier = Modifier.scale(0.72f),
+                                fontSize = 10.sp,
+                                textAlign = TextAlign.Center,
                             )
                         }
                     }
