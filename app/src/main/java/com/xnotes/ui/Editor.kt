@@ -4089,11 +4089,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
      * ignored, so two reads never race to swap in a document.
      */
     suspend fun openAsync(uri: String, name: String? = null) {
-        awaitCurrentOpen()
-        if (noteOpen) {
-            sessionLoaded = true
-            return
-        }
+        if (opening) return
         openCancelled.set(false)
         opening = true
         val t0 = System.nanoTime()
