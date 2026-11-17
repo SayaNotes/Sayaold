@@ -212,24 +212,25 @@ class MainActivity : ComponentActivity() {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     // Independent startup tasks touch separate resources; overlap their disk work.
                     coroutineScope {
-                        val purge = async(kotlinx.coroutines.Dispatchers.IO) {
-                            ed.purgeLaunchTemps()
+                        val directories = async(kotlinx.coroutines.Dispatchers.IO) {
+                            ed.prepareLaunchDirs()
                         }
                         val fonts = async(kotlinx.coroutines.Dispatchers.IO) {
                             com.xnotes.platform.FontCatalog.init(context.applicationContext)
                         }
-                        purge.await()
+                        directories.await()
                         fonts.await()
                     }
                 }
                 // Editor is constructed before this background init; refresh its font picker list now.
                 ed.customFonts.clear()
                 ed.customFonts.addAll(com.xnotes.platform.FontCatalog.customFonts())
-                // Home does not depend on restoring the previous document. Show it as soon as
-                // launch-only cleanup and font indexing finish, then restore the session and warm
-                // secondary caches without holding the first frame hostage.
+                // Home does not depend on restoring the previous document or deleting orphaned
+                // temp files. Show it once the small launch prerequisites are ready, then do all
+                // cleanup, session restoration and cache warming behind the first frame.
                 ready = true
                 ed.prewarmBackstage()
+                launch { ed.purgeLaunchTemps() }
                 launch { ed.loadStickerLibrary() } // warm explorer caches off the first frame
                 launch { ed.restoreSession() }
             }
