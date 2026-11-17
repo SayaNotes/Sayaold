@@ -153,6 +153,7 @@ private enum class PrefCategory(val title: String) {
 private val visiblePrefCategories = listOf(
     PrefCategory.APPEARANCE,
     PrefCategory.INPUT,
+    PrefCategory.HOME,
     PrefCategory.OCR,
     PrefCategory.PERFORMANCE,
     PrefCategory.TOOLBAR,
