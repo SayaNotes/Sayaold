@@ -1417,10 +1417,14 @@ private fun ExplorerSection(
     LaunchedEffect(source) {
         val todo = source?.filter { !it.isDir && editor.cachedMeta(it) == null && DocumentKind.isDocument(it.name) }
         if (todo.isNullOrEmpty()) return@LaunchedEffect
+        // Read metadata in small IO batches, but publish one list update after the scan. Bumping
+        // metaTick after every batch repeatedly re-sorted and regrouped the entire explorer while
+        // the user was trying to scroll a large library.
         for (chunk in todo.chunked(6)) {
             withContext(Dispatchers.IO) { chunk.forEach { editor.docMetaFor(it) } }
-            metaTick++
+            kotlinx.coroutines.yield()
         }
+        metaTick++
     }
     val kindOf: (BrowseEntry) -> EntryKind = { entryKind(it, editor.cachedMeta(it)) }
     val withCreated: (BrowseEntry) -> BrowseEntry = { e -> editor.createdOf(e).let { if (it == e.created) e else e.copy(created = it) } }
