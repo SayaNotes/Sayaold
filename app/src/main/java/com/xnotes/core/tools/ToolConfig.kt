@@ -130,7 +130,7 @@ data class ToolConfig(
     val stampSize: Double = 24.0,
     /** Stamp Pen: centre-to-centre spacing in page pixels. */
     val stampSpacing: Double = 55.0,
-    /** Laser trail's fully visible time after pen-up, before its fade begins. */
+    /** Laser trail's total lifetime after pen-up, including its final fade. */
     val laserDurationMs: Long = DEFAULT_LASER_DURATION_MS,
     /** Per-stroke hand stabilization strength, 0 = off and 100 = strongest smoothing. */
     val stabilization: Double = 0.0,
