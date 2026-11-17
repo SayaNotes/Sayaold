@@ -1015,7 +1015,7 @@ private fun ToolModeButton(
         Tool.CALLIGRAPHY -> R.drawable.calligraphy_nib_mask
         Tool.SPEED -> R.drawable.speed_nib_mask
         Tool.HIGHLIGHTER -> R.drawable.highlighter_nib_mask
-        Tool.TAPER -> R.drawable.taper_nib_mask_vector
+        Tool.TAPER -> R.drawable.taper_nib_mask
         else -> 0
     }
     val artPainter = if (art != 0) bitmapPainterResource(art) else null
