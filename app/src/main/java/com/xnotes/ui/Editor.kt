@@ -1079,6 +1079,9 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         displayName: String?,
         fromSession: Boolean = false,
     ) {
+        // Reader Mode is a paged-note preference. Leave the current note's read-only state before
+        // putting an infinite canvas on top, but keep the app-wide preference for the next note.
+        deactivateReaderModeForCurrentDocument()
         flushAutosave() // a paged note may be open underneath; do not leave its edits unwritten
         doc.path = uri
         doc.displayName = displayName
@@ -1096,6 +1099,9 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         canvasAutosaveUri?.let { rememberStamp(it) }
         canvasOpen = true
         noteOpen = true
+        // Infinite canvases have their own interaction model; the global Reader Mode preference
+        // remains saved but does not make the canvas read-only.
+        deactivateReaderModeForCurrentDocument()
         canvas.recoverRecordings(fromSession)
     }
 
@@ -4065,6 +4071,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             state.lastSaveBytes = fileBytes // the on-disk size, until the first autosave rewrites it
             maybeBindAutosave(uri) // resume autosaving if this note lives in the granted folder
             noteOpen = true // push the editor on top of backstage (only on a successful open)
+            applyReaderModeToCurrentDocument(settings.readerModeEnabled)
             rememberOpened(uri, name)
         } catch (e: XNoteFormatException) {
             message = appContext.getString(R.string.err_not_saya)
@@ -7046,6 +7053,9 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     }
 
     private fun replaceDocument(doc: Document) {
+        // A document swap starts a fresh Reader Mode session for the incoming note. Keep the
+        // app-wide preference, but restore the outgoing note's tool before adopting the new one.
+        deactivateReaderModeForCurrentDocument()
         AudioRecording.stopFor(this) // closing the note places its recording
         AudioPlayback.closeFor(this)
         saveViewState() // remember the outgoing folder note's view before switching away
@@ -7074,24 +7084,60 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
     // --- tools & colour ---
 
-    fun enterReader() {
-        if (readerMode) return
-        escape()
-        controller.clearSelection()
-        toolBeforeReader = tool
-        selectTool(Tool.PAN)
-        controller.readOnly = true
-        readerMode = true
+    /**
+     * Apply the app-wide Reader Mode preference to this pane's currently open paged note.
+     * The preference itself lives in Settings; this state only reflects whether this pane has a
+     * paged note on screen right now.
+     */
+    private fun applyReaderModeToCurrentDocument(enabled: Boolean) {
+        if (!noteOpen || canvasOpen) {
+            deactivateReaderModeForCurrentDocument()
+            return
+        }
+        if (enabled) {
+            if (readerMode) {
+                controller.readOnly = true
+                return
+            }
+            escape()
+            controller.clearSelection()
+            toolBeforeReader = tool
+            selectTool(Tool.PAN)
+            controller.readOnly = true
+            readerMode = true
+        } else {
+            deactivateReaderModeForCurrentDocument()
+        }
     }
 
-    fun exitReader() {
-        if (!readerMode) return
+    /** Synchronize the sibling pane without writing the shared setting a second time. */
+    private fun syncReaderModeFromSettings(enabled: Boolean) {
+        applyReaderModeToCurrentDocument(enabled)
+    }
+
+    /** Leave Reader Mode for this document without changing the app-wide preference. */
+    private fun deactivateReaderModeForCurrentDocument() {
+        if (!readerMode && !controller.readOnly) return
         readerMode = false
         controller.readOnly = false
         notePeek = null
         toolBeforeReader?.let { selectTool(it) }
         toolBeforeReader = null
     }
+
+    /** Toolbar actions change the one persistent Reader Mode setting for the entire app. */
+    private fun setGlobalReaderModeEnabled(enabled: Boolean) {
+        if (settings.readerModeEnabled != enabled) {
+            settings = settings.copy(readerModeEnabled = enabled)
+            saveSettingsSoon()
+        }
+        applyReaderModeToCurrentDocument(enabled)
+        sibling?.syncReaderModeFromSettings(enabled)
+    }
+
+    fun enterReader() = setGlobalReaderModeEnabled(true)
+
+    fun exitReader() = setGlobalReaderModeEnabled(false)
 
     fun selectTool(t: Tool) {
         if (shapeRecognitionEnabled && t != lastWritingTool) updateShapeRecognitionEnabled(false)
@@ -8388,7 +8434,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         if (readerMode) {
             val key = e.keyCode
             if (key == android.view.KeyEvent.KEYCODE_ESCAPE) {
-                if (pdfText.selection != null) pdfText.clear() else exitReader()
+                if (pdfText.selection != null) pdfText.clear() else goHome()
                 return true
             }
             val edits = if (ctrl) key == android.view.KeyEvent.KEYCODE_Z || key == android.view.KeyEvent.KEYCODE_A
@@ -10105,6 +10151,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         refreshContent()
         view.requestRender()
         noteOpen = true // push the editor on top of backstage
+        applyReaderModeToCurrentDocument(settings.readerModeEnabled)
     }
 
     // --- split view ---
@@ -10216,7 +10263,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             }
             return
         }
-        exitReader()
+        deactivateReaderModeForCurrentDocument()
         commitText() // commit an open text box before leaving (also hides its keyboard)
         flowText.endSession() // end any live flow caret (flushes typing, hides the keyboard)
         saveViewState() // remember this folder note's view before leaving
