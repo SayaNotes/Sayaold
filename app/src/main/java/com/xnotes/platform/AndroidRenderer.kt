@@ -41,6 +41,28 @@ class AndroidRenderer(private var canvas: Canvas) : Renderer {
         scaleStack.clear()
         scaleX = 1f
         scaleY = 1f
+
+        // Match the clean Paint state a newly constructed renderer used to provide, without
+        // allocating new Paint instances for every screen frame.
+        fillPaint.reset()
+        fillPaint.isAntiAlias = true
+        fillPaint.style = Paint.Style.FILL
+        strokePaint.reset()
+        strokePaint.isAntiAlias = true
+        strokePaint.style = Paint.Style.STROKE
+        strokePaint.strokeJoin = Paint.Join.ROUND
+        strokePaint.strokeCap = Paint.Cap.ROUND
+        bitmapPaint.reset()
+        bitmapPaint.isFilterBitmap = true
+        bitmapPaint.isDither = true
+        rasterBlendPaint.reset()
+        rasterBlendPaint.isFilterBitmap = true
+        rasterBlendPaint.isDither = true
+        glowPaint.reset()
+        glowPaint.isAntiAlias = true
+        glowPaint.style = Paint.Style.FILL
+        layerPaint.reset()
+        clipBounds.setEmpty()
     }
 
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
