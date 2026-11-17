@@ -379,9 +379,9 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     var fullscreen by mutableStateOf(settings.prefs.startFullscreen ?: !deviceHasDisplayCutout)
         private set
 
-    /** Prepare shared temp dirs without scanning/deleting their contents on the UI thread. */
+    /** Return a handle only; directory creation and cleanup belong to the launch IO worker. */
     private fun tempDir(name: String): java.io.File =
-        java.io.File(appContext.filesDir, name).apply { mkdirs() }
+        java.io.File(appContext.filesDir, name)
 
     /**
      * Remove crash-orphaned temporary files before restoring the last session. This deliberately
@@ -392,6 +392,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     fun purgeLaunchTemps() {
         if (pane != Pane.PRIMARY) return
         for (dir in listOf(pdfDir, imageDir, saveTmpDir, batchDir)) {
+            dir.mkdirs()
             dir.listFiles()?.forEach { file -> runCatching { file.delete() } }
         }
     }
@@ -434,7 +435,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     /** The sticker library: encoded image files kept under filesDir across sessions (never purged).
      *  Only [java.io.File] handles are held in memory; thumbnails and inserts decode from disk. */
     // The directory keeps its old "stamps" name so libraries saved before the rename still load.
-    private val stickerDir = java.io.File(appContext.filesDir, "stamps").apply { mkdirs() }
+    private val stickerDir = java.io.File(appContext.filesDir, "stamps")
 
     /** Sticker files, oldest first (names embed the add time so a plain name sort is stable). */
     var stickers: List<java.io.File> by mutableStateOf(emptyList())
@@ -444,7 +445,10 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
     /** Load the sticker list after the first screen is ready, keeping directory enumeration off startup. */
     suspend fun loadStickerLibrary() {
-        val loaded = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { listStickers() }
+        val loaded = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            stickerDir.mkdirs()
+            listStickers()
+        }
         stickers = loaded
         sibling?.let { it.stickers = loaded }
     }
@@ -1099,6 +1103,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         canvasAutosaveUri?.let { rememberStamp(it) }
         canvasOpen = true
         noteOpen = true
+        sessionLoaded = true
         // Infinite canvases have their own interaction model; the global Reader Mode preference
         // remains saved but does not make the canvas read-only.
         deactivateReaderModeForCurrentDocument()
@@ -2947,6 +2952,9 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
     /** Save an encoded image into the on-disk sticker library (validated by a probe decode). */
     fun addSticker(bytes: ByteArray) {
+        // The library directory is normally prepared by the post-launch IO scan; keep this path
+        // safe when a sticker is added before that scan has finished.
+        stickerDir.mkdirs()
         val file = runCatching {
             java.io.File.createTempFile("stamp-${System.currentTimeMillis()}-", null, stickerDir)
                 .apply { writeBytes(bytes) }
@@ -3385,16 +3393,35 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
      *  main thread; the apply runs on the caller's (main) dispatcher. A no-op when
      *  there is no saved session. Drives the launch loader, so it's safe to await. */
     suspend fun restoreSession() {
+        // Home is shown before this potentially large session read finishes. If the user has
+        // already started opening or creating a document, that newer action wins over the old
+        // launch snapshot and must never be overwritten by this background restore.
+        if (noteOpen) {
+            sessionLoaded = true
+            return
+        }
+        if (opening) return
+
         // A canvas was open last time: it takes precedence, since only one document is ever on top.
         val canvasDoc = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             if (canvasSession.exists()) canvasSession.load() else null
         }
+        if (noteOpen) {
+            sessionLoaded = true
+            return
+        }
+        if (opening) return
         if (canvasDoc != null) {
             openCanvasDocument(canvasDoc, canvasDoc.path, canvasDoc.displayName, fromSession = true)
             sessionLoaded = true
             return
         }
         val snap = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { session.load() }
+        if (noteOpen) {
+            sessionLoaded = true
+            return
+        }
+        if (opening) return
         if (snap != null) {
             state.document = snap.document
             rebuildPdfSource()
@@ -4071,6 +4098,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             state.lastSaveBytes = fileBytes // the on-disk size, until the first autosave rewrites it
             maybeBindAutosave(uri) // resume autosaving if this note lives in the granted folder
             noteOpen = true // push the editor on top of backstage (only on a successful open)
+            sessionLoaded = true
             applyReaderModeToCurrentDocument(settings.readerModeEnabled)
             rememberOpened(uri, name)
         } catch (e: XNoteFormatException) {
@@ -5107,7 +5135,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     }
 
     private val porter by lazy {
-        com.xnotes.platform.NotePorter(appContext, imageCodec, textMeasurer, tempDir("port"), java.io.File(appContext.getExternalFilesDir(null) ?: appContext.filesDir, "port-backups"))
+        val portTempDir = tempDir("port").apply { mkdirs() }
+        com.xnotes.platform.NotePorter(appContext, imageCodec, textMeasurer, portTempDir, java.io.File(appContext.getExternalFilesDir(null) ?: appContext.filesDir, "port-backups"))
     }
 
     /** The notes under the browse root that still hold shapes from earlier file-format revisions; null without a root. */
@@ -10151,6 +10180,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         refreshContent()
         view.requestRender()
         noteOpen = true // push the editor on top of backstage
+        sessionLoaded = true
         applyReaderModeToCurrentDocument(settings.readerModeEnabled)
     }
 
