@@ -3,9 +3,21 @@
     android:height="368dp"
     android:viewportWidth="256"
     android:viewportHeight="368">
-    <!-- Cover the pointed silver nib through its shoulder; preserve the breather hole and stop at the collar. -->
+    <!-- Silver nib only. Narrow shoulder edge ends above the dark collar/body.
+         The central breather hole is deliberately cut out. -->
     <path
         android:fillColor="#FFFFFFFF"
         android:fillType="evenOdd"
-        android:pathData="M128,8 C121,31 107,65 96,97 C86,126 86,157 91,181 C94,193 93,205 86,216 L170,216 C163,205 162,193 165,181 C170,157 170,126 160,97 C149,65 135,31 128,8 Z M128,108 m-9,0 a9,9 0,1 0,18 0 a9,9 0,1 0,-18 0" />
+        android:pathData="M128,18
+            C122,39 111,67 101,96
+            C91,124 88,145 91,166
+            C93,180 92,190 86,198
+            L170,198
+            C164,190 163,180 165,166
+            C168,145 165,124 155,96
+            C145,67 134,39 128,18 Z
+            M128,108
+            m-9,0
+            a9,9 0,1 0,18 0
+            a9,9 0,1 0,-18 0" />
 </vector>
