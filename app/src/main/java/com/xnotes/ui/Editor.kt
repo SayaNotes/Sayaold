@@ -10162,6 +10162,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     }
 
     fun newNote() {
+        // A new note gets a fresh Reader Mode session, while the app-wide preference stays intact.
+        deactivateReaderModeForCurrentDocument()
         AudioRecording.stopFor(this) // closing the note places its recording
         AudioPlayback.closeFor(this)
         saveViewState()
