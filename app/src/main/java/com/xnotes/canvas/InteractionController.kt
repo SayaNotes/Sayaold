@@ -416,11 +416,7 @@ class InteractionController(
     private val laserTrails = mutableListOf<LaserTrail>()
     private var laserFrameRunning = false
     private var laserTimerRunnable: Runnable? = null
-    private var laserIdleRunnable: Runnable? = null
-    private var laserSessionPaused = false
     private val laserFrame = Choreographer.FrameCallback { t -> stepLaserTrails(t) }
-    // The configured visible duration starts at pen-up; do not insert an extra inactivity delay.
-    private val laserIdleDelayMs = 0L
 
     // SELECTION
     private val selection = mutableListOf<Selected>()
@@ -1390,7 +1386,6 @@ class InteractionController(
 
     private fun beginDraw(content: Pt, pressure: Double, drawTool: Tool, timeMs: Long, downViewport: Pt) {
         val pageIndex = state.pageIndexAtContent(content) ?: return
-        if (drawTool == Tool.LASER) pauseLaserTrails()
         // Reaching here with a live selection means the press landed off it (on it the stylus would
         // have grabbed it): dismiss it. A bare tap that only dismissed is dropped in endDraw.
         strokeDismissedSelection = hasSelection
@@ -1617,8 +1612,6 @@ class InteractionController(
             e.getX(idx).toDouble(), e.getY(idx).toDouble(),
             if (drawingIsStylus) e.getPressure(idx).toDouble() else 1.0, e.eventTime, force = true,
         )
-        // Resume older laser trails before starting this stroke's own post-lift timer.
-        resumeLaserTrails()
         val stroke = liveStroke
         val pi = strokePageIndex
         if (stroke != null && pi != null && !stroke.isEmpty) {
@@ -5599,54 +5592,18 @@ class InteractionController(
         fadeTimerRunnable = null
     }
 
-    /**
-     * A new laser stroke restarts the inactivity window for the whole writing session. Existing
-     * marks become fully visible again and no fade frames run while the user is actively writing.
-     */
-    private fun pauseLaserTrails() {
-        laserSessionPaused = true
-        laserIdleRunnable?.let { handler.removeCallbacks(it) }
-        laserIdleRunnable = null
-        laserTimerRunnable?.let { handler.removeCallbacks(it) }
-        laserTimerRunnable = null
-        if (laserFrameRunning) choreographer.removeFrameCallback(laserFrame)
-        laserFrameRunning = false
-        laserTrails.forEach { it.fadeAtMs = Long.MAX_VALUE }
-    }
-
-    /** Re-arm the idle window after a stroke is cancelled or released. */
-    private fun resumeLaserTrails() {
-        if (!laserSessionPaused) return
-        laserSessionPaused = false
-        scheduleLaserIdleTimer()
-    }
-
-    /** Hold the stroke outside the document model; visible-duration starts after inactivity. */
+/** Hold a transient trail whose complete lifetime, including its fade, matches the selected duration. */
     private fun holdLaserTrail(stroke: Stroke, pageIndex: Int) {
         val duration = when (stroke.config.laserDurationMs) {
             3000L, 5000L, 15000L -> stroke.config.laserDurationMs
             else -> com.xnotes.core.tools.ToolConfig.DEFAULT_LASER_DURATION_MS
         }
-        laserTrails.add(LaserTrail(stroke, pageIndex, Long.MAX_VALUE, duration, LASER_FADE_MS))
+        val fadeDuration = minOf(LASER_FADE_MS, duration)
+        val penUpAt = System.nanoTime() / 1_000_000L
+        val fadeAt = LaserTrailTiming.fadeAtMs(penUpAt, duration, fadeDuration)
+        laserTrails.add(LaserTrail(stroke, pageIndex, fadeAt, fadeDuration))
         frontInk?.holdFading(stroke)
-        scheduleLaserIdleTimer()
-    }
-
-    /** Start each held trail's configured fully-visible duration immediately after pen-up. */
-    private fun scheduleLaserIdleTimer() {
-        laserIdleRunnable?.let { handler.removeCallbacks(it) }
-        if (laserTrails.isEmpty()) {
-            laserIdleRunnable = null
-            return
-        }
-        val task = Runnable {
-            laserIdleRunnable = null
-            val now = System.nanoTime() / 1_000_000L
-            laserTrails.forEach { trail -> trail.fadeAtMs = now + trail.visibleDurationMs }
-            scheduleLaserTimer()
-        }
-        laserIdleRunnable = task
-        handler.postDelayed(task, laserIdleDelayMs)
+        scheduleLaserTimer()
     }
 
     /** Sleep during the steady hold; animate only while at least one trail is fading. */
@@ -5696,9 +5653,6 @@ class InteractionController(
         laserTimerRunnable = null
         if (laserFrameRunning) choreographer.removeFrameCallback(laserFrame)
         laserFrameRunning = false
-        laserIdleRunnable?.let { handler.removeCallbacks(it) }
-        laserIdleRunnable = null
-        laserSessionPaused = false
         laserTrails.clear()
     }
 
@@ -5814,7 +5768,6 @@ class InteractionController(
     // --- PINCH ---
 
     private fun beginPinch(e: MotionEvent) {
-        resumeLaserTrails()
         liveStroke = null
         strokePageIndex = null
         dropTapeDraft()
