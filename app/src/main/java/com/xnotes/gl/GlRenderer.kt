@@ -188,8 +188,11 @@ class GlRenderer : GLSurfaceView.Renderer {
         if (f.widthPx <= 0 || f.heightPx <= 0) return
         // Taken before the frame, not after: something added while this one draws is waiting on
         // the next frame, not on this one.
-        val after = ArrayList<() -> Unit>(afterFrame.size)
-        while (true) after.add(afterFrame.poll() ?: break)
+        // Most frames have no hand-off callbacks. Avoid allocating an empty list on every
+        // render; only snapshot the queue when there is actual work waiting.
+        val after = if (afterFrame.isEmpty()) null else ArrayList<() -> Unit>(afterFrame.size).also { pending ->
+            while (true) pending.add(afterFrame.poll() ?: break)
+        }
         val started = System.nanoTime()
         val paper = f.paper
         GLES30.glClearColor(paper.r / 255f, paper.g / 255f, paper.b / 255f, 1f)
@@ -209,7 +212,7 @@ class GlRenderer : GLSurfaceView.Renderer {
         sampleFrame(started, f)
         // After the draw and before the swap, which is the earliest point at which this frame's
         // pixels are certain to be the next thing the compositor latches for this layer.
-        for (action in after) action()
+        after?.forEach { it() }
     }
 
     /**
