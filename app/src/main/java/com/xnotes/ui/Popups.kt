@@ -1031,21 +1031,7 @@ private fun ToolModeButton(
         Tool.STAMP -> R.drawable.pen_tool_stamp
         else -> 0
     }
-    val nibMask = when (tool) {
-        Tool.PEN -> R.drawable.first_pen_nib_mask
-        Tool.CALLIGRAPHY -> R.drawable.calligraphy_nib_mask
-        Tool.SPEED -> R.drawable.speed_nib_mask
-        Tool.HIGHLIGHTER -> R.drawable.highlighter_nib_mask
-        Tool.TAPER -> R.drawable.taper_nib_mask_vector
-        else -> 0
-    }
     val artPainter = if (art != 0) bitmapPainterResource(art) else null
-    // Each mask is cropped to the artwork's visible bounds, then rendered with the same
-    // fit scaling so its silhouette remains aligned without stretching the pen artwork.
-    // Laser and Stamp deliberately have no tint mask and retain their original artwork.
-    val nibPainter = if (nibMask != 0 && art != 0) {
-        bitmapPainterResource(nibMask, cropToArtRes = art)
-    } else null
     Column(
         modifier = modifier
             // Fill the tray's available height so every tool rests on the same bottom line.
@@ -1087,19 +1073,6 @@ private fun ToolModeButton(
                         }
                         .align(Alignment.BottomCenter),
                 )
-                if (nibPainter != null) {
-                    Image(
-                        nibPainter,
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(
-                            nibColor,
-                            androidx.compose.ui.graphics.BlendMode.SrcIn,
-                        ),
-                        modifier = Modifier.fillMaxSize()
-                            .align(Alignment.BottomCenter),
-                    )
-                }
             }
         }
     }
