@@ -179,7 +179,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         verticalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
                         if (shapePages.isNotEmpty()) {
-                            // Compose one 5 × 4 grid at a time. Avoids nested pager measurement
+                            // Compose one 5 × 3 grid at a time. Avoids nested pager measurement
                             // inside Material's dropdown popup, a known source of layout crashes.
                             // Horizontal swipes and the arrows both switch the lightweight page state.
                             var horizontalDrag by remember { mutableStateOf(0f) }
@@ -469,6 +469,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     }
                 }
             }
+        }
         }
         }
     }
