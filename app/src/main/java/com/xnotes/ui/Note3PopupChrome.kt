@@ -51,10 +51,21 @@ internal fun Note3PopupSurface(
             border = Rgba(205, 205, 205),
             text = Rgba(32, 32, 32),
             textDim = Rgba(82, 82, 82),
+            accent = Rgba(45, 98, 145),
             surface = Rgba(246, 246, 246),
             surfaceHi = Rgba(238, 238, 238),
             menuBg = Rgba(255, 255, 255),
             isDark = false,
+            materialColors = base.materialColors.copy(
+                primary = Rgba(45, 98, 145),
+                onPrimary = Rgba(255, 255, 255),
+                primaryContainer = Rgba(230, 240, 251),
+                onPrimaryContainer = Rgba(31, 79, 131),
+                onSurface = Rgba(32, 32, 32),
+                onSurfaceVariant = Rgba(82, 82, 82),
+                outline = Rgba(160, 160, 160),
+                outlineVariant = Rgba(205, 205, 205),
+            ),
         )
     }
     val shape = RoundedCornerShape(9.dp)
