@@ -214,6 +214,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                 "Recognize",
                                                 selected = editor.hostShapeRecognitionEnabled,
                                                 iconSize = 25.dp,
+                                                compact = true,
                                             ) {
                                                 val enable = !editor.hostShapeRecognitionEnabled
                                                 editor.updateShapeRecognitionEnabled(enable)
@@ -252,6 +253,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                         selected = preset.key == config.preset,
                                                         latex = chipLatex(preset),
                                                         iconSize = 25.dp,
+                                                        compact = true,
                                                     ) {
                                                         editor.updateShapeRecognitionEnabled(false)
                                                         emit(config.choose(preset))
