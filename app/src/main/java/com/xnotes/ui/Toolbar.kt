@@ -928,7 +928,23 @@ private fun Rule() {
 @Composable
 private fun PageCounter(current: Int, count: Int, modifier: Modifier) {
     if (!LocalBar.current.vertical) {
-        Label("$current / $count", modifier)
+        // Note3 uses a compact page-management glyph with the current page number on it,
+        // rather than a text-only "current / total" counter.
+        Box(modifier.size(LocalBar.current.button), contentAlignment = Alignment.Center) {
+            Icon(
+                XnotesIcons.pages,
+                contentDescription = "$current of $count pages",
+                tint = Color(0xFF303030),
+                modifier = Modifier.size(LocalBar.current.icon * 1.08f),
+            )
+            Text(
+                current.toString(),
+                color = Color(0xFFB4443D),
+                fontSize = if (current >= 100) 6.sp else 8.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                modifier = Modifier.align(Alignment.Center).offset(y = 3.dp),
+            )
+        }
         return
     }
     Column(modifier.padding(vertical = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
