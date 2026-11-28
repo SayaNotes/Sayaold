@@ -20,7 +20,7 @@ internal object Note3Glyphs {
     private val blue = Color(0xFF4B86B8)
 
     private fun line(name: String, color: Color = ink, build: PathBuilder.() -> Unit): ImageVector =
-        ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
+        ImageVector.Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f).apply {
             addPath(
                 pathData = PathBuilder().apply(build).nodes,
                 stroke = SolidColor(color),
