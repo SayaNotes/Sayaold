@@ -242,21 +242,15 @@ fun Toolbar(
 }
 
 /**
- * A Note3-style floating island. Its light silver gradient, fine border and restrained
- * elevation are independent of the editor theme; controls keep their own existing hit areas.
+ * A transparent Note3-style floating island. The gaps between islands stay open to canvas input;
+ * controls keep their existing hit areas without a solid plate obscuring the page underneath.
  */
 @Composable
 private fun ToolbarSectionSurface(content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(7.dp)
     Row(
         Modifier
             .fillMaxHeight()
-            .padding(horizontal = 4.dp)
-            .shadow(2.dp, shape)
-            .clip(shape)
-            .background(Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFE9E9E9))))
-            .border(1.dp, Color(0xFFC8C8C8), shape)
-            .padding(horizontal = 1.dp),
+            .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(0.dp),
     ) {
@@ -823,9 +817,11 @@ internal fun ToolbarIcon(
                         if (!stampGlyph.isNullOrBlank()) {
                             Text(
                                 stampGlyph,
-                                fontSize = 6.sp,
+                                fontSize = 10.sp,
+                                lineHeight = 10.sp,
                                 maxLines = 1,
-                                modifier = Modifier.align(Alignment.Center).offset(y = 3.dp),
+                                softWrap = false,
+                                modifier = Modifier.align(Alignment.Center).offset(y = 1.dp),
                             )
                         }
                     }
