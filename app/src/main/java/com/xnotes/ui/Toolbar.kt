@@ -934,15 +934,23 @@ private fun PageCounter(current: Int, count: Int, modifier: Modifier) {
                 Note3Glyphs.pages,
                 contentDescription = "$current of $count pages",
                 tint = Color(0xFF303030),
-                modifier = Modifier.size(LocalBar.current.icon * 1.08f),
+                modifier = Modifier.size(LocalBar.current.icon),
             )
-            Text(
-                current.toString(),
-                color = Color(0xFFB4443D),
-                fontSize = if (current >= 100) 6.sp else 8.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                modifier = Modifier.align(Alignment.Center).offset(y = 3.dp),
-            )
+            Box(
+                Modifier.align(Alignment.TopEnd).offset(x = (-3).dp, y = 4.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(Color(0xFFB4443D))
+                    .padding(horizontal = 2.dp, vertical = 0.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    current.toString(),
+                    color = Color.White,
+                    fontSize = if (current >= 100) 5.sp else 6.sp,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    maxLines = 1,
+                )
+            }
         }
         return
     }
