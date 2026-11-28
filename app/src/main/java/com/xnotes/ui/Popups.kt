@@ -2258,10 +2258,16 @@ internal fun KindChip(
     latex: String? = null,
     iconSize: Dp = 20.dp,
     compact: Boolean = false,
+    multicolor: Boolean = false,
     onClick: () -> Unit,
 ) {
     val palette = LocalPalette.current
-    val tint = if (selected) Color(0xFF1F4F83) else if (compact) Color(0xFF4B86B8) else palette.text.toComposeColor()
+    val tint = when {
+        multicolor -> Color.Unspecified
+        selected -> Color(0xFF1F4F83)
+        compact -> Color(0xFF4B86B8)
+        else -> palette.text.toComposeColor()
+    }
     Tooltip(label) {
         Box(
             Modifier
