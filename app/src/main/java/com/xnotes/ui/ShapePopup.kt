@@ -94,8 +94,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     val shapes = remember(editor.hostHiddenShapes, editor.hostShapeOrder) {
         ShapePresets.shown(editor.hostHiddenShapes, editor.hostShapeOrder).flatMap { it.presets }
     }
-    // Show five columns across four rows, using the existing vertical space to expose more
-    // presets per page without shrinking the shape artwork. Only the visible page is composed.
+    // Show the Note3-style five-column, three-row grid. Saya's additional presets continue
+    // onto following pages rather than crowding the reference layout. Only one page is composed.
     val shapePages = remember(shapes) { shapes.chunked(13) }
     val initialShapePage = config.shapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
     var visibleShapePage by remember(shapes) { mutableStateOf(initialShapePage) }
