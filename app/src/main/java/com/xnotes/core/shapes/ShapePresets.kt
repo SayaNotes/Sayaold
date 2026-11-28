@@ -2,6 +2,8 @@ package com.xnotes.core.shapes
 
 import com.xnotes.core.geometry.Flip
 import com.xnotes.core.geometry.Pt
+import com.xnotes.core.vector.VectorContour
+import com.xnotes.core.vector.VectorSeg
 import com.xnotes.core.model.FunctionSpec
 
 /** A chip in the shape picker: a kind, with its own point count, knob values and heads. */
@@ -48,8 +50,15 @@ object ShapePresets {
             ShapePreset(
                 "rubber_band", ShapeKind.CURVE,
                 iconPath = listOf(
-                    FreePath.lines(
-                        listOf(Pt(0.05, 0.78), Pt(0.22, 0.28), Pt(0.50, 0.16), Pt(0.78, 0.28), Pt(0.95, 0.78)),
+                    VectorContour(
+                        Pt(0.05, 0.78),
+                        listOf(
+                            VectorSeg.Cubic(
+                                Pt(0.05, 0.08),
+                                Pt(0.95, 0.08),
+                                Pt(0.95, 0.78),
+                            ),
+                        ),
                         closed = false,
                     ),
                 ),
