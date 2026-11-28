@@ -1055,9 +1055,12 @@ private fun ToolModeButton(
                 Image(
                     artPainter,
                     contentDescription = label,
-                    // Fit every illustration proportionally into the same viewport and
-                    // anchor its visible lower edge to the selector tray's shared baseline.
-                    contentScale = ContentScale.FillHeight,
+                    // Stamp artwork is intentionally framed around its sticker/emblem head.
+                    // Use a top-anchored crop for that tool so its defining upper artwork is
+                    // visible without the top edge being clipped by a fill-height scale.
+                    // Other tools retain the shared full-height, bottom-aligned presentation.
+                    contentScale = if (tool == Tool.STAMP) ContentScale.Crop else ContentScale.FillHeight,
+                    alignment = if (tool == Tool.STAMP) Alignment.TopCenter else Alignment.Center,
                     modifier = Modifier.fillMaxWidth()
                         .height(148.dp)
                         .align(Alignment.BottomCenter),
