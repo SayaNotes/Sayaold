@@ -9472,9 +9472,9 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
     // --- user fonts (Preferences imports .ttf/.otf; notes reference them by name) ---
 
-    val customFonts = mutableStateListOf<com.xnotes.platform.FontCatalog.Choice>().apply {
-        addAll(com.xnotes.platform.FontCatalog.customFonts())
-    }
+    // Populated by MainActivity's post-first-frame IO load. Scanning user font files here
+    // used to run synchronously in the Editor constructor and delay the Home screen.
+    val customFonts = mutableStateListOf<com.xnotes.platform.FontCatalog.Choice>()
 
     /** Adopt a font file for the pickers; reports via [message]. */
     fun importFont(bytes: ByteArray, sourceName: String?) {
