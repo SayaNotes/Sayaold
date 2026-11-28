@@ -35,8 +35,12 @@ class ToolbarLayoutTest {
 
     @Test fun defaultContainsEveryItemOnce() {
         assertTrue(ToolbarItem.SPEED in ToolbarLayout.NOTE_ITEMS)
-        val speed = ToolbarLayout.DEFAULT.sections.flatMap { it.entries }.single { it.item == ToolbarItem.SPEED }
+        val entries = ToolbarLayout.DEFAULT.sections.flatMap { it.entries }
+        val speed = entries.single { it.item == ToolbarItem.SPEED }
+        val dashed = entries.single { it.item == ToolbarItem.DASHED }
         assertFalse(speed.visible)
+        assertFalse(dashed.visible)
+        assertEquals(ToolbarItem.PEN, entries[entries.indexOf(dashed) - 1].item)
         val items = ToolbarLayout.DEFAULT.items()
         assertEquals(ToolbarLayout.NOTE_ITEMS, items.toSet())
         assertEquals(ToolbarLayout.NOTE_ITEMS.size, items.size)
@@ -215,6 +219,8 @@ class ToolbarLayoutTest {
         assertTrue(Tool.STAMP.isIllustratedPenPanelStyle)
         assertFalse(Tool.DASHED.isIllustratedPenPanelStyle)
         assertFalse(Tool.SPEED.isIllustratedPenPanelStyle)
+        assertTrue(Tool.DASHED.isPenPanelStyle)
+        assertTrue(Tool.SPEED.isPenPanelStyle)
     }
 
     @Test fun theTwoBarsDoNotShareTheirOwnItems() {
