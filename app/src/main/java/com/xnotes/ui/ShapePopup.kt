@@ -80,8 +80,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     var config by remember { mutableStateOf(editor.hostShapeConfig) }
-    var colorPickerOpen by remember { mutableStateOf(false) }
-    var editingPaletteColor by remember { mutableStateOf<Int?>(null) }
+        var editingPaletteColor by remember { mutableStateOf<Int?>(null) }
     var advancedExpanded by remember { mutableStateOf(false) }
 
     fun emit(next: ShapeConfig, preview: Boolean = false) {
@@ -98,7 +97,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         // subsequent pages; no preset is removed or made inaccessible.
         val note3Order = listOf(
             "circle", "ellipse", "parallelogram", "right_triangle", "trapezoid",
-            "triangle", "rectangle", "line", "spline", "arrow",
+            "triangle", "rectangle", "spline", "line", "arrow",
         )
         val byKey = available.associateBy { it.key }
         note3Order.mapNotNull { byKey[it] } + available.filterNot { it.key in note3Order }
@@ -132,7 +131,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         modifier = Modifier.clip(RoundedCornerShape(9.dp)),
         frameless = true,
     ) {
-        Note3PopupSurface(maxWidth = 560.dp) {
+        Note3PopupSurface(maxWidth = 460.dp) {
             Note3PopupHeader("Shape Recognizer", onDismiss)
             AnimatedVisibility(
                 visible = true,
@@ -156,35 +155,28 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Line Weight", color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
-                            Text("%.1f".format(config.strokeWidth), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
-                        }
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            DesignedSizeSlider(
-                                value = config.strokeWidth.toFloat(),
-                                valueRange = 1f..20f,
-                                onValueChangeFinished = { emit(config) },
-                                modifier = Modifier.weight(1f),
-                            ) { emit(config.copy(strokeWidth = it.toDouble()), preview = true) }
-                            Note3StrokePreview(
-                                color = activeShapeColor.toComposeColor(),
-                                width = config.strokeWidth.dp,
-                            )
-                        }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Note3ThicknessSlider(
+                            value = config.strokeWidth.toFloat(),
+                            valueRange = 1f..20f,
+                            onValueChangeFinished = { emit(config) },
+                            modifier = Modifier.weight(1f),
+                        ) { emit(config.copy(strokeWidth = it.toDouble()), preview = true) }
+                        Note3StrokePreview(
+                            color = activeShapeColor.toComposeColor(),
+                            width = config.strokeWidth.dp,
+                        )
                     }
 
                     Column(
                         Modifier.fillMaxWidth()
-                            .clip(RoundedCornerShape(15.dp))
-                            .background(LocalPalette.current.surface.toComposeColor())
-                            .padding(horizontal = 9.dp, vertical = 8.dp),
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(Color(0xFFF1F1F1))
+                            .padding(horizontal = 5.dp, vertical = 5.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
                         if (shapePages.isNotEmpty()) {
@@ -193,7 +185,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             // Horizontal swipes and the arrows both switch the lightweight page state.
                             var horizontalDrag by remember { mutableStateOf(0f) }
                             Box(
-                                Modifier.fillMaxWidth().height(154.dp).pointerInput(page, shapePages.size) {
+                                Modifier.fillMaxWidth().height(130.dp).pointerInput(page, shapePages.size) {
                                     detectHorizontalDragGestures(
                                         onDragEnd = {
                                             if (horizontalDrag < -48f) changeShapePage(page + 1)
@@ -216,7 +208,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                         horizontalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterHorizontally),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Box(Modifier.weight(1f).height(44.dp), contentAlignment = Alignment.Center) {
+                                        Box(Modifier.weight(1f).height(38.dp), contentAlignment = Alignment.Center) {
                                             KindChip(
                                                 XnotesIcons.shapeRecognize,
                                                 "Recognize",
@@ -229,7 +221,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             }
                                         }
                                         shapePages[page].take(4).forEach { preset ->
-                                            Box(Modifier.weight(1f).height(44.dp), contentAlignment = Alignment.Center) {
+                                            Box(Modifier.weight(1f).height(38.dp), contentAlignment = Alignment.Center) {
                                                 KindChip(
                                                     ShapeIcons.of(preset),
                                                     chipLabel(preset),
@@ -306,58 +298,30 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 }
 
                 Column(
-                    Modifier.width(176.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(LocalPalette.current.surface.toComposeColor().copy(alpha = 0.42f))
-                        .padding(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(7.dp),
+                    Modifier.width(126.dp).height(126.dp)
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(Color(0xFF2B2B2B))
+                        .border(1.dp, Color(0xFF1C1C1C), RoundedCornerShape(5.dp))
+                        .padding(5.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text("Colour", color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
-                        Box(
-                            Modifier.size(32.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(if (editor.hostBucketFillArmed) LocalPalette.current.selectionBackground.toComposeColor() else Color.Transparent)
-                                .border(
-                                    1.dp,
-                                    if (editor.hostBucketFillArmed) LocalPalette.current.accent.toComposeColor() else LocalPalette.current.border.toComposeColor(),
-                                    RoundedCornerShape(8.dp),
-                                )
-                                .clickable {
-                                    val arm = !editor.hostBucketFillArmed
-                                    editor.setBucketFillArmed(arm)
-                                    if (arm) onDismiss()
-                                },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                Icons.Default.FormatColorFill,
-                                contentDescription = "Bucket fill",
-                                tint = LocalPalette.current.text.toComposeColor(),
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    }
                     FlowRow(
                         maxItemsInEachRow = 3,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         paletteColors.forEachIndexed { paletteIndex, color ->
                             val swatchColor = color.toComposeColor()
                             val isCurrent = color == activeShapeColor
                             Box(
-                                Modifier.size(34.dp).clip(RoundedCornerShape(7.dp))
+                                Modifier.size(22.dp).clip(RoundedCornerShape(3.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (isCurrent) Modifier
-                                            .border(1.dp, Color.Black, RoundedCornerShape(6.dp))
-                                            .border(2.5.dp, Color.White, RoundedCornerShape(6.dp))
-                                        else Modifier.border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(6.dp)),
+                                            .border(1.dp, Color.Black, RoundedCornerShape(3.dp))
+                                            .border(2.dp, Color.White, RoundedCornerShape(3.dp))
+                                        else Modifier.border(1.dp, Color(0xFF777777), RoundedCornerShape(3.dp)),
                                     )
                                     .combinedClickable(
                                         onClick = {
@@ -405,37 +369,45 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     }
 
                     Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
+                        Modifier.fillMaxWidth().height(22.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(
-                            Modifier.size(32.dp)
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(Color(0xFFF2F2F2))
-                                .border(1.dp, Color(0xFFD0D0D0), RoundedCornerShape(6.dp))
-                                .clickable { colorPickerOpen = true },
+                            Modifier.size(22.dp).clip(RoundedCornerShape(3.dp))
+                                .background(if (editor.hostBucketFillArmed) Color(0xFF587FA5) else Color(0xFF414141))
+                                .clickable {
+                                    val arm = !editor.hostBucketFillArmed
+                                    editor.setBucketFillArmed(arm)
+                                    if (arm) onDismiss()
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Default.FormatColorFill,
+                                contentDescription = "Bucket fill",
+                                tint = Color.White,
+                                modifier = Modifier.size(15.dp),
+                            )
+                        }
+                        Box(
+                            Modifier.size(22.dp).clip(RoundedCornerShape(3.dp))
+                                .background(Color(0xFF414141))
+                                .clickable {
+                                    Eyedropper.target = { picked ->
+                                        editor.setSwatchColor(editor.hostActiveColorIndex, picked)
+                                        if (config.fill) emit(config.copy(fillColor = picked))
+                                    }
+                                },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 XnotesIcons.eyedropper,
-                                contentDescription = "Pick colour",
-                                tint = LocalPalette.current.text.toComposeColor(),
-                                modifier = Modifier.size(18.dp),
+                                contentDescription = stringResource(R.string.eyedropper),
+                                tint = Color.White,
+                                modifier = Modifier.size(15.dp),
                             )
                         }
-                    }
-                    if (colorPickerOpen) {
-                        ColorPickerPopup(
-                            initial = activeShapeColor,
-                            recents = editor.hostRecentColors,
-                            onDismiss = { colorPickerOpen = false },
-                            onPick = { picked ->
-                                editor.setSwatchColor(editor.hostActiveColorIndex, picked)
-                                if (config.fill) emit(config.copy(fillColor = picked))
-                                colorPickerOpen = false
-                            },
-                        )
                     }
 
                     if (canFill) {
