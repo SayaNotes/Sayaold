@@ -1014,7 +1014,7 @@ private fun ToolModeButton(
     // The six reference brush types use Note3's dimensional pen artwork. Saya-only
     // Taper and Dashed styles retain their own distinctive assets at the end of the tray.
     val art = when (tool) {
-        Tool.TAPER -> R.drawable.pen_tool_taper
+        Tool.SPEED -> R.drawable.pen_tool_speed
         Tool.DASHED -> R.drawable.pen_tool_first_custom
         else -> 0
     }
@@ -1044,7 +1044,7 @@ private fun ToolModeButton(
                         .height(84.dp)
                         .align(Alignment.BottomCenter),
                 )
-            } else if (tool in setOf(Tool.PEN, Tool.SPEED, Tool.HIGHLIGHTER, Tool.CALLIGRAPHY, Tool.LASER, Tool.STAMP)) {
+            } else if (tool in setOf(Tool.PEN, Tool.HIGHLIGHTER, Tool.CALLIGRAPHY, Tool.TAPER, Tool.LASER, Tool.STAMP)) {
                 Note3PenArt(
                     tool = tool,
                     modifier = Modifier.fillMaxWidth()
