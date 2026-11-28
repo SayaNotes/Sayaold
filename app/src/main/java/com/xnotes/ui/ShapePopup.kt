@@ -131,7 +131,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         modifier = Modifier.clip(RoundedCornerShape(9.dp)),
         frameless = true,
     ) {
-        Note3PopupSurface(maxWidth = 460.dp) {
+        Note3PopupSurface(maxWidth = 430.dp) {
             Note3PopupHeader("Shape Recognizer", onDismiss)
             AnimatedVisibility(
                 visible = true,
@@ -140,8 +140,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     slideInVertically(initialOffsetY = { it / 32 }, animationSpec = tween(95, easing = FastOutSlowInEasing)),
             ) {
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(9.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
 
             // Match the Pen panel's proportions: the shape selector gets the broad
@@ -185,7 +185,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             // Horizontal swipes and the arrows both switch the lightweight page state.
                             var horizontalDrag by remember { mutableStateOf(0f) }
                             Box(
-                                Modifier.fillMaxWidth().height(130.dp).pointerInput(page, shapePages.size) {
+                                Modifier.fillMaxWidth().height(106.dp).pointerInput(page, shapePages.size) {
                                     detectHorizontalDragGestures(
                                         onDragEnd = {
                                             if (horizontalDrag < -48f) changeShapePage(page + 1)
@@ -201,19 +201,19 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             ) {
                                 Column(
                                     modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterHorizontally),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Box(Modifier.weight(1f).height(38.dp), contentAlignment = Alignment.Center) {
+                                        Box(Modifier.weight(1f).height(30.dp), contentAlignment = Alignment.Center) {
                                             KindChip(
                                                 XnotesIcons.shapeRecognize,
                                                 "Recognize",
                                                 selected = editor.hostShapeRecognitionEnabled,
-                                                iconSize = 25.dp,
+                                                iconSize = 21.dp,
                                                 compact = true,
                                             ) {
                                                 val enable = !editor.hostShapeRecognitionEnabled
@@ -300,24 +300,24 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 }
 
                 Column(
-                    Modifier.width(126.dp).height(126.dp)
+                    Modifier.width(110.dp).height(110.dp)
                         .clip(RoundedCornerShape(5.dp))
                         .background(Color(0xFF2B2B2B))
                         .border(1.dp, Color(0xFF1C1C1C), RoundedCornerShape(5.dp))
-                        .padding(5.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                        .padding(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     FlowRow(
                         maxItemsInEachRow = 3,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         paletteColors.forEachIndexed { paletteIndex, color ->
                             val swatchColor = color.toComposeColor()
                             val isCurrent = color == activeShapeColor
                             Box(
-                                Modifier.size(22.dp).clip(RoundedCornerShape(3.dp))
+                                Modifier.size(20.dp).clip(RoundedCornerShape(3.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (isCurrent) Modifier
@@ -354,13 +354,13 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     }
 
                     Row(
-                        Modifier.fillMaxWidth().height(22.dp),
+                        Modifier.fillMaxWidth().height(18.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (activeShapeColor !in paletteColors) {
                             Box(
-                                Modifier.size(12.dp).clip(CircleShape)
+                                Modifier.size(10.dp).clip(CircleShape)
                                     .background(activeShapeColor.toComposeColor())
                                     .border(1.dp, Color.White, CircleShape),
                             )
@@ -368,7 +368,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             Spacer(Modifier.size(12.dp))
                         }
                         Box(
-                            Modifier.size(22.dp).clip(RoundedCornerShape(3.dp))
+                            Modifier.size(20.dp).clip(RoundedCornerShape(3.dp))
                                 .background(if (editor.hostBucketFillArmed) Color(0xFF587FA5) else Color(0xFF414141))
                                 .clickable {
                                     val arm = !editor.hostBucketFillArmed
@@ -381,7 +381,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                 Icons.Default.FormatColorFill,
                                 contentDescription = "Bucket fill",
                                 tint = Color.White,
-                                modifier = Modifier.size(15.dp),
+                                modifier = Modifier.size(14.dp),
                             )
                         }
                         Box(
