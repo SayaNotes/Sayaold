@@ -226,7 +226,7 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
                         ToolbarItem.LASSO, ToolbarItem.SELECT,
                         ToolbarItem.PEN, ToolbarItem.DASHED, ToolbarItem.SPEED, ToolbarItem.TAPER,
                         ToolbarItem.LASER, ToolbarItem.STAMP, ToolbarItem.HIGHLIGHTER, ToolbarItem.CALLIGRAPHY,
-                        ToolbarItem.ERASER, ToolbarItem.SHAPE, ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT,
+                        ToolbarItem.ERASER, ToolbarItem.PAN, ToolbarItem.SHAPE, ToolbarItem.HANDWRITING_TEXT,
                         ToolbarItem.UNDO, ToolbarItem.REDO,
                         ToolbarItem.WAND, ToolbarItem.TAPE, ToolbarItem.SCREENSHOT, ToolbarItem.RULER,
                         ToolbarItem.TEXT, ToolbarItem.TEXT_BOX, ToolbarItem.MARKUP, ToolbarItem.IMAGE,
