@@ -405,15 +405,16 @@ class InteractionController(
 
     private class FadingStroke(val stroke: Stroke, val pageIndex: Int)
 
-    // A pause after the most recent laser stroke starts the fade for the whole visible trail.
-    // New strokes extend the complete trail so earlier marks never disappear mid-annotation.
-    private class LaserTrail(
-        val stroke: Stroke,
+    // Strokes on one page share a cached paint footprint and one fade layer. A new mark
+    // extends every page's trail, keeping a multi-line annotation together until pen-up idle.
+    private class LaserTrailGroup(
         val pageIndex: Int,
+        val strokes: MutableList<Stroke>,
+        var bounds: Rect,
         var fadeAtMs: Long,
         var fadeDurationMs: Long,
     )
-    private val laserTrails = mutableListOf<LaserTrail>()
+    private val laserTrails = linkedMapOf<Int, LaserTrailGroup>()
     private var laserFrameRunning = false
     private var laserTimerRunnable: Runnable? = null
     private val laserFrame = Choreographer.FrameCallback { t -> stepLaserTrails(t) }
@@ -5611,11 +5612,25 @@ class InteractionController(
         val fadeAt = LaserTrailTiming.fadeAtMs(penUpAt, duration, fadeDuration)
         // Treat successive marks as one annotation session. Every new stroke restarts the
         // hold period and restores the earlier trails to full visibility.
-        for (trail in laserTrails) {
+        for (trail in laserTrails.values) {
             trail.fadeAtMs = fadeAt
             trail.fadeDurationMs = fadeDuration
         }
-        laserTrails.add(LaserTrail(stroke, pageIndex, fadeAt, fadeDuration))
+        val group = laserTrails[pageIndex]
+        if (group == null) {
+            laserTrails[pageIndex] = LaserTrailGroup(
+                pageIndex = pageIndex,
+                strokes = mutableListOf(stroke),
+                bounds = stroke.paintBounds(),
+                fadeAtMs = fadeAt,
+                fadeDurationMs = fadeDuration,
+            )
+        } else {
+            group.strokes.add(stroke)
+            group.bounds = group.bounds.union(stroke.paintBounds())
+            group.fadeAtMs = fadeAt
+            group.fadeDurationMs = fadeDuration
+        }
         frontInk?.holdFading(stroke)
         scheduleLaserTimer()
     }
@@ -5626,7 +5641,7 @@ class InteractionController(
         laserTimerRunnable = null
         if (laserTrails.isEmpty()) return
         val now = System.nanoTime() / 1_000_000L
-        val nextFade = laserTrails.minOf { it.fadeAtMs }
+        val nextFade = laserTrails.values.minOf { it.fadeAtMs }
         if (nextFade <= now) {
             if (!laserFrameRunning) {
                 laserFrameRunning = true
@@ -5648,13 +5663,13 @@ class InteractionController(
     private fun stepLaserTrails(frameTimeNanos: Long) {
         if (!laserFrameRunning) return
         val now = frameTimeNanos / 1_000_000L
-        laserTrails.removeAll { LaserTrailTiming.expired(now, it.fadeAtMs, it.fadeDurationMs) }
+        laserTrails.values.removeAll { LaserTrailTiming.expired(now, it.fadeAtMs, it.fadeDurationMs) }
         requestRender()
         if (laserTrails.isEmpty()) {
             laserFrameRunning = false
             laserTimerRunnable?.let { handler.removeCallbacks(it) }
             laserTimerRunnable = null
-        } else if (laserTrails.any { now >= it.fadeAtMs }) {
+        } else if (laserTrails.values.any { now >= it.fadeAtMs }) {
             choreographer.postFrameCallback(laserFrame)
         } else {
             laserFrameRunning = false
@@ -6038,21 +6053,19 @@ class InteractionController(
                 }
             }
 
-            // All trails share the latest pen-up deadline. Skip an offscreen layer while
-            // fully visible; alpha compositing is needed only during the final fade.
+            // Paint one layer per page rather than one per stroke. The trail's strokes share
+            // one alpha, so a dense annotation needs only one clip and one fade composite.
             val laserNow = System.nanoTime() / 1_000_000L
-            for (trail in laserTrails) {
-                if (frontInk?.holding(trail.stroke) == true) continue
+            for (trail in laserTrails.values) {
+                if (trail.strokes.all { frontInk?.holding(it) == true }) continue
                 val alpha = LaserTrailTiming.alpha(laserNow, trail.fadeAtMs, trail.fadeDurationMs)
                 if (alpha <= 0.0) continue
                 paintClippedToPage(r, trail.pageIndex) {
-                    if (alpha >= 0.999) {
-                        trail.stroke.paint(r)
-                    } else {
-                        r.saveLayerBlended(trail.stroke.paintBounds(), alpha, trail.stroke.blendMode)
-                        trail.stroke.paint(r)
-                        r.restore()
+                    if (alpha < 0.999) r.saveLayerBlended(trail.bounds, alpha, trail.strokes.first().blendMode)
+                    for (stroke in trail.strokes) {
+                        if (frontInk?.holding(stroke) != true) stroke.paint(r)
                     }
+                    if (alpha < 0.999) r.restore()
                 }
             }
 

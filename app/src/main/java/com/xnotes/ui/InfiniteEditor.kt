@@ -642,10 +642,8 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
 
     override val selectionHasInk: Boolean get() = false
     override fun convertSelectionToText() {}
-    override val canConvertToMath: Boolean get() = false
     override val selectionMath: String? get() = null
     override fun setSelectionMath(latex: String): Boolean = false
-    override fun convertSelectionToMath() {}
 
     override fun canBeautifyHandwriting(): Boolean =
         !selection.isEmpty && selection.items.all { it is com.xnotes.core.model.Stroke && it.sampleCount >= 3 }
