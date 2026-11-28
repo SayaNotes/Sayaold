@@ -254,6 +254,7 @@ private fun ToolbarSectionSurface(content: @Composable () -> Unit) {
     ) {
         content()
     }
+}
 
 /** Renders one toolbar item by id, reusing the same controls/popups the bar has always used. */
 @Composable
