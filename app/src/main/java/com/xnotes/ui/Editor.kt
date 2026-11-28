@@ -545,9 +545,10 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         canvasView.debugOverlay.frontHud = { controller.frontInk?.hud }
         canvasView.afterLayout = { refreshView() }
         canvasView.onScrollbarScrolled = { refreshView() }
-        onViewSettingsChanged(com.xnotes.canvas.ViewSettings(), viewSettings)
         canvasView.onKey = { e -> e.action == android.view.KeyEvent.ACTION_DOWN && handleKeyDown(e) }
         canvasViewsInitialized = true
+        // Apply the settings accumulated while Home had no canvas instance.
+        onViewSettingsChanged(com.xnotes.canvas.ViewSettings(), viewSettings)
     }
     private val textMeasurer = AndroidTextMeasurer()
     private val imageCodec = AndroidImageCodec()
