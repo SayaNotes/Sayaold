@@ -242,11 +242,6 @@ fun Toolbar(
 }
 
 /**
- * One of Note3's three bottom toolbar groups. Keep the group itself transparent, as requested;
- * the active tool's own rounded selection tile provides the only filled surface.
- */
-@Composable
-/**
  * A Note3-style floating island. Its light silver gradient, fine border and restrained
  * elevation are independent of the editor theme; controls keep their own existing hit areas.
  */
