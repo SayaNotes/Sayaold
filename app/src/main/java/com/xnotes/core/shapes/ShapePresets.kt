@@ -195,7 +195,9 @@ object ShapePresets {
     fun byKey(key: String?): ShapePreset? = key?.let { byKey[it] }
 
     /** The chip a setting written before chips existed names by its bare kind. */
-    fun forKind(kind: ShapeKind): ShapePreset = all.firstOrNull { it.kind == kind } ?: byKey.getValue("rectangle")
+    fun forKind(kind: ShapeKind): ShapePreset =
+        if (kind == ShapeKind.CURVE) byKey.getValue("rectangle")
+        else all.firstOrNull { it.kind == kind } ?: byKey.getValue("rectangle")
 
     /** Every page and its chips in the [order] Preferences keeps, each by key. */
     fun ordered(order: List<String>): List<ShapePage> =
