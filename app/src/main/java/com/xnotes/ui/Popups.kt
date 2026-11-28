@@ -250,7 +250,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
             Note3PopupHeader(
                 title = when (tool) {
                     Tool.PEN -> "Marker"
-                    Tool.SPEED -> "Paintbrush"
+                    Tool.SPEED -> stringResource(tool.labelRes)
                     Tool.HIGHLIGHTER -> "Highlighter"
                     Tool.CALLIGRAPHY -> "Calligraphy"
                     Tool.LASER -> "Laser Pen"
@@ -290,8 +290,8 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // The seven Note3 brush concepts lead. Saya's Taper and Dashed styles remain
-                // as additional choices at the end of this same selector rail.
+                // Keep the complete Note3-style brush family together. Saya's Dashed variant
+                // remains as the final additional choice in the same selector rail.
                 Row(
                     modifier = Modifier.weight(1f)
                         .clip(RoundedCornerShape(7.dp))
