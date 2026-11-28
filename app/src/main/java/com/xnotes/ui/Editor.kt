@@ -481,21 +481,73 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     )
     val history = History()
 
-    // The home/explorer screen never displays the drawing surfaces. Constructing CanvasView and,
-    // especially, the OpenGL wet-ink surface during Activity startup needlessly creates native
-    // rendering resources before the user opens a document. Keep them lazy so cold launch to Home
-    // only builds the lightweight editor model; the first document creates these on demand.
-    val view: CanvasView by lazy { CanvasView(context).also { it.state = state } }
+    // Keep the complete paged-canvas view tree out of cold launch. A plain lazy property is not
+    // enough: constructor callbacks and settings application must not accidentally touch it.
+    private val viewDelegate = lazy(LazyThreadSafetyMode.NONE) {
+        CanvasView(viewContext).also { it.state = state }
+    }
+    val view: CanvasView get() = viewDelegate.value
 
-    /** Front-buffer wet ink surface; created only when a document editor is actually shown. */
-    val pad: com.xnotes.gl.GlWetPad by lazy { com.xnotes.gl.GlWetPad(context, onTop = true) }
+    /** Front-buffer wet ink surface; constructed together with the paged editor, never on Home. */
+    private val padDelegate = lazy(LazyThreadSafetyMode.NONE) {
+        com.xnotes.gl.GlWetPad(viewContext, onTop = true)
+    }
+    val pad: com.xnotes.gl.GlWetPad get() = padDelegate.value
 
-    /** The two drawing surfaces are assembled on first document display, not on app launch. */
+    private var canvasViewsInitialized = false
+
+    /** The two drawing surfaces are assembled only when the paged document screen is first shown. */
     val surfaces: android.widget.FrameLayout by lazy {
-        android.widget.FrameLayout(context).apply {
+        android.widget.FrameLayout(viewContext).apply {
             addView(view, android.widget.FrameLayout.LayoutParams(-1, -1))
             addView(pad, android.widget.FrameLayout.LayoutParams(-1, -1))
         }
+    }
+
+    /**
+     * Attach the interaction pipeline exactly once, on the main thread, immediately before a
+     * paged document is displayed. Until then Home has no CanvasView, SurfaceView, GL pad, or
+     * FrontInk instance. Keep every input/render callback identical to the original setup.
+     */
+    fun ensureCanvasViewsInitialized() {
+        if (canvasViewsInitialized) return
+        check(android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+            "Paged canvas views must be initialized on the main thread"
+        }
+
+        val canvasView = view
+        val wetPad = pad
+        canvasViewsInitialized = true
+
+        canvasView.input = { ev ->
+            when (ev.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    flowContextMenu = null
+                    tableMenu = null
+                    pdfTextMenu = null
+                    markupMenu = null
+                    canvasTouched = true
+                }
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                    canvasTouched = false
+                    settlePdfTextMenu()
+                }
+            }
+            controller.onTouch(ev)
+        }
+        canvasView.onTwoFingerTap = { dispatchTapGesture(preferences.twoFingerTap) }
+        canvasView.onThreeFingerTap = { dispatchTapGesture(preferences.threeFingerTap) }
+        canvasView.hover = { controller.onHover(it) }
+        canvasView.genericMotion = { controller.onGenericMotion(it) }
+        canvasView.drawOverlay = { renderer, _ -> controller.drawOverlay(renderer) }
+        controller.frontInk = com.xnotes.canvas.FrontInk(state, canvasView, wetPad)
+        wetPad.frontBuffering = settings.prefs.enableFrontBuffering
+        wetPad.onSurfaceLost = { controller.frontInk?.surfaceLost() }
+        canvasView.debugOverlay.frontHud = { controller.frontInk?.hud }
+        canvasView.afterLayout = { refreshView() }
+        canvasView.onScrollbarScrolled = { refreshView() }
+        onViewSettingsChanged(com.xnotes.canvas.ViewSettings(), viewSettings)
+        canvasView.onKey = { e -> e.action == android.view.KeyEvent.ACTION_DOWN && handleKeyDown(e) }
     }
     private val textMeasurer = AndroidTextMeasurer()
     private val imageCodec = AndroidImageCodec()
@@ -1929,6 +1981,9 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
      * otherwise. Invalidating the container re-renders the canvas without calling its onDraw.
      */
     private fun onRender() {
+        // Home has no drawing surface; render requests made by shared state changes are safely
+        // picked up when the document view is attached.
+        if (!viewDelegate.isInitialized()) return
         if (controller.frontInk?.live == true) surfaces.postInvalidateOnAnimation() else view.requestRender()
     }
 
@@ -1941,23 +1996,6 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     init {
         com.xnotes.platform.MathRendering.addListener(mathLanded)
         if (pane == Pane.PRIMARY) reloadTemplateLibrary()
-        view.input = { ev ->
-            // Any fresh canvas touch quietly retires the flow action bar and still does its job.
-            when (ev.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN -> {
-                    flowContextMenu = null
-                    tableMenu = null
-                    pdfTextMenu = null
-                    markupMenu = null
-                    canvasTouched = true
-                }
-                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
-                    canvasTouched = false
-                    settlePdfTextMenu()
-                }
-            }
-            controller.onTouch(ev)
-        }
         controller.onFingerDoubleTapAction = {
             preferences.stylusDoubleTap.takeIf { action -> action != "none" }?.let { action -> dispatchTapGesture(action); true } ?: false
         }
@@ -1965,20 +2003,6 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             preferences.stylusButtonTap.takeIf { action -> action != "none" }?.let { action -> dispatchTapGesture(action); true } ?: false
         }
         controller.hasFingerLongPressAction = { preferences.stylusButtonTap != "none" }
-        view.onTwoFingerTap = { dispatchTapGesture(preferences.twoFingerTap) }
-        view.onThreeFingerTap = { dispatchTapGesture(preferences.threeFingerTap) }
-        view.hover = { controller.onHover(it) }
-        view.genericMotion = { controller.onGenericMotion(it) }
-        view.drawOverlay = { renderer, _ -> controller.drawOverlay(renderer) }
-        controller.frontInk = com.xnotes.canvas.FrontInk(state, view, pad)
-        pad.onSurfaceLost = { controller.frontInk?.surfaceLost() }
-        view.debugOverlay.frontHud = { controller.frontInk?.hud }
-        view.afterLayout = { refreshView() }
-        view.onScrollbarScrolled = { refreshView() }
-        // The canvas starts at built-in defaults; push any non-default global View settings
-        // (mode/rotation/scroll direction/scrollbar) into it before the first document lands.
-        onViewSettingsChanged(com.xnotes.canvas.ViewSettings(), viewSettings)
-        view.onKey = { e -> e.action == android.view.KeyEvent.ACTION_DOWN && handleKeyDown(e) }
         controller.clipboardHasImage = { clipboardImageUri() != null }
         controller.onMarkupTap = { at, withLink -> tapMarkup(at, withLink) }
         controller.onTap = { at -> tapClosesNotePeek(at) }
@@ -3198,7 +3222,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         state.invalidateAllCaches()
         refreshView()
         prefsVersion++
-        view.requestRender()
+        if (viewDelegate.isInitialized()) view.requestRender()
     }
 
     private fun applyPagePrefsToState(p: Preferences) {
@@ -3217,7 +3241,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         )
         infiniteOrNull?.applyZoomRange(p.canvasMinZoomPercent, p.canvasMaxZoomPercent)
         // Both surfaces' pads: the switch is about the device, not about one of them.
-        pad.frontBuffering = p.enableFrontBuffering
+        if (padDelegate.isInitialized()) pad.frontBuffering = p.enableFrontBuffering
         infiniteOrNull?.pad?.frontBuffering = p.enableFrontBuffering
         state.pageColorOverride = if (p.defaultTemplate == "color") p.pageColor else null
         val theme = "$palette|${state.pageColorOverride}"
@@ -3499,7 +3523,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             if (state.viewportW > 0) state.establishInitialView()
             maybeBindAutosave(state.document.path) // resume autosave if the restored note is in the folder
             refreshContent()
-            view.requestRender()
+            if (viewDelegate.isInitialized()) view.requestRender()
             recoverRecordings(fromSession = true)
         }
         sessionLoaded = true
@@ -6249,8 +6273,10 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             if (evictPdfPageThumbnails()) pdfThumbTick++
             currentUri?.let { invalidateThumb(it) } // the recents tile re-renders with the new filter
         }
-        view.scrollbarEnabled = new.scrollbar
-        view.requestRender()
+        if (viewDelegate.isInitialized()) {
+            view.scrollbarEnabled = new.scrollbar
+            view.requestRender()
+        }
     }
 
     /** The open note's PDF colour filter (its resolved View-menu settings). */
@@ -7143,6 +7169,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     }
 
     private fun replaceDocument(doc: Document) {
+        ensureCanvasViewsInitialized()
         // A document swap starts a fresh Reader Mode session for the incoming note. Keep the
         // app-wide preference, but restore the outgoing note's tool before adopting the new one.
         deactivateReaderModeForCurrentDocument()
@@ -10225,6 +10252,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     }
 
     fun newNote() {
+        ensureCanvasViewsInitialized()
         // A new note gets a fresh Reader Mode session, while the app-wide preference stays intact.
         deactivateReaderModeForCurrentDocument()
         AudioRecording.stopFor(this) // closing the note places its recording
