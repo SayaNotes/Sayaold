@@ -24,7 +24,7 @@ internal fun Note3PenArt(tool: Tool, modifier: Modifier = Modifier) {
     Canvas(modifier) {
         when (tool) {
             Tool.PEN -> drawMarker()
-            Tool.SPEED -> drawPaintbrush()
+            Tool.TAPER -> drawTaper()
             Tool.HIGHLIGHTER -> drawHighlighter()
             Tool.CALLIGRAPHY -> drawCalligraphy()
             Tool.LASER -> drawLaser()
@@ -63,29 +63,23 @@ private fun DrawScope.drawMarker() {
     drawRect(Color(0xFF55585A), Offset(cx - bodyW * .46f, bottom - size.height * .035f), Size(bodyW * .92f, size.height * .018f))
 }
 
-private fun DrawScope.drawPaintbrush() {
+private fun DrawScope.drawTaper() {
     val cx = size.width / 2f
-    val w = size.width * .32f
+    val w = size.width * .34f
     drawRoundRect(
-        Brush.horizontalGradient(listOf(Color(0xFF090A0B), Color(0xFF55585A), Color(0xFF101112))),
-        Offset(cx - w / 2f, size.height * .31f),
-        Size(w, size.height * .65f),
-        CornerRadius(w * .16f),
+        Brush.horizontalGradient(listOf(Color(0xFF090A0B), Color(0xFF55585A), Color(0xFF090A0B))),
+        Offset(cx - w / 2f, size.height * .28f),
+        Size(w, size.height * .68f),
+        CornerRadius(w * .14f),
     )
-    drawRoundRect(
-        Brush.horizontalGradient(listOf(Color(0xFF777A7C), Color(0xFFE0E1E1), Color(0xFF65696B))),
-        Offset(cx - w * .62f, size.height * .29f),
-        Size(w * 1.24f, size.height * .12f),
-        CornerRadius(w * .08f),
-    )
-    val bristles = Path().apply {
-        moveTo(cx - w * .54f, size.height * .30f)
-        lineTo(cx - w * .37f, size.height * .09f)
-        quadraticTo(cx, size.height * .015f, cx + w * .37f, size.height * .09f)
-        lineTo(cx + w * .54f, size.height * .30f)
+    val tip = Path().apply {
+        moveTo(cx - w * .48f, size.height * .29f)
+        lineTo(cx, size.height * .055f)
+        lineTo(cx + w * .48f, size.height * .29f)
         close()
     }
-    drawPath(bristles, Brush.horizontalGradient(listOf(Color(0xFF3D2616), Color(0xFFB28A55), Color(0xFF332116))))
+    drawPath(tip, Brush.horizontalGradient(listOf(Color(0xFF9D733C), Color(0xFFE3BD7A), Color(0xFF8A602F))))
+    drawRect(Color(0xFF777A7B), Offset(cx - w / 2f, size.height * .31f), Size(w, size.height * .025f))
 }
 
 private fun DrawScope.drawHighlighter() {
