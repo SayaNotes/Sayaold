@@ -37,16 +37,43 @@ object ShapeIcons {
     fun of(kind: ShapeKind, n: Int = kind.defaultN, adj: DoubleArray = kind.defaultAdj): ImageVector =
         cache.getOrPut("${kind.id}/$n/${adj.joinToString(",")}") { glyph(kind, n, adj, null) }
 
-    /** A chip's glyph, a free kind's drawn from the outline the chip carries for it. */
-    fun of(preset: ShapePreset): ImageVector =
-        if (preset.iconPath == null) of(preset.kind, preset.n, preset.adj)
-        else cache.getOrPut("preset/${preset.key}") { glyph(preset.kind, preset.n, preset.adj, preset.iconPath) }
+    /** A chip's glyph, a free kind's drawn from its own normalized outline. */
+    fun of(preset: ShapePreset): ImageVector {
+        val dotted = preset.key == "dotted_rubber_band" || preset.key == "dotted_line"
+        if (preset.iconPath == null && !dotted) return of(preset.kind, preset.n, preset.adj)
+        return cache.getOrPut("preset/${preset.key}") {
+            glyph(preset.kind, preset.n, preset.adj, preset.iconPath, dotted = dotted, name = preset.key)
+        }
+    }
 
-    private fun glyph(kind: ShapeKind, n: Int, adj: DoubleArray, path: List<com.xnotes.core.vector.VectorContour>?): ImageVector {
+    private fun glyph(
+        kind: ShapeKind,
+        n: Int,
+        adj: DoubleArray,
+        path: List<com.xnotes.core.vector.VectorContour>?,
+        dotted: Boolean = false,
+        name: String = kind.id,
+    ): ImageVector {
         val box = boxFor(kind)
         val start = if (kind.isEndpointShape) Pt(box.left, box.bottom) else box.topLeft
         val end = if (kind.isEndpointShape) Pt(box.right, box.top) else Pt(box.right, box.bottom)
-        return build("shape-${kind.id}", ShapeItem(kind, start, end, Rgba(255, 255, 255), STROKE, path = path, adj = adj.copyOf(), n = n))
+        val item = ShapeItem(
+            kind, start, end, Rgba(255, 255, 255), STROKE,
+            path = path,
+            adj = adj.copyOf(),
+            n = n,
+            dashed = dotted,
+            dashLength = DOT_DASH,
+            dashGap = DOT_GAP,
+        )
+        val paths = if (!dotted) item.paths() else item.paths().map { p ->
+            if (p.role != PathRole.STROKE_ONLY) return@map p
+            val runs = p.contours.flatMap { contour ->
+                MeshBuilder.dashRuns(PathFlattener.flatten(contour, 0.25), DOT_DASH, DOT_GAP, contour.closed)
+            }
+            ShapePath(runs.filter { it.size >= 2 }.map { ShapePath.lines(it, closed = false) }, p.role)
+        }
+        return build("shape-$name", paths)
     }
 
     /** A head picker's glyph: a short line ending in [head], at its left end for a start picker. */
@@ -128,6 +155,8 @@ object ShapeIcons {
     private const val STROKE = 4.0
     private const val ICON_DASH = 7.0
     private const val ICON_GAP = 5.0
+    private const val DOT_DASH = 2.0
+    private const val DOT_GAP = 4.0
     private const val MAX_W = 38.0
     private const val MAX_H = 34.0
 }
