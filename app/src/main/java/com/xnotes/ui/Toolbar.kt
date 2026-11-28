@@ -492,17 +492,16 @@ private fun ToolButton(
     val selectionModeActive = tool == Tool.SELECT && editor.tool == Tool.LASSO
     val armed = penFamilyActive || editor.tool == tool || selectionModeActive
     val configurable = tool.isStroke || tool == Tool.SHAPE || tool == Tool.ERASER || tool == Tool.SELECT || tool == Tool.LASSO || tool == Tool.TEXT || tool == Tool.TABLE || tool == Tool.MARKUP || tool == Tool.TAPE
-    // Four pen-family toolbar glyphs are purpose-drawn for the compact toolbar.
-    // Laser and Stamp intentionally keep their existing artwork unchanged.
-    val toolbarNib = when (displayTool) {
-        Tool.PEN -> ImageVector.vectorResource(R.drawable.ic_toolbar_ballpoint_up)
-        Tool.SPEED -> ImageVector.vectorResource(R.drawable.ic_stroke_speed)
-        Tool.CALLIGRAPHY -> ImageVector.vectorResource(R.drawable.ic_toolbar_calligraphy_up)
-        Tool.TAPER -> ImageVector.vectorResource(R.drawable.ic_toolbar_taper_up)
-        Tool.HIGHLIGHTER -> ImageVector.vectorResource(R.drawable.ic_toolbar_highlighter_up)
-        else -> null
-    }
+    // Reuse the very same illustrated pen assets in the panel and on the toolbar.
+    // The compact toolbar crops the top of each illustration to its nib, so the active pen
+    // keeps one consistent visual identity wherever it appears.
+    val toolbarNib: ImageVector? = null
     val imageRes = when (displayTool) {
+        Tool.PEN -> R.drawable.pen_tool_first_custom
+        Tool.SPEED -> R.drawable.pen_tool_speed
+        Tool.CALLIGRAPHY -> R.drawable.pen_tool_calligraphy
+        Tool.HIGHLIGHTER -> R.drawable.pen_tool_highlighter
+        Tool.TAPER -> R.drawable.pen_tool_taper
         Tool.LASER -> R.drawable.pen_tool_laser
         Tool.STAMP -> R.drawable.pen_tool_stamp
         else -> null
