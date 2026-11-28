@@ -114,14 +114,14 @@ fun Toolbar(
     onImagePage: () -> Unit = {},
 ) {
     // Resolve resource vectors once, then retain the lookup table across toolbar recompositions.
-    val penIcon = ImageVector.vectorResource(R.drawable.ic_stroke_regular)
-    val dashedIcon = ImageVector.vectorResource(R.drawable.ic_stroke_dashed)
-    val calligraphyIcon = ImageVector.vectorResource(R.drawable.ic_stroke_calligraphy)
-    val speedIcon = ImageVector.vectorResource(R.drawable.ic_stroke_speed)
-    val taperIcon = ImageVector.vectorResource(R.drawable.ic_stroke_taper)
-    val laserIcon = ImageVector.vectorResource(R.drawable.ic_laser_pen)
-    val stampIcon = ImageVector.vectorResource(R.drawable.ic_stamp_pen)
-    val highlighterIcon = ImageVector.vectorResource(R.drawable.ic_stroke_highlighter)
+    val penIcon = Note3Glyphs.marker
+    val dashedIcon = Note3Glyphs.dashed
+    val calligraphyIcon = Note3Glyphs.calligraphy
+    val speedIcon = Note3Glyphs.paintbrush
+    val taperIcon = Note3Glyphs.taper
+    val laserIcon = Note3Glyphs.laser
+    val stampIcon = Note3Glyphs.stamp
+    val highlighterIcon = Note3Glyphs.highlighter
     val toolIcons: Map<Tool, ImageVector> = remember(
         penIcon, dashedIcon, calligraphyIcon, speedIcon, taperIcon, laserIcon, stampIcon, highlighterIcon,
     ) {
