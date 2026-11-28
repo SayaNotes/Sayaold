@@ -247,22 +247,13 @@ fun Toolbar(
  */
 @Composable
 private fun ToolbarSectionSurface(content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(7.dp)
     Row(
-        Modifier
-            .fillMaxHeight()
-            .padding(horizontal = 4.dp)
-            .shadow(2.dp, shape)
-            .clip(shape)
-            .background(Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFE9E9E9))))
-            .border(1.dp, Color(0xFFC8C8C8), shape)
-            .padding(horizontal = 1.dp),
+        Modifier.padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(0.dp),
     ) {
         content()
     }
-}
 
 /** Renders one toolbar item by id, reusing the same controls/popups the bar has always used. */
 @Composable
