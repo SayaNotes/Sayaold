@@ -616,14 +616,17 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     /** Each pane keeps its working session in its own slot, so two open notes never overwrite
      *  each other's saved document. */
     private val sessionDir = java.io.File(appContext.filesDir, if (pane == Pane.PRIMARY) "session" else "session-b")
-    private val session = com.xnotes.platform.SessionStore(sessionDir, codec, pdfDir, imageDir)
-    private val canvasSession = com.xnotes.platform.CanvasSessionStore(sessionDir, canvasCodec, imageDir)
-    private val viewStates = com.xnotes.platform.ViewStateStore(com.xnotes.platform.JsonStore.viewStates(appContext))
+    // Session files are only needed when a note is opened/restored, not to show Home.
+    private val session by lazy { com.xnotes.platform.SessionStore(sessionDir, codec, pdfDir, imageDir) }
+    private val canvasSession by lazy { com.xnotes.platform.CanvasSessionStore(sessionDir, canvasCodec, imageDir) }
+    // These stores read JSON from disk in their constructors; defer that work until the
+    // relevant note/folder data is actually requested, keeping cold Home construction light.
+    private val viewStates by lazy { com.xnotes.platform.ViewStateStore(com.xnotes.platform.JsonStore.viewStates(appContext)) }
     private var lastSessionContentVersion = -1
     private var sessionLoaded = false
 
     // The disk cache is shared by both panes and remembers which theme produced its pixels.
-    private val thumbCache = com.xnotes.platform.NoteThumbnailCache(java.io.File(appContext.filesDir, "note_thumbs"))
+    private val thumbCache by lazy { com.xnotes.platform.NoteThumbnailCache(java.io.File(appContext.filesDir, "note_thumbs")) }
     @Volatile private var thumbnailGeneration = -1L
     private var thumbnailTheme: String? = null
     var thumbnailVersion by mutableStateOf(0)
@@ -634,13 +637,15 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4
     }
     /** App-tracked creation times for explorer ordering (SAF exposes only last-modified). */
-    private val createdStore = com.xnotes.platform.CreationTimeStore(com.xnotes.platform.JsonStore.createdTimes(appContext))
-    private val docMeta = com.xnotes.platform.DocMetaStore(com.xnotes.platform.JsonStore.docMeta(appContext))
+    private val createdStore by lazy { com.xnotes.platform.CreationTimeStore(com.xnotes.platform.JsonStore.createdTimes(appContext)) }
+    private val docMeta by lazy { com.xnotes.platform.DocMetaStore(com.xnotes.platform.JsonStore.docMeta(appContext)) }
     /** A single lowest-priority background thread renders explorer thumbnails one at a time, so a
      *  folder of many notes fills in gradually without ever competing with the UI/render threads. */
-    private val thumbDispatcher = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
-        Thread(r, "note-thumbs").apply { priority = Thread.MIN_PRIORITY }
-    }.asCoroutineDispatcher()
+    private val thumbDispatcher by lazy {
+        java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+            Thread(r, "note-thumbs").apply { priority = Thread.MIN_PRIORITY }
+        }.asCoroutineDispatcher()
+    }
     /**
      * Side-panel page thumbnails, rendered once and reused so scrolling the panel doesn't re-render.
      * Keyed by [Page] **identity** (not index) so a drag-reorder keeps each page's bitmap instead of
