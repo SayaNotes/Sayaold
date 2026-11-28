@@ -2,6 +2,8 @@ package com.xnotes.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -36,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.xnotes.core.model.Rgba
 import com.xnotes.ui.icons.XnotesIcons
 import com.xnotes.ui.theme.LocalPalette
+import com.xnotes.ui.theme.composeColorScheme
 
 /**
  * The Note3 popups use a bright white work surface and a charcoal title strip, independent
@@ -76,17 +80,38 @@ internal fun Note3PopupSurface(
     }
     val shape = RoundedCornerShape(7.dp)
     CompositionLocalProvider(LocalPalette provides note3Palette) {
-        Column(
-            Modifier
-                .widthIn(max = maxWidth)
-                .fillMaxWidth()
-                .shadow(5.dp, shape)
-                .clip(shape)
-                .background(Color.White)
-                .border(1.dp, Color(0xFFC4C4C4), shape),
-            verticalArrangement = Arrangement.spacedBy(0.dp),
-            content = content,
-        )
+        MaterialTheme(colorScheme = note3Palette.composeColorScheme()) {
+            androidx.compose.foundation.layout.Box {
+                Column(
+                    Modifier
+                        .widthIn(max = maxWidth)
+                        .fillMaxWidth()
+                        .shadow(5.dp, shape)
+                        .clip(shape)
+                        .background(Color.White)
+                        .border(1.dp, Color(0xFFC4C4C4), shape),
+                    verticalArrangement = Arrangement.spacedBy(0.dp),
+                    content = content,
+                )
+                // Small lower-left speech-bubble pointer from the original Note3 popup.
+                Canvas(
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(start = 18.dp)
+                        .size(width = 18.dp, height = 10.dp)
+                        .offset(y = 5.dp),
+                ) {
+                    val pointer = Path().apply {
+                        moveTo(0f, 0f)
+                        lineTo(size.width, 0f)
+                        lineTo(size.width * 0.30f, size.height)
+                        close()
+                    }
+                    drawPath(pointer, Color.White)
+                    drawPath(pointer, Color(0xFFC4C4C4), style = Stroke(width = 1.dp.toPx()))
+                }
+            }
+        }
     }
 }
 
