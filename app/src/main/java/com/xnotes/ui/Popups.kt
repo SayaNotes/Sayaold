@@ -1838,8 +1838,9 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             Modifier.widthIn(min = 410.dp, max = 560.dp)
                 .liquidGlassSurface(
                     RoundedCornerShape(26.dp),
-                    LocalPalette.current.panel.toComposeColor(),
-                    elevation = 14.dp,
+                    Color.Transparent,
+                    edge = Color.Transparent,
+                    elevation = 0.dp,
                 )
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
