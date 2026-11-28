@@ -842,6 +842,19 @@ internal fun ToolbarIcon(
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }
+                        if (stampGlyph.isNullOrBlank() && nibColor != Color.Black) {
+                            // A restrained colour bead keeps the selected ink visible while the
+                            // full Note3-style pen illustration remains identical to the panel art.
+                            Box(
+                                Modifier
+                                    .align(Alignment.TopCenter)
+                                    .offset(y = 1.dp)
+                                    .size(5.dp)
+                                    .clip(CircleShape)
+                                    .background(nibColor)
+                                    .border(0.75.dp, Color.White, CircleShape),
+                            )
+                        }
                         if (!stampGlyph.isNullOrBlank()) {
                             Text(stampGlyph, fontSize = 9.sp, modifier = Modifier.align(Alignment.TopCenter).offset(y = 1.dp))
                         }
