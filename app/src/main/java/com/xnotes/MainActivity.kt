@@ -150,6 +150,8 @@ private fun standardPenAction(action: Int): Int = when (action) {
 
 class MainActivity : ComponentActivity() {
 
+    private var activityCreateElapsedMs: Long = 0L
+
     // The editor owns the fullscreen state (persisted preference, default depends on the display
     // cutout); this activity just applies it to the window. Fullscreen draws edge to edge and lets
     // the swipe-in transient bars overlay (no resize), non-fullscreen insets under the bars.
@@ -159,6 +161,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        activityCreateElapsedMs = android.os.SystemClock.elapsedRealtime()
         // Drop the launch-window theme immediately; keep the hand-off visually static.
         // There is no in-app logo/splash animation between the launcher and the first screen.
         setTheme(R.style.Theme_Saya)
@@ -184,7 +187,16 @@ class MainActivity : ComponentActivity() {
         if (!rebuilt) pendingImport = importUri(intent)
         setContent {
             val context = LocalContext.current
-            val ed = remember { Editor(context).also { editor = it } }
+            val ed = remember {
+                val editorInitStarted = android.os.SystemClock.elapsedRealtime()
+                Editor(context).also {
+                    editor = it
+                    android.util.Log.i(
+                        "SayaStartup",
+                        "editor_construct_ms=${android.os.SystemClock.elapsedRealtime() - editorInitStarted}",
+                    )
+                }
+            }
             // Keep Android's navigation controls out of the way while a note is being edited,
             // even when the user's general fullscreen preference is off. This prevents system-bar
             // appearance from changing the available height and shifting the floating toolbar.
@@ -213,6 +225,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             val startupStartedAt = remember { android.os.SystemClock.elapsedRealtime() }
+            val activityStartedAt = remember { activityCreateElapsedMs }
             var ready by remember { mutableStateOf(false) }
             LaunchedEffect(ready) {
                 if (ready) {
@@ -222,7 +235,7 @@ class MainActivity : ComponentActivity() {
                     this@MainActivity.reportFullyDrawn()
                     android.util.Log.i(
                         "SayaStartup",
-                        "home_first_frame_ms=${android.os.SystemClock.elapsedRealtime() - startupStartedAt}",
+                        "home_first_frame_ms=${android.os.SystemClock.elapsedRealtime() - startupStartedAt} activity_to_home_ms=${android.os.SystemClock.elapsedRealtime() - activityStartedAt}",
                     )
                 }
             }
@@ -422,19 +435,20 @@ private fun EditorScreen(
 ) {
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
-    // The LaTeX renderer resolves its fonts through the composition, so this is the
-    // only place it can be built; the flow reaches it through MathRendering after.
-    val mathDensity = LocalDensity.current
-    // A formula is set one glyph run at a time, and runs like "x" and "=" recur across a note, so
-    // the text measurer keeps far more layouts than its default eight.
-    val mathText = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 256)
-    val mathFonts = com.xnotes.platform.LatexInternals.defaultFonts()
-    LaunchedEffect(mathDensity, mathText, mathFonts) {
-        // The fonts come a moment before the bytes that measure them exactly; setting formulas between would set them twice.
-        if (mathFonts.mainBytes == null) kotlinx.coroutines.delay(MATH_FONT_WAIT_MS)
-        com.xnotes.platform.MathRendering.install(mathDensity, mathText, mathFonts)
-        com.xnotes.core.model.TextItem.mathTypesetter = com.xnotes.platform.MathRendering
-        editor.refreshFlowMath()
+    // Home and the explorer do not render formulas. Avoid creating the LaTeX font provider,
+    // text-layout cache and renderer until a document is opened; this is nonessential launch work.
+    if (editor.noteOpen) {
+        val mathDensity = LocalDensity.current
+        // Formula runs recur across a note, so retain a larger text-layout cache while editing.
+        val mathText = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 256)
+        val mathFonts = com.xnotes.platform.LatexInternals.defaultFonts()
+        LaunchedEffect(mathDensity, mathText, mathFonts) {
+            // Wait briefly for optional font bytes before publishing the renderer.
+            if (mathFonts.mainBytes == null) kotlinx.coroutines.delay(MATH_FONT_WAIT_MS)
+            com.xnotes.platform.MathRendering.install(mathDensity, mathText, mathFonts)
+            com.xnotes.core.model.TextItem.mathTypesetter = com.xnotes.platform.MathRendering
+            editor.refreshFlowMath()
+        }
     }
     // Backstage is the root of the stack; the editor is pushed on top only when a note is open
     // (editor.noteOpen). Every launch starts on backstage.
