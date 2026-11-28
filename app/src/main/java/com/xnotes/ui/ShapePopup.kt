@@ -96,7 +96,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     }
     // Show five columns across four rows, using the existing vertical space to expose more
     // presets per page without shrinking the shape artwork. Only the visible page is composed.
-    val shapePages = remember(shapes) { shapes.chunked(20) }
+    val shapePages = remember(shapes) { shapes.chunked(13) }
     val initialShapePage = config.shapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
     var visibleShapePage by remember(shapes) { mutableStateOf(initialShapePage) }
     val page = visibleShapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
@@ -120,39 +120,21 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     DropdownMenu(
         expanded = true,
         onDismissRequest = onDismiss,
-        modifier = Modifier.clip(RoundedCornerShape(26.dp)),
+        modifier = Modifier.clip(RoundedCornerShape(9.dp)),
         frameless = true,
     ) {
-        AnimatedVisibility(
-            visible = true,
-            enter = fadeIn(tween(80, easing = FastOutSlowInEasing)) +
-                scaleIn(initialScale = 0.985f, animationSpec = tween(100, easing = FastOutSlowInEasing)) +
-                slideInVertically(initialOffsetY = { it / 32 }, animationSpec = tween(95, easing = FastOutSlowInEasing)),
-        ) {
-        Column(
-            Modifier.widthIn(max = 560.dp).fillMaxWidth()
-                .liquidGlassSurface(
-                    RoundedCornerShape(26.dp),
-                    LocalPalette.current.panel.toComposeColor(),
-                    elevation = 14.dp,
-                )
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(9.dp),
-        ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+        Note3PopupSurface(maxWidth = 560.dp) {
+            Note3PopupHeader("Shape Recognizer", onDismiss)
+            AnimatedVisibility(
+                visible = true,
+                enter = fadeIn(tween(80, easing = FastOutSlowInEasing)) +
+                    scaleIn(initialScale = 0.985f, animationSpec = tween(100, easing = FastOutSlowInEasing)) +
+                    slideInVertically(initialOffsetY = { it / 32 }, animationSpec = tween(95, easing = FastOutSlowInEasing)),
             ) {
-                PopupTitle("Shapes")
-                Text(
-                    "×",
-                    color = LocalPalette.current.text.toComposeColor(),
-                    fontSize = 20.sp,
-                    modifier = Modifier.clip(CircleShape).clickable { onDismiss() }
-                        .padding(horizontal = 5.dp),
-                )
-            }
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(9.dp),
+                ) {
 
             // Match the Pen panel's proportions: the shape selector gets the broad
             // left column; colour and the bucket action sit together in the narrow right rail.
@@ -168,14 +150,25 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Outline size", color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
+                            Text("Line Weight", color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
                             Text("%.1f".format(config.strokeWidth), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
                         }
-                        DesignedSizeSlider(
-                            value = config.strokeWidth.toFloat(),
-                            valueRange = 1f..20f,
-                            onValueChangeFinished = { emit(config) },
-                        ) { emit(config.copy(strokeWidth = it.toDouble()), preview = true) }
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            DesignedSizeSlider(
+                                value = config.strokeWidth.toFloat(),
+                                valueRange = 1f..20f,
+                                onValueChangeFinished = { emit(config) },
+                                modifier = Modifier.weight(1f),
+                            ) { emit(config.copy(strokeWidth = it.toDouble()), preview = true) }
+                            Note3StrokePreview(
+                                color = activeShapeColor.toComposeColor(),
+                                width = config.strokeWidth.dp,
+                            )
+                        }
                     }
 
                     Column(
@@ -191,7 +184,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             // Horizontal swipes and the arrows both switch the lightweight page state.
                             var horizontalDrag by remember { mutableStateOf(0f) }
                             Box(
-                                Modifier.fillMaxWidth().height(246.dp).pointerInput(page, shapePages.size) {
+                                Modifier.fillMaxWidth().height(154.dp).pointerInput(page, shapePages.size) {
                                     detectHorizontalDragGestures(
                                         onDragEnd = {
                                             if (horizontalDrag < -48f) changeShapePage(page + 1)
@@ -283,7 +276,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                 )
                                 Text(
                                     if (shapePages.size > 1) {
-                                        "${page * 20 + 1}–${minOf((page + 1) * 20, shapes.size)} of ${shapes.size}"
+                                        "${page * 13 + 1}–${minOf((page + 1) * 13, shapes.size)} of ${shapes.size}"
                                     } else "All shapes",
                                     color = LocalPalette.current.textDim.toComposeColor(),
                                     fontSize = 11.sp,
@@ -349,7 +342,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             val swatchColor = color.toComposeColor()
                             val isCurrent = color == activeShapeColor
                             Box(
-                                Modifier.size(44.dp).clip(RoundedCornerShape(7.dp))
+                                Modifier.size(34.dp).clip(RoundedCornerShape(7.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (isCurrent) Modifier
@@ -393,7 +386,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             horizontalArrangement = Arrangement.Center,
                         ) {
                             Box(
-                                Modifier.size(44.dp).clip(RoundedCornerShape(7.dp))
+                                Modifier.size(34.dp).clip(RoundedCornerShape(7.dp))
                                     .background(customColor)
                                     .border(1.dp, Color.Black, RoundedCornerShape(6.dp))
                                     .border(2.5.dp, Color.White, RoundedCornerShape(6.dp)),
