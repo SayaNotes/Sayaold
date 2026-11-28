@@ -1011,10 +1011,9 @@ private fun ToolModeButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val palette = LocalPalette.current
     val label = stringResource(tool.labelRes)
     val art = when (tool) {
-        Tool.PEN -> R.drawable.pen_tool_first_custom
+        Tool.PEN, Tool.DASHED -> R.drawable.pen_tool_first_custom
         Tool.SPEED -> R.drawable.pen_tool_speed
         Tool.CALLIGRAPHY -> R.drawable.pen_tool_calligraphy
         Tool.HIGHLIGHTER -> R.drawable.pen_tool_highlighter
@@ -1026,41 +1025,57 @@ private fun ToolModeButton(
     val artPainter = if (art != 0) bitmapPainterResource(art) else null
     Column(
         modifier = modifier
-            // Fill the tray's available height so every tool rests on the same bottom line.
             .fillMaxHeight()
-            .shadow(if (selected) 3.dp else 0.dp, RoundedCornerShape(7.dp))
-            .clip(RoundedCornerShape(7.dp))
-            .background(if (selected) Color(0xFFE6F0FB) else Color.Transparent)
-            .border(1.dp, if (selected) Color(0xFF6E9CC8) else Color.Transparent, RoundedCornerShape(7.dp))
+            .shadow(if (selected) 1.dp else 0.dp, RoundedCornerShape(4.dp))
+            .clip(RoundedCornerShape(4.dp))
+            .background(if (selected) Color(0xFFE5EFF9) else Color.Transparent)
+            .border(1.dp, if (selected) Color(0xFF82A7CE) else Color.Transparent, RoundedCornerShape(4.dp))
             .clickable(onClick = onClick)
-            .padding(start = 2.dp, end = 2.dp, top = 5.dp, bottom = 0.dp),
+            .padding(start = 1.dp, end = 1.dp, top = 3.dp, bottom = 0.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            // Every pen illustration uses the same fixed visual viewport. Keeping the
-            // viewport independent of the selected tool prevents one style from shifting
-            // the others or appearing to sit on a different baseline.
-            Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(8.dp)),
+            Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(3.dp)),
             contentAlignment = Alignment.BottomCenter,
         ) {
             if (artPainter != null) {
                 Image(
                     artPainter,
                     contentDescription = label,
-                    // Stamp artwork is intentionally framed around its sticker/emblem head.
-                    // Use a top-anchored crop for that tool so its defining upper artwork is
-                    // visible without the top edge being clipped by a fill-height scale.
-                    // Other tools retain the shared full-height, bottom-aligned presentation.
                     contentScale = if (tool == Tool.STAMP) ContentScale.Crop else ContentScale.FillHeight,
                     alignment = if (tool == Tool.STAMP) Alignment.TopCenter else Alignment.Center,
                     modifier = Modifier.fillMaxWidth()
-                        .height(148.dp)
+                        .height(92.dp)
                         .align(Alignment.BottomCenter),
+                )
+            }
+            if (tool == Tool.DASHED) {
+                // Saya-only dashed style: share the marker silhouette, with a broken-line
+                // signature on its barrel so it remains visually distinct in the selector.
+                Row(
+                    Modifier.align(Alignment.Center).offset(y = 18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    repeat(3) {
+                        Box(
+                            Modifier.size(width = 3.dp, height = 2.dp)
+                                .clip(RoundedCornerShape(1.dp))
+                                .background(Color.White),
+                        )
+                    }
+                }
+            }
+            if (selected) {
+                Box(
+                    Modifier.align(Alignment.TopCenter).padding(top = 2.dp)
+                        .size(5.dp).clip(CircleShape).background(nibColor)
+                        .border(0.75.dp, Color.White, CircleShape),
                 )
             }
         }
     }
-}/**
+}
+/**
  * Page-styles popup (spec 10): two tabs, "All Pages" (the document-wide override) and "Current
  * Page", each editing the paper colour and the template. Controls are tri-state: "Default"
  * leaves the field unset so it inherits the level below (page, document, then the global
