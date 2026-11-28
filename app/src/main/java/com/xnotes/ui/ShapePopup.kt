@@ -105,7 +105,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     }
     // Show the Note3-style five-column, three-row grid. Saya's additional presets continue
     // onto following pages rather than crowding the reference layout. Only one page is composed.
-    val shapePages = remember(shapes) { shapes.chunked(13) }
+    val shapePages = remember(shapes) { shapes.chunked(14) }
     val initialShapePage = config.shapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
     var visibleShapePage by remember(shapes) { mutableStateOf(initialShapePage) }
     val page = visibleShapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
@@ -280,7 +280,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                 )
                                 Text(
                                     if (shapePages.size > 1) {
-                                        "${page * 13 + 1}–${minOf((page + 1) * 13, shapes.size)} of ${shapes.size}"
+                                        "${page * 14 + 1}–${minOf((page + 1) * 14, shapes.size)} of ${shapes.size}"
                                     } else "All shapes",
                                     color = LocalPalette.current.textDim.toComposeColor(),
                                     fontSize = 11.sp,
@@ -694,6 +694,7 @@ internal fun pageLabel(page: ShapePage): Int = when (page.key) {
 /** A chip's name: a function chip names what it plots, every other chip its kind. */
 @Composable
 internal fun chipLabel(p: ShapePreset): String = when (p.key) {
+    "triangle" -> "Isosceles Triangle"
     "spline" -> "Wave Line"
     "line" -> "Line Segment"
     "rubber_band" -> stringResource(R.string.shape_rubber_band)
