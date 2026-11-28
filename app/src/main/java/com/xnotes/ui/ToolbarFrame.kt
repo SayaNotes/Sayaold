@@ -148,7 +148,22 @@ internal fun ToolbarFrame(
     content: @Composable () -> Unit,
 ) {
     val look = LocalToolbarLook.current
-    val bar = barMetrics(look.size).copy(vertical = look.position.vertical)
+    val baseBar = barMetrics(look.size)
+    // The Note3 floating toolbar is a compact strip, not a full-size modern action bar.
+    // Scale only this three-island horizontal layout; preserve the user's chosen size tier
+    // proportionally and leave vertical rails and all non-Note3 bars untouched.
+    val bar = if (separateSections && !look.position.vertical) {
+        baseBar.copy(
+            button = baseBar.button * 0.78f,
+            circle = baseBar.circle * 0.78f,
+            icon = baseBar.icon * 0.78f,
+            swatch = baseBar.swatch * 0.78f,
+            rule = baseBar.rule * 0.78f,
+            label = baseBar.label * 0.9f,
+        )
+    } else {
+        baseBar.copy(vertical = look.position.vertical)
+    }
     val glide = remember { ToolGlide() }
     val palette = LocalPalette.current
     val shape = MaterialTheme.shapes.extraLarge
