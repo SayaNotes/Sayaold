@@ -659,7 +659,7 @@ private class GlideTrip {
 }
 
 /**
- * Paints [glide]'s circle under the button keyed [armed]. On a change it eases across to the new
+ * Paints [glide]'s rounded highlight under the button keyed [armed]. On a change it eases across to the new
  * tool, drawn out in proportion to its speed: the stretch builds slowly, peaks midway and gathers
  * back into a circle as it lands.
  */
@@ -718,7 +718,7 @@ private const val GLIDE_MAX_MS = 180
 
 /**
  * A toolbar button, named by a tooltip when the pen hovers it. With a [glideKey] it is one of the
- * bar's tools and its selection is the bar's gliding circle; otherwise [active] fades in a circle
+ * bar's tools and its selection is the bar's gliding highlight; otherwise [active] fades in a rounded tile
  * of its own.
  */
 @OptIn(ExperimentalFoundationApi::class)
