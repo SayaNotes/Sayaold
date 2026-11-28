@@ -121,7 +121,7 @@ internal fun Note3PopupHeader(title: String, onDismiss: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .height(26.dp)
+            .height(24.dp)
             .background(Brush.verticalGradient(listOf(Color(0xFF454545), Color(0xFF171717))))
             .padding(start = 10.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -135,14 +135,14 @@ internal fun Note3PopupHeader(title: String, onDismiss: () -> Unit) {
         )
         Spacer(Modifier.weight(1f))
         androidx.compose.foundation.layout.Box(
-            Modifier.size(22.dp).clip(CircleShape).clickable(onClick = onDismiss),
+            Modifier.size(20.dp).clip(CircleShape).clickable(onClick = onDismiss),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 XnotesIcons.close,
                 contentDescription = "Close",
                 tint = Color.White,
-                modifier = Modifier.size(13.dp),
+                modifier = Modifier.size(12.dp),
             )
         }
     }
@@ -165,7 +165,7 @@ internal fun Note3ThicknessSlider(
         onValueChange = onValueChange,
         onValueChangeFinished = onValueChangeFinished,
         valueRange = valueRange,
-        modifier = modifier.height(24.dp),
+        modifier = modifier.height(22.dp),
         colors = SliderDefaults.colors(
             thumbColor = Color(0xFFE4E4E4),
             activeTrackColor = Color(0xFF55585A),
@@ -181,7 +181,7 @@ internal fun Note3ThicknessSlider(
 internal fun Note3StrokePreview(color: Color, width: Dp, modifier: Modifier = Modifier) {
     androidx.compose.foundation.layout.Box(
         modifier
-            .size(30.dp)
+            .size(26.dp)
             .clip(CircleShape)
             .background(Color(0xFFF5F5F5))
             .border(1.dp, Color(0xFFE0E0E0), CircleShape),
