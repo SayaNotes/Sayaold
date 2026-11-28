@@ -222,7 +222,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             }
                                         }
                                         shapePages[page].take(4).forEach { preset ->
-                                            Box(Modifier.weight(1f).height(38.dp), contentAlignment = Alignment.Center) {
+                                            Box(Modifier.weight(1f).height(30.dp), contentAlignment = Alignment.Center) {
                                                 KindChip(
                                                     ShapeIcons.of(preset),
                                                     chipLabel(preset),
@@ -244,7 +244,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                         ) {
                                             gridRow.forEach { preset ->
                                                 Box(
-                                                    modifier = Modifier.weight(1f).height(38.dp),
+                                                    modifier = Modifier.weight(1f).height(30.dp),
                                                     contentAlignment = Alignment.Center,
                                                 ) {
                                                     KindChip(
