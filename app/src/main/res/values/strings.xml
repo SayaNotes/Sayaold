@@ -154,6 +154,9 @@
     <string name="shape_line">Line</string>
     <string name="shape_arrow">Arrow</string>
     <string name="shape_spline">Smooth curve</string>
+    <string name="shape_rubber_band">Rubber Band</string>
+    <string name="shape_dotted_rubber_band">Dotted Rubber Band</string>
+    <string name="shape_dotted_line">Dotted Line</string>
     <string name="shape_rectangle">Rectangle</string>
     <string name="shape_ellipse">Ellipse</string>
     <string name="shape_circle">Circle</string>
