@@ -43,6 +43,27 @@ object ShapePresets {
             ShapePreset("rounded_rect", ShapeKind.ROUNDED_RECT),
             ShapePreset("square", ShapeKind.SQUARE),
             ShapePreset("capsule", ShapeKind.CAPSULE),
+            // Note3's three line/curve modes are real selectable presets, not decorative
+            // duplicate icons. The dotted variants use ShapeConfig's native dash renderer.
+            ShapePreset(
+                "rubber_band", ShapeKind.CURVE,
+                iconPath = listOf(
+                    FreePath.lines(
+                        listOf(Pt(0.05, 0.78), Pt(0.22, 0.28), Pt(0.50, 0.16), Pt(0.78, 0.28), Pt(0.95, 0.78)),
+                        closed = false,
+                    ),
+                ),
+            ),
+            ShapePreset(
+                "dotted_rubber_band", ShapeKind.CURVE,
+                iconPath = listOf(
+                    FreePath.lines(
+                        listOf(Pt(0.05, 0.78), Pt(0.22, 0.28), Pt(0.50, 0.16), Pt(0.78, 0.28), Pt(0.95, 0.78)),
+                        closed = false,
+                    ),
+                ),
+            ),
+            ShapePreset("dotted_line", ShapeKind.LINE),
             ShapePreset("ellipse", ShapeKind.ELLIPSE),
             ShapePreset("circle", ShapeKind.CIRCLE),
             ShapePreset("triangle", ShapeKind.TRIANGLE),
