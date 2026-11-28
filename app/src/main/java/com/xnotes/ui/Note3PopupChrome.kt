@@ -82,36 +82,14 @@ internal fun Note3PopupSurface(
     val shape = RoundedCornerShape(7.dp)
     CompositionLocalProvider(LocalPalette provides note3Palette) {
         MaterialTheme(colorScheme = note3Palette.composeColorScheme()) {
-            androidx.compose.foundation.layout.Box(Modifier.padding(bottom = 8.dp)) {
-                Column(
-                    Modifier
-                        .widthIn(max = maxWidth)
-                        .fillMaxWidth()
-                        .shadow(5.dp, shape)
-                        .clip(shape)
-                        .background(Color.White)
-                        .border(1.dp, Color(0xFFC4C4C4), shape),
-                    verticalArrangement = Arrangement.spacedBy(0.dp),
-                    content = content,
-                )
-                // Small lower-left speech-bubble pointer from the original Note3 popup.
-                Canvas(
-                    Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(start = 18.dp)
-                        .size(width = 18.dp, height = 8.dp)
-                        .offset(y = 7.dp),
-                ) {
-                    val pointer = Path().apply {
-                        moveTo(0f, 0f)
-                        lineTo(size.width, 0f)
-                        lineTo(size.width * 0.30f, size.height)
-                        close()
-                    }
-                    drawPath(pointer, Color.White)
-                    drawPath(pointer, Color(0xFFC4C4C4), style = Stroke(width = 1.dp.toPx()))
-                }
-            }
+            Column(
+                Modifier
+                    .widthIn(max = maxWidth)
+                    .fillMaxWidth()
+                    .clip(shape),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
+                content = content,
+            )
         }
     }
 }
