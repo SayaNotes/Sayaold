@@ -230,6 +230,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                     selected = preset.key == config.preset,
                                                     latex = chipLatex(preset),
                                                     iconSize = 21.dp,
+                                                    compact = true,
                                                 ) {
                                                     editor.updateShapeRecognitionEnabled(false)
                                                     emit(config.choose(preset))
@@ -694,7 +695,7 @@ internal fun pageLabel(page: ShapePage): Int = when (page.key) {
 /** A chip's name: a function chip names what it plots, every other chip its kind. */
 @Composable
 internal fun chipLabel(p: ShapePreset): String = when (p.key) {
-    "triangle" -> "Isosceles Triangle"
+    "triangle" -> stringResource(R.string.shape_isosceles_triangle)
     "spline" -> "Wave Line"
     "line" -> "Line Segment"
     "rubber_band" -> stringResource(R.string.shape_rubber_band)
