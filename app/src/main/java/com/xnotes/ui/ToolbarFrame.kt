@@ -138,7 +138,7 @@ internal fun ColumnScope.ToolbarAround(
 /**
  * The strip both toolbars are laid out in: a row along the top or bottom, a column down either
  * side. [content] runs along it and scrolls when it runs long, [trailing] stays pinned at the end,
- * and [armed] is the tool the gliding circle sits under.
+ * and [armed] is the tool the rounded selection highlight sits under.
  */
 @Composable
 internal fun ToolbarFrame(
