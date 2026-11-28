@@ -92,6 +92,7 @@ class WetRibbon(
     private var arc = 0.0
 
     private val smoothLen = StrokeEngine.SMOOTH_LEN * max(smoothScale, 0.0)
+    private val pressureSmoothLen = StrokeEngine.PRESSURE_SMOOTH_LEN * max(smoothScale, 0.0)
     private val headLen = StrokeEngine.headLen(smoothScale)
     private val openLen = StrokeEngine.openLen(smoothScale)
     private val closeLen = StrokeEngine.closeLen(smoothScale)
@@ -211,7 +212,7 @@ class WetRibbon(
         } else {
             sx[i] = if (smooth) StrokeEngine.emaStep(sx[i - 1], lastRawX, x, step, smoothLen) else x
             sy[i] = if (smooth) StrokeEngine.emaStep(sy[i - 1], lastRawY, y, step, smoothLen) else y
-            sp[i] = StrokeEngine.emaStep(sp[i - 1], lastRawP, pressure, step, smoothLen)
+            sp[i] = StrokeEngine.emaStep(sp[i - 1], lastRawP, pressure, step, pressureSmoothLen)
             if (timed) {
                 times[i] = t
                 rawCum[i] = rawCum[i - 1] + step
