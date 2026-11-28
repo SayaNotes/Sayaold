@@ -199,7 +199,7 @@ fun Toolbar(
     } else {
         // Pinned outside the scrolling strip so closing a split pane is always one tap away.
         ToolbarFrame(
-            armed = if (editor.tool == Tool.SELECT || editor.tool == Tool.LASSO) Tool.LASSO else editor.tool,
+            armed = editor.tool,
             trailing = onClosePane?.let { { ClosePaneButton(it) } },
             separateSections = true,
         ) {
