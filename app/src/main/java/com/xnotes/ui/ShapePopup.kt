@@ -359,32 +359,18 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     }
 
                     Row(
-                        Modifier.fillMaxWidth().height(18.dp),
+                        Modifier.fillMaxWidth().height(22.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(
-                            Modifier.size(10.dp).clip(CircleShape)
-                                .background(activeShapeColor.toComposeColor())
-                                .border(1.dp, Color.White, CircleShape),
-                        )
+                        // The Note3 palette ends with the current colour and the eyedropper.
+                        // Keep Saya's bucket-fill action in Advanced settings instead of
+                        // inserting a non-reference button into this compact colour rail.
                         Box(
                             Modifier.size(20.dp).clip(RoundedCornerShape(3.dp))
-                                .background(if (editor.hostBucketFillArmed) Color(0xFF587FA5) else Color(0xFF414141))
-                                .clickable {
-                                    val arm = !editor.hostBucketFillArmed
-                                    editor.setBucketFillArmed(arm)
-                                    if (arm) onDismiss()
-                                },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                Icons.Default.FormatColorFill,
-                                contentDescription = "Bucket fill",
-                                tint = Color.White,
-                                modifier = Modifier.size(14.dp),
-                            )
-                        }
+                                .background(activeShapeColor.toComposeColor())
+                                .border(1.dp, Color.White, RoundedCornerShape(3.dp)),
+                        )
                         Box(
                             Modifier.size(22.dp).clip(RoundedCornerShape(3.dp))
                                 .background(Color(0xFF414141))
@@ -430,6 +416,10 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
 
             if (advancedExpanded) {
                 Box(Modifier.fillMaxWidth().height(1.dp).background(LocalPalette.current.border.toComposeColor()))
+                ToggleRow("Bucket fill", editor.hostBucketFillArmed) {
+                    editor.setBucketFillArmed(it)
+                    if (it) onDismiss()
+                }
                 ToggleRow("Dashed line", config.dashed) { emit(config.copy(dashed = it)) }
                 if (canFill) {
                     ToggleRow("Fill shape", config.fill) { emit(config.copy(fill = it)) }
