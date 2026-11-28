@@ -505,7 +505,7 @@ private fun ToolButton(
         Tool.CALLIGRAPHY -> Note3Glyphs.calligraphy
         Tool.HIGHLIGHTER -> Note3Glyphs.highlighter
         Tool.LASER -> Note3Glyphs.laser
-        Tool.SPEED -> ImageVector.vectorResource(R.drawable.ic_stroke_speed)
+        Tool.SPEED -> Note3Glyphs.paintbrush
         Tool.TAPER -> ImageVector.vectorResource(R.drawable.ic_toolbar_taper_up)
         else -> null
     }
