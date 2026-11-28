@@ -65,6 +65,7 @@ import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -184,12 +185,12 @@ fun Toolbar(
                 Modifier.fillMaxWidth().padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                ToolbarSectionSurface {
                     Item(ToolbarItem.HOME)
                     Item(ToolbarItem.SIDEBAR)
                 }
                 Spacer(Modifier.weight(1f))
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                ToolbarSectionSurface {
                     ToolbarIcon(Icons.Outlined.AutoStories, stringResource(R.string.reader_exit)) { editor.exitReader() }
                     Item(ToolbarItem.PAGE_NAV)
                 }
@@ -244,16 +245,21 @@ fun Toolbar(
 }
 
 /**
- * One of the three bottom-docked toolbar groups. Preserve the original dimensions and spacing,
- * but keep the surfaces fully transparent with no shadow or border.
+ * One of Note3's three bottom toolbar islands. The controls keep their existing hit targets;
+ * only the surrounding chrome changes to the crisp white, softly raised Note3 treatment.
  */
 @Composable
 private fun ToolbarSectionSurface(content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(9.dp)
     Row(
         Modifier
             .fillMaxHeight()
             .padding(horizontal = 4.dp)
-            .padding(horizontal = 4.dp),
+            .shadow(4.dp, shape)
+            .clip(shape)
+            .background(Color.White)
+            .border(1.dp, Color(0xFFD5D5D5), shape)
+            .padding(horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(0.dp),
     ) {
@@ -686,7 +692,8 @@ internal fun Modifier.toolGlide(glide: ToolGlide, armed: Any?): Modifier {
         progress.snapTo(0f)
         progress.animateTo(1f, tween((GLIDE_BASE_MS + hopDp * GLIDE_MS_PER_DP).toInt().coerceAtMost(GLIDE_MAX_MS), easing = LinearEasing))
     }
-    val fill = LocalPalette.current.selectionBackground.toComposeColor()
+    val fill = Color(0xFFE5EFFB)
+    val corner = with(density) { 7.dp.toPx() }
     return onPlaced { glide.row = it }.drawBehind {
         if (shown.value == 0f) return@drawBehind
         val t = progress.value
@@ -699,7 +706,7 @@ internal fun Modifier.toolGlide(glide: ToolGlide, armed: Any?): Modifier {
             fill.copy(alpha = fill.alpha * shown.value),
             topLeft = if (bar.vertical) Offset(trip.across - r, start) else Offset(start, trip.across - r),
             size = if (bar.vertical) Size(2 * r, 2 * r + s) else Size(2 * r + s, 2 * r),
-            cornerRadius = CornerRadius(r),
+            cornerRadius = CornerRadius(corner),
         )
     }
 }
@@ -735,29 +742,22 @@ internal fun ToolbarIcon(
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
-    val palette = LocalPalette.current
     val bar = LocalBar.current
     val glide = if (glideKey != null) LocalToolGlide.current else null
     val tint by animateColorAsState(
         when {
-            !enabled -> palette.disabled.toComposeColor()
-            active -> palette.selectionForeground.toComposeColor()
-            else -> palette.textDim.toComposeColor()
+            !enabled -> Color(0xFFB8B8B8)
+            active -> Color(0xFF1F4F83)
+            else -> Color(0xFF292929)
         },
-        // A gliding circle takes a moment to arrive, so the icon turns with it rather than ahead of it.
-        tween(if (glide != null) 2 * SELECT_FADE_MS else SELECT_FADE_MS), label = "toolTint",
+        tween(if (glide != null) 2 * SELECT_FADE_MS else SELECT_FADE_MS),
+        label = "toolTint",
     )
     val fill by animateFloatAsState(if (active && glide == null) 1f else 0f, tween(SELECT_FADE_MS), label = "toolFill")
     if (glide != null) DisposableEffect(glide, glideKey) { onDispose { glide.centers.remove(glideKey) } }
-    val circle = palette.selectionBackground.toComposeColor()
-    // No ripple: the circle is the feedback, and a white flash over it reads as a glitch.
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    // Keep press feedback short and restrained: a slow spring on every toolbar tap
-    // makes controls feel as though they hesitate before responding.
     val press by animateFloatAsState(if (pressed) 0.97f else 1f, tween(85), label = "toolPress")
-    val glassTop = androidx.compose.ui.graphics.Color.White.copy(alpha = if (pressed) 0.25f else 0.13f)
-    val glassBase = palette.surface.toComposeColor().copy(alpha = if (palette.isDark) 0.30f else 0.22f)
     Tooltip(contentDescription, hint = hint, shortcut = shortcut) {
         Box(
             Modifier.size(bar.button).then(
@@ -779,7 +779,7 @@ internal fun ToolbarIcon(
             Box(
                 Modifier
                     .size(bar.circle)
-                    .clip(CircleShape)
+                    .clip(RoundedCornerShape(7.dp))
                     .then(
                         if (glide == null || glideKey == null) Modifier
                         else Modifier.onGloballyPositioned { c ->
@@ -787,47 +787,34 @@ internal fun ToolbarIcon(
                         },
                     )
                     .drawBehind {
-                        // A quiet raised-glass lens: soft vertical body, a fine specular rim,
-                        // and a small top reflection. The selected glide remains the top layer.
-                        drawCircle(brush = Brush.verticalGradient(listOf(glassTop, glassBase)))
-                        drawCircle(
-                            color = androidx.compose.ui.graphics.Color.White.copy(alpha = if (pressed) 0.34f else 0.16f),
-                            style = Stroke(width = size.minDimension * 0.035f),
-                        )
-                        // A centered upper specular arc keeps the light direction consistent
-                        // across circular buttons instead of making the reflection look tilted.
-                        drawArc(
-                            color = androidx.compose.ui.graphics.Color.White.copy(alpha = if (pressed) 0.24f else 0.11f),
-                            startAngle = 205f,
-                            sweepAngle = 130f,
-                            useCenter = false,
-                            topLeft = Offset(size.width * 0.12f, size.height * 0.12f),
-                            size = androidx.compose.ui.geometry.Size(size.width * 0.76f, size.height * 0.76f),
-                            style = Stroke(width = size.minDimension * 0.045f),
-                        )
-                        if (fill > 0f) drawCircle(circle.copy(alpha = circle.alpha * fill))
+                        if (fill > 0f) {
+                            drawRoundRect(
+                                Color(0xFFE5EFFB).copy(alpha = fill),
+                                cornerRadius = CornerRadius(size.minDimension * 0.22f),
+                            )
+                        }
+                        if (pressed) {
+                            drawRoundRect(
+                                Color(0xFF202020).copy(alpha = 0.055f),
+                                cornerRadius = CornerRadius(size.minDimension * 0.22f),
+                            )
+                        }
                     }
                     .graphicsLayer {
                         scaleX = press
                         scaleY = press
-                        translationY = if (pressed) 1.2f else 0f
+                        translationY = if (pressed) 0.6f else 0f
                     },
                 contentAlignment = Alignment.Center,
             ) {
                 if (toolbarNib != null) {
-                    // Toolbar-specific upright nibs follow the selected pen's ink colour.
                     Icon(
                         toolbarNib,
                         contentDescription = contentDescription,
-                        // The nib is a live preview of the selected ink. Resolve its colour
-                        // from the active tool override or toolbar colour so changing ink updates
-                        // the toolbar glyph immediately, independently of selection-state tint.
                         tint = nibColor,
                         modifier = Modifier.size(bar.icon * 1.18f),
                     )
                 } else if (image == null && nibMask != null) {
-                    // The regular pen uses the nib silhouette alone in the toolbar; do not show
-                    // the full pen artwork or its neck/body in the circular button.
                     Image(
                         nibMask,
                         contentDescription = contentDescription,
@@ -838,8 +825,6 @@ internal fun ToolbarIcon(
                 } else if (image == null) {
                     Icon(icon, contentDescription = contentDescription, tint = iconTint ?: tint, modifier = Modifier.size(bar.icon * 1.12f))
                 } else {
-                    // The toolbar gets its own close crop of the selected pen artwork: show the
-                    // nib and a little neck/body instead of shrinking the entire pen-panel drawing.
                     Box(Modifier.size(bar.icon * 1.12f), contentAlignment = Alignment.Center) {
                         Image(
                             image,
@@ -858,7 +843,9 @@ internal fun ToolbarIcon(
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }
-                        if (!stampGlyph.isNullOrBlank()) Text(stampGlyph, fontSize = 9.sp, modifier = Modifier.align(Alignment.TopCenter).offset(y = 1.dp))
+                        if (!stampGlyph.isNullOrBlank()) {
+                            Text(stampGlyph, fontSize = 9.sp, modifier = Modifier.align(Alignment.TopCenter).offset(y = 1.dp))
+                        }
                     }
                 }
             }
@@ -889,7 +876,7 @@ internal fun Swatch(
             .size(bar.swatch)
             .then(if (drag != null && ink != null) Modifier.colorDragSource(drag, ink, bar.vertical) else Modifier)
             // The selection ring is white on a dark theme and black on a light one, so it shows whatever the swatch.
-            .then(if (active) Modifier.border(2.dp, if (LocalPalette.current.isDark) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color.Black, CircleShape) else Modifier)
+            .then(if (active) Modifier.border(2.dp, Color(0xFF202020), CircleShape) else Modifier)
             .padding(4.dp)
             .clip(CircleShape)
             .background(color)
@@ -901,7 +888,7 @@ internal fun Swatch(
 internal fun Label(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        color = LocalPalette.current.textDim.toComposeColor(),
+        color = Color(0xFF333333),
         fontSize = LocalBar.current.label,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -921,7 +908,7 @@ private fun Rule() {
     Box(
         Modifier
             .then(if (bar.vertical) Modifier.height(1.dp).width(bar.rule) else Modifier.width(1.dp).height(bar.rule))
-            .background(LocalPalette.current.border.toComposeColor()),
+            .background(Color(0xFFD2D2D2)),
     )
 }
 
