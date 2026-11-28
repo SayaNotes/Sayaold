@@ -228,7 +228,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                     chipLabel(preset),
                                                     selected = preset.key == config.preset,
                                                     latex = chipLatex(preset),
-                                                    iconSize = 25.dp,
+                                                    iconSize = 21.dp,
                                                 ) {
                                                     editor.updateShapeRecognitionEnabled(false)
                                                     emit(config.choose(preset))
@@ -252,7 +252,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                         chipLabel(preset),
                                                         selected = preset.key == config.preset,
                                                         latex = chipLatex(preset),
-                                                        iconSize = 25.dp,
+                                                        iconSize = 21.dp,
                                                         compact = true,
                                                     ) {
                                                         editor.updateShapeRecognitionEnabled(false)
