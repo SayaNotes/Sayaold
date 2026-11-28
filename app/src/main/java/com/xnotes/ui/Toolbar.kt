@@ -832,8 +832,8 @@ internal fun ToolbarIcon(
                         Image(
                             image,
                             contentDescription = contentDescription,
-                            contentScale = ContentScale.Crop,
-                            alignment = Alignment.TopCenter,
+                            contentScale = ContentScale.Fit,
+                            alignment = Alignment.Center,
                             modifier = Modifier.fillMaxSize(),
                         )
                         if (nibMask != null) {
@@ -860,7 +860,7 @@ internal fun ToolbarIcon(
                             )
                         }
                         if (!stampGlyph.isNullOrBlank()) {
-                            Text(stampGlyph, fontSize = 9.sp, modifier = Modifier.align(Alignment.TopCenter).offset(y = 1.dp))
+                            Text(stampGlyph, fontSize = 9.sp, maxLines = 1, modifier = Modifier.align(Alignment.Center).offset(y = 1.dp))
                         }
                     }
                 }
