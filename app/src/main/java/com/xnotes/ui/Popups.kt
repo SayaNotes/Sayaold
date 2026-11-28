@@ -301,7 +301,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                             .background(LocalPalette.current.surface.toComposeColor())
                             .border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(16.dp))
                             .padding(start = 6.dp, end = 6.dp, top = 7.dp, bottom = 0.dp)
-                            .height(154.dp),
+                            .height(166.dp),
                         // A small fixed gap makes the five selector tiles feel distinct.
                         // The tray height and shared bottom baseline stay exactly unchanged.
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -1057,9 +1057,9 @@ private fun ToolModeButton(
                     contentDescription = label,
                     // Fit every illustration proportionally into the same viewport and
                     // anchor its visible lower edge to the selector tray's shared baseline.
-                    contentScale = ContentScale.Fit,
+                    contentScale = ContentScale.FillHeight,
                     modifier = Modifier.fillMaxWidth()
-                        .height(136.dp)
+                        .height(148.dp)
                         .align(Alignment.BottomCenter),
                 )
             }
