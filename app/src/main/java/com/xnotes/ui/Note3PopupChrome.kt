@@ -128,9 +128,8 @@ internal fun Note3StrokePreview(color: Color, width: Dp, modifier: Modifier = Mo
     ) {
         androidx.compose.foundation.layout.Box(
             Modifier
-                .fillMaxWidth(0.55f)
-                .height(width.coerceIn(1.dp, 7.dp))
-                .clip(RoundedCornerShape(50))
+                .size(width.coerceIn(2.dp, 9.dp))
+                .clip(CircleShape)
                 .background(color),
         )
     }
