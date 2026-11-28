@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -108,8 +109,7 @@ internal fun Note3PopupHeader(title: String, onDismiss: () -> Unit) {
 internal fun Note3StrokePreview(color: Color, width: Dp, modifier: Modifier = Modifier) {
     androidx.compose.foundation.layout.Box(
         modifier
-            .height(30.dp)
-            .widthIn(min = 30.dp)
+            .size(30.dp)
             .clip(CircleShape)
             .background(Color(0xFFF5F5F5))
             .border(1.dp, Color(0xFFE0E0E0), CircleShape),
