@@ -157,12 +157,12 @@ object ToolDefaults {
     const val LEGACY_TAPER_TIP = 0.30
 
     fun configFor(tool: Tool): ToolConfig = when (tool) {
-        Tool.PEN -> ToolConfig(baseWidth = 3.0, pressureEnabled = true, pressureMinFactor = 0.35, directionStrength = 0.0, stabilization = 0.0)
+        Tool.PEN -> ToolConfig(baseWidth = 3.0, pressureEnabled = true, pressureMinFactor = 0.35, directionStrength = 0.0, stabilization = 50.0)
         // Dashed pen: uniform-width (pressure off), so its dashes stay even; dash/gap set the rhythm.
         Tool.DASHED -> ToolConfig(baseWidth = 3.0, pressureEnabled = false, pressureMinFactor = 1.0, directionStrength = 0.0, dashLength = 10.0, dashGap = 8.0)
-        Tool.CALLIGRAPHY -> ToolConfig(baseWidth = 6.0, pressureEnabled = true, pressureMinFactor = 0.40, directionStrength = 0.60, stabilization = 0.0)
+        Tool.CALLIGRAPHY -> ToolConfig(baseWidth = 6.0, pressureEnabled = true, pressureMinFactor = 0.40, directionStrength = 0.60, stabilization = 50.0)
         Tool.SPEED -> ToolConfig(baseWidth = 4.0, pressureEnabled = true, pressureMinFactor = 0.35, directionStrength = 0.0, speedStrength = 0.8)
-        Tool.TAPER -> ToolConfig(baseWidth = 4.0, pressureEnabled = true, pressureMinFactor = 0.45, directionStrength = 0.0, taperEnabled = true, taperMinFactor = DEFAULT_TAPER_TIP, stabilization = 0.0)
+        Tool.TAPER -> ToolConfig(baseWidth = 4.0, pressureEnabled = true, pressureMinFactor = 0.45, directionStrength = 0.0, taperEnabled = true, taperMinFactor = DEFAULT_TAPER_TIP, stabilization = 50.0)
         // Dedicated laser: locked red (fully opaque) neon taper; only its width is user-adjustable.
         Tool.LASER -> ToolConfig(baseWidth = 7.0, pressureEnabled = true, pressureMinFactor = 0.45, directionStrength = 0.0, rgba = Rgba(255, 0, 0, 255), taperEnabled = true, neon = true, neonStrength = 1.0, taperMinFactor = DEFAULT_TAPER_TIP, colorOverride = Rgba(255, 0, 0, 255))
         Tool.STAMP -> ToolConfig(baseWidth = 24.0, pressureEnabled = false, pressureMinFactor = 1.0, directionStrength = 0.0, stampGlyph = "⭐", stampSize = 24.0, stampSpacing = 55.0)
