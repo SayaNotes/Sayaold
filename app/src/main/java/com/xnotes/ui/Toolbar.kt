@@ -502,6 +502,7 @@ private fun ToolButton(
     // and the larger brush selector artwork.
     val toolbarNib: ImageVector? = when (displayTool) {
         Tool.PEN -> Note3Glyphs.marker
+        Tool.DASHED -> Note3Glyphs.dashedPen
         Tool.CALLIGRAPHY -> Note3Glyphs.calligraphy
         Tool.HIGHLIGHTER -> Note3Glyphs.highlighter
         Tool.LASER -> Note3Glyphs.laser
