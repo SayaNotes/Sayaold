@@ -288,7 +288,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Bottom,
             ) {
                 // Keep the complete Note3-style brush family together. Saya's Dashed variant
                 // remains as the final additional choice in the same selector rail.
@@ -315,7 +315,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 }
 
                 Column(
-                    modifier = Modifier.width(110.dp).height(110.dp)
+                    modifier = Modifier.width(110.dp).height(130.dp)
                         .clip(RoundedCornerShape(5.dp))
                         .background(Color(0xFF2B2B2B))
                         .border(1.dp, Color(0xFF1C1C1C), RoundedCornerShape(5.dp))
