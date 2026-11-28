@@ -41,12 +41,6 @@ internal object Note3Glyphs {
         moveTo(8.0f, 7.0f); lineTo(16.0f, 7.0f)
     }
 
-    val paintbrush = line("note3-paintbrush") {
-        moveTo(8.0f, 14.0f); lineTo(16.0f, 6.0f); lineTo(19.0f, 9.0f); lineTo(11.0f, 17.0f)
-        moveTo(8.0f, 14.0f); lineTo(5.0f, 17.0f); lineTo(4.0f, 21.0f); lineTo(8.0f, 20.0f)
-        moveTo(15.0f, 7.0f); lineTo(18.0f, 4.0f); lineTo(21.0f, 7.0f); lineTo(18.0f, 10.0f)
-    }
-
     val highlighter = line("note3-highlighter") {
         moveTo(5.0f, 15.0f); lineTo(14.0f, 4.0f); lineTo(20.0f, 10.0f); lineTo(11.0f, 19.0f); close()
         moveTo(5.0f, 15.0f); lineTo(3.0f, 21.0f); lineTo(9.0f, 19.0f)
@@ -71,20 +65,6 @@ internal object Note3Glyphs {
         moveTo(12.0f, 2.0f); lineTo(14.0f, 6.0f); lineTo(19.0f, 6.5f); lineTo(15.5f, 10.0f)
         lineTo(16.5f, 14.5f); lineTo(12.0f, 12.0f); lineTo(7.5f, 14.5f); lineTo(8.5f, 10.0f)
         lineTo(5.0f, 6.5f); lineTo(10.0f, 6.0f); close()
-    }
-
-    val taper = line("note3-taper") {
-        moveTo(9.0f, 4.0f); lineTo(15.0f, 4.0f); lineTo(14.0f, 18.0f)
-        lineTo(12.0f, 22.0f); lineTo(10.0f, 18.0f); close()
-        moveTo(9.0f, 8.0f); lineTo(15.0f, 8.0f)
-    }
-
-    val dashed = line("note3-dashed") {
-        moveTo(8.0f, 3.0f); lineTo(16.0f, 3.0f); lineTo(16.0f, 17.0f)
-        lineTo(12.0f, 22.0f); lineTo(8.0f, 17.0f); close()
-        moveTo(10.0f, 8.0f); lineTo(14.0f, 8.0f)
-        moveTo(10.0f, 11.0f); lineTo(14.0f, 11.0f)
-        moveTo(10.0f, 14.0f); lineTo(14.0f, 14.0f)
     }
 
     val select = fill("note3-select", ink) {
