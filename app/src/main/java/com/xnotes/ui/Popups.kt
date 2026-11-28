@@ -247,7 +247,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
         modifier = Modifier.clip(RoundedCornerShape(9.dp)),
         frameless = true,
     ) {
-        Note3PopupSurface(maxWidth = 430.dp) {
+        Note3PopupSurface(maxWidth = 400.dp) {
             Note3PopupHeader(
                 title = when (tool) {
                     Tool.PEN -> "Marker"
@@ -369,15 +369,15 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        val activePenColor = effectivePenColor
-                        if (activePenColor != null && activePenColor !in paletteColors) {
+                        val activePenColor = effectivePenColor ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
+                        if (activePenColor != null) {
                             Box(
                                 Modifier.size(10.dp).clip(CircleShape)
                                     .background(activePenColor.toComposeColor())
                                     .border(1.dp, Color.White, CircleShape),
                             )
                         } else {
-                            Spacer(Modifier.size(12.dp))
+                            Spacer(Modifier.size(10.dp))
                         }
                         Box(
                             Modifier.size(20.dp).clip(RoundedCornerShape(3.dp))
