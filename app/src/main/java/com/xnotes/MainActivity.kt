@@ -240,14 +240,17 @@ class MainActivity : ComponentActivity() {
                 }
             }
             LaunchedEffect(Unit) {
-                // Only create the small working directories before Home. FontCatalog scans
-                // user-imported files and is not needed to draw the first screen, so it must never
-                // hold the launch gate on a cold start.
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    ed.prepareLaunchDirs()
-                }
-                // Show Home as soon as its actual file-system prerequisite is ready.
+                // Home does not use the editor's PDF/image/export scratch directories. Publish the
+                // first screen immediately; creating those directories must not hold the launch gate.
                 ready = true
+                launch(kotlinx.coroutines.Dispatchers.IO) {
+                    val started = android.os.SystemClock.elapsedRealtime()
+                    ed.prepareLaunchDirs()
+                    android.util.Log.i(
+                        "SayaStartup",
+                        "launch_dirs_ms=${android.os.SystemClock.elapsedRealtime() - started}",
+                    )
+                }
                 // Load imported fonts after the first frame, then publish them on the main thread.
                 launch(kotlinx.coroutines.Dispatchers.IO) {
                     com.xnotes.platform.FontCatalog.init(context.applicationContext)
