@@ -43,6 +43,11 @@ object StrokeEngine {
      *  at 100% zoom looks as it always has. */
     val SMOOTH_LEN = REFERENCE_SPACING * (1.0 - ALPHA) / ALPHA
 
+    /** Pressure gets a slightly longer low-pass than position to calm stylus sensor jitter
+     *  without adding extra lag to the stroke path. Keep live and committed ribbons in sync. */
+    const val PRESSURE_SMOOTH_MULTIPLIER = 1.35
+    val PRESSURE_SMOOTH_LEN = SMOOTH_LEN * PRESSURE_SMOOTH_MULTIPLIER
+
     /** Calligraphy pen: the travel that decides the stroke's **head**, the one stretch no causal
      *  rule can judge, because at pen-down the samples that would tell a jitter from a genuinely
      *  broad opening have not arrived yet. Every sample inside it is drawn at the direction of the
@@ -582,7 +587,7 @@ object StrokeEngine {
         // The pens that hold their ends (pen, highlighter) land and lift light, so the swept end
         // disc would shrink to a thin tip; hold the body width out to each end so it meets the line
         // at full width. The other ribbon pens take their ends at the raw pressure.
-        val sp = emaByArc(rawP, steps, smoothLen)
+        val sp = emaByArc(rawP, steps, PRESSURE_SMOOTH_LEN * max(smoothScale, 0.0))
         if (holdEnds && pressureEnabled) holdEndPressure(sp)
 
         fun hw(i: Int, ty: Double) = halfWidth(baseWidth, pressureEnabled, m, ds, sp[i], ty)
