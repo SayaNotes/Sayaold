@@ -42,6 +42,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -257,23 +258,42 @@ private fun ToolbarSectionSurface(content: @Composable () -> Unit) {
         bottomStart = 0.dp,
         bottomEnd = 0.dp,
     )
-    Row(
-        Modifier
-            .fillMaxHeight()
-            .padding(horizontal = 4.dp)
-            .shadow(8.dp, shape, clip = false)
-            .clip(shape)
-            .background(palette.panel.toComposeColor())
-            .border(
-                1.dp,
-                palette.border.toComposeColor().copy(alpha = 0.78f),
-                shape,
-            )
-            .padding(horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(0.dp),
-    ) {
-        content()
+    // The Note3-inspired toolbar is intentionally white even when the document canvas
+    // and the rest of Saya use the OLED-black appearance. Give its controls dark chrome
+    // colours locally so icons, labels, disabled states and swatch outlines remain legible.
+    val toolbarPalette = palette.copy(
+        bg = Rgba(255, 255, 255, 255),
+        panel = Rgba(255, 255, 255, 255),
+        text = Rgba(28, 28, 30, 255),
+        textDim = Rgba(55, 55, 58, 255),
+        border = Rgba(218, 218, 222, 255),
+        surface = Rgba(238, 238, 241, 255),
+        surfaceHi = Rgba(228, 228, 232, 255),
+        isDark = false,
+        materialColors = palette.materialColors.copy(
+            onSurface = Rgba(55, 55, 58, 255),
+            onSurfaceVariant = Rgba(75, 75, 78, 255),
+        ),
+    )
+    CompositionLocalProvider(LocalPalette provides toolbarPalette) {
+        Row(
+            Modifier
+                .fillMaxHeight()
+                .padding(horizontal = 4.dp)
+                .shadow(8.dp, shape, clip = false)
+                .clip(shape)
+                .background(androidx.compose.ui.graphics.Color.White)
+                .border(
+                    1.dp,
+                    androidx.compose.ui.graphics.Color(0xFFDADAE0),
+                    shape,
+                )
+                .padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(0.dp),
+        ) {
+            content()
+        }
     }
 }
 
