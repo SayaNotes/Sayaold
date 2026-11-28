@@ -73,6 +73,15 @@ internal object Note3Glyphs {
         lineTo(5.0f, 20.2f); close()
     }
 
+    val lasso = line("note3-lasso") {
+        moveTo(5.0f, 12.0f)
+        curveTo(5.0f, 7.5f, 8.0f, 4.0f, 12.0f, 4.0f)
+        curveTo(16.5f, 4.0f, 19.0f, 7.0f, 19.0f, 11.0f)
+        curveTo(19.0f, 15.0f, 16.0f, 18.0f, 12.0f, 18.0f)
+        curveTo(9.0f, 18.0f, 7.0f, 16.0f, 7.0f, 13.5f)
+        moveTo(17.5f, 16.5f); lineTo(21.0f, 20.0f)
+    }
+
     val eraser = line("note3-eraser") {
         moveTo(8.0f, 4.0f); lineTo(20.0f, 16.0f); lineTo(13.0f, 23.0f)
         lineTo(2.8f, 12.8f); lineTo(8.0f, 4.0f); close()
