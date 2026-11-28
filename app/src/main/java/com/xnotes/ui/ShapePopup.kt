@@ -180,7 +180,6 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     Column(
                         Modifier.fillMaxWidth()
                             .clip(RoundedCornerShape(6.dp))
-                            .background(Color(0xFFF1F1F1))
                             .padding(horizontal = 5.dp, vertical = 5.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
