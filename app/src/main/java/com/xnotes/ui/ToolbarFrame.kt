@@ -102,7 +102,7 @@ internal fun ColumnScope.ToolbarAround(
         }
         return
     }
-    val depth = barMetrics(look.size).thickness + FLOAT_MARGIN
+    val depth = bar.thickness + FLOAT_MARGIN
     val px = with(LocalDensity.current) { depth.toPx().toDouble() }
     val position = look.position
     SideEffect {
