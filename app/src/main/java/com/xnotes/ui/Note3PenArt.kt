@@ -17,7 +17,7 @@ import com.xnotes.core.tools.Tool
  *
  * The original guide shows dimensional pen bodies rather than flat app glyphs. These compact
  * shaded silhouettes reproduce that visual language while remaining crisp at tablet density.
- * Saya-only tools continue to use their own artwork in ToolModeButton.
+ * Saya's Taper and Dashed extensions stay available alongside the Note3 core styles.
  */
 @Composable
 internal fun Note3PenArt(tool: Tool, modifier: Modifier = Modifier) {
