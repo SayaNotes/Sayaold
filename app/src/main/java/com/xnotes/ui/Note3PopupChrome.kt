@@ -1,6 +1,7 @@
 package com.xnotes.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +16,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -24,11 +28,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xnotes.core.model.Rgba
+import com.xnotes.ui.icons.XnotesIcons
 import com.xnotes.ui.theme.LocalPalette
 
 /**
@@ -68,16 +74,16 @@ internal fun Note3PopupSurface(
             ),
         )
     }
-    val shape = RoundedCornerShape(9.dp)
+    val shape = RoundedCornerShape(7.dp)
     CompositionLocalProvider(LocalPalette provides note3Palette) {
         Column(
             Modifier
                 .widthIn(max = maxWidth)
                 .fillMaxWidth()
-                .shadow(10.dp, shape)
+                .shadow(5.dp, shape)
                 .clip(shape)
                 .background(Color.White)
-                .border(1.dp, Color(0xFFBDBDBD), shape),
+                .border(1.dp, Color(0xFFC4C4C4), shape),
             verticalArrangement = Arrangement.spacedBy(0.dp),
             content = content,
         )
@@ -90,29 +96,59 @@ internal fun Note3PopupHeader(title: String, onDismiss: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .height(30.dp)
-            .background(Color(0xFF242424))
+            .height(26.dp)
+            .background(Brush.verticalGradient(listOf(Color(0xFF454545), Color(0xFF171717))))
             .padding(start = 10.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             title,
             color = Color.White,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
         )
         Spacer(Modifier.weight(1f))
-        Text(
-            "×",
-            color = Color.White,
-            fontSize = 20.sp,
-            modifier = Modifier
-                .clip(CircleShape)
-                .clickable(onClick = onDismiss)
-                .padding(horizontal = 3.dp),
-        )
+        androidx.compose.foundation.layout.Box(
+            Modifier.size(22.dp).clip(CircleShape).clickable(onClick = onDismiss),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                XnotesIcons.close,
+                contentDescription = "Close",
+                tint = Color.White,
+                modifier = Modifier.size(13.dp),
+            )
+        }
     }
+}
+
+/**
+ * Compact metallic-track slider from the Note3 pen and shape panels. It edits the exact same
+ * stored width values as Saya's existing slider; only the visible control is redrawn.
+ */
+@Composable
+internal fun Note3ThicknessSlider(
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    onValueChange: (Float) -> Unit,
+    onValueChangeFinished: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Slider(
+        value = value,
+        onValueChange = onValueChange,
+        onValueChangeFinished = onValueChangeFinished,
+        valueRange = valueRange,
+        modifier = modifier.height(24.dp),
+        colors = SliderDefaults.colors(
+            thumbColor = Color(0xFFE4E4E4),
+            activeTrackColor = Color(0xFF55585A),
+            inactiveTrackColor = Color(0xFFB9BABC),
+            activeTickColor = Color.Transparent,
+            inactiveTickColor = Color.Transparent,
+        ),
+    )
 }
 
 /** The small circular live stroke sample shown beside Note3's thickness slider. */
