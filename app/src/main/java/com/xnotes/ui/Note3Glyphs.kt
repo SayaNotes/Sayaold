@@ -47,6 +47,16 @@ internal object Note3Glyphs {
         moveTo(14.0f, 4.0f); lineTo(17.0f, 2.0f); lineTo(22.0f, 7.0f); lineTo(20.0f, 10.0f)
     }
 
+    val paintbrush = line("note3-paintbrush") {
+        moveTo(5.0f, 19.0f); lineTo(14.0f, 10.0f)
+        moveTo(4.0f, 20.0f); lineTo(8.0f, 19.0f); lineTo(5.0f, 16.0f); lineTo(4.0f, 20.0f)
+        moveTo(12.0f, 12.0f); lineTo(16.0f, 8.0f)
+        moveTo(14.0f, 10.0f); lineTo(18.0f, 6.0f)
+        moveTo(16.0f, 8.0f); lineTo(20.0f, 4.0f)
+        moveTo(16.0f, 8.0f); lineTo(18.0f, 10.0f)
+        moveTo(18.0f, 6.0f); lineTo(20.0f, 8.0f)
+    }
+
     val calligraphy = line("note3-calligraphy") {
         moveTo(12.0f, 2.5f); lineTo(20.0f, 18.0f); lineTo(12.0f, 21.5f); lineTo(4.0f, 18.0f); close()
         moveTo(12.0f, 2.5f); lineTo(12.0f, 21.5f)
