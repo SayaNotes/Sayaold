@@ -132,7 +132,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         modifier = Modifier.clip(RoundedCornerShape(9.dp)),
         frameless = true,
     ) {
-        Note3PopupSurface(maxWidth = 430.dp) {
+        Note3PopupSurface(maxWidth = 400.dp) {
             Note3PopupHeader("Shape Recognizer", onDismiss)
             AnimatedVisibility(
                 visible = true,
@@ -360,15 +360,11 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (activeShapeColor !in paletteColors) {
-                            Box(
-                                Modifier.size(10.dp).clip(CircleShape)
-                                    .background(activeShapeColor.toComposeColor())
-                                    .border(1.dp, Color.White, CircleShape),
-                            )
-                        } else {
-                            Spacer(Modifier.size(12.dp))
-                        }
+                        Box(
+                            Modifier.size(10.dp).clip(CircleShape)
+                                .background(activeShapeColor.toComposeColor())
+                                .border(1.dp, Color.White, CircleShape),
+                        )
                         Box(
                             Modifier.size(20.dp).clip(RoundedCornerShape(3.dp))
                                 .background(if (editor.hostBucketFillArmed) Color(0xFF587FA5) else Color(0xFF414141))
