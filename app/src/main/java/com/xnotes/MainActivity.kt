@@ -224,28 +224,23 @@ class MainActivity : ComponentActivity() {
                 }
             }
             LaunchedEffect(Unit) {
-                // FontCatalog.init scans imported font files; do it before restoring/rendering
-                // documents, but off the main thread so cold start can draw its first frame promptly.
+                // Only create the small working directories before Home. FontCatalog scans
+                // user-imported files and is not needed to draw the first screen, so it must never
+                // hold the launch gate on a cold start.
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    // Independent startup tasks touch separate resources; overlap their disk work.
-                    coroutineScope {
-                        val directories = async(kotlinx.coroutines.Dispatchers.IO) {
-                            ed.prepareLaunchDirs()
-                        }
-                        val fonts = async(kotlinx.coroutines.Dispatchers.IO) {
-                            com.xnotes.platform.FontCatalog.init(context.applicationContext)
-                        }
-                        directories.await()
-                        fonts.await()
+                    ed.prepareLaunchDirs()
+                }
+                // Show Home as soon as its actual file-system prerequisite is ready.
+                ready = true
+                // Load imported fonts after the first frame, then publish them on the main thread.
+                launch(kotlinx.coroutines.Dispatchers.IO) {
+                    com.xnotes.platform.FontCatalog.init(context.applicationContext)
+                    val fonts = com.xnotes.platform.FontCatalog.customFonts()
+                    launch(kotlinx.coroutines.Dispatchers.Main) {
+                        ed.customFonts.clear()
+                        ed.customFonts.addAll(fonts)
                     }
                 }
-                // Editor is constructed before this background init; refresh its font picker list now.
-                ed.customFonts.clear()
-                ed.customFonts.addAll(com.xnotes.platform.FontCatalog.customFonts())
-                // Home does not depend on restoring the previous document or deleting orphaned
-                // temp files. Show it once the small launch prerequisites are ready, then do all
-                // cleanup, session restoration and cache warming behind the first frame.
-                ready = true
                 ed.prewarmBackstage()
                 launch(kotlinx.coroutines.Dispatchers.IO) {
                     val started = android.os.SystemClock.elapsedRealtime()
