@@ -1056,7 +1056,7 @@ private fun ToolModeButton(
             }
             if (tool == Tool.STAMP && !stampGlyph.isNullOrBlank()) {
                 Text(
-                    stampGlyph,
+                    stampGlyph.orEmpty(),
                     fontSize = 11.sp,
                     maxLines = 1,
                     modifier = Modifier.align(Alignment.Center).offset(y = 15.dp),
