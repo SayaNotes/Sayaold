@@ -710,7 +710,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     private var liveOcrRunnable: Runnable? = null
     private var liveOcrSessionId = 0L
     private var liveOcrErrorShownSessionId = -1L
-    private val liveOcrWordIdleMs = 1400L
+    private val liveOcrWordIdleMs = 3500L
 
     /** Reader mode: the note can be read, searched and followed through links, but not changed. */
     var readerMode by mutableStateOf(false)
@@ -1010,8 +1010,6 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         }
     }
 
-    override val canConvertToMath: Boolean get() = com.xnotes.platform.MathOcr.isInstalled(appContext)
-
     override fun canBeautifyHandwriting(): Boolean = controller.canBeautifySelectedHandwriting()
     override fun beautifyHandwriting() {
         val changed = controller.beautifySelectedHandwriting()
@@ -1023,24 +1021,6 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     }
     override fun canMakeHandwritingStraighter(): Boolean = controller.canStraightenSelectedHandwriting()
     override fun makeHandwritingStraighter() = controller.straightenSelectedHandwriting()
-
-    override fun convertSelectionToMath() {
-        val sel = controller.inkSelection() ?: return
-        android.widget.Toast.makeText(appContext, "Recognizing math...", android.widget.Toast.LENGTH_SHORT).show()
-        autosaveScope.launch {
-            val latex = try {
-                withContext(Dispatchers.Default) { com.xnotes.platform.MathOcr.recognize(appContext, sel.strokes, sel.bounds) }
-            } catch (e: Throwable) {
-                android.widget.Toast.makeText(appContext, "Math recognition failed: ${e.message}", android.widget.Toast.LENGTH_LONG).show()
-                return@launch
-            }
-            if (latex.isBlank()) {
-                android.widget.Toast.makeText(appContext, "No math recognized", android.widget.Toast.LENGTH_SHORT).show()
-                return@launch
-            }
-            controller.replaceInkWithMath(sel, latex)
-        }
-    }
 
     /** Viewport rect to anchor the screenshot tool's "copy as image" menu, or null when hidden. */
     var screenshotMenu by mutableStateOf<com.xnotes.core.geometry.Rect?>(null)

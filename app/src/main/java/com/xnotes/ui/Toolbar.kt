@@ -244,31 +244,15 @@ fun Toolbar(
 }
 
 /**
- * One of the three bottom-docked toolbar groups. Each group has its own opaque panel,
- * with rounded upper corners and a straight lower edge so it meets the screen edge like
- * Note3's presenting toolbar instead of appearing as a floating transparent island.
+ * One of the three bottom-docked toolbar groups. Preserve the original dimensions and spacing,
+ * but keep the surfaces fully transparent with no shadow or border.
  */
 @Composable
 private fun ToolbarSectionSurface(content: @Composable () -> Unit) {
-    val palette = LocalPalette.current
-    val shape = RoundedCornerShape(
-        topStart = 14.dp,
-        topEnd = 14.dp,
-        bottomStart = 0.dp,
-        bottomEnd = 0.dp,
-    )
     Row(
         Modifier
             .fillMaxHeight()
             .padding(horizontal = 4.dp)
-            .shadow(8.dp, shape, clip = false)
-            .clip(shape)
-            .background(palette.panel.toComposeColor())
-            .border(
-                1.dp,
-                palette.border.toComposeColor().copy(alpha = 0.78f),
-                shape,
-            )
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(0.dp),

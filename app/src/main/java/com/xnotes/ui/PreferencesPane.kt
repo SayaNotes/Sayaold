@@ -101,7 +101,6 @@ import com.xnotes.core.tools.ToolbarItem
 import com.xnotes.core.tools.ToolbarLayout
 import com.xnotes.core.util.NameTemplate
 import com.xnotes.platform.HandwritingOcr
-import com.xnotes.platform.MathOcr
 import com.xnotes.settings.HOME_SWIPES
 import com.xnotes.settings.Preferences
 import com.xnotes.settings.MaterialStyle
@@ -513,8 +512,6 @@ fun PreferencesPane(
                 if (all) SectionTitle("OCR")
                 FieldLabel("Handwriting recognition language (Convert to text)")
                 HandwritingLanguageControls(prefs.ocrLanguage) { update(prefs.copy(ocrLanguage = it)) }
-                FieldLabel("Handwritten math (Convert to math)")
-                MathAddonControls()
             }
             if (shown(PrefCategory.NEW_NOTES)) {
                 if (all) HorizontalDivider(color = palette.border.toComposeColor())
@@ -1037,58 +1034,6 @@ fun PreferencesPane(
             }
             delay(16L)
         }
-    }
-}
-
-/**
- * Download or delete the handwritten-maths model. It is too big to bundle, so the selection
- * menu only offers Convert to math once it is here.
- */
-@Composable
-private fun MathAddonControls() {
-    val context = LocalContext.current
-    val palette = LocalPalette.current
-    LaunchedEffect(Unit) { MathOcr.refresh(context) }
-    val state by MathOcr.state.collectAsState()
-    var confirmDelete by remember { mutableStateOf(false) }
-    val sizeMb = MathOcr.DOWNLOAD_BYTES / 1_000_000
-    Text(
-        "An on-device model that turns selected handwritten formulas into LaTeX. Download it once; it works offline after.",
-        color = palette.textDim.toComposeColor(),
-        fontSize = 12.sp,
-    )
-    if (!MathOcr.supported) {
-        Text("Not available for this device's processor.", color = palette.text.toComposeColor(), fontSize = 12.sp)
-        return
-    }
-    when (val s = state) {
-        MathOcr.State.Missing ->
-            GlassTextButton(onClick = { MathOcr.startDownload(context) }) { Text("Download ($sizeMb MB)", fontSize = 13.sp) }
-        is MathOcr.State.Downloading -> {
-            LinearProgressIndicator(progress = { s.done.toFloat() / s.total }, modifier = Modifier.width(280.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${s.done / 1_000_000} of ${s.total / 1_000_000} MB", color = palette.text.toComposeColor(), fontSize = 12.sp)
-                GlassTextButton(onClick = { MathOcr.cancelDownload(context) }) { Text(stringResource(R.string.cancel), fontSize = 13.sp) }
-            }
-        }
-        MathOcr.State.Installed ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Downloaded", color = palette.text.toComposeColor(), fontSize = 12.sp)
-                GlassTextButton(onClick = { confirmDelete = true }) { Text("Delete", fontSize = 13.sp) }
-            }
-        is MathOcr.State.Failed -> {
-            Text("Download failed: ${s.message}", color = palette.danger.toComposeColor(), fontSize = 12.sp)
-            GlassTextButton(onClick = { MathOcr.startDownload(context) }) { Text("Retry", fontSize = 13.sp) }
-        }
-    }
-    if (confirmDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete the math model?") },
-            text = { Text("Convert to math goes away until you download it again ($sizeMb MB).") },
-            confirmButton = { GlassTextButton(onClick = { MathOcr.delete(context); confirmDelete = false }) { Text("Delete") } },
-            dismissButton = { GlassTextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
-        )
     }
 }
 

@@ -150,12 +150,6 @@ interface SelectionMenuHost : SwatchHost {
     /** Recognize the selected handwriting and replace it with a text box (async). */
     fun convertSelectionToText()
 
-    /** True when the handwritten-maths add-on is downloaded (shows Convert to math). */
-    val canConvertToMath: Boolean
-
-    /** Recognize the selected handwriting as a formula and replace it with a formula box (async). */
-    fun convertSelectionToMath()
-
     /** True when every selected item is handwriting ink that can be gently smoothed. */
     fun canBeautifyHandwriting(): Boolean
     fun beautifyHandwriting()
@@ -384,12 +378,6 @@ fun SelectionMenu(
                             text = { Text("Convert to text") },
                             onClick = { overflowOpen = false; host.convertSelectionToText() },
                         )
-                        if (host.canConvertToMath) {
-                            DropdownMenuItem(
-                                text = { Text("Convert to math") },
-                                onClick = { overflowOpen = false; host.convertSelectionToMath() },
-                            )
-                        }
                     }
                     if (host.canBeautifyHandwriting()) {
                         DropdownMenuItem(

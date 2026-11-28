@@ -49,9 +49,6 @@ android {
             // The tree-sitter parser tables gzip ~6x: compressed packaging keeps the
             // APK at ~12MB instead of ~30MB, at the cost of extract-on-install.
             useLegacyPackaging = true
-            // ONNX Runtime's core library is downloaded with the handwritten-maths add-on (see
-            // MathOcr); only its small JNI bridge ships in the APK.
-            excludes += "**/libonnxruntime.so"
         }
     }
 
@@ -112,14 +109,6 @@ kotlin {
     }
 }
 
-// F-Droid runs verified builds: its from-source APK must byte-match the released one. AGP's
-// auto-merged baseline profile (assets/dexopt/baseline.prof, built from the Compose/AndroidX
-// library profiles) is not reproducible across build hosts, so omit it from release builds.
-// Tradeoff: slightly slower first-run startup (no ART pre-warm profile).
-tasks.configureEach {
-    if (name.contains("ArtProfile")) enabled = false
-}
-
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -142,7 +131,6 @@ dependencies {
     implementation(libs.latex.base)
     implementation(libs.latex.parser)
     implementation(libs.latex.renderer)
-    implementation(libs.onnxruntime.android)
     implementation(libs.bundles.commonmark)
     implementation(libs.okhttp)
     debugImplementation(libs.androidx.ui.tooling)
