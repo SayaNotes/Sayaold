@@ -159,6 +159,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Drop the launch-window theme immediately; keep the hand-off visually static.
+        // There is no in-app logo/splash animation between the launcher and the first screen.
+        setTheme(R.style.Theme_Saya)
+        @Suppress("DEPRECATION")
+        overridePendingTransition(0, 0)
         com.xnotes.ui.AudioPlayback.init(this)
         com.xnotes.ui.AudioRecording.init(this)
         // Keep the splash window background until Compose draws its first frame. Swapping
