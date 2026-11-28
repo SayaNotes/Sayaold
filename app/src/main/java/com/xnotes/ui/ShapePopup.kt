@@ -244,7 +244,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                         ) {
                                             gridRow.forEach { preset ->
                                                 Box(
-                                                    modifier = Modifier.weight(1f).height(44.dp),
+                                                    modifier = Modifier.weight(1f).height(38.dp),
                                                     contentAlignment = Alignment.Center,
                                                 ) {
                                                     KindChip(
