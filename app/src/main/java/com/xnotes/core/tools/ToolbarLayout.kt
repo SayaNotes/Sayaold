@@ -223,7 +223,7 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
                 // Toolbar Customizer without crowding the reference sequence.
                 ToolbarSection(
                     listOf(
-                        ToolbarItem.LASSO, ToolbarItem.SELECT,
+                        ToolbarItem.SELECT, ToolbarItem.LASSO,
                         ToolbarItem.PEN, ToolbarItem.DASHED, ToolbarItem.SPEED, ToolbarItem.TAPER,
                         ToolbarItem.LASER, ToolbarItem.STAMP, ToolbarItem.HIGHLIGHTER, ToolbarItem.CALLIGRAPHY,
                         ToolbarItem.ERASER, ToolbarItem.PAN, ToolbarItem.SHAPE, ToolbarItem.HANDWRITING_TEXT,
@@ -235,7 +235,7 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
                         ToolbarEntry(
                             it,
                             it in setOf(
-                                ToolbarItem.LASSO, ToolbarItem.PEN, ToolbarItem.ERASER,
+                                ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER,
                                 ToolbarItem.SHAPE, ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT,
                                 ToolbarItem.UNDO, ToolbarItem.REDO,
                             ),
