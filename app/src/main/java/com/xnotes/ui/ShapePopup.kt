@@ -164,9 +164,10 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         Note3ThicknessSlider(
                             value = config.strokeWidth.toFloat(),
                             valueRange = 1f..20f,
+                            onValueChange = { emit(config.copy(strokeWidth = it.toDouble()), preview = true) },
                             onValueChangeFinished = { emit(config) },
                             modifier = Modifier.weight(1f),
-                        ) { emit(config.copy(strokeWidth = it.toDouble()), preview = true) }
+                        )
                         Note3StrokePreview(
                             color = activeShapeColor.toComposeColor(),
                             width = config.strokeWidth.dp,
