@@ -310,6 +310,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                             nibColor = (if (candidate == tool) effectivePenColor else editor.toolConfig(candidate).colorOverride)
                                 ?.toComposeColor()
                                 ?: (editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor() ?: Color.Black),
+                            stampGlyph = if (candidate == Tool.STAMP) editor.toolConfig(candidate).stampGlyph else null,
                         ) { onSelectTool(candidate) }
                     }
                 }
@@ -1007,6 +1008,7 @@ private fun ToolModeButton(
     tool: Tool,
     selected: Boolean,
     nibColor: Color = Color.Black,
+    stampGlyph: String? = null,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -1050,6 +1052,14 @@ private fun ToolModeButton(
                     modifier = Modifier.fillMaxWidth()
                         .height(84.dp)
                         .align(Alignment.BottomCenter),
+                )
+            }
+            if (tool == Tool.STAMP && !stampGlyph.isNullOrBlank()) {
+                Text(
+                    stampGlyph,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    modifier = Modifier.align(Alignment.Center).offset(y = 15.dp),
                 )
             }
             if (tool == Tool.DASHED) {
