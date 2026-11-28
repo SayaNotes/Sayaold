@@ -430,6 +430,12 @@ private fun ToolButton(
         }
         else -> icon
     }
+    // Mirror the active drawing ink on the shape glyph, just as pen nibs preview
+    // their selected colour. Shape strokes use the host toolbar's active colour.
+    val shapeIconTint = if (tool == Tool.SHAPE) {
+        editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor()
+            ?: androidx.compose.ui.graphics.Color.Black
+    } else null
     if (displayIcon == null) return
     if (tool == Tool.LASSO) {
         val selectionActive = editor.tool == Tool.SELECT || editor.tool == Tool.LASSO
@@ -507,6 +513,7 @@ private fun ToolButton(
             stringResource(displayTool.labelRes),
             active = armed,
             glideKey = displayTool,
+            iconTint = shapeIconTint,
             hint = if ((armed || editor.tool == tool) && configurable) stringResource(R.string.tip_tap_for_settings) else null,
             shortcut = PAGED_TOOL_KEYS[displayTool],
             image = image,
@@ -718,6 +725,7 @@ internal fun ToolbarIcon(
     nibColor: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Black,
     toolbarNib: ImageVector? = null,
     stampGlyph: String? = null,
+    iconTint: androidx.compose.ui.graphics.Color? = null,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
@@ -822,7 +830,7 @@ internal fun ToolbarIcon(
                         modifier = Modifier.size(bar.icon * 1.38f),
                     )
                 } else if (image == null) {
-                    Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(bar.icon * 1.12f))
+                    Icon(icon, contentDescription = contentDescription, tint = iconTint ?: tint, modifier = Modifier.size(bar.icon * 1.12f))
                 } else {
                     // The toolbar gets its own close crop of the selected pen artwork: show the
                     // nib and a little neck/body instead of shrinking the entire pen-panel drawing.
