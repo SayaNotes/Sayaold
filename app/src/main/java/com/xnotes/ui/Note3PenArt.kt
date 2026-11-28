@@ -143,24 +143,19 @@ private fun DrawScope.drawLaser() {
 private fun DrawScope.drawStamp() {
     val cx = size.width / 2f
     val w = size.width * .31f
+    // Plain stamp head and stem: the selected glyph is rendered once on the barrel by the
+    // selector/toolbar, so the artwork itself contains no decorative star or duplicate mark.
+    drawRoundRect(
+        Brush.horizontalGradient(listOf(Color(0xFF777A7C), Color(0xFFE0E1E1), Color(0xFF65696B))),
+        Offset(cx - w * .72f, size.height * .16f),
+        Size(w * 1.44f, size.height * .20f),
+        CornerRadius(w * .18f),
+    )
     drawRoundRect(
         Brush.horizontalGradient(listOf(Color(0xFF08090A), Color(0xFF5B5E60), Color(0xFF08090A))),
-        Offset(cx - w / 2f, size.height * .35f),
-        Size(w, size.height * .61f),
+        Offset(cx - w / 2f, size.height * .34f),
+        Size(w, size.height * .62f),
         CornerRadius(w * .16f),
     )
-    val star = Path().apply {
-        val outer = size.width * .23f
-        val inner = outer * .43f
-        for (i in 0 until 10) {
-            val angle = (-Math.PI / 2.0) + i * Math.PI / 5.0
-            val radius = if (i % 2 == 0) outer else inner
-            val x = cx + kotlin.math.cos(angle).toFloat() * radius
-            val y = size.height * .19f + kotlin.math.sin(angle).toFloat() * radius
-            if (i == 0) moveTo(x, y) else lineTo(x, y)
-        }
-        close()
-    }
-    drawPath(star, Brush.verticalGradient(listOf(Color(0xFFFFE07A), Color(0xFFCB8A24))))
-    drawCircle(Color(0xFFFFF2BD), size.width * .035f, Offset(cx, size.height * .19f))
+    drawRect(Color(0xFFB9BCBE), Offset(cx - w * .50f, size.height * .38f), Size(w, size.height * .025f))
 }
