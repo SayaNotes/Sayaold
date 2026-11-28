@@ -65,6 +65,7 @@ import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -249,15 +250,15 @@ fun Toolbar(
  */
 @Composable
 private fun ToolbarSectionSurface(content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(9.dp)
+    val shape = RoundedCornerShape(7.dp)
     Row(
         Modifier
             .fillMaxHeight()
             .padding(horizontal = 4.dp)
             .shadow(2.dp, shape)
             .clip(shape)
-            .background(Color.White)
-            .border(1.dp, Color(0xFFD5D5D5), shape)
+            .background(Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFE9E9E9))))
+            .border(1.dp, Color(0xFFC8C8C8), shape)
             .padding(horizontal = 1.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(0.dp),
