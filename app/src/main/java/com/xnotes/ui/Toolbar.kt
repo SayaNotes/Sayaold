@@ -805,9 +805,10 @@ internal fun ToolbarIcon(
                     Icon(
                         toolbarNib,
                         contentDescription = contentDescription,
-                        // Toolbar glyphs follow the theme foreground in both light and
-                        // dark mode; the selected ink colour remains a pen-setting, not UI tint.
-                        tint = tint,
+                        // The nib is a live preview of the selected ink. Resolve its colour
+                        // from the active tool override or toolbar colour so changing ink updates
+                        // the toolbar glyph immediately, independently of selection-state tint.
+                        tint = nibColor,
                         modifier = Modifier.size(bar.icon * 1.18f),
                     )
                 } else if (image == null && nibMask != null) {
