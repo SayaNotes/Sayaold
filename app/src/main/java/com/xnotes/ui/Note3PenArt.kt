@@ -24,6 +24,7 @@ internal fun Note3PenArt(tool: Tool, modifier: Modifier = Modifier) {
     Canvas(modifier) {
         when (tool) {
             Tool.PEN -> drawMarker()
+            Tool.SPEED -> drawPaintbrush()
             Tool.TAPER -> drawTaper()
             Tool.HIGHLIGHTER -> drawHighlighter()
             Tool.CALLIGRAPHY -> drawCalligraphy()
@@ -61,6 +62,39 @@ private fun DrawScope.drawMarker() {
     drawPath(lead, Color(0xFF26211A))
     drawRect(Color(0xFF777A7B), Offset(cx - bodyW * .49f, top), Size(bodyW * .98f, size.height * .018f))
     drawRect(Color(0xFF55585A), Offset(cx - bodyW * .46f, bottom - size.height * .035f), Size(bodyW * .92f, size.height * .018f))
+}
+
+private fun DrawScope.drawPaintbrush() {
+    val cx = size.width / 2f
+    val handleW = size.width * .24f
+    drawRoundRect(
+        Brush.horizontalGradient(listOf(Color(0xFF111315), Color(0xFF5B5F62), Color(0xFF090A0B))),
+        Offset(cx - handleW / 2f, size.height * .30f),
+        Size(handleW, size.height * .66f),
+        CornerRadius(handleW * .24f),
+    )
+    val ferrule = Path().apply {
+        moveTo(cx - handleW * .75f, size.height * .28f)
+        lineTo(cx - handleW * .55f, size.height * .18f)
+        lineTo(cx + handleW * .55f, size.height * .18f)
+        lineTo(cx + handleW * .75f, size.height * .28f)
+        close()
+    }
+    drawPath(ferrule, Brush.horizontalGradient(listOf(Color(0xFF777B7D), Color(0xFFE0E1E1), Color(0xFF6B6F71))))
+    val bristles = Path().apply {
+        moveTo(cx - handleW * .62f, size.height * .19f)
+        lineTo(cx - handleW * .48f, size.height * .055f)
+        quadraticTo(cx, size.height * .00f, cx + handleW * .48f, size.height * .055f)
+        lineTo(cx + handleW * .62f, size.height * .19f)
+        close()
+    }
+    drawPath(bristles, Brush.horizontalGradient(listOf(Color(0xFF684322), Color(0xFFD2A46C), Color(0xFF684322))))
+    drawLine(
+        Color(0xFF2B1D12),
+        Offset(cx, size.height * .055f),
+        Offset(cx, size.height * .18f),
+        strokeWidth = size.width * .018f,
+    )
 }
 
 private fun DrawScope.drawTaper() {
