@@ -258,6 +258,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                         latex = chipLatex(preset),
                                                         iconSize = 21.dp,
                                                         compact = true,
+                                                        multicolor = true,
                                                     ) {
                                                         editor.updateShapeRecognitionEnabled(false)
                                                         emit(config.choose(preset))
