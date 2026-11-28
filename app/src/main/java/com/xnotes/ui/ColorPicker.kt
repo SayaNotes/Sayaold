@@ -452,7 +452,7 @@ private fun Modifier.pickByDrag(onEnd: () -> Unit, onMove: (Offset, IntSize) -> 
 private fun ColorFooter(was: Rgba?, current: Rgba, onColor: (Rgba) -> Unit) {
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         WasNow(was, current) { was?.let(onColor) }
-        LabelledField(stringResource(R.string.hex), Modifier.weight(1f)) {
+        LabelledField("HEX", Modifier.weight(1f)) {
             NativeField(
                 value = Rgba.toHex(current).removePrefix("#").uppercase(),
                 onText = { raw -> if (raw.length == 6) Rgba.fromHex("#$raw")?.let { onColor(it.copy(a = 255)) } },
@@ -474,7 +474,7 @@ private fun WasNow(was: Rgba?, current: Rgba, onRevert: () -> Unit) {
     val shape = MaterialTheme.shapes.small
     Row(Modifier.size(52.dp, 36.dp).clip(shape).border(1.dp, LocalPalette.current.border.toComposeColor(), shape)) {
         if (was != null) {
-            Tooltip(stringResource(R.string.previous_colour), Modifier.weight(1f).fillMaxHeight()) {
+            Tooltip("Previous colour", Modifier.weight(1f).fillMaxHeight()) {
                 Box(Modifier.fillMaxSize().background(was.toComposeColor()).clickable(role = Role.Button, onClick = onRevert))
             }
         }
