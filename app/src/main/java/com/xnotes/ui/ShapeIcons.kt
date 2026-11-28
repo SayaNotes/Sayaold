@@ -73,7 +73,7 @@ object ShapeIcons {
             }
             ShapePath(runs.filter { it.size >= 2 }.map { ShapePath.lines(it, closed = false) }, p.role)
         }
-        return build("shape-$name", paths)
+        return build("shape-$name", paths, fillClosed = kind.isClosed)
     }
 
     /** A head picker's glyph: a short line ending in [head], at its left end for a start picker. */
@@ -105,7 +105,7 @@ object ShapeIcons {
 
     private fun build(name: String, item: ShapeItem): ImageVector = build(name, item.paths())
 
-    private fun build(name: String, paths: List<ShapePath>): ImageVector {
+    private fun build(name: String, paths: List<ShapePath>, fillClosed: Boolean = false): ImageVector {
         val builder = ImageVector.Builder(
             name = name,
             defaultWidth = 24.dp,
@@ -113,16 +113,25 @@ object ShapeIcons {
             viewportWidth = GRID,
             viewportHeight = GRID,
         )
+        val outlines = paths.filter { it.role.strokes }
+        // Note3's preset tiles use pale blue interiors and a charcoal outline for closed
+        // geometry. Open paths remain crisp charcoal strokes, just like the reference.
+        if (fillClosed && outlines.isNotEmpty()) {
+            builder.addPath(
+                pathData = nodes(outlines),
+                fill = SolidColor(Color(0xFFD9E8F3)),
+            )
+        }
         builder.addPath(
-            pathData = nodes(paths.filter { it.role.strokes }),
-            stroke = SolidColor(Color.White),
+            pathData = nodes(outlines),
+            stroke = SolidColor(Color(0xFF394A57)),
             strokeLineWidth = STROKE.toFloat(),
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
         )
-        // A filled head is solid in the glyph too.
+        // Filled arrowheads retain their solid dark silhouette.
         val solid = paths.filter { it.role == PathRole.HEAD_FILLED }
-        if (solid.isNotEmpty()) builder.addPath(pathData = nodes(solid), fill = SolidColor(Color.White))
+        if (solid.isNotEmpty()) builder.addPath(pathData = nodes(solid), fill = SolidColor(Color(0xFF394A57)))
         return builder.build()
     }
 
