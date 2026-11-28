@@ -710,8 +710,9 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     var shapeRecognitionEnabled by mutableStateOf(false)
         private set
     private val liveOcrHandler = android.os.Handler(android.os.Looper.getMainLooper())
-    private val liveOcrPendingStrokes = mutableListOf<com.xnotes.core.model.Stroke>()
-    private var liveOcrPendingPage: Int? = null
+    // Keep a separate batch per page, but share one idle timer across the writing session.
+    // Switching pages must not force an early conversion before the user has finished.
+    private val liveOcrPendingStrokes = linkedMapOf<Int, MutableList<com.xnotes.core.model.Stroke>>()
     private var liveOcrRunnable: Runnable? = null
     private var liveOcrSessionId = 0L
     private var liveOcrErrorShownSessionId = -1L
@@ -931,7 +932,6 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             liveOcrRunnable?.let { liveOcrHandler.removeCallbacks(it) }
             liveOcrRunnable = null
             liveOcrPendingStrokes.clear()
-            liveOcrPendingPage = null
             return
         }
         val language = settings.prefs.ocrLanguage
@@ -957,11 +957,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     /** Called only for persistent handwriting strokes; recognition never blocks the pen path. */
     private fun queueLiveOcrStroke(stroke: com.xnotes.core.model.Stroke, pageIndex: Int) {
         if (!liveHandwritingToTextEnabled || !stroke.tool.isWritingPen) return
-        if (liveOcrPendingPage != null && liveOcrPendingPage != pageIndex) {
-            recognizePendingLiveWord()
-        }
-        liveOcrPendingPage = pageIndex
-        liveOcrPendingStrokes += stroke
+        liveOcrPendingStrokes.getOrPut(pageIndex) { mutableListOf() }.add(stroke)
         liveOcrRunnable?.let { liveOcrHandler.removeCallbacks(it) }
         val task = Runnable {
             liveOcrRunnable = null
@@ -973,24 +969,25 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
     /** Snapshot one word, recognize away from the UI thread, then replace only those strokes. */
     private fun recognizePendingLiveWord() {
-        val strokes = liveOcrPendingStrokes.toList()
-        val pageIndex = liveOcrPendingPage ?: return
+        val batches = liveOcrPendingStrokes.map { (page, strokes) -> page to strokes.toList() }
         liveOcrPendingStrokes.clear()
-        liveOcrPendingPage = null
-        if (strokes.isEmpty()) return
-        val bounds = strokes.map { it.bounds() }.reduce { a, b -> a.union(b) }
-        val selection = InteractionController.InkSelection(pageIndex, strokes, bounds)
+        if (batches.isEmpty()) return
         val language = settings.prefs.ocrLanguage
         val session = liveOcrSessionId
         autosaveScope.launch {
-            val text = try {
-                withContext(Dispatchers.IO) { com.xnotes.platform.HandwritingOcr.recognize(strokes, language) }
-            } catch (_: Exception) {
-                reportLiveOcrFailure(session)
-                return@launch
-            }
-            if (text.isNotBlank() && liveHandwritingToTextEnabled && session == liveOcrSessionId) {
-                controller.replaceInkWithText(selection, text)
+            for ((pageIndex, strokes) in batches) {
+                if (strokes.isEmpty()) continue
+                val bounds = strokes.map { it.bounds() }.reduce { a, b -> a.union(b) }
+                val selection = InteractionController.InkSelection(pageIndex, strokes, bounds)
+                val text = try {
+                    withContext(Dispatchers.IO) { com.xnotes.platform.HandwritingOcr.recognize(strokes, language) }
+                } catch (_: Exception) {
+                    reportLiveOcrFailure(session)
+                    continue
+                }
+                if (text.isNotBlank() && liveHandwritingToTextEnabled && session == liveOcrSessionId) {
+                    controller.replaceInkWithText(selection, text)
+                }
             }
         }
     }
