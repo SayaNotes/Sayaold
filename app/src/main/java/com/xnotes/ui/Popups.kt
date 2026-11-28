@@ -1017,10 +1017,9 @@ private fun ToolModeButton(
     onClick: () -> Unit,
 ) {
     val label = stringResource(tool.labelRes)
-    // The six illustrated styles use Note3-reference artwork. Saya's Speed and Dashed
-    // variants keep their distinct assets so their different stroke behaviour stays clear.
+    // Saya's Speed behaviour uses the Note3 paintbrush illustration; the dashed-only style
+    // keeps its marker silhouette and receives a separate broken-line signature below.
     val art = when (tool) {
-        Tool.SPEED -> R.drawable.pen_tool_speed
         Tool.DASHED -> R.drawable.pen_tool_first_custom
         else -> 0
     }
@@ -1050,7 +1049,7 @@ private fun ToolModeButton(
                         .height(84.dp)
                         .align(Alignment.BottomCenter),
                 )
-            } else if (tool in setOf(Tool.PEN, Tool.HIGHLIGHTER, Tool.CALLIGRAPHY, Tool.TAPER, Tool.LASER, Tool.STAMP)) {
+            } else if (tool in setOf(Tool.PEN, Tool.SPEED, Tool.HIGHLIGHTER, Tool.CALLIGRAPHY, Tool.TAPER, Tool.LASER, Tool.STAMP)) {
                 Note3PenArt(
                     tool = tool,
                     modifier = Modifier.fillMaxWidth()
