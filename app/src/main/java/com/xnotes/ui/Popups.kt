@@ -239,7 +239,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     // Twelve high-contrast presets arranged as the compact 3-column palette in the reference.
     val paletteColors = editor.swatches(SwatchRole.PEN)
     val effectivePenColor = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
-    val penTools = listOf(Tool.PEN, Tool.SPEED, Tool.HIGHLIGHTER, Tool.CALLIGRAPHY, Tool.LASER, Tool.STAMP, Tool.TAPER)
+    val penTools = listOf(Tool.PEN, Tool.SPEED, Tool.HIGHLIGHTER, Tool.CALLIGRAPHY, Tool.LASER, Tool.STAMP, Tool.TAPER, Tool.DASHED)
 
     DropdownMenu(
         expanded = true,
@@ -247,7 +247,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
         modifier = Modifier.clip(RoundedCornerShape(9.dp)),
         frameless = true,
     ) {
-        Note3PopupSurface(maxWidth = 620.dp) {
+        Note3PopupSurface(maxWidth = 460.dp) {
             Note3PopupHeader(
                 title = when (tool) {
                     Tool.PEN -> "Marker"
@@ -266,79 +266,64 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
 
-            // Size first, then the unchanged pen box with its palette alongside.
-            // Size stays at the top of the pen panel.
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+            // The Note3 panel places a single thickness track and live sample dot
+            // directly under its title strip. Stored pen-width ranges remain untouched.
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    StyleCaption("Size")
-                    Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
-                }
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    DesignedSizeSlider(
-                        value = width,
-                        valueRange = ToolConversions.widthRange(tool).let { it.start.toFloat()..it.endInclusive.toFloat() },
-                        onValueChange = { width = it; emit(preview = true) },
-                        onValueChangeFinished = { emit() },
-                        modifier = Modifier.weight(1f),
-                    )
-                    Note3StrokePreview(
-                        color = effectivePenColor?.toComposeColor() ?: Color.Black,
-                        width = width.dp,
-                    )
-                }
+                Note3ThicknessSlider(
+                    value = width,
+                    valueRange = ToolConversions.widthRange(tool).let { it.start.toFloat()..it.endInclusive.toFloat() },
+                    onValueChange = { width = it; emit(preview = true) },
+                    onValueChangeFinished = { emit() },
+                    modifier = Modifier.weight(1f),
+                )
+                Note3StrokePreview(
+                    color = effectivePenColor?.toComposeColor() ?: Color.Black,
+                    width = width.dp,
+                )
             }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Keep the pen family switcher available from the Speed Pen panel too.
+                // The seven Note3 brush concepts lead. Saya's Taper and Dashed styles remain
+                // as additional choices at the end of this same selector rail.
                 Row(
-                        modifier = Modifier.weight(1f)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(LocalPalette.current.surface.toComposeColor())
-                            .border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(16.dp))
-                            .padding(start = 6.dp, end = 6.dp, top = 7.dp, bottom = 0.dp)
-                            .height(166.dp),
-                        // A small fixed gap makes the five selector tiles feel distinct.
-                        // The tray height and shared bottom baseline stay exactly unchanged.
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.Bottom,
-                    ) {
-                        penTools.forEach { candidate ->
-                            ToolModeButton(
-                                candidate,
-                                selected = candidate == tool,
-                                // Keep a small inset on each tile so the selector buttons
-                                // read narrower without changing the tray's overall dimensions.
-                                modifier = Modifier.weight(1f),
-                                nibColor = (if (candidate == tool) effectivePenColor else editor.toolConfig(candidate).colorOverride)
-                                    ?.toComposeColor()
-                                    ?: (editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor() ?: Color.Black),
-                            ) { onSelectTool(candidate) }
-                        }
+                    modifier = Modifier.weight(1f)
+                        .clip(RoundedCornerShape(7.dp))
+                        .background(Color(0xFFF1F1F1))
+                        .border(1.dp, Color(0xFFD2D2D2), RoundedCornerShape(7.dp))
+                        .padding(horizontal = 4.dp, vertical = 4.dp)
+                        .height(104.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalAlignment = Alignment.Bottom,
+                ) {
+                    penTools.forEach { candidate ->
+                        ToolModeButton(
+                            candidate,
+                            selected = candidate == tool,
+                            modifier = Modifier.weight(1f),
+                            nibColor = (if (candidate == tool) effectivePenColor else editor.toolConfig(candidate).colorOverride)
+                                ?.toComposeColor()
+                                ?: (editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor() ?: Color.Black),
+                        ) { onSelectTool(candidate) }
                     }
+                }
 
                 Column(
-                    modifier = Modifier.width(180.dp).height(180.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(10.dp))
-                        .padding(horizontal = 7.dp, vertical = 5.dp),
+                    modifier = Modifier.width(126.dp).height(126.dp)
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(Color(0xFF2B2B2B))
+                        .border(1.dp, Color(0xFF1C1C1C), RoundedCornerShape(5.dp))
+                        .padding(horizontal = 5.dp, vertical = 5.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    StyleCaption(stringResource(R.string.caption_colour))
                     FlowRow(
                         maxItemsInEachRow = 3,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -348,13 +333,13 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                             val swatchColor = swatch.toComposeColor()
                             val selected = effectivePenColor == swatch
                             Box(
-                                Modifier.size(34.dp).clip(RoundedCornerShape(7.dp))
+                                Modifier.size(22.dp).clip(RoundedCornerShape(3.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (selected) Modifier
-                                            .border(1.dp, Color.Black, RoundedCornerShape(5.dp))
-                                            .border(2.5.dp, Color.White, RoundedCornerShape(5.dp))
-                                        else Modifier.border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(5.dp)),
+                                            .border(1.dp, Color.Black, RoundedCornerShape(3.dp))
+                                            .border(2.dp, Color.White, RoundedCornerShape(3.dp))
+                                        else Modifier.border(1.dp, Color(0xFF777777), RoundedCornerShape(3.dp)),
                                     )
                                     .combinedClickable(
                                         onClick = { colorOverride = swatch; emit() },
@@ -379,42 +364,38 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                             },
                         )
                     }
-                    // Keep a visible selection marker when the active ink is a custom colour
-                    // rather than one of the twelve built-in swatches.
-                    val activePenColor = effectivePenColor
-                    if (activePenColor != null && activePenColor !in paletteColors) {
-                        val customColor = activePenColor.toComposeColor()
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
-                        ) {
+                    Row(
+                        Modifier.fillMaxWidth().height(20.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        val activePenColor = effectivePenColor
+                        if (activePenColor != null && activePenColor !in paletteColors) {
                             Box(
-                                Modifier.size(28.dp).clip(RoundedCornerShape(5.dp))
-                                    .background(customColor)
-                                    .border(1.dp, Color.Black, RoundedCornerShape(5.dp))
-                                    .border(2.5.dp, Color.White, RoundedCornerShape(5.dp)),
-                            ) {}
-                            Text("  Current", color = LocalPalette.current.textDim.toComposeColor(), fontSize = 10.sp)
+                                Modifier.size(12.dp).clip(CircleShape)
+                                    .background(activePenColor.toComposeColor())
+                                    .border(1.dp, Color.White, CircleShape),
+                            )
+                        } else {
+                            Spacer(Modifier.size(12.dp))
                         }
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                        ColorPickerDot(
-                            null,
-                            custom = false,
-                            onPick = { colorOverride = it; emit() },
-                            dismissOnPick = false,
-                        ) { dismissPicker, pick ->
-                            ColorPickerPopup(
-                                initial = editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex),
-                                recents = editor.hostRecentColors,
-                                onDismiss = dismissPicker,
-                                onPick = pick,
+                        Box(
+                            Modifier.size(22.dp).clip(RoundedCornerShape(3.dp))
+                                .background(Color(0xFF414141))
+                                .clickable {
+                                    Eyedropper.target = { picked -> colorOverride = picked; emit() }
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                XnotesIcons.eyedropper,
+                                contentDescription = stringResource(R.string.eyedropper),
+                                tint = Color.White,
+                                modifier = Modifier.size(15.dp),
                             )
                         }
                     }
                 }
-
             }
 
             Row(
