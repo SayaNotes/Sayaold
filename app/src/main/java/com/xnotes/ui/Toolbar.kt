@@ -510,9 +510,7 @@ private fun ToolButton(
         Tool.STAMP -> Note3Glyphs.stampPen
         else -> null
     }
-    val imageRes = when (displayTool) {
-        else -> null
-    }
+    val imageRes: Int? = null
     val nibMaskRes = null
     // Stroke tools show only the selected nib silhouette in the toolbar.
     // Keep the full pen artwork inside the pen panel; the toolbar icon must stay
@@ -814,12 +812,22 @@ internal fun ToolbarIcon(
                 contentAlignment = Alignment.Center,
             ) {
                 if (toolbarNib != null) {
-                    Icon(
-                        toolbarNib,
-                        contentDescription = contentDescription,
-                        tint = nibColor,
-                        modifier = Modifier.size(bar.icon * 1.18f),
-                    )
+                    Box(Modifier.size(bar.icon * 1.18f), contentAlignment = Alignment.Center) {
+                        Icon(
+                            toolbarNib,
+                            contentDescription = contentDescription,
+                            tint = nibColor,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        if (!stampGlyph.isNullOrBlank()) {
+                            Text(
+                                stampGlyph,
+                                fontSize = 6.sp,
+                                maxLines = 1,
+                                modifier = Modifier.align(Alignment.Center).offset(y = 3.dp),
+                            )
+                        }
+                    }
                 } else if (image == null && nibMask != null) {
                     Image(
                         nibMask,
