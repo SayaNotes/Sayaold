@@ -97,7 +97,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         // subsequent pages; no preset is removed or made inaccessible.
         val note3Order = listOf(
             "circle", "ellipse", "parallelogram", "right_triangle", "trapezoid",
-            "triangle", "rectangle", "spline", "line", "arrow",
+            "triangle", "rectangle", "spline", "arrow", "line",
         )
         val byKey = available.associateBy { it.key }
         note3Order.mapNotNull { byKey[it] } + available.filterNot { it.key in note3Order }
