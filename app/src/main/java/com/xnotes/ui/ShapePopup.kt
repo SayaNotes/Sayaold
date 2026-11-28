@@ -395,12 +395,27 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         }
                     }
 
-                    Text(
-                        "Custom colour",
-                        color = LocalPalette.current.textDim.toComposeColor(),
-                        fontSize = 10.sp,
-                        modifier = Modifier.clickable { colorPickerOpen = true }.padding(vertical = 2.dp),
-                    )
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            Modifier.size(32.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(Color(0xFFF2F2F2))
+                                .border(1.dp, Color(0xFFD0D0D0), RoundedCornerShape(6.dp))
+                                .clickable { colorPickerOpen = true },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                XnotesIcons.eyedropper,
+                                contentDescription = "Pick colour",
+                                tint = LocalPalette.current.text.toComposeColor(),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
                     if (colorPickerOpen) {
                         ColorPickerPopup(
                             initial = activeShapeColor,
