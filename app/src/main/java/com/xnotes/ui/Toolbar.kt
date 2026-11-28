@@ -351,6 +351,8 @@ private fun ToolbarItemView(
         ToolbarItem.REDO -> ToolbarIcon(Note3Glyphs.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO) { editor.redo() }
 
         ToolbarItem.PAGE_NAV -> {
+            // Note3's page cluster begins with Add Page, then Previous, Pages and Next.
+            ToolbarIcon(Note3Glyphs.addPage, stringResource(R.string.add_page)) { editor.addPage() }
             ToolbarIcon(Note3Glyphs.previous, stringResource(R.string.previous_page), shortcut = Keys.PREV_PAGE) { editor.prevPage() }
             Box {
                 Tooltip(stringResource(R.string.side_panel)) {
@@ -373,7 +375,6 @@ private fun ToolbarItemView(
                     )
                 }
             }
-            ToolbarIcon(Note3Glyphs.addPage, stringResource(R.string.add_page)) { editor.addPage() }
             ToolbarIcon(Note3Glyphs.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE) { editor.nextPage() }
         }
         ToolbarItem.SEARCH -> {
