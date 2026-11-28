@@ -105,14 +105,43 @@ internal object Note3Glyphs {
         moveTo(14.5f, 17.5f); lineTo(19.0f, 5.0f); lineTo(22.0f, 18.5f); close()
     }
 
-    val pan = line("note3-pan") {
-        moveTo(12.0f, 2.5f); lineTo(12.0f, 21.5f)
-        moveTo(2.5f, 12.0f); lineTo(21.5f, 12.0f)
-        moveTo(8.5f, 6.0f); lineTo(12.0f, 2.5f); lineTo(15.5f, 6.0f)
-        moveTo(8.5f, 18.0f); lineTo(12.0f, 21.5f); lineTo(15.5f, 18.0f)
-        moveTo(6.0f, 8.5f); lineTo(2.5f, 12.0f); lineTo(6.0f, 15.5f)
-        moveTo(18.0f, 8.5f); lineTo(21.5f, 12.0f); lineTo(18.0f, 15.5f)
-    }
+    val pan = ImageVector.Builder(
+        name = "note3-roaming-hand",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).apply {
+        addPath(
+            pathData = PathBuilder().apply {
+                moveTo(8.0f, 21.0f)
+                curveTo(6.8f, 20.2f, 6.1f, 18.5f, 5.6f, 17.0f)
+                lineTo(3.8f, 13.4f)
+                curveTo(3.1f, 12.0f, 3.8f, 10.8f, 5.0f, 10.5f)
+                curveTo(6.0f, 10.2f, 6.7f, 10.9f, 7.2f, 12.0f)
+                lineTo(8.5f, 14.0f)
+                lineTo(8.5f, 5.5f)
+                curveTo(8.5f, 4.0f, 9.4f, 3.0f, 10.6f, 3.0f)
+                curveTo(11.8f, 3.0f, 12.6f, 4.0f, 12.6f, 5.5f)
+                lineTo(12.6f, 12.0f)
+                lineTo(13.2f, 4.8f)
+                curveTo(13.3f, 3.5f, 14.2f, 2.7f, 15.3f, 2.8f)
+                curveTo(16.5f, 2.9f, 17.1f, 3.8f, 17.0f, 5.1f)
+                lineTo(16.5f, 12.0f)
+                lineTo(17.7f, 7.7f)
+                curveTo(18.1f, 6.5f, 19.1f, 6.0f, 20.1f, 6.4f)
+                curveTo(21.2f, 6.8f, 21.6f, 7.8f, 21.2f, 9.1f)
+                lineTo(19.4f, 17.2f)
+                curveTo(18.9f, 20.0f, 16.7f, 22.0f, 13.8f, 22.0f)
+                close()
+            }.nodes,
+            fill = SolidColor(Color(0xFFE8EEF3)),
+            stroke = SolidColor(ink),
+            strokeLineWidth = 1.7f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        )
+    }.build()
 
     val recognize = line("note3-recognize") {
         moveTo(5.0f, 19.0f); lineTo(14.5f, 4.0f); lineTo(18.0f, 6.0f); lineTo(8.5f, 21.0f); close()
