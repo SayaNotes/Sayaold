@@ -217,10 +217,10 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
                     listOf(ToolbarItem.HOME, ToolbarItem.TITLE, ToolbarItem.SIDEBAR)
                         .map { ToolbarEntry(it, it == ToolbarItem.HOME || it == ToolbarItem.SIDEBAR) },
                 ),
-                // The visible sequence follows Note3: Select, Marker, Eraser, Shape, Roam,
-                // Handwriting Recognition, Undo and Redo. Saya-only tools stay in this same
-                // centre dock, grouped beside their closest Note3 counterpart and available in
-                // Toolbar Customizer without crowding the reference sequence.
+                // The visible sequence follows Note3: Select, Marker, Eraser, Roam,
+                // then Saya's Shape and Handwriting Recognition tools, followed by Undo/Redo.
+                // Additional Saya tools remain available in the customizer without crowding
+                // the reference sequence.
                 ToolbarSection(
                     listOf(
                         ToolbarItem.SELECT, ToolbarItem.LASSO,
