@@ -93,7 +93,13 @@ data class Settings(
     /** App-wide Reader/Annotation mode, shared by every note and persisted across launches. */
     val readerModeEnabled: Boolean = false,
 ) {
-    fun configFor(tool: Tool): ToolConfig = tools[tool] ?: ToolDefaults.configFor(tool)
+    /**
+     * Fresh installations keep stabilization off until the user enables it. ToolDefaults
+     * describes the factory profile (including its recommended smoothing level); Settings is
+     * the persisted user-preference layer and intentionally starts with smoothing disabled.
+     * Legacy saved profiles are migrated separately in fromJson().
+     */
+    fun configFor(tool: Tool): ToolConfig = tools[tool] ?: ToolDefaults.configFor(tool).copy(stabilization = 0.0)
 
     /** Push a colour to the front of recent colours, de-duped, capped at 24. */
     fun rememberColor(c: Rgba): Settings =
