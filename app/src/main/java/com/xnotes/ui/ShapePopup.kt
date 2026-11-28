@@ -80,7 +80,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     var config by remember { mutableStateOf(editor.hostShapeConfig) }
-        var editingPaletteColor by remember { mutableStateOf<Int?>(null) }
+    var editingPaletteColor by remember { mutableStateOf<Int?>(null) }
     var advancedExpanded by remember { mutableStateOf(false) }
 
     fun emit(next: ShapeConfig, preview: Boolean = false) {
@@ -402,14 +402,6 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         }
                     }
 
-                    if (canFill) {
-                        ToggleRow("Fill shape", config.fill) { emit(config.copy(fill = it)) }
-                        if (config.fill) {
-                            SliderRow("Fill opacity", (config.fillAlpha * 100.0).toFloat(), 0f..100f, onChangeFinished = { emit(config) }) {
-                                emit(config.copy(fillAlpha = (it / 100.0).coerceIn(0.0, 1.0)), preview = true)
-                            }
-                        }
-                    }
                 }
             }
 
@@ -436,6 +428,14 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             if (advancedExpanded) {
                 Box(Modifier.fillMaxWidth().height(1.dp).background(LocalPalette.current.border.toComposeColor()))
                 ToggleRow("Dashed line", config.dashed) { emit(config.copy(dashed = it)) }
+                if (canFill) {
+                    ToggleRow("Fill shape", config.fill) { emit(config.copy(fill = it)) }
+                    if (config.fill) {
+                        SliderRow("Fill opacity", (config.fillAlpha * 100.0).toFloat(), 0f..100f, onChangeFinished = { emit(config) }) {
+                            emit(config.copy(fillAlpha = (it / 100.0).coerceIn(0.0, 1.0)), preview = true)
+                        }
+                    }
+                }
                 ToggleRow("Snap to Align", config.snapToAlign) { emit(config.copy(snapToAlign = it)) }
                 Text(
                     "Aligns edges, centres, matching dimensions and grid lines while drawing, moving or resizing shapes.",
