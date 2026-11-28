@@ -2261,7 +2261,7 @@ internal fun KindChip(
     onClick: () -> Unit,
 ) {
     val palette = LocalPalette.current
-    val tint = if (selected) Color(0xFF1F4F83) else palette.text.toComposeColor()
+    val tint = if (selected) Color(0xFF1F4F83) else if (compact) Color(0xFF4B86B8) else palette.text.toComposeColor()
     Tooltip(label) {
         Box(
             Modifier
