@@ -97,7 +97,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         // subsequent pages; no preset is removed or made inaccessible.
         val note3Order = listOf(
             "circle", "ellipse", "parallelogram", "right_triangle", "trapezoid",
-            "triangle", "rectangle", "spline", "arrow", "line",
+            "triangle", "rectangle", "rubber_band", "dotted_rubber_band", "dotted_line",
+            "spline", "arrow", "line",
         )
         val byKey = available.associateBy { it.key }
         note3Order.mapNotNull { byKey[it] } + available.filterNot { it.key in note3Order }
@@ -692,9 +693,18 @@ internal fun pageLabel(page: ShapePage): Int = when (page.key) {
 
 /** A chip's name: a function chip names what it plots, every other chip its kind. */
 @Composable
-internal fun chipLabel(p: ShapePreset): String =
-    if (p.key.startsWith(ShapePresets.FUNCTION_PREFIX)) functionLabel(p.key.removePrefix(ShapePresets.FUNCTION_PREFIX))
-    else stringResource(presetLabel(p.key))
+internal fun chipLabel(p: ShapePreset): String = when (p.key) {
+    "spline" -> "Wave Line"
+    "line" -> "Line Segment"
+    "rubber_band" -> stringResource(R.string.shape_rubber_band)
+    "dotted_rubber_band" -> stringResource(R.string.shape_dotted_rubber_band)
+    "dotted_line" -> stringResource(R.string.shape_dotted_line)
+    else -> if (p.key.startsWith(ShapePresets.FUNCTION_PREFIX)) {
+        functionLabel(p.key.removePrefix(ShapePresets.FUNCTION_PREFIX))
+    } else {
+        stringResource(presetLabel(p.key))
+    }
+}
 
 @StringRes
 internal fun presetLabel(key: String): Int = when (key) {
