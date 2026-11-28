@@ -351,28 +351,20 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         )
                     }
 
-                    if (activeShapeColor !in paletteColors) {
-                        val customColor = activeShapeColor.toComposeColor()
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
-                        ) {
-                            Box(
-                                Modifier.size(34.dp).clip(RoundedCornerShape(7.dp))
-                                    .background(customColor)
-                                    .border(1.dp, Color.Black, RoundedCornerShape(6.dp))
-                                    .border(2.5.dp, Color.White, RoundedCornerShape(6.dp)),
-                            )
-                            Text("  Current", color = LocalPalette.current.textDim.toComposeColor(), fontSize = 10.sp)
-                        }
-                    }
-
                     Row(
                         Modifier.fillMaxWidth().height(22.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        if (activeShapeColor !in paletteColors) {
+                            Box(
+                                Modifier.size(12.dp).clip(CircleShape)
+                                    .background(activeShapeColor.toComposeColor())
+                                    .border(1.dp, Color.White, CircleShape),
+                            )
+                        } else {
+                            Spacer(Modifier.size(12.dp))
+                        }
                         Box(
                             Modifier.size(22.dp).clip(RoundedCornerShape(3.dp))
                                 .background(if (editor.hostBucketFillArmed) Color(0xFF587FA5) else Color(0xFF414141))
