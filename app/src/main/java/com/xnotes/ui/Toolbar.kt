@@ -497,15 +497,16 @@ private fun ToolButton(
     // the full illustrated bodies. This mirrors Note3's distinction between a small bar icon
     // and the larger brush selector artwork.
     val toolbarNib: ImageVector? = when (displayTool) {
-        Tool.PEN -> ImageVector.vectorResource(R.drawable.ic_toolbar_ballpoint_up)
+        Tool.PEN -> Note3Glyphs.marker
+        Tool.CALLIGRAPHY -> Note3Glyphs.calligraphy
+        Tool.HIGHLIGHTER -> Note3Glyphs.highlighter
+        Tool.LASER -> Note3Glyphs.laser
         Tool.SPEED -> ImageVector.vectorResource(R.drawable.ic_stroke_speed)
-        Tool.CALLIGRAPHY -> ImageVector.vectorResource(R.drawable.ic_toolbar_calligraphy_up)
         Tool.TAPER -> ImageVector.vectorResource(R.drawable.ic_toolbar_taper_up)
-        Tool.HIGHLIGHTER -> ImageVector.vectorResource(R.drawable.ic_toolbar_highlighter_up)
         else -> null
     }
     val imageRes = when (displayTool) {
-        Tool.LASER -> R.drawable.pen_tool_laser
+        // Stamp retains its custom glyph overlay; the other Note3 tools use compact vector nibs.
         Tool.STAMP -> R.drawable.pen_tool_stamp
         else -> null
     }
