@@ -9348,6 +9348,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             return
         }
         customCodeTheme = parsed
+        customCodeThemeLoaded = true
         applyPreferences(settings.prefs.copy(codeThemePath = file.path, codeThemeName = sourceName))
         retheme()
         message = appContext.getString(R.string.code_theme_imported)
@@ -9471,6 +9472,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     fun resetCodeTheme() {
         settings.prefs.codeThemePath?.let { runCatching { java.io.File(it).delete() } }
         customCodeTheme = null
+        customCodeThemeLoaded = true
         applyPreferences(settings.prefs.copy(codeThemePath = null, codeThemeName = null))
         retheme()
     }
