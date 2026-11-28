@@ -1045,8 +1045,9 @@ private fun ToolModeButton(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            // Fill the remaining inner height: the previous fixed 142dp left a small
-            // unused strip below the artwork on taller trays. The tray itself is unchanged.
+            // Every pen illustration uses the same fixed visual viewport. Keeping the
+            // viewport independent of the selected tool prevents one style from shifting
+            // the others or appearing to sit on a different baseline.
             Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(8.dp)),
             contentAlignment = Alignment.BottomCenter,
         ) {
@@ -1054,23 +1055,11 @@ private fun ToolModeButton(
                 Image(
                     artPainter,
                     contentDescription = label,
-                    // Preserve each illustration's natural proportions inside the narrower selector slot.
+                    // Fit every illustration proportionally into the same viewport and
+                    // anchor its visible lower edge to the selector tray's shared baseline.
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize()
-                        // Preserve the Stamp artwork's original size and proportions; only
-                        // translate it down to align its visible bottom edge with the other tools.
-                        .graphicsLayer {
-                            // Keep the Stamp at its original natural size. Its source artwork has
-                            // a small transparent/visual bottom inset, so translate only the image
-                            // down to the same visible baseline as the pen illustrations.
-                            if (tool == Tool.STAMP) {
-                                // Slightly increase height only, keeping the previously approved
-                                // bottom alignment and the original width unchanged.
-                                scaleY = 1.06f
-                                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
-                                translationY = 12.dp.toPx()
-                            }
-                        }
+                    modifier = Modifier.fillMaxWidth()
+                        .height(136.dp)
                         .align(Alignment.BottomCenter),
                 )
             }
