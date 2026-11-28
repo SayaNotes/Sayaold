@@ -246,9 +246,22 @@ fun Toolbar(
  * the active tool's own rounded selection tile provides the only filled surface.
  */
 @Composable
+/**
+ * A Note3-style floating island. Its light silver gradient, fine border and restrained
+ * elevation are independent of the editor theme; controls keep their own existing hit areas.
+ */
+@Composable
 private fun ToolbarSectionSurface(content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(7.dp)
     Row(
-        Modifier.padding(horizontal = 4.dp),
+        Modifier
+            .fillMaxHeight()
+            .padding(horizontal = 4.dp)
+            .shadow(2.dp, shape)
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFE9E9E9))))
+            .border(1.dp, Color(0xFFC8C8C8), shape)
+            .padding(horizontal = 1.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(0.dp),
     ) {
