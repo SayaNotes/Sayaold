@@ -138,7 +138,7 @@ internal fun ColumnScope.ToolbarAround(
 /**
  * The strip both toolbars are laid out in: a row along the top or bottom, a column down either
  * side. [content] runs along it and scrolls when it runs long, [trailing] stays pinned at the end,
- * and [armed] is the tool the rounded selection highlight sits under.
+ * and [armed] is the tool the gliding circle sits under.
  */
 @Composable
 internal fun ToolbarFrame(
@@ -148,23 +148,7 @@ internal fun ToolbarFrame(
     content: @Composable () -> Unit,
 ) {
     val look = LocalToolbarLook.current
-    val baseBar = barMetrics(look.size)
-    // The Note3 floating toolbar is a compact strip, not a full-size modern action bar.
-    // Scale only this three-island horizontal layout; preserve the user's chosen size tier
-    // proportionally and leave vertical rails and all non-Note3 bars untouched.
-    val note3Scale = minOf(0.78f, 34f / baseBar.button.value)
-    val bar = if (separateSections && !look.position.vertical) {
-        baseBar.copy(
-            button = baseBar.button * note3Scale,
-            circle = baseBar.circle * note3Scale,
-            icon = baseBar.icon * note3Scale,
-            swatch = baseBar.swatch * note3Scale,
-            rule = baseBar.rule * note3Scale,
-            label = baseBar.label * 0.9f,
-        )
-    } else {
-        baseBar.copy(vertical = look.position.vertical)
-    }
+    val bar = barMetrics(look.size).copy(vertical = look.position.vertical)
     val glide = remember { ToolGlide() }
     val palette = LocalPalette.current
     val shape = MaterialTheme.shapes.extraLarge

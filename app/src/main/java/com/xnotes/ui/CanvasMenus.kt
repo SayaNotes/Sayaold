@@ -295,9 +295,9 @@ fun SelectionMenu(
                 .offset(xDp, yDp)
                 .liquidGlassSurface(
                     shape = MaterialTheme.shapes.medium,
-                    fill = Color.Transparent,
-                    edge = Color.Transparent,
-                    elevation = 0.dp,
+                    fill = palette.menuBg.toComposeColor(),
+                    edge = palette.border.toComposeColor().copy(alpha = 0.82f),
+                    elevation = 12.dp,
                 ),
         ) {
             if (audio != null) {

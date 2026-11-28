@@ -212,42 +212,33 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
          */
         val DEFAULT: ToolbarLayout = ToolbarLayout(
             listOf(
-                // Note3's left dock: Saya keeps its own Home and Sidebar Preview actions here.
                 ToolbarSection(
                     listOf(ToolbarItem.HOME, ToolbarItem.TITLE, ToolbarItem.SIDEBAR)
                         .map { ToolbarEntry(it, it == ToolbarItem.HOME || it == ToolbarItem.SIDEBAR) },
                 ),
-                // The visible sequence follows Note3: Select, Marker, Eraser, Shape, Roam,
-                // Handwriting Recognition, Undo and Redo.
-                // Additional Saya tools remain available in the customizer without crowding
-                // the reference sequence.
                 ToolbarSection(
                     listOf(
-                        ToolbarItem.SELECT, ToolbarItem.LASSO,
-                        ToolbarItem.PEN, ToolbarItem.DASHED, ToolbarItem.SPEED, ToolbarItem.TAPER,
-                        ToolbarItem.LASER, ToolbarItem.STAMP, ToolbarItem.HIGHLIGHTER, ToolbarItem.CALLIGRAPHY,
-                        ToolbarItem.ERASER, ToolbarItem.SHAPE, ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT,
-                        ToolbarItem.UNDO, ToolbarItem.REDO,
-                        ToolbarItem.WAND, ToolbarItem.TAPE, ToolbarItem.SCREENSHOT, ToolbarItem.RULER,
-                        ToolbarItem.TEXT, ToolbarItem.TEXT_BOX, ToolbarItem.MARKUP, ToolbarItem.IMAGE,
-                        ToolbarItem.TABLE, ToolbarItem.INSERT_SPACE, ToolbarItem.READER,
+                        ToolbarItem.LASSO, ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER, ToolbarItem.SHAPE,
+                        ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT, ToolbarItem.UNDO, ToolbarItem.REDO,
+                        ToolbarItem.SPEED, ToolbarItem.TAPER, ToolbarItem.LASER, ToolbarItem.STAMP, ToolbarItem.HIGHLIGHTER,
+                        ToolbarItem.WAND, ToolbarItem.TAPE, ToolbarItem.DASHED, ToolbarItem.CALLIGRAPHY,
+                        ToolbarItem.READER, ToolbarItem.INSERT_SPACE, ToolbarItem.SCREENSHOT,
+                        ToolbarItem.RULER, ToolbarItem.TEXT, ToolbarItem.TEXT_BOX, ToolbarItem.MARKUP,
+                        ToolbarItem.IMAGE, ToolbarItem.TABLE,
                     ).map {
                         ToolbarEntry(
                             it,
                             it in setOf(
-                                ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER,
-                                ToolbarItem.SHAPE, ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT,
-                                ToolbarItem.UNDO, ToolbarItem.REDO,
+                                ToolbarItem.LASSO, ToolbarItem.PEN, ToolbarItem.ERASER,
+                                ToolbarItem.SHAPE, ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT, ToolbarItem.UNDO, ToolbarItem.REDO,
                             ),
                         )
                     },
                 ),
-                // The right dock retains Note3's page-navigation cluster; Saya's secondary
-                // navigation and document controls remain available after it in the customizer.
                 ToolbarSection(
                     listOf(
-                        ToolbarItem.PAGE_NAV, ToolbarItem.COLORS, ToolbarItem.SEARCH,
-                        ToolbarItem.STYLES, ToolbarItem.MARGINS, ToolbarItem.VIEW,
+                        ToolbarItem.COLORS, ToolbarItem.PAGE_NAV,
+                        ToolbarItem.SEARCH, ToolbarItem.STYLES, ToolbarItem.MARGINS, ToolbarItem.VIEW,
                         ToolbarItem.ZOOM, ToolbarItem.FIT, ToolbarItem.ZOOM_LOCK, ToolbarItem.FULLSCREEN,
                     ).map { ToolbarEntry(it, it == ToolbarItem.PAGE_NAV) },
                 ),
@@ -292,12 +283,8 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
             // infinite canvas, convert that combined slot back to the canvas's rectangular Select.
             val hasVisibleSelect = rawSections.any { section -> section.any { it.first == ToolbarItem.SELECT.id && it.second } }
             val hasVisibleLasso = rawSections.any { section -> section.any { it.first == ToolbarItem.LASSO.id && it.second } }
-            // Only migrate a genuinely older layout that has no Lasso slot at all.
-            // The current default deliberately keeps Lasso present but hidden beside Select;
-            // testing visibility here would rewrite that current layout during every load.
-            val hasLassoSlot = rawSections.any { section -> section.any { it.first == ToolbarItem.LASSO.id } }
             val normalizedRaw = when {
-                ToolbarItem.LASSO in among && !hasLassoSlot && hasVisibleSelect ->
+                ToolbarItem.LASSO in among && !hasVisibleLasso && hasVisibleSelect ->
                     rawSections.map { section ->
                         section.mapNotNull { (id, visible) ->
                             when (id) {

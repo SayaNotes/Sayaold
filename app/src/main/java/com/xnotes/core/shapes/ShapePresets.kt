@@ -2,8 +2,6 @@ package com.xnotes.core.shapes
 
 import com.xnotes.core.geometry.Flip
 import com.xnotes.core.geometry.Pt
-import com.xnotes.core.vector.VectorContour
-import com.xnotes.core.vector.VectorSeg
 import com.xnotes.core.model.FunctionSpec
 
 /** A chip in the shape picker: a kind, with its own point count, knob values and heads. */
@@ -45,41 +43,6 @@ object ShapePresets {
             ShapePreset("rounded_rect", ShapeKind.ROUNDED_RECT),
             ShapePreset("square", ShapeKind.SQUARE),
             ShapePreset("capsule", ShapeKind.CAPSULE),
-            // Note3's three line/curve modes are real selectable presets, not decorative
-            // duplicate icons. The dotted variants use ShapeConfig's native dash renderer.
-            ShapePreset(
-                "rubber_band", ShapeKind.CURVE,
-                iconPath = listOf(
-                    VectorContour(
-                        Pt(0.05, 0.78),
-                        listOf(
-                            VectorSeg.Cubic(
-                                Pt(0.05, 0.08),
-                                Pt(0.95, 0.08),
-                                Pt(0.95, 0.78),
-                            ),
-                        ),
-                        closed = false,
-                    ),
-                ),
-            ),
-            ShapePreset(
-                "dotted_rubber_band", ShapeKind.CURVE,
-                iconPath = listOf(
-                    VectorContour(
-                        Pt(0.05, 0.78),
-                        listOf(
-                            VectorSeg.Cubic(
-                                Pt(0.05, 0.08),
-                                Pt(0.95, 0.08),
-                                Pt(0.95, 0.78),
-                            ),
-                        ),
-                        closed = false,
-                    ),
-                ),
-            ),
-            ShapePreset("dotted_line", ShapeKind.LINE),
             ShapePreset("ellipse", ShapeKind.ELLIPSE),
             ShapePreset("circle", ShapeKind.CIRCLE),
             ShapePreset("triangle", ShapeKind.TRIANGLE),
@@ -211,9 +174,7 @@ object ShapePresets {
     fun byKey(key: String?): ShapePreset? = key?.let { byKey[it] }
 
     /** The chip a setting written before chips existed names by its bare kind. */
-    fun forKind(kind: ShapeKind): ShapePreset =
-        if (kind == ShapeKind.CURVE) byKey.getValue("rectangle")
-        else all.firstOrNull { it.kind == kind } ?: byKey.getValue("rectangle")
+    fun forKind(kind: ShapeKind): ShapePreset = all.firstOrNull { it.kind == kind } ?: byKey.getValue("rectangle")
 
     /** Every page and its chips in the [order] Preferences keeps, each by key. */
     fun ordered(order: List<String>): List<ShapePage> =

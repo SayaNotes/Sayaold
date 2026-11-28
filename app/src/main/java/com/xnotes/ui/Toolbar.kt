@@ -62,10 +62,9 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInteropFilter
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -114,14 +113,14 @@ fun Toolbar(
     onImagePage: () -> Unit = {},
 ) {
     // Resolve resource vectors once, then retain the lookup table across toolbar recompositions.
-    val penIcon = Note3Glyphs.marker
+    val penIcon = ImageVector.vectorResource(R.drawable.ic_stroke_regular)
     val dashedIcon = ImageVector.vectorResource(R.drawable.ic_stroke_dashed)
-    val calligraphyIcon = Note3Glyphs.calligraphy
+    val calligraphyIcon = ImageVector.vectorResource(R.drawable.ic_stroke_calligraphy)
     val speedIcon = ImageVector.vectorResource(R.drawable.ic_stroke_speed)
     val taperIcon = ImageVector.vectorResource(R.drawable.ic_stroke_taper)
-    val laserIcon = Note3Glyphs.laser
-    val stampIcon = Note3Glyphs.stamp
-    val highlighterIcon = Note3Glyphs.highlighter
+    val laserIcon = ImageVector.vectorResource(R.drawable.ic_laser_pen)
+    val stampIcon = ImageVector.vectorResource(R.drawable.ic_stamp_pen)
+    val highlighterIcon = ImageVector.vectorResource(R.drawable.ic_stroke_highlighter)
     val toolIcons: Map<Tool, ImageVector> = remember(
         penIcon, dashedIcon, calligraphyIcon, speedIcon, taperIcon, laserIcon, stampIcon, highlighterIcon,
     ) {
@@ -134,11 +133,11 @@ fun Toolbar(
             Tool.LASER to laserIcon,
             Tool.STAMP to stampIcon,
             Tool.HIGHLIGHTER to highlighterIcon,
-            Tool.ERASER to Note3Glyphs.eraser,
-            Tool.PAN to Note3Glyphs.pan,
-            Tool.SELECT to Note3Glyphs.select,
-            // The hidden Saya lasso remains distinct from Note3's visible Select pointer.
-            Tool.LASSO to Note3Glyphs.lasso,
+            Tool.ERASER to XnotesIcons.eraser,
+            Tool.PAN to XnotesIcons.pan,
+            Tool.SELECT to XnotesIcons.select,
+            // Both rectangular and freehand modes share the rectangular-select arrow glyph.
+            Tool.LASSO to XnotesIcons.select,
             Tool.SCREENSHOT to XnotesIcons.scissors,
             Tool.SHAPE to XnotesIcons.shape,
             Tool.TEXT to XnotesIcons.text,
@@ -185,12 +184,12 @@ fun Toolbar(
                 Modifier.fillMaxWidth().padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ToolbarSectionSurface {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Item(ToolbarItem.HOME)
                     Item(ToolbarItem.SIDEBAR)
                 }
                 Spacer(Modifier.weight(1f))
-                ToolbarSectionSurface {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     ToolbarIcon(Icons.Outlined.AutoStories, stringResource(R.string.reader_exit)) { editor.exitReader() }
                     Item(ToolbarItem.PAGE_NAV)
                 }
@@ -199,7 +198,7 @@ fun Toolbar(
     } else {
         // Pinned outside the scrolling strip so closing a split pane is always one tap away.
         ToolbarFrame(
-            armed = if (editor.tool == Tool.LASSO) Tool.SELECT else editor.tool,
+            armed = if (editor.tool == Tool.SELECT || editor.tool == Tool.LASSO) Tool.LASSO else editor.tool,
             trailing = onClosePane?.let { { ClosePaneButton(it) } },
             separateSections = true,
         ) {
@@ -220,6 +219,9 @@ fun Toolbar(
                     }
                     ToolbarSectionSurface {
                         section.visibleEntries.forEach { entry ->
+                            if (entry.item == ToolbarItem.PAGE_NAV) {
+                                ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page)) { editor.addPage() }
+                            }
                             Item(entry.item)
                         }
                     }
@@ -241,16 +243,11 @@ fun Toolbar(
     }
 }
 
-/**
- * A transparent Note3-style floating island. The gaps between islands stay open to canvas input;
- * controls keep their existing hit areas without a solid plate obscuring the page underneath.
- */
+/** A transparent layout group: the controls remain, without a separate island behind them. */
 @Composable
 private fun ToolbarSectionSurface(content: @Composable () -> Unit) {
     Row(
-        Modifier
-            .fillMaxHeight()
-            .padding(horizontal = 4.dp),
+        Modifier.padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(0.dp),
     ) {
@@ -283,7 +280,7 @@ private fun ToolbarItemView(
         // Canvas-only items; a stored paged layout can never hold one, so nothing is drawn.
         ToolbarItem.WAYPOINTS, ToolbarItem.MINIMAP -> Unit
 
-        ToolbarItem.HOME -> ToolbarIcon(Note3Glyphs.home, stringResource(R.string.toolbar_home)) { onOpenBackstage() }
+        ToolbarItem.HOME -> ToolbarIcon(XnotesIcons.home, stringResource(R.string.toolbar_home)) { onOpenBackstage() }
         // A name has no room down a side rail.
         ToolbarItem.TITLE -> if (!LocalBar.current.vertical) Tooltip(stringResource(R.string.rename_note)) {
             Label(
@@ -298,7 +295,7 @@ private fun ToolbarItemView(
             ToolbarIcon(Icons.Outlined.AutoStories, stringResource(R.string.tool_reader)) { editor.enterReader() }
         ToolbarItem.SIDEBAR ->
             ToolbarIcon(
-                Note3Glyphs.sidebar,
+                XnotesIcons.sidebar,
                 stringResource(R.string.side_panel),
                 active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight,
                 shortcut = Keys.SIDEBAR,
@@ -333,21 +330,16 @@ private fun ToolbarItemView(
 
         ToolbarItem.HANDWRITING_TEXT ->
             ToolbarIcon(
-                Note3Glyphs.recognize,
+                XnotesIcons.penToText,
                 "Handwriting to text",
                 active = editor.liveHandwritingToTextEnabled,
             ) { editor.toggleLiveHandwritingToText() }
 
-        ToolbarItem.UNDO -> {
-            Separator()
-            ToolbarIcon(Note3Glyphs.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO) { editor.undo() }
-        }
-        ToolbarItem.REDO -> ToolbarIcon(Note3Glyphs.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO) { editor.redo() }
+        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO) { editor.undo() }
+        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO) { editor.redo() }
 
         ToolbarItem.PAGE_NAV -> {
-            // Note3's page cluster begins with Add Page, then Previous, Pages and Next.
-            ToolbarIcon(Note3Glyphs.addPage, stringResource(R.string.add_page)) { editor.addPage() }
-            ToolbarIcon(Note3Glyphs.previous, stringResource(R.string.previous_page), shortcut = Keys.PREV_PAGE) { editor.prevPage() }
+            ToolbarIcon(XnotesIcons.prev, stringResource(R.string.previous_page), shortcut = Keys.PREV_PAGE) { editor.prevPage() }
             Box {
                 Tooltip(stringResource(R.string.side_panel)) {
                     PageCounter(
@@ -369,7 +361,7 @@ private fun ToolbarItemView(
                     )
                 }
             }
-            ToolbarIcon(Note3Glyphs.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE) { editor.nextPage() }
+            ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE) { editor.nextPage() }
         }
         ToolbarItem.SEARCH -> {
             val open = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.SEARCH
@@ -432,7 +424,7 @@ private fun ToolButton(
 ) {
     val displayIcon = when (tool) {
         Tool.SHAPE -> when {
-            editor.hostShapeRecognitionEnabled -> Note3Glyphs.shape
+            editor.hostShapeRecognitionEnabled -> XnotesIcons.shapeRecognize
             editor.hostShapeConfig.connector != null -> ShapeIcons.connector(editor.hostShapeConfig.connector!!)
             else -> ShapeIcons.of(editor.hostShapeConfig.chip)
         }
@@ -444,9 +436,6 @@ private fun ToolButton(
         editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor()
             ?: androidx.compose.ui.graphics.Color.Black
     } else null
-    // Keep the roaming hand's pale fill and charcoal outline; the selected tile supplies
-    // the active-state colour without flattening the Note3 hand artwork to one tint.
-    val toolbarIconTint = if (tool == Tool.PAN) Color.Unspecified else shapeIconTint
     if (displayIcon == null) return
     if (tool == Tool.LASSO) {
         val selectionActive = editor.tool == Tool.SELECT || editor.tool == Tool.LASSO
@@ -491,21 +480,21 @@ private fun ToolButton(
     val selectionModeActive = tool == Tool.SELECT && editor.tool == Tool.LASSO
     val armed = penFamilyActive || editor.tool == tool || selectionModeActive
     val configurable = tool.isStroke || tool == Tool.SHAPE || tool == Tool.ERASER || tool == Tool.SELECT || tool == Tool.LASSO || tool == Tool.TEXT || tool == Tool.TABLE || tool == Tool.MARKUP || tool == Tool.TAPE
-    // The toolbar uses the compact, colour-tinted nib glyphs; the pen panel itself keeps
-    // the full illustrated bodies. This mirrors Note3's distinction between a small bar icon
-    // and the larger brush selector artwork.
-    val toolbarNib: ImageVector? = when (displayTool) {
-        Tool.PEN -> Note3Glyphs.marker
-        Tool.DASHED -> Note3Glyphs.dashedPen
-        Tool.CALLIGRAPHY -> Note3Glyphs.calligraphy
-        Tool.HIGHLIGHTER -> Note3Glyphs.highlighter
-        Tool.LASER -> Note3Glyphs.laser
-        Tool.SPEED -> Note3Glyphs.paintbrush
+    // Four pen-family toolbar glyphs are purpose-drawn for the compact toolbar.
+    // Laser and Stamp intentionally keep their existing artwork unchanged.
+    val toolbarNib = when (displayTool) {
+        Tool.PEN -> ImageVector.vectorResource(R.drawable.ic_toolbar_ballpoint_up)
+        Tool.SPEED -> ImageVector.vectorResource(R.drawable.ic_stroke_speed)
+        Tool.CALLIGRAPHY -> ImageVector.vectorResource(R.drawable.ic_toolbar_calligraphy_up)
         Tool.TAPER -> ImageVector.vectorResource(R.drawable.ic_toolbar_taper_up)
-        Tool.STAMP -> Note3Glyphs.stampPen
+        Tool.HIGHLIGHTER -> ImageVector.vectorResource(R.drawable.ic_toolbar_highlighter_up)
         else -> null
     }
-    val imageRes: Int? = null
+    val imageRes = when (displayTool) {
+        Tool.LASER -> R.drawable.pen_tool_laser
+        Tool.STAMP -> R.drawable.pen_tool_stamp
+        else -> null
+    }
     val nibMaskRes = null
     // Stroke tools show only the selected nib silhouette in the toolbar.
     // Keep the full pen artwork inside the pen panel; the toolbar icon must stay
@@ -524,7 +513,7 @@ private fun ToolButton(
             stringResource(displayTool.labelRes),
             active = armed,
             glideKey = displayTool,
-            iconTint = toolbarIconTint,
+            iconTint = shapeIconTint,
             hint = if ((armed || editor.tool == tool) && configurable) stringResource(R.string.tip_tap_for_settings) else null,
             shortcut = PAGED_TOOL_KEYS[displayTool],
             image = image,
@@ -660,7 +649,7 @@ private class GlideTrip {
 }
 
 /**
- * Paints [glide]'s rounded highlight under the button keyed [armed]. On a change it eases across to the new
+ * Paints [glide]'s circle under the button keyed [armed]. On a change it eases across to the new
  * tool, drawn out in proportion to its speed: the stretch builds slowly, peaks midway and gathers
  * back into a circle as it lands.
  */
@@ -691,8 +680,7 @@ internal fun Modifier.toolGlide(glide: ToolGlide, armed: Any?): Modifier {
         progress.snapTo(0f)
         progress.animateTo(1f, tween((GLIDE_BASE_MS + hopDp * GLIDE_MS_PER_DP).toInt().coerceAtMost(GLIDE_MAX_MS), easing = LinearEasing))
     }
-    val fill = Color(0xFFE5EFFB)
-    val corner = with(density) { 7.dp.toPx() }
+    val fill = LocalPalette.current.selectionBackground.toComposeColor()
     return onPlaced { glide.row = it }.drawBehind {
         if (shown.value == 0f) return@drawBehind
         val t = progress.value
@@ -705,7 +693,7 @@ internal fun Modifier.toolGlide(glide: ToolGlide, armed: Any?): Modifier {
             fill.copy(alpha = fill.alpha * shown.value),
             topLeft = if (bar.vertical) Offset(trip.across - r, start) else Offset(start, trip.across - r),
             size = if (bar.vertical) Size(2 * r, 2 * r + s) else Size(2 * r + s, 2 * r),
-            cornerRadius = CornerRadius(corner),
+            cornerRadius = CornerRadius(r),
         )
     }
 }
@@ -719,7 +707,7 @@ private const val GLIDE_MAX_MS = 180
 
 /**
  * A toolbar button, named by a tooltip when the pen hovers it. With a [glideKey] it is one of the
- * bar's tools and its selection is the bar's gliding highlight; otherwise [active] fades in a rounded tile
+ * bar's tools and its selection is the bar's gliding circle; otherwise [active] fades in a circle
  * of its own.
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -741,22 +729,29 @@ internal fun ToolbarIcon(
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
+    val palette = LocalPalette.current
     val bar = LocalBar.current
     val glide = if (glideKey != null) LocalToolGlide.current else null
     val tint by animateColorAsState(
         when {
-            !enabled -> Color(0xFFB8B8B8)
-            active -> Color(0xFF1F4F83)
-            else -> Color(0xFF292929)
+            !enabled -> palette.disabled.toComposeColor()
+            active -> palette.selectionForeground.toComposeColor()
+            else -> palette.textDim.toComposeColor()
         },
-        tween(if (glide != null) 2 * SELECT_FADE_MS else SELECT_FADE_MS),
-        label = "toolTint",
+        // A gliding circle takes a moment to arrive, so the icon turns with it rather than ahead of it.
+        tween(if (glide != null) 2 * SELECT_FADE_MS else SELECT_FADE_MS), label = "toolTint",
     )
     val fill by animateFloatAsState(if (active && glide == null) 1f else 0f, tween(SELECT_FADE_MS), label = "toolFill")
     if (glide != null) DisposableEffect(glide, glideKey) { onDispose { glide.centers.remove(glideKey) } }
+    val circle = palette.selectionBackground.toComposeColor()
+    // No ripple: the circle is the feedback, and a white flash over it reads as a glitch.
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    // Keep press feedback short and restrained: a slow spring on every toolbar tap
+    // makes controls feel as though they hesitate before responding.
     val press by animateFloatAsState(if (pressed) 0.97f else 1f, tween(85), label = "toolPress")
+    val glassTop = androidx.compose.ui.graphics.Color.White.copy(alpha = if (pressed) 0.25f else 0.13f)
+    val glassBase = palette.surface.toComposeColor().copy(alpha = if (palette.isDark) 0.30f else 0.22f)
     Tooltip(contentDescription, hint = hint, shortcut = shortcut) {
         Box(
             Modifier.size(bar.button).then(
@@ -778,7 +773,7 @@ internal fun ToolbarIcon(
             Box(
                 Modifier
                     .size(bar.circle)
-                    .clip(RoundedCornerShape(7.dp))
+                    .clip(CircleShape)
                     .then(
                         if (glide == null || glideKey == null) Modifier
                         else Modifier.onGloballyPositioned { c ->
@@ -786,46 +781,47 @@ internal fun ToolbarIcon(
                         },
                     )
                     .drawBehind {
-                        if (fill > 0f) {
-                            drawRoundRect(
-                                Color(0xFFE5EFFB).copy(alpha = fill),
-                                cornerRadius = CornerRadius(size.minDimension * 0.22f),
-                            )
-                        }
-                        if (pressed) {
-                            drawRoundRect(
-                                Color(0xFF202020).copy(alpha = 0.055f),
-                                cornerRadius = CornerRadius(size.minDimension * 0.22f),
-                            )
-                        }
+                        // A quiet raised-glass lens: soft vertical body, a fine specular rim,
+                        // and a small top reflection. The selected glide remains the top layer.
+                        drawCircle(brush = Brush.verticalGradient(listOf(glassTop, glassBase)))
+                        drawCircle(
+                            color = androidx.compose.ui.graphics.Color.White.copy(alpha = if (pressed) 0.34f else 0.16f),
+                            style = Stroke(width = size.minDimension * 0.035f),
+                        )
+                        // A centered upper specular arc keeps the light direction consistent
+                        // across circular buttons instead of making the reflection look tilted.
+                        drawArc(
+                            color = androidx.compose.ui.graphics.Color.White.copy(alpha = if (pressed) 0.24f else 0.11f),
+                            startAngle = 205f,
+                            sweepAngle = 130f,
+                            useCenter = false,
+                            topLeft = Offset(size.width * 0.12f, size.height * 0.12f),
+                            size = androidx.compose.ui.geometry.Size(size.width * 0.76f, size.height * 0.76f),
+                            style = Stroke(width = size.minDimension * 0.045f),
+                        )
+                        if (fill > 0f) drawCircle(circle.copy(alpha = circle.alpha * fill))
                     }
                     .graphicsLayer {
                         scaleX = press
                         scaleY = press
-                        translationY = if (pressed) 0.6f else 0f
+                        translationY = if (pressed) 1.2f else 0f
                     },
                 contentAlignment = Alignment.Center,
             ) {
                 if (toolbarNib != null) {
-                    Box(Modifier.size(bar.icon * 1.18f), contentAlignment = Alignment.Center) {
-                        Icon(
-                            toolbarNib,
-                            contentDescription = contentDescription,
-                            tint = nibColor,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                        if (!stampGlyph.isNullOrBlank()) {
-                            Text(
-                                stampGlyph,
-                                fontSize = 10.sp,
-                                lineHeight = 10.sp,
-                                maxLines = 1,
-                                softWrap = false,
-                                modifier = Modifier.align(Alignment.Center).offset(y = 1.dp),
-                            )
-                        }
-                    }
+                    // Toolbar-specific upright nibs follow the selected pen's ink colour.
+                    Icon(
+                        toolbarNib,
+                        contentDescription = contentDescription,
+                        // The nib is a live preview of the selected ink. Resolve its colour
+                        // from the active tool override or toolbar colour so changing ink updates
+                        // the toolbar glyph immediately, independently of selection-state tint.
+                        tint = nibColor,
+                        modifier = Modifier.size(bar.icon * 1.18f),
+                    )
                 } else if (image == null && nibMask != null) {
+                    // The regular pen uses the nib silhouette alone in the toolbar; do not show
+                    // the full pen artwork or its neck/body in the circular button.
                     Image(
                         nibMask,
                         contentDescription = contentDescription,
@@ -834,14 +830,16 @@ internal fun ToolbarIcon(
                         modifier = Modifier.size(bar.icon * 1.38f),
                     )
                 } else if (image == null) {
-                    Icon(icon, contentDescription = contentDescription, tint = iconTint ?: tint, modifier = Modifier.size(bar.icon))
+                    Icon(icon, contentDescription = contentDescription, tint = iconTint ?: tint, modifier = Modifier.size(bar.icon * 1.12f))
                 } else {
-                    Box(Modifier.size(bar.icon), contentAlignment = Alignment.Center) {
+                    // The toolbar gets its own close crop of the selected pen artwork: show the
+                    // nib and a little neck/body instead of shrinking the entire pen-panel drawing.
+                    Box(Modifier.size(bar.icon * 1.12f), contentAlignment = Alignment.Center) {
                         Image(
                             image,
                             contentDescription = contentDescription,
-                            contentScale = ContentScale.Fit,
-                            alignment = Alignment.Center,
+                            contentScale = ContentScale.Crop,
+                            alignment = Alignment.TopCenter,
                             modifier = Modifier.fillMaxSize(),
                         )
                         if (nibMask != null) {
@@ -854,22 +852,7 @@ internal fun ToolbarIcon(
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }
-                        if (stampGlyph.isNullOrBlank() && nibColor != Color.Black) {
-                            // A restrained colour bead keeps the selected ink visible while the
-                            // full Note3-style pen illustration remains identical to the panel art.
-                            Box(
-                                Modifier
-                                    .align(Alignment.TopCenter)
-                                    .offset(y = 1.dp)
-                                    .size(5.dp)
-                                    .clip(CircleShape)
-                                    .background(nibColor)
-                                    .border(0.75.dp, Color.White, CircleShape),
-                            )
-                        }
-                        if (!stampGlyph.isNullOrBlank()) {
-                            Text(stampGlyph, fontSize = 9.sp, maxLines = 1, modifier = Modifier.align(Alignment.Center).offset(y = 1.dp))
-                        }
+                        if (!stampGlyph.isNullOrBlank()) Text(stampGlyph, fontSize = 9.sp, modifier = Modifier.align(Alignment.TopCenter).offset(y = 1.dp))
                     }
                 }
             }
@@ -900,7 +883,7 @@ internal fun Swatch(
             .size(bar.swatch)
             .then(if (drag != null && ink != null) Modifier.colorDragSource(drag, ink, bar.vertical) else Modifier)
             // The selection ring is white on a dark theme and black on a light one, so it shows whatever the swatch.
-            .then(if (active) Modifier.border(2.dp, Color(0xFF202020), CircleShape) else Modifier)
+            .then(if (active) Modifier.border(2.dp, if (LocalPalette.current.isDark) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color.Black, CircleShape) else Modifier)
             .padding(4.dp)
             .clip(CircleShape)
             .background(color)
@@ -912,7 +895,7 @@ internal fun Swatch(
 internal fun Label(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        color = Color(0xFF333333),
+        color = LocalPalette.current.textDim.toComposeColor(),
         fontSize = LocalBar.current.label,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -932,7 +915,7 @@ private fun Rule() {
     Box(
         Modifier
             .then(if (bar.vertical) Modifier.height(1.dp).width(bar.rule) else Modifier.width(1.dp).height(bar.rule))
-            .background(Color(0xFFD2D2D2)),
+            .background(LocalPalette.current.border.toComposeColor()),
     )
 }
 
@@ -940,31 +923,7 @@ private fun Rule() {
 @Composable
 private fun PageCounter(current: Int, count: Int, modifier: Modifier) {
     if (!LocalBar.current.vertical) {
-        // Note3 uses a compact page-management glyph with the current page number on it,
-        // rather than a text-only "current / total" counter.
-        Box(modifier.size(LocalBar.current.button), contentAlignment = Alignment.Center) {
-            Icon(
-                Note3Glyphs.pages,
-                contentDescription = "$current of $count pages",
-                tint = Color(0xFF303030),
-                modifier = Modifier.size(LocalBar.current.icon),
-            )
-            Box(
-                Modifier.align(Alignment.TopEnd).offset(x = (-3).dp, y = 4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(Color(0xFFB4443D))
-                    .padding(horizontal = 2.dp, vertical = 0.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    current.toString(),
-                    color = Color.White,
-                    fontSize = if (current >= 100) 5.sp else 6.sp,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                    maxLines = 1,
-                )
-            }
-        }
+        Label("$current / $count", modifier)
         return
     }
     Column(modifier.padding(vertical = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {

@@ -44,7 +44,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -81,6 +80,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     var config by remember { mutableStateOf(editor.hostShapeConfig) }
+    var colorPickerOpen by remember { mutableStateOf(false) }
     var editingPaletteColor by remember { mutableStateOf<Int?>(null) }
     var advancedExpanded by remember { mutableStateOf(false) }
 
@@ -92,21 +92,11 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     // Cache the flattened preset list against the actual preference inputs. Building a fresh
     // list on every recomposition made remember(shapes) ineffective and needlessly rebuilt pages.
     val shapes = remember(editor.hostHiddenShapes, editor.hostShapeOrder) {
-        val available = ShapePresets.shown(editor.hostHiddenShapes, editor.hostShapeOrder).flatMap { it.presets }
-        // Put Note3's familiar geometry and line tools first, in the same reading order.
-        // Saya-only presets follow in their existing user-configured order and continue onto
-        // subsequent pages; no preset is removed or made inaccessible.
-        val note3Order = listOf(
-            "circle", "ellipse", "parallelogram", "right_triangle", "trapezoid",
-            "triangle", "rectangle", "rubber_band", "dotted_rubber_band", "dotted_line",
-            "spline", "arrow", "line",
-        )
-        val byKey = available.associateBy { it.key }
-        note3Order.mapNotNull { byKey[it] } + available.filterNot { it.key in note3Order }
+        ShapePresets.shown(editor.hostHiddenShapes, editor.hostShapeOrder).flatMap { it.presets }
     }
-    // Show the Note3-style five-column, three-row grid. Saya's additional presets continue
-    // onto following pages rather than crowding the reference layout. Only one page is composed.
-    val shapePages = remember(shapes) { shapes.chunked(14) }
+    // Show five columns across four rows, using the existing vertical space to expose more
+    // presets per page without shrinking the shape artwork. Only the visible page is composed.
+    val shapePages = remember(shapes) { shapes.chunked(20) }
     val initialShapePage = config.shapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
     var visibleShapePage by remember(shapes) { mutableStateOf(initialShapePage) }
     val page = visibleShapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
@@ -130,26 +120,42 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     DropdownMenu(
         expanded = true,
         onDismissRequest = onDismiss,
+        modifier = Modifier.clip(RoundedCornerShape(26.dp)),
         frameless = true,
     ) {
-        Note3PopupSurface(maxWidth = 400.dp) {
-            Note3PopupHeader("Shape Recognizer", onDismiss)
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn(tween(80, easing = FastOutSlowInEasing)) +
-                    scaleIn(initialScale = 0.985f, animationSpec = tween(100, easing = FastOutSlowInEasing)) +
-                    slideInVertically(initialOffsetY = { it / 32 }, animationSpec = tween(95, easing = FastOutSlowInEasing)),
+        AnimatedVisibility(
+            visible = true,
+            enter = fadeIn(tween(80, easing = FastOutSlowInEasing)) +
+                scaleIn(initialScale = 0.985f, animationSpec = tween(100, easing = FastOutSlowInEasing)) +
+                slideInVertically(initialOffsetY = { it / 32 }, animationSpec = tween(95, easing = FastOutSlowInEasing)),
+        ) {
+        Column(
+            Modifier.widthIn(max = 560.dp).fillMaxWidth()
+                .liquidGlassSurface(
+                    RoundedCornerShape(26.dp),
+                    LocalPalette.current.panel.toComposeColor(),
+                    elevation = 14.dp,
+                )
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 10.dp, vertical = 8.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
+                PopupTitle("Shapes")
+                Text(
+                    "×",
+                    color = LocalPalette.current.text.toComposeColor(),
+                    fontSize = 20.sp,
+                    modifier = Modifier.clip(CircleShape).clickable { onDismiss() }
+                        .padding(horizontal = 5.dp),
+                )
+            }
 
-            // Match the Note3 panel proportions: the shape selector occupies the broad
-            // left column; colour swatches and the eyedropper sit in the narrow right rail.
+            // Match the Pen panel's proportions: the shape selector gets the broad
+            // left column; colour and the bucket action sit together in the narrow right rail.
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -159,37 +165,33 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Note3ThicknessSlider(
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("Outline size", color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
+                            Text("%.1f".format(config.strokeWidth), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
+                        }
+                        DesignedSizeSlider(
                             value = config.strokeWidth.toFloat(),
                             valueRange = 1f..20f,
-                            onValueChange = { emit(config.copy(strokeWidth = it.toDouble()), preview = true) },
                             onValueChangeFinished = { emit(config) },
-                            modifier = Modifier.weight(1f),
-                        )
-                        Note3StrokePreview(
-                            color = activeShapeColor.toComposeColor(),
-                            width = config.strokeWidth.dp,
-                        )
+                        ) { emit(config.copy(strokeWidth = it.toDouble()), preview = true) }
                     }
 
                     Column(
                         Modifier.fillMaxWidth()
-                            .clip(RoundedCornerShape(6.dp))
-                            .padding(horizontal = 5.dp, vertical = 5.dp),
+                            .clip(RoundedCornerShape(15.dp))
+                            .background(LocalPalette.current.surface.toComposeColor())
+                            .padding(horizontal = 9.dp, vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
                         if (shapePages.isNotEmpty()) {
-                            // Compose one 5 × 3 grid at a time. Avoids nested pager measurement
+                            // Compose one 5 × 4 grid at a time. Avoids nested pager measurement
                             // inside Material's dropdown popup, a known source of layout crashes.
                             // Horizontal swipes and the arrows both switch the lightweight page state.
                             var horizontalDrag by remember { mutableStateOf(0f) }
                             Box(
-                                Modifier.fillMaxWidth().height(106.dp).pointerInput(page, shapePages.size) {
+                                Modifier.fillMaxWidth().height(246.dp).pointerInput(page, shapePages.size) {
                                     detectHorizontalDragGestures(
                                         onDragEnd = {
                                             if (horizontalDrag < -48f) changeShapePage(page + 1)
@@ -205,20 +207,19 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             ) {
                                 Column(
                                     modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterHorizontally),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Box(Modifier.weight(1f).height(30.dp), contentAlignment = Alignment.Center) {
+                                        Box(Modifier.weight(1f).height(44.dp), contentAlignment = Alignment.Center) {
                                             KindChip(
                                                 XnotesIcons.shapeRecognize,
                                                 "Recognize",
                                                 selected = editor.hostShapeRecognitionEnabled,
-                                                iconSize = 21.dp,
-                                                compact = true,
+                                                iconSize = 25.dp,
                                             ) {
                                                 val enable = !editor.hostShapeRecognitionEnabled
                                                 editor.updateShapeRecognitionEnabled(enable)
@@ -226,15 +227,13 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             }
                                         }
                                         shapePages[page].take(4).forEach { preset ->
-                                            Box(Modifier.weight(1f).height(30.dp), contentAlignment = Alignment.Center) {
+                                            Box(Modifier.weight(1f).height(44.dp), contentAlignment = Alignment.Center) {
                                                 KindChip(
                                                     ShapeIcons.of(preset),
                                                     chipLabel(preset),
                                                     selected = preset.key == config.preset,
                                                     latex = chipLatex(preset),
-                                                    iconSize = 21.dp,
-                                                    compact = true,
-                                                    multicolor = true,
+                                                    iconSize = 25.dp,
                                                 ) {
                                                     editor.updateShapeRecognitionEnabled(false)
                                                     emit(config.choose(preset))
@@ -250,7 +249,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                         ) {
                                             gridRow.forEach { preset ->
                                                 Box(
-                                                    modifier = Modifier.weight(1f).height(30.dp),
+                                                    modifier = Modifier.weight(1f).height(44.dp),
                                                     contentAlignment = Alignment.Center,
                                                 ) {
                                                     KindChip(
@@ -258,9 +257,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                         chipLabel(preset),
                                                         selected = preset.key == config.preset,
                                                         latex = chipLatex(preset),
-                                                        iconSize = 21.dp,
-                                                        compact = true,
-                                                        multicolor = true,
+                                                        iconSize = 25.dp,
                                                     ) {
                                                         editor.updateShapeRecognitionEnabled(false)
                                                         emit(config.choose(preset))
@@ -286,7 +283,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                 )
                                 Text(
                                     if (shapePages.size > 1) {
-                                        "${page * 14 + 1}–${minOf((page + 1) * 14, shapes.size)} of ${shapes.size}"
+                                        "${page * 20 + 1}–${minOf((page + 1) * 20, shapes.size)} of ${shapes.size}"
                                     } else "All shapes",
                                     color = LocalPalette.current.textDim.toComposeColor(),
                                     fontSize = 11.sp,
@@ -307,30 +304,58 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 }
 
                 Column(
-                    Modifier.width(110.dp).height(130.dp)
-                        .clip(RoundedCornerShape(5.dp))
-                        .background(Color(0xFF2B2B2B))
-                        .border(1.dp, Color(0xFF1C1C1C), RoundedCornerShape(5.dp))
-                        .padding(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    Modifier.width(176.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(LocalPalette.current.surface.toComposeColor().copy(alpha = 0.42f))
+                        .padding(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text("Colour", color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
+                        Box(
+                            Modifier.size(32.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(if (editor.hostBucketFillArmed) LocalPalette.current.selectionBackground.toComposeColor() else Color.Transparent)
+                                .border(
+                                    1.dp,
+                                    if (editor.hostBucketFillArmed) LocalPalette.current.accent.toComposeColor() else LocalPalette.current.border.toComposeColor(),
+                                    RoundedCornerShape(8.dp),
+                                )
+                                .clickable {
+                                    val arm = !editor.hostBucketFillArmed
+                                    editor.setBucketFillArmed(arm)
+                                    if (arm) onDismiss()
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Default.FormatColorFill,
+                                contentDescription = "Bucket fill",
+                                tint = LocalPalette.current.text.toComposeColor(),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
                     FlowRow(
                         maxItemsInEachRow = 3,
-                        horizontalArrangement = Arrangement.spacedBy(3.dp),
-                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         paletteColors.forEachIndexed { paletteIndex, color ->
                             val swatchColor = color.toComposeColor()
                             val isCurrent = color == activeShapeColor
                             Box(
-                                Modifier.size(20.dp).clip(RoundedCornerShape(3.dp))
+                                Modifier.size(44.dp).clip(RoundedCornerShape(7.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (isCurrent) Modifier
-                                            .border(1.dp, Color.Black, RoundedCornerShape(3.dp))
-                                            .border(2.dp, Color.White, RoundedCornerShape(3.dp))
-                                        else Modifier.border(1.dp, Color(0xFF777777), RoundedCornerShape(3.dp)),
+                                            .border(1.dp, Color.Black, RoundedCornerShape(6.dp))
+                                            .border(2.5.dp, Color.White, RoundedCornerShape(6.dp))
+                                        else Modifier.border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(6.dp)),
                                     )
                                     .combinedClickable(
                                         onClick = {
@@ -360,39 +385,50 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         )
                     }
 
-                    Row(
-                        Modifier.fillMaxWidth().height(22.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        // The Note3 palette ends with the current colour and the eyedropper.
-                        // Keep Saya's bucket-fill action in Advanced settings instead of
-                        // inserting a non-reference button into this compact colour rail.
-                        Box(
-                            Modifier.size(20.dp).clip(RoundedCornerShape(3.dp))
-                                .background(activeShapeColor.toComposeColor())
-                                .border(1.dp, Color.White, RoundedCornerShape(3.dp)),
-                        )
-                        Box(
-                            Modifier.size(22.dp).clip(RoundedCornerShape(3.dp))
-                                .background(Color(0xFF414141))
-                                .clickable {
-                                    Eyedropper.target = { picked ->
-                                        editor.setSwatchColor(editor.hostActiveColorIndex, picked)
-                                        if (config.fill) emit(config.copy(fillColor = picked))
-                                    }
-                                },
-                            contentAlignment = Alignment.Center,
+                    if (activeShapeColor !in paletteColors) {
+                        val customColor = activeShapeColor.toComposeColor()
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
                         ) {
-                            Icon(
-                                XnotesIcons.eyedropper,
-                                contentDescription = stringResource(R.string.eyedropper),
-                                tint = Color.White,
-                                modifier = Modifier.size(15.dp),
+                            Box(
+                                Modifier.size(44.dp).clip(RoundedCornerShape(7.dp))
+                                    .background(customColor)
+                                    .border(1.dp, Color.Black, RoundedCornerShape(6.dp))
+                                    .border(2.5.dp, Color.White, RoundedCornerShape(6.dp)),
                             )
+                            Text("  Current", color = LocalPalette.current.textDim.toComposeColor(), fontSize = 10.sp)
                         }
                     }
 
+                    Text(
+                        "Custom colour",
+                        color = LocalPalette.current.textDim.toComposeColor(),
+                        fontSize = 10.sp,
+                        modifier = Modifier.clickable { colorPickerOpen = true }.padding(vertical = 2.dp),
+                    )
+                    if (colorPickerOpen) {
+                        ColorPickerPopup(
+                            initial = activeShapeColor,
+                            recents = editor.hostRecentColors,
+                            onDismiss = { colorPickerOpen = false },
+                            onPick = { picked ->
+                                editor.setSwatchColor(editor.hostActiveColorIndex, picked)
+                                if (config.fill) emit(config.copy(fillColor = picked))
+                                colorPickerOpen = false
+                            },
+                        )
+                    }
+
+                    if (canFill) {
+                        ToggleRow("Fill shape", config.fill) { emit(config.copy(fill = it)) }
+                        if (config.fill) {
+                            SliderRow("Fill opacity", (config.fillAlpha * 100.0).toFloat(), 0f..100f, onChangeFinished = { emit(config) }) {
+                                emit(config.copy(fillAlpha = (it / 100.0).coerceIn(0.0, 1.0)), preview = true)
+                            }
+                        }
+                    }
                 }
             }
 
@@ -418,19 +454,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
 
             if (advancedExpanded) {
                 Box(Modifier.fillMaxWidth().height(1.dp).background(LocalPalette.current.border.toComposeColor()))
-                ToggleRow("Bucket fill", editor.hostBucketFillArmed) {
-                    editor.setBucketFillArmed(it)
-                    if (it) onDismiss()
-                }
                 ToggleRow("Dashed line", config.dashed) { emit(config.copy(dashed = it)) }
-                if (canFill) {
-                    ToggleRow("Fill shape", config.fill) { emit(config.copy(fill = it)) }
-                    if (config.fill) {
-                        SliderRow("Fill opacity", (config.fillAlpha * 100.0).toFloat(), 0f..100f, onChangeFinished = { emit(config) }) {
-                            emit(config.copy(fillAlpha = (it / 100.0).coerceIn(0.0, 1.0)), preview = true)
-                        }
-                    }
-                }
                 ToggleRow("Snap to Align", config.snapToAlign) { emit(config.copy(snapToAlign = it)) }
                 Text(
                     "Aligns edges, centres, matching dimensions and grid lines while drawing, moving or resizing shapes.",
@@ -452,7 +476,6 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     }
                 }
             }
-        }
         }
         }
     }
@@ -685,28 +708,15 @@ internal fun pageLabel(page: ShapePage): Int = when (page.key) {
 
 /** A chip's name: a function chip names what it plots, every other chip its kind. */
 @Composable
-internal fun chipLabel(p: ShapePreset): String = when (p.key) {
-    "triangle" -> stringResource(R.string.shape_isosceles_triangle)
-    "spline" -> "Wave Line"
-    "line" -> "Line Segment"
-    "rubber_band" -> stringResource(R.string.shape_rubber_band)
-    "dotted_rubber_band" -> stringResource(R.string.shape_dotted_rubber_band)
-    "dotted_line" -> stringResource(R.string.shape_dotted_line)
-    else -> if (p.key.startsWith(ShapePresets.FUNCTION_PREFIX)) {
-        functionLabel(p.key.removePrefix(ShapePresets.FUNCTION_PREFIX))
-    } else {
-        stringResource(presetLabel(p.key))
-    }
-}
+internal fun chipLabel(p: ShapePreset): String =
+    if (p.key.startsWith(ShapePresets.FUNCTION_PREFIX)) functionLabel(p.key.removePrefix(ShapePresets.FUNCTION_PREFIX))
+    else stringResource(presetLabel(p.key))
 
 @StringRes
 internal fun presetLabel(key: String): Int = when (key) {
     "line" -> R.string.shape_line
     "arrow" -> R.string.shape_arrow
     "spline" -> R.string.shape_spline
-    "rubber_band" -> R.string.shape_rubber_band
-    "dotted_rubber_band" -> R.string.shape_dotted_rubber_band
-    "dotted_line" -> R.string.shape_dotted_line
     "rectangle" -> R.string.shape_rectangle
     "rounded_rect" -> R.string.shape_rounded_rect
     "square" -> R.string.shape_square

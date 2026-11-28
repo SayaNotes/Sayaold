@@ -64,19 +64,8 @@ data class ShapeConfig(
     val count: Int get() = if (n > 0 && chip.counted) n else chip.n
 
     /** This config with [chip] chosen: its own heads, and its own count until the minus/plus moves it. */
-    fun choose(chip: ShapePreset): ShapeConfig {
-        val wasDottedPreset = preset == "dotted_rubber_band" || preset == "dotted_line"
-        val isDottedPreset = chip.key == "dotted_rubber_band" || chip.key == "dotted_line"
-        return copy(
-            preset = chip.key,
-            n = 0,
-            headStart = chip.headStart,
-            headEnd = chip.headEnd,
-            dashed = if (isDottedPreset) true else if (wasDottedPreset) false else dashed,
-            dashLength = if (isDottedPreset) 2.0 else if (wasDottedPreset) 10.0 else dashLength,
-            dashGap = if (isDottedPreset) 4.0 else if (wasDottedPreset) 8.0 else dashGap,
-        )
-    }
+    fun choose(chip: ShapePreset): ShapeConfig =
+        copy(preset = chip.key, n = 0, headStart = chip.headStart, headEnd = chip.headEnd)
 
     /** This config with connector [chip] chosen: its heads, and its dash when it has a say. */
     fun choose(chip: ConnectorPreset): ShapeConfig =
@@ -98,7 +87,6 @@ data class ShapeConfig(
         return ShapeItem(
             kind, at, at, outline, width, fillFor(kind, outline), neon, neonStrength,
             dashed = dashed, dashLength = dashLength, dashGap = dashGap,
-            path = chip.iconPath?.takeIf { kind == ShapeKind.CURVE }?.toList(),
             adj = chip.adj.copyOf(), n = count,
             headStart = if (kind.isOpen) headStart else Head.NONE,
             headEnd = if (kind.isOpen) headEnd else Head.NONE,

@@ -522,44 +522,10 @@ data class Settings(
             // Migrate the exact pre-three-zone default layout. Existing installations store
             // the old 11 groups explicitly, so changing ToolbarLayout.DEFAULT alone would not
             // update them. Keep genuinely customized layouts untouched.
-            if (
-                among == ToolbarLayout.NOTE_ITEMS &&
-                (isLegacyDefaultToolbarLayout(raw) || isPreviousThreeZoneDefaultToolbarLayout(raw))
-            ) {
+            if (among == ToolbarLayout.NOTE_ITEMS && isLegacyDefaultToolbarLayout(raw)) {
                 return fallback
             }
             return ToolbarLayout.fromRaw(raw, among, fallback)
-        }
-
-        /**
-         * The first three-zone default shipped before the Note3 sequence was finalized. Only
-         * migrate an exact match (including visibility flags); a user's rearranged or hidden
-         * controls are left untouched.
-         */
-        private fun isPreviousThreeZoneDefaultToolbarLayout(
-            raw: List<List<Pair<String, Boolean>>>,
-        ): Boolean {
-            val previous = listOf(
-                listOf(
-                    "home" to true, "title" to false, "sidebar" to true,
-                ),
-                listOf(
-                    "lasso" to true, "select" to false, "pen" to true, "eraser" to true,
-                    "shape" to true, "pan" to true, "handwriting_text" to true, "undo" to true,
-                    "redo" to true, "speed" to false, "taper" to false, "laser" to false,
-                    "stamp" to false, "highlighter" to false, "wand" to false, "tape" to false,
-                    "dashed" to false, "calligraphy" to false, "reader" to false,
-                    "insert_space" to false, "screenshot" to false, "ruler" to false,
-                    "text" to false, "text_box" to false, "markup" to false, "image" to false,
-                    "table" to false,
-                ),
-                listOf(
-                    "colors" to false, "page_nav" to true, "search" to false, "styles" to false,
-                    "margins" to false, "view" to false, "zoom" to false, "fit" to false,
-                    "zoom_lock" to false, "fullscreen" to false,
-                ),
-            )
-            return raw == previous
         }
 
         private fun isLegacyDefaultToolbarLayout(

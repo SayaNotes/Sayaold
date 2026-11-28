@@ -31,8 +31,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -241,109 +239,112 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     // Twelve high-contrast presets arranged as the compact 3-column palette in the reference.
     val paletteColors = editor.swatches(SwatchRole.PEN)
     val effectivePenColor = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
-    val penTools = listOf(Tool.PEN, Tool.SPEED, Tool.HIGHLIGHTER, Tool.CALLIGRAPHY, Tool.LASER, Tool.STAMP, Tool.TAPER, Tool.DASHED)
+    val penTools = listOf(Tool.PEN, Tool.CALLIGRAPHY, Tool.SPEED, Tool.HIGHLIGHTER, Tool.TAPER, Tool.LASER, Tool.STAMP)
 
     DropdownMenu(
         expanded = true,
         onDismissRequest = onDismiss,
+        modifier = Modifier.clip(RoundedCornerShape(26.dp)),
         frameless = true,
     ) {
-        Note3PopupSurface(maxWidth = 400.dp) {
-            Note3PopupHeader(
-                title = when (tool) {
-                    Tool.PEN -> "Marker"
-                    Tool.SPEED -> stringResource(tool.labelRes)
-                    Tool.HIGHLIGHTER -> "Highlighter"
-                    Tool.CALLIGRAPHY -> "Calligraphy"
-                    Tool.LASER -> "Laser Pen"
-                    Tool.STAMP -> "Stamp Pen"
-                    Tool.TAPER -> "Taper Pen"
-                    else -> stringResource(tool.labelRes)
-                },
-                onDismiss = onDismiss,
-            )
+        Column(
+            Modifier.widthIn(max = 680.dp).fillMaxWidth()
+                .liquidGlassSurface(
+                    RoundedCornerShape(26.dp),
+                    LocalPalette.current.panel.toComposeColor(),
+                    elevation = 14.dp,
+                )
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                PopupTitle(stringResource(tool.labelRes))
+                Text("×", color = LocalPalette.current.text.toComposeColor(), fontSize = 20.sp,
+                    modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp))
+            }
+
+            // Size first, then the unchanged pen box with its palette alongside.
+            // Size stays at the top of the pen panel.
             Column(
-                Modifier
-                    .padding(horizontal = 10.dp, vertical = 8.dp)
-                    .verticalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-
-            // The Note3 panel places a single thickness track and live sample dot
-            // directly under its title strip. Stored pen-width ranges remain untouched.
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Note3ThicknessSlider(
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    StyleCaption("Size")
+                    Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
+                }
+                DesignedSizeSlider(
                     value = width,
                     valueRange = ToolConversions.widthRange(tool).let { it.start.toFloat()..it.endInclusive.toFloat() },
                     onValueChange = { width = it; emit(preview = true) },
                     onValueChangeFinished = { emit() },
-                    modifier = Modifier.weight(1f),
-                )
-                Note3StrokePreview(
-                    color = effectivePenColor?.toComposeColor() ?: Color.Black,
-                    width = width.dp,
                 )
             }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Keep the complete Note3-style brush family together. Saya's Dashed variant
-                // remains as the final additional choice in the same selector rail.
+                // Keep the pen family switcher available from the Speed Pen panel too.
                 Row(
-                    modifier = Modifier.weight(1f)
-                        .clip(RoundedCornerShape(7.dp))
-                        .background(Color(0xFFF1F1F1))
-                        .border(1.dp, Color(0xFFD2D2D2), RoundedCornerShape(7.dp))
-                        .padding(horizontal = 4.dp, vertical = 4.dp)
-                        .height(92.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    verticalAlignment = Alignment.Bottom,
-                ) {
-                    penTools.forEach { candidate ->
-                        ToolModeButton(
-                            candidate,
-                            selected = candidate == tool,
-                            modifier = Modifier.weight(1f),
-                            nibColor = (if (candidate == tool) effectivePenColor else editor.toolConfig(candidate).colorOverride)
-                                ?.toComposeColor()
-                                ?: (editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor() ?: Color.Black),
-                            stampGlyph = if (candidate == Tool.STAMP) editor.toolConfig(candidate).stampGlyph else null,
-                        ) { onSelectTool(candidate) }
+                        modifier = Modifier.weight(1f)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(LocalPalette.current.surface.toComposeColor())
+                            .border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(16.dp))
+                            .padding(start = 6.dp, end = 6.dp, top = 7.dp, bottom = 0.dp)
+                            .height(166.dp),
+                        // A small fixed gap makes the five selector tiles feel distinct.
+                        // The tray height and shared bottom baseline stay exactly unchanged.
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.Bottom,
+                    ) {
+                        penTools.forEach { candidate ->
+                            ToolModeButton(
+                                candidate,
+                                selected = candidate == tool,
+                                // Keep a small inset on each tile so the selector buttons
+                                // read narrower without changing the tray's overall dimensions.
+                                modifier = Modifier.weight(1f),
+                                nibColor = (if (candidate == tool) effectivePenColor else editor.toolConfig(candidate).colorOverride)
+                                    ?.toComposeColor()
+                                    ?: (editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor() ?: Color.Black),
+                            ) { onSelectTool(candidate) }
+                        }
                     }
-                }
 
                 Column(
-                    modifier = Modifier.width(110.dp).height(130.dp)
-                        .clip(RoundedCornerShape(5.dp))
-                        .background(Color(0xFF2B2B2B))
-                        .border(1.dp, Color(0xFF1C1C1C), RoundedCornerShape(5.dp))
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.width(180.dp).height(180.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 7.dp, vertical = 5.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
+                    StyleCaption(stringResource(R.string.caption_colour))
                     FlowRow(
-                        maxItemsInEachRow = 3,
-                        horizontalArrangement = Arrangement.spacedBy(3.dp),
-                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                        maxItemsInEachRow = 4,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         paletteColors.forEachIndexed { paletteIndex, swatch ->
                             val swatchColor = swatch.toComposeColor()
                             val selected = effectivePenColor == swatch
                             Box(
-                                Modifier.size(20.dp).clip(RoundedCornerShape(3.dp))
+                                Modifier.size(34.dp).clip(RoundedCornerShape(7.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (selected) Modifier
-                                            .border(1.dp, Color.Black, RoundedCornerShape(3.dp))
-                                            .border(2.dp, Color.White, RoundedCornerShape(3.dp))
-                                        else Modifier.border(1.dp, Color(0xFF777777), RoundedCornerShape(3.dp)),
+                                            .border(1.dp, Color.Black, RoundedCornerShape(5.dp))
+                                            .border(2.5.dp, Color.White, RoundedCornerShape(5.dp))
+                                        else Modifier.border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(5.dp)),
                                     )
                                     .combinedClickable(
                                         onClick = { colorOverride = swatch; emit() },
@@ -368,38 +369,42 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                             },
                         )
                     }
-                    Row(
-                        Modifier.fillMaxWidth().height(18.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        val activePenColor = effectivePenColor ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
-                        if (activePenColor != null) {
-                            Box(
-                                Modifier.size(10.dp).clip(CircleShape)
-                                    .background(activePenColor.toComposeColor())
-                                    .border(1.dp, Color.White, CircleShape),
-                            )
-                        } else {
-                            Spacer(Modifier.size(10.dp))
-                        }
-                        Box(
-                            Modifier.size(20.dp).clip(RoundedCornerShape(3.dp))
-                                .background(Color(0xFF414141))
-                                .clickable {
-                                    Eyedropper.target = { picked -> colorOverride = picked; emit() }
-                                },
-                            contentAlignment = Alignment.Center,
+                    // Keep a visible selection marker when the active ink is a custom colour
+                    // rather than one of the twelve built-in swatches.
+                    val activePenColor = effectivePenColor
+                    if (activePenColor != null && activePenColor !in paletteColors) {
+                        val customColor = activePenColor.toComposeColor()
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
                         ) {
-                            Icon(
-                                XnotesIcons.eyedropper,
-                                contentDescription = stringResource(R.string.eyedropper),
-                                tint = Color.White,
-                                modifier = Modifier.size(14.dp),
+                            Box(
+                                Modifier.size(28.dp).clip(RoundedCornerShape(5.dp))
+                                    .background(customColor)
+                                    .border(1.dp, Color.Black, RoundedCornerShape(5.dp))
+                                    .border(2.5.dp, Color.White, RoundedCornerShape(5.dp)),
+                            ) {}
+                            Text("  Current", color = LocalPalette.current.textDim.toComposeColor(), fontSize = 10.sp)
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                        ColorPickerDot(
+                            null,
+                            custom = false,
+                            onPick = { colorOverride = it; emit() },
+                            dismissOnPick = false,
+                        ) { dismissPicker, pick ->
+                            ColorPickerPopup(
+                                initial = editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex),
+                                recents = editor.hostRecentColors,
+                                onDismiss = dismissPicker,
+                                onPick = pick,
                             )
                         }
                     }
                 }
+
             }
 
             Row(
@@ -501,7 +506,6 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                     ToggleRow(stringResource(R.string.caption_neon), glow) { glow = it; emit() }
                     if (glow) SliderRow(stringResource(R.string.caption_glow_intensity), glowIntensity, 0f..100f, onChangeFinished = { emit() }) { glowIntensity = it; emit(preview = true) }
                 }
-            }
             }
         }
     }
@@ -1012,86 +1016,59 @@ private fun ToolModeButton(
     tool: Tool,
     selected: Boolean,
     nibColor: Color = Color.Black,
-    stampGlyph: String? = null,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
+    val palette = LocalPalette.current
     val label = stringResource(tool.labelRes)
-    // Saya's Speed behaviour uses the Note3 paintbrush illustration; the dashed-only style
-    // keeps its marker silhouette and receives a separate broken-line signature below.
     val art = when (tool) {
-        Tool.DASHED -> R.drawable.pen_tool_first_custom
+        Tool.PEN -> R.drawable.pen_tool_first_custom
+        Tool.SPEED -> R.drawable.pen_tool_speed
+        Tool.CALLIGRAPHY -> R.drawable.pen_tool_calligraphy
+        Tool.HIGHLIGHTER -> R.drawable.pen_tool_highlighter
+        Tool.TAPER -> R.drawable.pen_tool_taper
+        Tool.LASER -> R.drawable.pen_tool_laser
+        Tool.STAMP -> R.drawable.pen_tool_stamp
         else -> 0
     }
     val artPainter = if (art != 0) bitmapPainterResource(art) else null
     Column(
         modifier = modifier
+            // Fill the tray's available height so every tool rests on the same bottom line.
             .fillMaxHeight()
-            .shadow(if (selected) 1.dp else 0.dp, RoundedCornerShape(4.dp))
-            .clip(RoundedCornerShape(4.dp))
-            .background(if (selected) Color(0xFFE5EFF9) else Color.Transparent)
-            .border(1.dp, if (selected) Color(0xFF82A7CE) else Color.Transparent, RoundedCornerShape(4.dp))
+            .shadow(if (selected) 8.dp else 0.dp, RoundedCornerShape(9.dp))
+            .clip(RoundedCornerShape(9.dp))
+            .background(if (selected) palette.selectionBackground.toComposeColor() else Color.Transparent)
+            .border(1.dp, if (selected) palette.accent.toComposeColor() else Color.Transparent, RoundedCornerShape(9.dp))
             .clickable(onClick = onClick)
-            .padding(start = 1.dp, end = 1.dp, top = 3.dp, bottom = 0.dp),
+            .padding(start = 2.dp, end = 2.dp, top = 5.dp, bottom = 0.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(3.dp)),
+            // Every pen illustration uses the same fixed visual viewport. Keeping the
+            // viewport independent of the selected tool prevents one style from shifting
+            // the others or appearing to sit on a different baseline.
+            Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(8.dp)),
             contentAlignment = Alignment.BottomCenter,
         ) {
             if (artPainter != null) {
                 Image(
                     artPainter,
                     contentDescription = label,
-                    contentScale = ContentScale.FillHeight,
-                    alignment = Alignment.Center,
+                    // Stamp artwork is intentionally framed around its sticker/emblem head.
+                    // Use a top-anchored crop for that tool so its defining upper artwork is
+                    // visible without the top edge being clipped by a fill-height scale.
+                    // Other tools retain the shared full-height, bottom-aligned presentation.
+                    contentScale = if (tool == Tool.STAMP) ContentScale.Crop else ContentScale.FillHeight,
+                    alignment = if (tool == Tool.STAMP) Alignment.TopCenter else Alignment.Center,
                     modifier = Modifier.fillMaxWidth()
-                        .height(84.dp)
+                        .height(148.dp)
                         .align(Alignment.BottomCenter),
-                )
-            } else if (tool in setOf(Tool.PEN, Tool.SPEED, Tool.HIGHLIGHTER, Tool.CALLIGRAPHY, Tool.TAPER, Tool.LASER, Tool.STAMP)) {
-                Note3PenArt(
-                    tool = tool,
-                    modifier = Modifier.fillMaxWidth()
-                        .height(84.dp)
-                        .align(Alignment.BottomCenter),
-                )
-            }
-            if (tool == Tool.STAMP && !stampGlyph.isNullOrBlank()) {
-                Text(
-                    stampGlyph.orEmpty(),
-                    fontSize = 11.sp,
-                    maxLines = 1,
-                    modifier = Modifier.align(Alignment.Center).offset(y = 15.dp),
-                )
-            }
-            if (tool == Tool.DASHED) {
-                // Saya-only dashed style: share the marker silhouette, with a broken-line
-                // signature on its barrel so it remains visually distinct in the selector.
-                Row(
-                    Modifier.align(Alignment.Center).offset(y = 18.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    repeat(3) {
-                        Box(
-                            Modifier.size(width = 3.dp, height = 2.dp)
-                                .clip(RoundedCornerShape(1.dp))
-                                .background(Color.White),
-                        )
-                    }
-                }
-            }
-            if (selected) {
-                Box(
-                    Modifier.align(Alignment.TopCenter).padding(top = 2.dp)
-                        .size(5.dp).clip(CircleShape).background(nibColor)
-                        .border(0.75.dp, Color.White, CircleShape),
                 )
             }
         }
     }
-}
-/**
+}/**
  * Page-styles popup (spec 10): two tabs, "All Pages" (the document-wide override) and "Current
  * Page", each editing the paper colour and the template. Controls are tri-state: "Default"
  * leaves the field unset so it inherits the level below (page, document, then the global
@@ -1838,9 +1815,8 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             Modifier.widthIn(min = 410.dp, max = 560.dp)
                 .liquidGlassSurface(
                     RoundedCornerShape(26.dp),
-                    Color.Transparent,
-                    edge = Color.Transparent,
-                    elevation = 0.dp,
+                    LocalPalette.current.panel.toComposeColor(),
+                    elevation = 14.dp,
                 )
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -2268,32 +2244,18 @@ internal fun functionLabel(expr: String): String = when (expr) {
 
 
 @Composable
-internal fun KindChip(
-    icon: ImageVector,
-    label: String,
-    selected: Boolean,
-    latex: String? = null,
-    iconSize: Dp = 20.dp,
-    compact: Boolean = false,
-    multicolor: Boolean = false,
-    onClick: () -> Unit,
-) {
+internal fun KindChip(icon: ImageVector, label: String, selected: Boolean, latex: String? = null, iconSize: Dp = 20.dp, onClick: () -> Unit) {
     val palette = LocalPalette.current
-    val tint = when {
-        multicolor -> Color.Unspecified
-        selected -> Color(0xFF1F4F83)
-        compact -> Color(0xFF4B86B8)
-        else -> palette.text.toComposeColor()
-    }
+    val tint = if (selected) palette.selectionForeground.toComposeColor() else palette.text.toComposeColor()
     Tooltip(label) {
         Box(
             Modifier
                 .clip(MaterialTheme.shapes.extraSmall)
-                .background(if (selected) Color(0xFFE6F0FB) else Color(0xFFF6F6F6))
-                .border(1.dp, if (selected) Color(0xFF6E9CC8) else Color(0xFFD0D0D0), MaterialTheme.shapes.extraSmall)
+                .background(if (selected) palette.selectionBackground.toComposeColor() else palette.surface.toComposeColor())
+                .border(1.dp, if (selected) palette.accent.toComposeColor() else palette.border.toComposeColor(), MaterialTheme.shapes.extraSmall)
                 .clickable(onClick = onClick)
                 // A LaTeX chip trades side padding for width so it stays as wide as an icon chip.
-                .padding(horizontal = if (latex == null) (if (compact) 4.dp else 8.dp) else 1.dp, vertical = if (compact) 4.dp else 8.dp),
+                .padding(horizontal = if (latex == null) 8.dp else 1.dp, vertical = 8.dp),
         ) {
             if (latex == null) {
                 Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(iconSize))
