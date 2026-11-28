@@ -515,18 +515,29 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         treeSitter.takeIf { com.xnotes.platform.TreeSitterNative.loaded }
     }
 
-    /** A user-imported Helix code theme (parsed once); null = the built-in dark/light pair. */
-    private var customCodeTheme: com.xnotes.core.text.HighlightTheme? =
-        settings.prefs.codeThemePath?.let { path ->
+    /**
+     * A user-imported Helix theme is only needed when a code block is rendered or its settings are
+     * opened. Do not read/parse that user file while constructing the editor on a cold launch.
+     */
+    private var customCodeThemeLoaded = false
+    private var customCodeTheme: com.xnotes.core.text.HighlightTheme? = null
+
+    private fun ensureCustomCodeThemeLoaded() {
+        if (customCodeThemeLoaded) return
+        customCodeThemeLoaded = true
+        customCodeTheme = settings.prefs.codeThemePath?.let { path ->
             runCatching { com.xnotes.format.HelixTheme.parse(java.io.File(path).readText()) }.getOrNull()
         }
+    }
 
-    private fun activeCodeTheme(): com.xnotes.core.text.HighlightTheme = customCodeTheme
-        ?: if (resolvedAppearance(settings.prefs) != "light") {
+    private fun activeCodeTheme(): com.xnotes.core.text.HighlightTheme {
+        ensureCustomCodeThemeLoaded()
+        return customCodeTheme ?: if (resolvedAppearance(settings.prefs) != "light") {
             com.xnotes.core.text.HighlightTheme.DARK
         } else {
             com.xnotes.core.text.HighlightTheme.LIGHT
         }
+    }
 
     /** Derived spans per code paragraph, keyed by its revision (main thread only). */
     private val highlightCache = HashMap<Paragraph, Pair<Int, List<com.xnotes.core.text.HighlightSpan>>>()
@@ -9322,7 +9333,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
     fun scmLanguages(): List<String> = com.xnotes.platform.TreeSitterHighlighter.SUPPORTED.sorted()
 
-    val hasCustomCodeTheme: Boolean get() = customCodeTheme != null
+    val hasCustomCodeTheme: Boolean get() { ensureCustomCodeThemeLoaded(); return customCodeTheme != null }
 
     /** Adopt a Helix theme file for code colours; reports via [message]. */
     fun importCodeTheme(bytes: ByteArray, sourceName: String? = null) {
