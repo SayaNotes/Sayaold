@@ -63,6 +63,28 @@ class ShapeConfigTest {
         assertEquals("a line follows the pen by its own ends", Flip.NONE, dragged("arrow", Pt(20.0, 20.0)))
     }
 
+    @Test fun dottedNote3ShapeChipsSetAndResetTheirDashStyle() {
+        val dottedLine = ShapeConfig().choose(ShapePresets.byKey("dotted_line")!!)
+        assertTrue(dottedLine.dashed)
+        assertEquals(2.0, dottedLine.dashLength, 0.0)
+        assertEquals(4.0, dottedLine.dashGap, 0.0)
+        val regularLine = dottedLine.choose(ShapePresets.byKey("line")!!)
+        assertEquals(false, regularLine.dashed)
+        assertEquals(10.0, regularLine.dashLength, 0.0)
+        assertEquals(8.0, regularLine.dashGap, 0.0)
+
+        val dottedCurve = ShapeConfig().choose(ShapePresets.byKey("dotted_rubber_band")!!)
+        assertTrue(dottedCurve.dashed)
+        assertSame(ShapeKind.CURVE, dottedCurve.shape)
+    }
+
+    @Test fun rubberBandPresetCarriesItsNormalizedCurveIntoTheNewShape() {
+        val rubberBand = ShapeConfig().choose(ShapePresets.byKey("rubber_band")!!)
+            .startShape(Pt(10.0, 20.0), ink, 2.0)
+        assertSame(ShapeKind.CURVE, rubberBand.shape)
+        assertTrue(rubberBand.path?.isNotEmpty() == true)
+    }
+
     @Test fun choosingAChipTakesItsHeadsAndCount() {
         val c = ShapeConfig(n = 7, headStart = Head.FILLED).choose(ShapePresets.byKey("arrow")!!)
         assertEquals("arrow", c.preset)
