@@ -449,6 +449,9 @@ private fun ToolButton(
         editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor()
             ?: androidx.compose.ui.graphics.Color.Black
     } else null
+    // Keep the roaming hand's pale fill and charcoal outline; the selected tile supplies
+    // the active-state colour without flattening the Note3 hand artwork to one tint.
+    val toolbarIconTint = if (tool == Tool.PAN) Color.Unspecified else shapeIconTint
     if (displayIcon == null) return
     if (tool == Tool.LASSO) {
         val selectionActive = editor.tool == Tool.SELECT || editor.tool == Tool.LASSO
@@ -528,7 +531,7 @@ private fun ToolButton(
             stringResource(displayTool.labelRes),
             active = armed,
             glideKey = displayTool,
-            iconTint = shapeIconTint,
+            iconTint = toolbarIconTint,
             hint = if ((armed || editor.tool == tool) && configurable) stringResource(R.string.tip_tap_for_settings) else null,
             shortcut = PAGED_TOOL_KEYS[displayTool],
             image = image,
