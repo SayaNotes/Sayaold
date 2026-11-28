@@ -517,7 +517,6 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
         val canvasView = view
         val wetPad = pad
-        canvasViewsInitialized = true
 
         canvasView.input = { ev ->
             when (ev.actionMasked) {
@@ -548,6 +547,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         canvasView.onScrollbarScrolled = { refreshView() }
         onViewSettingsChanged(com.xnotes.canvas.ViewSettings(), viewSettings)
         canvasView.onKey = { e -> e.action == android.view.KeyEvent.ACTION_DOWN && handleKeyDown(e) }
+        canvasViewsInitialized = true
     }
     private val textMeasurer = AndroidTextMeasurer()
     private val imageCodec = AndroidImageCodec()
@@ -1983,7 +1983,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     private fun onRender() {
         // Home has no drawing surface; render requests made by shared state changes are safely
         // picked up when the document view is attached.
-        if (!viewDelegate.isInitialized()) return
+        if (!canvasViewsInitialized) return
         if (controller.frontInk?.live == true) surfaces.postInvalidateOnAnimation() else view.requestRender()
     }
 
@@ -3222,7 +3222,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         state.invalidateAllCaches()
         refreshView()
         prefsVersion++
-        if (viewDelegate.isInitialized()) view.requestRender()
+        if (canvasViewsInitialized) view.requestRender()
     }
 
     private fun applyPagePrefsToState(p: Preferences) {
@@ -3241,7 +3241,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         )
         infiniteOrNull?.applyZoomRange(p.canvasMinZoomPercent, p.canvasMaxZoomPercent)
         // Both surfaces' pads: the switch is about the device, not about one of them.
-        if (padDelegate.isInitialized()) pad.frontBuffering = p.enableFrontBuffering
+        if (canvasViewsInitialized) pad.frontBuffering = p.enableFrontBuffering
         infiniteOrNull?.pad?.frontBuffering = p.enableFrontBuffering
         state.pageColorOverride = if (p.defaultTemplate == "color") p.pageColor else null
         val theme = "$palette|${state.pageColorOverride}"
@@ -3324,7 +3324,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             }
             editor.refreshView()
             editor.prefsVersion++
-            editor.view.requestRender()
+            if (editor.canvasViewsInitialized) editor.view.requestRender()
         }
         saveSettingsSoon()
     }
@@ -3523,7 +3523,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             if (state.viewportW > 0) state.establishInitialView()
             maybeBindAutosave(state.document.path) // resume autosave if the restored note is in the folder
             refreshContent()
-            if (viewDelegate.isInitialized()) view.requestRender()
+            if (canvasViewsInitialized) view.requestRender()
             recoverRecordings(fromSession = true)
         }
         sessionLoaded = true
@@ -6273,7 +6273,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             if (evictPdfPageThumbnails()) pdfThumbTick++
             currentUri?.let { invalidateThumb(it) } // the recents tile re-renders with the new filter
         }
-        if (viewDelegate.isInitialized()) {
+        if (canvasViewsInitialized) {
             view.scrollbarEnabled = new.scrollbar
             view.requestRender()
         }
@@ -9487,7 +9487,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             editor.state.invalidateAllCaches()
             editor.refreshView()
             editor.prefsVersion++
-            editor.view.requestRender()
+            if (editor.canvasViewsInitialized) editor.view.requestRender()
         }
         for ((name, bytes) in backup.fonts) com.xnotes.platform.FontCatalog.importFont(appContext, bytes, name)
         fontsChanged()
