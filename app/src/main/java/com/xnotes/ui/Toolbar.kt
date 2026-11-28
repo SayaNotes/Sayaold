@@ -478,13 +478,13 @@ private fun ToolButton(
     // Laser and Stamp intentionally keep their existing artwork unchanged.
     val toolbarNib = when (displayTool) {
         Tool.PEN -> ImageVector.vectorResource(R.drawable.ic_toolbar_ballpoint_up)
+        Tool.SPEED -> ImageVector.vectorResource(R.drawable.ic_stroke_speed)
         Tool.CALLIGRAPHY -> ImageVector.vectorResource(R.drawable.ic_toolbar_calligraphy_up)
         Tool.TAPER -> ImageVector.vectorResource(R.drawable.ic_toolbar_taper_up)
         Tool.HIGHLIGHTER -> ImageVector.vectorResource(R.drawable.ic_toolbar_highlighter_up)
         else -> null
     }
     val imageRes = when (displayTool) {
-        Tool.SPEED -> R.drawable.pen_tool_speed
         Tool.LASER -> R.drawable.pen_tool_laser
         Tool.STAMP -> R.drawable.pen_tool_stamp
         else -> null
