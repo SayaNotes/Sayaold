@@ -98,8 +98,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.IntentCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import com.xnotes.R
 import com.xnotes.platform.PdfOpenError
 import com.xnotes.ui.CanvasToastPill
