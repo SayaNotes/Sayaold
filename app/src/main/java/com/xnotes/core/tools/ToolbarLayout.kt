@@ -217,8 +217,8 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
                     listOf(ToolbarItem.HOME, ToolbarItem.TITLE, ToolbarItem.SIDEBAR)
                         .map { ToolbarEntry(it, it == ToolbarItem.HOME || it == ToolbarItem.SIDEBAR) },
                 ),
-                // The visible sequence follows Note3: Select, Marker, Eraser, Roam,
-                // then Saya's Shape and Handwriting Recognition tools, followed by Undo/Redo.
+                // The visible sequence follows Note3: Select, Marker, Eraser, Shape, Roam,
+                // Handwriting Recognition, Undo and Redo.
                 // Additional Saya tools remain available in the customizer without crowding
                 // the reference sequence.
                 ToolbarSection(
@@ -226,7 +226,7 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
                         ToolbarItem.SELECT, ToolbarItem.LASSO,
                         ToolbarItem.PEN, ToolbarItem.DASHED, ToolbarItem.SPEED, ToolbarItem.TAPER,
                         ToolbarItem.LASER, ToolbarItem.STAMP, ToolbarItem.HIGHLIGHTER, ToolbarItem.CALLIGRAPHY,
-                        ToolbarItem.ERASER, ToolbarItem.PAN, ToolbarItem.SHAPE, ToolbarItem.HANDWRITING_TEXT,
+                        ToolbarItem.ERASER, ToolbarItem.SHAPE, ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT,
                         ToolbarItem.UNDO, ToolbarItem.REDO,
                         ToolbarItem.WAND, ToolbarItem.TAPE, ToolbarItem.SCREENSHOT, ToolbarItem.RULER,
                         ToolbarItem.TEXT, ToolbarItem.TEXT_BOX, ToolbarItem.MARKUP, ToolbarItem.IMAGE,
