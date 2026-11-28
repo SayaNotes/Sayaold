@@ -507,11 +507,10 @@ private fun ToolButton(
         Tool.LASER -> Note3Glyphs.laser
         Tool.SPEED -> Note3Glyphs.paintbrush
         Tool.TAPER -> ImageVector.vectorResource(R.drawable.ic_toolbar_taper_up)
+        Tool.STAMP -> Note3Glyphs.stampPen
         else -> null
     }
     val imageRes = when (displayTool) {
-        // Stamp retains its custom glyph overlay; the other Note3 tools use compact vector nibs.
-        Tool.STAMP -> R.drawable.pen_tool_stamp
         else -> null
     }
     val nibMaskRes = null
