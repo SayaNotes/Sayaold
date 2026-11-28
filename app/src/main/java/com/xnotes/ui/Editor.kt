@@ -480,18 +480,22 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         buildPalette(settings.prefs),
     )
     val history = History()
-    val view = CanvasView(context).also { it.state = state }
 
-    /** The front buffer wet ink goes into, above [view] and transparent whenever no pen is down. */
-    val pad = com.xnotes.gl.GlWetPad(context, onTop = true)
+    // The home/explorer screen never displays the drawing surfaces. Constructing CanvasView and,
+    // especially, the OpenGL wet-ink surface during Activity startup needlessly creates native
+    // rendering resources before the user opens a document. Keep them lazy so cold launch to Home
+    // only builds the lightweight editor model; the first document creates these on demand.
+    val view: CanvasView by lazy { CanvasView(context).also { it.state = state } }
 
-    /**
-     * The two surfaces, in order. The pad is a sibling above the canvas rather than part of it: the
-     * canvas paints into the window and the front buffer has to be a surface of its own.
-     */
-    val surfaces = android.widget.FrameLayout(context).apply {
-        addView(view, android.widget.FrameLayout.LayoutParams(-1, -1))
-        addView(pad, android.widget.FrameLayout.LayoutParams(-1, -1))
+    /** Front-buffer wet ink surface; created only when a document editor is actually shown. */
+    val pad: com.xnotes.gl.GlWetPad by lazy { com.xnotes.gl.GlWetPad(context, onTop = true) }
+
+    /** The two drawing surfaces are assembled on first document display, not on app launch. */
+    val surfaces: android.widget.FrameLayout by lazy {
+        android.widget.FrameLayout(context).apply {
+            addView(view, android.widget.FrameLayout.LayoutParams(-1, -1))
+            addView(pad, android.widget.FrameLayout.LayoutParams(-1, -1))
+        }
     }
     private val textMeasurer = AndroidTextMeasurer()
     private val imageCodec = AndroidImageCodec()
