@@ -1011,8 +1011,8 @@ private fun ToolModeButton(
     onClick: () -> Unit,
 ) {
     val label = stringResource(tool.labelRes)
-    // The six reference brush types use Note3's dimensional pen artwork. Saya-only
-    // Taper and Dashed styles retain their own distinctive assets at the end of the tray.
+    // The six illustrated styles use Note3-reference artwork. Saya's Speed and Dashed
+    // variants keep their distinct assets so their different stroke behaviour stays clear.
     val art = when (tool) {
         Tool.SPEED -> R.drawable.pen_tool_speed
         Tool.DASHED -> R.drawable.pen_tool_first_custom
