@@ -711,6 +711,9 @@ internal fun presetLabel(key: String): Int = when (key) {
     "line" -> R.string.shape_line
     "arrow" -> R.string.shape_arrow
     "spline" -> R.string.shape_spline
+    "rubber_band" -> R.string.shape_rubber_band
+    "dotted_rubber_band" -> R.string.shape_dotted_rubber_band
+    "dotted_line" -> R.string.shape_dotted_line
     "rectangle" -> R.string.shape_rectangle
     "rounded_rect" -> R.string.shape_rounded_rect
     "square" -> R.string.shape_square
