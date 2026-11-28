@@ -304,7 +304,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 }
 
                 Column(
-                    Modifier.width(110.dp).height(110.dp)
+                    Modifier.width(110.dp).height(130.dp)
                         .clip(RoundedCornerShape(5.dp))
                         .background(Color(0xFF2B2B2B))
                         .border(1.dp, Color(0xFF1C1C1C), RoundedCornerShape(5.dp))
