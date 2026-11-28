@@ -98,6 +98,7 @@ data class ShapeConfig(
         return ShapeItem(
             kind, at, at, outline, width, fillFor(kind, outline), neon, neonStrength,
             dashed = dashed, dashLength = dashLength, dashGap = dashGap,
+            path = chip.iconPath?.takeIf { kind == ShapeKind.CURVE }?.toList(),
             adj = chip.adj.copyOf(), n = count,
             headStart = if (kind.isOpen) headStart else Head.NONE,
             headEnd = if (kind.isOpen) headEnd else Head.NONE,
