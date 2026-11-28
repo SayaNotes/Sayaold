@@ -77,6 +77,14 @@ internal object Note3Glyphs {
         lineTo(5.0f, 6.5f); lineTo(10.0f, 6.0f); close()
     }
 
+    val stampPen = line("note3-stamp-pen") {
+        moveTo(7.0f, 3.0f); lineTo(17.0f, 3.0f); lineTo(17.0f, 8.0f)
+        lineTo(15.0f, 10.0f); lineTo(15.0f, 21.0f); lineTo(9.0f, 21.0f)
+        lineTo(9.0f, 10.0f); lineTo(7.0f, 8.0f); close()
+        moveTo(7.0f, 8.0f); lineTo(17.0f, 8.0f)
+        moveTo(8.0f, 22.0f); lineTo(16.0f, 22.0f)
+    }
+
     val select = fill("note3-select", ink) {
         moveTo(5.0f, 2.8f); lineTo(19.4f, 14.9f); lineTo(12.6f, 15.0f)
         lineTo(16.0f, 22.0f); lineTo(12.9f, 23.0f); lineTo(9.8f, 16.1f)
