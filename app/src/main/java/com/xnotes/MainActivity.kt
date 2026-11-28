@@ -1877,7 +1877,10 @@ private fun EditorPane(
                         }
                         Box(modifier = Modifier.weight(1f).fillMaxHeight().clipToBounds().endsPageSelection(editor)) {
                             AndroidView(
-                                factory = { detached(editor.surfaces) },
+                                factory = {
+                                    editor.ensureCanvasViewsInitialized()
+                                    detached(editor.surfaces)
+                                },
                                 modifier = Modifier.fillMaxSize(),
                                 update = { editor.view.requestRender() }, // repaint on (re)attach so a push never flashes blank
                             )
