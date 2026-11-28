@@ -1012,14 +1012,11 @@ private fun ToolModeButton(
     onClick: () -> Unit,
 ) {
     val label = stringResource(tool.labelRes)
+    // The six reference brush types use Note3's dimensional pen artwork. Saya-only
+    // Taper and Dashed styles retain their own distinctive assets at the end of the tray.
     val art = when (tool) {
-        Tool.PEN, Tool.DASHED -> R.drawable.pen_tool_first_custom
-        Tool.SPEED -> R.drawable.pen_tool_speed
-        Tool.CALLIGRAPHY -> R.drawable.pen_tool_calligraphy
-        Tool.HIGHLIGHTER -> R.drawable.pen_tool_highlighter
         Tool.TAPER -> R.drawable.pen_tool_taper
-        Tool.LASER -> R.drawable.pen_tool_laser
-        Tool.STAMP -> R.drawable.pen_tool_stamp
+        Tool.DASHED -> R.drawable.pen_tool_first_custom
         else -> 0
     }
     val artPainter = if (art != 0) bitmapPainterResource(art) else null
@@ -1042,8 +1039,15 @@ private fun ToolModeButton(
                 Image(
                     artPainter,
                     contentDescription = label,
-                    contentScale = if (tool == Tool.STAMP) ContentScale.Crop else ContentScale.FillHeight,
-                    alignment = if (tool == Tool.STAMP) Alignment.TopCenter else Alignment.Center,
+                    contentScale = ContentScale.FillHeight,
+                    alignment = Alignment.Center,
+                    modifier = Modifier.fillMaxWidth()
+                        .height(84.dp)
+                        .align(Alignment.BottomCenter),
+                )
+            } else if (tool in setOf(Tool.PEN, Tool.SPEED, Tool.HIGHLIGHTER, Tool.CALLIGRAPHY, Tool.LASER, Tool.STAMP)) {
+                Note3PenArt(
+                    tool = tool,
                     modifier = Modifier.fillMaxWidth()
                         .height(84.dp)
                         .align(Alignment.BottomCenter),
