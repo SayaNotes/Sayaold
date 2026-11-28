@@ -82,7 +82,7 @@ internal fun Note3PopupSurface(
     val shape = RoundedCornerShape(7.dp)
     CompositionLocalProvider(LocalPalette provides note3Palette) {
         MaterialTheme(colorScheme = note3Palette.composeColorScheme()) {
-            androidx.compose.foundation.layout.Box {
+            androidx.compose.foundation.layout.Box(Modifier.padding(bottom = 8.dp)) {
                 Column(
                     Modifier
                         .widthIn(max = maxWidth)
@@ -99,8 +99,8 @@ internal fun Note3PopupSurface(
                     Modifier
                         .align(Alignment.BottomStart)
                         .padding(start = 18.dp)
-                        .size(width = 18.dp, height = 10.dp)
-                        .offset(y = 5.dp),
+                        .size(width = 18.dp, height = 8.dp)
+                        .offset(y = 7.dp),
                 ) {
                     val pointer = Path().apply {
                         moveTo(0f, 0f)
