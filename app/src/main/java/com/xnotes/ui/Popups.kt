@@ -247,7 +247,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
         modifier = Modifier.clip(RoundedCornerShape(9.dp)),
         frameless = true,
     ) {
-        Note3PopupSurface(maxWidth = 460.dp) {
+        Note3PopupSurface(maxWidth = 430.dp) {
             Note3PopupHeader(
                 title = when (tool) {
                     Tool.PEN -> "Marker"
@@ -262,8 +262,8 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 onDismiss = onDismiss,
             )
             Column(
-                Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
 
             // The Note3 panel places a single thickness track and live sample dot
@@ -299,7 +299,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         .background(Color(0xFFF1F1F1))
                         .border(1.dp, Color(0xFFD2D2D2), RoundedCornerShape(7.dp))
                         .padding(horizontal = 4.dp, vertical = 4.dp)
-                        .height(104.dp),
+                        .height(92.dp),
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                     verticalAlignment = Alignment.Bottom,
                 ) {
@@ -316,24 +316,24 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 }
 
                 Column(
-                    modifier = Modifier.width(126.dp).height(126.dp)
+                    modifier = Modifier.width(110.dp).height(110.dp)
                         .clip(RoundedCornerShape(5.dp))
                         .background(Color(0xFF2B2B2B))
                         .border(1.dp, Color(0xFF1C1C1C), RoundedCornerShape(5.dp))
-                        .padding(horizontal = 5.dp, vertical = 5.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                        .padding(horizontal = 4.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     FlowRow(
                         maxItemsInEachRow = 3,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         paletteColors.forEachIndexed { paletteIndex, swatch ->
                             val swatchColor = swatch.toComposeColor()
                             val selected = effectivePenColor == swatch
                             Box(
-                                Modifier.size(22.dp).clip(RoundedCornerShape(3.dp))
+                                Modifier.size(20.dp).clip(RoundedCornerShape(3.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (selected) Modifier
@@ -365,14 +365,14 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         )
                     }
                     Row(
-                        Modifier.fillMaxWidth().height(20.dp),
+                        Modifier.fillMaxWidth().height(18.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         val activePenColor = effectivePenColor
                         if (activePenColor != null && activePenColor !in paletteColors) {
                             Box(
-                                Modifier.size(12.dp).clip(CircleShape)
+                                Modifier.size(10.dp).clip(CircleShape)
                                     .background(activePenColor.toComposeColor())
                                     .border(1.dp, Color.White, CircleShape),
                             )
@@ -380,7 +380,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                             Spacer(Modifier.size(12.dp))
                         }
                         Box(
-                            Modifier.size(22.dp).clip(RoundedCornerShape(3.dp))
+                            Modifier.size(20.dp).clip(RoundedCornerShape(3.dp))
                                 .background(Color(0xFF414141))
                                 .clickable {
                                     Eyedropper.target = { picked -> colorOverride = picked; emit() }
@@ -391,7 +391,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                                 XnotesIcons.eyedropper,
                                 contentDescription = stringResource(R.string.eyedropper),
                                 tint = Color.White,
-                                modifier = Modifier.size(15.dp),
+                                modifier = Modifier.size(14.dp),
                             )
                         }
                     }
@@ -1045,7 +1045,7 @@ private fun ToolModeButton(
                     contentScale = if (tool == Tool.STAMP) ContentScale.Crop else ContentScale.FillHeight,
                     alignment = if (tool == Tool.STAMP) Alignment.TopCenter else Alignment.Center,
                     modifier = Modifier.fillMaxWidth()
-                        .height(92.dp)
+                        .height(84.dp)
                         .align(Alignment.BottomCenter),
                 )
             }
