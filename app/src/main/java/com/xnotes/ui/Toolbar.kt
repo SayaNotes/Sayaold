@@ -137,8 +137,8 @@ fun Toolbar(
             Tool.ERASER to Note3Glyphs.eraser,
             Tool.PAN to Note3Glyphs.pan,
             Tool.SELECT to Note3Glyphs.select,
-            // Both rectangular and freehand modes share the rectangular-select arrow glyph.
-            Tool.LASSO to Note3Glyphs.select,
+            // The hidden Saya lasso remains distinct from Note3's visible Select pointer.
+            Tool.LASSO to Note3Glyphs.lasso,
             Tool.SCREENSHOT to XnotesIcons.scissors,
             Tool.SHAPE to XnotesIcons.shape,
             Tool.TEXT to XnotesIcons.text,
