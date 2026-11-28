@@ -292,8 +292,12 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
             // infinite canvas, convert that combined slot back to the canvas's rectangular Select.
             val hasVisibleSelect = rawSections.any { section -> section.any { it.first == ToolbarItem.SELECT.id && it.second } }
             val hasVisibleLasso = rawSections.any { section -> section.any { it.first == ToolbarItem.LASSO.id && it.second } }
+            // Only migrate a genuinely older layout that has no Lasso slot at all.
+            // The current default deliberately keeps Lasso present but hidden beside Select;
+            // testing visibility here would rewrite that current layout during every load.
+            val hasLassoSlot = rawSections.any { section -> section.any { it.first == ToolbarItem.LASSO.id } }
             val normalizedRaw = when {
-                ToolbarItem.LASSO in among && !hasVisibleLasso && hasVisibleSelect ->
+                ToolbarItem.LASSO in among && !hasLassoSlot && hasVisibleSelect ->
                     rawSections.map { section ->
                         section.mapNotNull { (id, visible) ->
                             when (id) {
