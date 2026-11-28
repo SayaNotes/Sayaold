@@ -212,33 +212,42 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
          */
         val DEFAULT: ToolbarLayout = ToolbarLayout(
             listOf(
+                // Note3's left dock: Saya keeps its own Home and Sidebar Preview actions here.
                 ToolbarSection(
                     listOf(ToolbarItem.HOME, ToolbarItem.TITLE, ToolbarItem.SIDEBAR)
                         .map { ToolbarEntry(it, it == ToolbarItem.HOME || it == ToolbarItem.SIDEBAR) },
                 ),
+                // The visible sequence follows Note3: Select, Marker, Eraser, Shape, Roam,
+                // Handwriting Recognition, Undo and Redo. Saya-only tools stay in this same
+                // centre dock, grouped beside their closest Note3 counterpart and available in
+                // Toolbar Customizer without crowding the reference sequence.
                 ToolbarSection(
                     listOf(
-                        ToolbarItem.LASSO, ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER, ToolbarItem.SHAPE,
-                        ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT, ToolbarItem.UNDO, ToolbarItem.REDO,
-                        ToolbarItem.SPEED, ToolbarItem.TAPER, ToolbarItem.LASER, ToolbarItem.STAMP, ToolbarItem.HIGHLIGHTER,
-                        ToolbarItem.WAND, ToolbarItem.TAPE, ToolbarItem.DASHED, ToolbarItem.CALLIGRAPHY,
-                        ToolbarItem.READER, ToolbarItem.INSERT_SPACE, ToolbarItem.SCREENSHOT,
-                        ToolbarItem.RULER, ToolbarItem.TEXT, ToolbarItem.TEXT_BOX, ToolbarItem.MARKUP,
-                        ToolbarItem.IMAGE, ToolbarItem.TABLE,
+                        ToolbarItem.LASSO, ToolbarItem.SELECT,
+                        ToolbarItem.PEN, ToolbarItem.DASHED, ToolbarItem.SPEED, ToolbarItem.TAPER,
+                        ToolbarItem.LASER, ToolbarItem.STAMP, ToolbarItem.HIGHLIGHTER, ToolbarItem.CALLIGRAPHY,
+                        ToolbarItem.ERASER, ToolbarItem.SHAPE, ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT,
+                        ToolbarItem.UNDO, ToolbarItem.REDO,
+                        ToolbarItem.WAND, ToolbarItem.TAPE, ToolbarItem.SCREENSHOT, ToolbarItem.RULER,
+                        ToolbarItem.TEXT, ToolbarItem.TEXT_BOX, ToolbarItem.MARKUP, ToolbarItem.IMAGE,
+                        ToolbarItem.TABLE, ToolbarItem.INSERT_SPACE, ToolbarItem.READER,
                     ).map {
                         ToolbarEntry(
                             it,
                             it in setOf(
                                 ToolbarItem.LASSO, ToolbarItem.PEN, ToolbarItem.ERASER,
-                                ToolbarItem.SHAPE, ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT, ToolbarItem.UNDO, ToolbarItem.REDO,
+                                ToolbarItem.SHAPE, ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT,
+                                ToolbarItem.UNDO, ToolbarItem.REDO,
                             ),
                         )
                     },
                 ),
+                // The right dock retains Note3's page-navigation cluster; Saya's secondary
+                // navigation and document controls remain available after it in the customizer.
                 ToolbarSection(
                     listOf(
-                        ToolbarItem.COLORS, ToolbarItem.PAGE_NAV,
-                        ToolbarItem.SEARCH, ToolbarItem.STYLES, ToolbarItem.MARGINS, ToolbarItem.VIEW,
+                        ToolbarItem.PAGE_NAV, ToolbarItem.COLORS, ToolbarItem.SEARCH,
+                        ToolbarItem.STYLES, ToolbarItem.MARGINS, ToolbarItem.VIEW,
                         ToolbarItem.ZOOM, ToolbarItem.FIT, ToolbarItem.ZOOM_LOCK, ToolbarItem.FULLSCREEN,
                     ).map { ToolbarEntry(it, it == ToolbarItem.PAGE_NAV) },
                 ),
