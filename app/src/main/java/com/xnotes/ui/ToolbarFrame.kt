@@ -152,13 +152,14 @@ internal fun ToolbarFrame(
     // The Note3 floating toolbar is a compact strip, not a full-size modern action bar.
     // Scale only this three-island horizontal layout; preserve the user's chosen size tier
     // proportionally and leave vertical rails and all non-Note3 bars untouched.
+    val note3Scale = minOf(0.78f, 34f / baseBar.button.value)
     val bar = if (separateSections && !look.position.vertical) {
         baseBar.copy(
-            button = baseBar.button * 0.78f,
-            circle = baseBar.circle * 0.78f,
-            icon = baseBar.icon * 0.78f,
-            swatch = baseBar.swatch * 0.78f,
-            rule = baseBar.rule * 0.78f,
+            button = baseBar.button * note3Scale,
+            circle = baseBar.circle * note3Scale,
+            icon = baseBar.icon * note3Scale,
+            swatch = baseBar.swatch * note3Scale,
+            rule = baseBar.rule * note3Scale,
             label = baseBar.label * 0.9f,
         )
     } else {
