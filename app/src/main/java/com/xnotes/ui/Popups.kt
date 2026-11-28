@@ -239,33 +239,32 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     // Twelve high-contrast presets arranged as the compact 3-column palette in the reference.
     val paletteColors = editor.swatches(SwatchRole.PEN)
     val effectivePenColor = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
-    val penTools = listOf(Tool.PEN, Tool.CALLIGRAPHY, Tool.SPEED, Tool.HIGHLIGHTER, Tool.TAPER, Tool.LASER, Tool.STAMP)
+    val penTools = listOf(Tool.PEN, Tool.SPEED, Tool.HIGHLIGHTER, Tool.CALLIGRAPHY, Tool.LASER, Tool.STAMP, Tool.TAPER)
 
     DropdownMenu(
         expanded = true,
         onDismissRequest = onDismiss,
-        modifier = Modifier.clip(RoundedCornerShape(26.dp)),
+        modifier = Modifier.clip(RoundedCornerShape(9.dp)),
         frameless = true,
     ) {
-        Column(
-            Modifier.widthIn(max = 680.dp).fillMaxWidth()
-                .liquidGlassSurface(
-                    RoundedCornerShape(26.dp),
-                    LocalPalette.current.panel.toComposeColor(),
-                    elevation = 14.dp,
-                )
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth(),
+        Note3PopupSurface(maxWidth = 620.dp) {
+            Note3PopupHeader(
+                title = when (tool) {
+                    Tool.PEN -> "Marker"
+                    Tool.SPEED -> "Paintbrush"
+                    Tool.HIGHLIGHTER -> "Highlighter"
+                    Tool.CALLIGRAPHY -> "Calligraphy"
+                    Tool.LASER -> "Laser Pen"
+                    Tool.STAMP -> "Stamp Pen"
+                    Tool.TAPER -> "Taper Pen"
+                    else -> stringResource(tool.labelRes)
+                },
+                onDismiss = onDismiss,
+            )
+            Column(
+                Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                PopupTitle(stringResource(tool.labelRes))
-                Text("×", color = LocalPalette.current.text.toComposeColor(), fontSize = 20.sp,
-                    modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp))
-            }
 
             // Size first, then the unchanged pen box with its palette alongside.
             // Size stays at the top of the pen panel.
@@ -281,12 +280,23 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                     StyleCaption("Size")
                     Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
                 }
-                DesignedSizeSlider(
-                    value = width,
-                    valueRange = ToolConversions.widthRange(tool).let { it.start.toFloat()..it.endInclusive.toFloat() },
-                    onValueChange = { width = it; emit(preview = true) },
-                    onValueChangeFinished = { emit() },
-                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    DesignedSizeSlider(
+                        value = width,
+                        valueRange = ToolConversions.widthRange(tool).let { it.start.toFloat()..it.endInclusive.toFloat() },
+                        onValueChange = { width = it; emit(preview = true) },
+                        onValueChangeFinished = { emit() },
+                        modifier = Modifier.weight(1f),
+                    )
+                    Note3StrokePreview(
+                        color = effectivePenColor?.toComposeColor() ?: Color.Black,
+                        width = width.dp,
+                    )
+                }
             }
 
             Row(
@@ -330,7 +340,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 ) {
                     StyleCaption(stringResource(R.string.caption_colour))
                     FlowRow(
-                        maxItemsInEachRow = 4,
+                        maxItemsInEachRow = 3,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
@@ -506,6 +516,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                     ToggleRow(stringResource(R.string.caption_neon), glow) { glow = it; emit() }
                     if (glow) SliderRow(stringResource(R.string.caption_glow_intensity), glowIntensity, 0f..100f, onChangeFinished = { emit() }) { glowIntensity = it; emit(preview = true) }
                 }
+            }
             }
         }
     }
