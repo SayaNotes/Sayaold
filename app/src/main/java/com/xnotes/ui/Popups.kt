@@ -2251,7 +2251,15 @@ internal fun functionLabel(expr: String): String = when (expr) {
 
 
 @Composable
-internal fun KindChip(icon: ImageVector, label: String, selected: Boolean, latex: String? = null, iconSize: Dp = 20.dp, onClick: () -> Unit) {
+internal fun KindChip(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    latex: String? = null,
+    iconSize: Dp = 20.dp,
+    compact: Boolean = false,
+    onClick: () -> Unit,
+) {
     val palette = LocalPalette.current
     val tint = if (selected) Color(0xFF1F4F83) else palette.text.toComposeColor()
     Tooltip(label) {
@@ -2262,7 +2270,7 @@ internal fun KindChip(icon: ImageVector, label: String, selected: Boolean, latex
                 .border(1.dp, if (selected) Color(0xFF6E9CC8) else Color(0xFFD0D0D0), MaterialTheme.shapes.extraSmall)
                 .clickable(onClick = onClick)
                 // A LaTeX chip trades side padding for width so it stays as wide as an icon chip.
-                .padding(horizontal = if (latex == null) 8.dp else 1.dp, vertical = 8.dp),
+                .padding(horizontal = if (latex == null) (if (compact) 4.dp else 8.dp) else 1.dp, vertical = if (compact) 4.dp else 8.dp),
         ) {
             if (latex == null) {
                 Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(iconSize))
