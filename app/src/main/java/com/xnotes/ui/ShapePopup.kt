@@ -144,8 +144,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
 
-            // Match the Pen panel's proportions: the shape selector gets the broad
-            // left column; colour and the bucket action sit together in the narrow right rail.
+            // Match the Note3 panel proportions: the shape selector occupies the broad
+            // left column; colour swatches and the eyedropper sit in the narrow right rail.
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
