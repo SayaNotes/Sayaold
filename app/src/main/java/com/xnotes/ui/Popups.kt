@@ -244,7 +244,6 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     DropdownMenu(
         expanded = true,
         onDismissRequest = onDismiss,
-        modifier = Modifier.clip(RoundedCornerShape(9.dp)),
         frameless = true,
     ) {
         Note3PopupSurface(maxWidth = 400.dp) {
