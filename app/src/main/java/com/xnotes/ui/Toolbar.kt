@@ -346,7 +346,10 @@ private fun ToolbarItemView(
                 active = editor.liveHandwritingToTextEnabled,
             ) { editor.toggleLiveHandwritingToText() }
 
-        ToolbarItem.UNDO -> ToolbarIcon(Note3Glyphs.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO) { editor.undo() }
+        ToolbarItem.UNDO -> {
+            Separator()
+            ToolbarIcon(Note3Glyphs.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO) { editor.undo() }
+        }
         ToolbarItem.REDO -> ToolbarIcon(Note3Glyphs.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO) { editor.redo() }
 
         ToolbarItem.PAGE_NAV -> {
@@ -435,7 +438,7 @@ private fun ToolButton(
 ) {
     val displayIcon = when (tool) {
         Tool.SHAPE -> when {
-            editor.hostShapeRecognitionEnabled -> XnotesIcons.shapeRecognize
+            editor.hostShapeRecognitionEnabled -> Note3Glyphs.shape
             editor.hostShapeConfig.connector != null -> ShapeIcons.connector(editor.hostShapeConfig.connector!!)
             else -> ShapeIcons.of(editor.hostShapeConfig.chip)
         }
