@@ -92,7 +92,16 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     // Cache the flattened preset list against the actual preference inputs. Building a fresh
     // list on every recomposition made remember(shapes) ineffective and needlessly rebuilt pages.
     val shapes = remember(editor.hostHiddenShapes, editor.hostShapeOrder) {
-        ShapePresets.shown(editor.hostHiddenShapes, editor.hostShapeOrder).flatMap { it.presets }
+        val available = ShapePresets.shown(editor.hostHiddenShapes, editor.hostShapeOrder).flatMap { it.presets }
+        // Put Note3's familiar geometry and line tools first, in the same reading order.
+        // Saya-only presets follow in their existing user-configured order and continue onto
+        // subsequent pages; no preset is removed or made inaccessible.
+        val note3Order = listOf(
+            "circle", "ellipse", "parallelogram", "right_triangle", "trapezoid",
+            "triangle", "rectangle", "line", "spline", "arrow",
+        )
+        val byKey = available.associateBy { it.key }
+        note3Order.mapNotNull { byKey[it] } + available.filterNot { it.key in note3Order }
     }
     // Show the Note3-style five-column, three-row grid. Saya's additional presets continue
     // onto following pages rather than crowding the reference layout. Only one page is composed.
