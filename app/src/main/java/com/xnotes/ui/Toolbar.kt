@@ -133,11 +133,11 @@ fun Toolbar(
             Tool.LASER to laserIcon,
             Tool.STAMP to stampIcon,
             Tool.HIGHLIGHTER to highlighterIcon,
-            Tool.ERASER to XnotesIcons.eraser,
-            Tool.PAN to XnotesIcons.pan,
-            Tool.SELECT to XnotesIcons.select,
+            Tool.ERASER to Note3Glyphs.eraser,
+            Tool.PAN to Note3Glyphs.pan,
+            Tool.SELECT to Note3Glyphs.select,
             // Both rectangular and freehand modes share the rectangular-select arrow glyph.
-            Tool.LASSO to XnotesIcons.select,
+            Tool.LASSO to Note3Glyphs.select,
             Tool.SCREENSHOT to XnotesIcons.scissors,
             Tool.SHAPE to XnotesIcons.shape,
             Tool.TEXT to XnotesIcons.text,
@@ -220,7 +220,7 @@ fun Toolbar(
                     ToolbarSectionSurface {
                         section.visibleEntries.forEach { entry ->
                             if (entry.item == ToolbarItem.PAGE_NAV) {
-                                ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page)) { editor.addPage() }
+                                ToolbarIcon(Note3Glyphs.addPage, stringResource(R.string.add_page)) { editor.addPage() }
                             }
                             Item(entry.item)
                         }
@@ -254,11 +254,11 @@ private fun ToolbarSectionSurface(content: @Composable () -> Unit) {
         Modifier
             .fillMaxHeight()
             .padding(horizontal = 4.dp)
-            .shadow(4.dp, shape)
+            .shadow(2.dp, shape)
             .clip(shape)
             .background(Color.White)
             .border(1.dp, Color(0xFFD5D5D5), shape)
-            .padding(horizontal = 2.dp),
+            .padding(horizontal = 1.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(0.dp),
     ) {
@@ -291,7 +291,7 @@ private fun ToolbarItemView(
         // Canvas-only items; a stored paged layout can never hold one, so nothing is drawn.
         ToolbarItem.WAYPOINTS, ToolbarItem.MINIMAP -> Unit
 
-        ToolbarItem.HOME -> ToolbarIcon(XnotesIcons.home, stringResource(R.string.toolbar_home)) { onOpenBackstage() }
+        ToolbarItem.HOME -> ToolbarIcon(Note3Glyphs.home, stringResource(R.string.toolbar_home)) { onOpenBackstage() }
         // A name has no room down a side rail.
         ToolbarItem.TITLE -> if (!LocalBar.current.vertical) Tooltip(stringResource(R.string.rename_note)) {
             Label(
@@ -306,7 +306,7 @@ private fun ToolbarItemView(
             ToolbarIcon(Icons.Outlined.AutoStories, stringResource(R.string.tool_reader)) { editor.enterReader() }
         ToolbarItem.SIDEBAR ->
             ToolbarIcon(
-                XnotesIcons.sidebar,
+                Note3Glyphs.sidebar,
                 stringResource(R.string.side_panel),
                 active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight,
                 shortcut = Keys.SIDEBAR,
@@ -341,16 +341,16 @@ private fun ToolbarItemView(
 
         ToolbarItem.HANDWRITING_TEXT ->
             ToolbarIcon(
-                XnotesIcons.penToText,
+                Note3Glyphs.recognize,
                 "Handwriting to text",
                 active = editor.liveHandwritingToTextEnabled,
             ) { editor.toggleLiveHandwritingToText() }
 
-        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO) { editor.undo() }
-        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO) { editor.redo() }
+        ToolbarItem.UNDO -> ToolbarIcon(Note3Glyphs.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO) { editor.undo() }
+        ToolbarItem.REDO -> ToolbarIcon(Note3Glyphs.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO) { editor.redo() }
 
         ToolbarItem.PAGE_NAV -> {
-            ToolbarIcon(XnotesIcons.prev, stringResource(R.string.previous_page), shortcut = Keys.PREV_PAGE) { editor.prevPage() }
+            ToolbarIcon(Note3Glyphs.previous, stringResource(R.string.previous_page), shortcut = Keys.PREV_PAGE) { editor.prevPage() }
             Box {
                 Tooltip(stringResource(R.string.side_panel)) {
                     PageCounter(
@@ -372,7 +372,7 @@ private fun ToolbarItemView(
                     )
                 }
             }
-            ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE) { editor.nextPage() }
+            ToolbarIcon(Note3Glyphs.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE) { editor.nextPage() }
         }
         ToolbarItem.SEARCH -> {
             val open = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.SEARCH
@@ -821,9 +821,9 @@ internal fun ToolbarIcon(
                         modifier = Modifier.size(bar.icon * 1.38f),
                     )
                 } else if (image == null) {
-                    Icon(icon, contentDescription = contentDescription, tint = iconTint ?: tint, modifier = Modifier.size(bar.icon * 1.12f))
+                    Icon(icon, contentDescription = contentDescription, tint = iconTint ?: tint, modifier = Modifier.size(bar.icon))
                 } else {
-                    Box(Modifier.size(bar.icon * 1.12f), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(bar.icon), contentAlignment = Alignment.Center) {
                         Image(
                             image,
                             contentDescription = contentDescription,
@@ -931,7 +931,7 @@ private fun PageCounter(current: Int, count: Int, modifier: Modifier) {
         // rather than a text-only "current / total" counter.
         Box(modifier.size(LocalBar.current.button), contentAlignment = Alignment.Center) {
             Icon(
-                XnotesIcons.pages,
+                Note3Glyphs.pages,
                 contentDescription = "$current of $count pages",
                 tint = Color(0xFF303030),
                 modifier = Modifier.size(LocalBar.current.icon * 1.08f),
