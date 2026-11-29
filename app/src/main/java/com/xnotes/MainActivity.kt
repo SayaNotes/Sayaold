@@ -1851,7 +1851,7 @@ private fun EditorPane(
                         onImagePage = { actions.onImagePage(editor) },
                     ) }
                 }
-                ToolbarAround(bar, onCover = editor::setToolbarCover, allowCanvasUnderFloatingBar = true) { floatingBar ->
+                ToolbarAround(bar, onCover = editor::setToolbarCover, allowCanvasUnderFloatingBar = true, edgeToEdgeFloatingBar = true) { floatingBar ->
                     Row(modifier = Modifier.fillMaxSize()) {
                         AnimatedVisibility(
                             visible = editor.sidebarVisible && !editor.sidebarOnRight,
