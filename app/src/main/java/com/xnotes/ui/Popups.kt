@@ -256,7 +256,6 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFFF7F7F7))
                 .border(1.dp, Color(0xFFD5D5D5), RoundedCornerShape(18.dp))
-                .padding(0.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
@@ -368,7 +367,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                                     )
                                     .combinedClickable(
                                         onClick = { colorOverride = swatch; emit() },
-                                        onLongClick = { editingPaletteColor = paletteIndex },
+                                        onLongClick = { colorPickerOpen = false; editingPaletteColor = paletteIndex },
                                     ),
                             ) {}
                         }
@@ -381,7 +380,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                             Modifier.size(46.dp).clip(RoundedCornerShape(7.dp))
                                 .background(Color(0xFF111111))
                                 .border(1.dp, Color(0xFF080808), RoundedCornerShape(7.dp))
-                                .clickable { colorPickerOpen = true },
+                                .clickable { editingPaletteColor = null; colorPickerOpen = true },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
@@ -530,9 +529,9 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
 
 
 /**
- * Remove the near-white rounded-square tile from the supplied Note 3 pen illustrations while
- * preserving their original pencil wood, black lacquer, brush hair and metallic colours.
- * Flood-filling only from the bitmap edge keeps enclosed silver/white details in the pen itself.
+ * Crop the white square source tiles to the actual pen-art bounds, preserving the original
+ * wood, lacquer, brush hair and silver body details. The crop ends at the last visible artwork
+ * row so all six pen illustrations share one true bottom baseline.
  */
 private fun cropNote3PenArtwork(source: Bitmap): Bitmap {
     val width = source.width
