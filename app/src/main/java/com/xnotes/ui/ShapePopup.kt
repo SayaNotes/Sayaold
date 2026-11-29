@@ -332,7 +332,6 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text(" ", color = Color.White, fontSize = 1.sp)
                         Box(
                             Modifier.size(32.dp)
                                 .clip(RoundedCornerShape(8.dp))
