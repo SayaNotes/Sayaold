@@ -265,31 +265,38 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                     .background(Color(0xFF171717))
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             ) {
-                Text(stringResource(tool.labelRes), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                Text(if (tool == Tool.PEN) "Marker" else stringResource(tool.labelRes), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
                 Text("×", color = Color.White, fontSize = 22.sp,
                     modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp))
             }
 
             // Size first, then the unchanged pen box with its palette alongside.
             // Size stays at the top of the pen panel.
-            Column(
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    StyleCaption("Size")
-                    Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
+                Box(Modifier.weight(1f)) {
+                    DesignedSizeSlider(
+                        value = width,
+                        valueRange = ToolConversions.widthRange(tool).let { it.start.toFloat()..it.endInclusive.toFloat() },
+                        onValueChange = { width = it; emit(preview = true) },
+                        onValueChangeFinished = { emit() },
+                    )
                 }
-                DesignedSizeSlider(
-                    value = width,
-                    valueRange = ToolConversions.widthRange(tool).let { it.start.toFloat()..it.endInclusive.toFloat() },
-                    onValueChange = { width = it; emit(preview = true) },
-                    onValueChangeFinished = { emit() },
-                )
+                Box(
+                    Modifier.size(42.dp).clip(CircleShape)
+                        .background(Color(0xFFE7E7E7))
+                        .border(1.dp, Color(0xFFD0D0D0), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        Modifier.size(width.coerceIn(2f, 16f).dp)
+                            .clip(CircleShape)
+                            .background(effectivePenColor?.toComposeColor() ?: Color.Black),
+                    )
+                }
             }
 
             Row(
