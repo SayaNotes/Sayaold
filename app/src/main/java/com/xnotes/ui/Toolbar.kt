@@ -789,13 +789,13 @@ internal fun ToolbarIcon(
     Tooltip(contentDescription, hint = hint, shortcut = shortcut) {
         Box(
             Modifier.size(bar.button)
-                // Lift the armed tool above its neighbours, like the raised Note 3 selector.
+                // Move the complete selected control and its elevation together.
+                .offset(y = if (glideKey != null && active) (-3).dp else 0.dp)
                 .shadow(
                     elevation = if (glideKey != null && active) 4.dp else 0.dp,
                     shape = RoundedCornerShape(9.dp),
                     clip = false,
                 )
-                .offset(y = if (glideKey != null && active) (-3).dp else 0.dp)
                 .then(
                 if (onLongClick == null) {
                     Modifier.clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
