@@ -945,7 +945,21 @@ private fun Rule() {
 @Composable
 private fun PageCounter(current: Int, count: Int, modifier: Modifier) {
     if (!LocalBar.current.vertical) {
-        Label("$current / $count", modifier)
+        Box(modifier.size(LocalBar.current.button), contentAlignment = Alignment.Center) {
+            Image(
+                bitmapPainterResource(R.drawable.note3_page_overview),
+                contentDescription = "Page overview",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize(),
+            )
+            Text(
+                current.toString(),
+                color = androidx.compose.ui.graphics.Color(0xFF202020),
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp),
+            )
+        }
         return
     }
     Column(modifier.padding(vertical = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
