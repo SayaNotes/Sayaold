@@ -207,20 +207,20 @@ fun Toolbar(
         ) {
             // Keep the three independent islands anchored to the screen edges:
             // left and right hug the bottom corners while the everyday tools stay centered.
+            val sections = editor.toolbarLayout.visibleSections
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Bottom,
             ) {
-                editor.toolbarLayout.visibleSections.forEachIndexed { index, section ->
+                sections.forEachIndexed { index, section ->
                     if (index > 0) {
-                        // The empty lanes between the three floating islands must be real canvas
-                        // touch-through areas, not an invisible toolbar hit target.
+                        // Keep the gaps between islands transparent and touch-through.
                         Spacer(
                             Modifier.weight(1f).fillMaxHeight()
                                 .pointerInteropFilter { false },
                         )
                     }
-                    ToolbarSectionSurface {
+                    ToolbarSectionSurface(edgeSection = index == 0 || index == sections.lastIndex) {
                         section.visibleEntries.forEach { entry ->
                             if (entry.item == ToolbarItem.PAGE_NAV) {
                                 ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page), image = bitmapPainterResource(R.drawable.note3_add_page)) { editor.addPage() }
@@ -251,11 +251,23 @@ fun Toolbar(
  * controls themselves; this is only the softly raised, warm-white tray behind each group.
  */
 @Composable
-private fun ToolbarSectionSurface(content: @Composable () -> Unit) {
-    val island = RoundedCornerShape(11.dp)
+private fun ToolbarSectionSurface(
+    edgeSection: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val bar = LocalBar.current
+    val attachedToBottom = LocalToolbarLook.current.position == ToolbarPosition.BOTTOM
+    // The lower edge is square and flush with the display edge; only the upper corners
+    // remain rounded. At the top edge the treatment is mirrored.
+    val island = if (attachedToBottom) {
+        RoundedCornerShape(topStart = 11.dp, topEnd = 11.dp, bottomStart = 0.dp, bottomEnd = 0.dp)
+    } else {
+        RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomStart = 11.dp, bottomEnd = 11.dp)
+    }
     Row(
         Modifier
-            .padding(horizontal = 4.dp)
+            .then(if (edgeSection) Modifier else Modifier.padding(horizontal = 4.dp))
+            .height(bar.thickness)
             .shadow(5.dp, island, clip = false)
             .clip(island)
             .background(
@@ -271,7 +283,7 @@ private fun ToolbarSectionSurface(content: @Composable () -> Unit) {
                 androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
                 island,
             )
-            .padding(horizontal = 3.dp, vertical = 2.dp),
+            .padding(horizontal = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(0.dp),
     ) {
