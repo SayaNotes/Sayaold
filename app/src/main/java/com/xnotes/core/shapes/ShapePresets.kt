@@ -39,8 +39,10 @@ object ShapePresets {
             // The first shape page mirrors the Note 3 line/geometry tools. The picker
             // orders these by the reference; the remaining Saya presets follow afterwards.
             ShapePreset("line", ShapeKind.LINE),
+            ShapePreset("line_segment", ShapeKind.LINE),
             ShapePreset("arrow", ShapeKind.ARROW),
             ShapePreset("spline", ShapeKind.SPLINE),
+            ShapePreset("wave_line", ShapeKind.SPLINE),
             ShapePreset(
                 "rubber_band", ShapeKind.POLYLINE,
                 iconPath = listOf(
