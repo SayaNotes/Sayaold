@@ -168,17 +168,30 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Outline size", color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
-                            Text("%.1f".format(config.strokeWidth), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Box(Modifier.weight(1f)) {
+                            DesignedSizeSlider(
+                                value = config.strokeWidth.toFloat(),
+                                valueRange = 1f..20f,
+                                onValueChangeFinished = { emit(config) },
+                            ) { emit(config.copy(strokeWidth = it.toDouble()), preview = true) }
                         }
-                        DesignedSizeSlider(
-                            value = config.strokeWidth.toFloat(),
-                            valueRange = 1f..20f,
-                            onValueChangeFinished = { emit(config) },
-                        ) { emit(config.copy(strokeWidth = it.toDouble()), preview = true) }
+                        Box(
+                            Modifier.size(42.dp).clip(CircleShape)
+                                .background(Color(0xFFE7E7E7))
+                                .border(1.dp, Color(0xFFD0D0D0), CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(
+                                Modifier.size(config.strokeWidth.coerceIn(2.0, 16.0).dp)
+                                    .clip(CircleShape)
+                                    .background(activeShapeColor.toComposeColor()),
+                            )
+                        }
                     }
 
                     Column(
