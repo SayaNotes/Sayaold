@@ -142,12 +142,12 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 slideInVertically(initialOffsetY = { it / 32 }, animationSpec = tween(95, easing = FastOutSlowInEasing)),
         ) {
         Column(
-            Modifier.widthIn(max = 700.dp).fillMaxWidth()
+            Modifier.widthIn(max = 760.dp).fillMaxWidth()
                 .shadow(14.dp, RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFFF7F7F7))
                 .border(1.dp, Color(0xFFD5D5D5), RoundedCornerShape(18.dp))
-                .padding(horizontal = 10.dp, vertical = 9.dp),
+                .padding(0.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
@@ -171,7 +171,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             // Match the Pen panel's proportions: the shape selector gets the broad
             // left column; colour and the bucket action sit together in the narrow right rail.
             Row(
-                Modifier.fillMaxWidth(),
+                Modifier.fillMaxWidth().padding(horizontal = 36.dp, vertical = 9.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.Top,
             ) {
@@ -308,35 +308,6 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                     }
                                 }
                             }
-                            Row(
-                                Modifier.fillMaxWidth().padding(top = 1.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center,
-                            ) {
-                                Text(
-                                    "‹",
-                                    color = if (page > 0) LocalPalette.current.text.toComposeColor() else LocalPalette.current.textDim.toComposeColor(),
-                                    fontSize = 22.sp,
-                                    modifier = Modifier.clickable(enabled = page > 0) {
-                                        changeShapePage(page - 1)
-                                    }.padding(horizontal = 12.dp, vertical = 1.dp),
-                                )
-                                Text(
-                                    if (shapePages.size > 1) {
-                                        "${page * 14 + 1}–${minOf((page + 1) * 14, shapes.size)} of ${shapes.size}"
-                                    } else "All shapes",
-                                    color = LocalPalette.current.textDim.toComposeColor(),
-                                    fontSize = 11.sp,
-                                )
-                                Text(
-                                    "›",
-                                    color = if (page < shapePages.lastIndex) LocalPalette.current.text.toComposeColor() else LocalPalette.current.textDim.toComposeColor(),
-                                    fontSize = 22.sp,
-                                    modifier = Modifier.clickable(enabled = page < shapePages.lastIndex) {
-                                        changeShapePage(page + 1)
-                                    }.padding(horizontal = 12.dp, vertical = 1.dp),
-                                )
-                            }
                         } else {
                             Text("No shapes available", color = LocalPalette.current.textDim.toComposeColor(), fontSize = 11.sp)
                         }
@@ -430,7 +401,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             }
 
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp))
+                Modifier.fillMaxWidth().padding(horizontal = 36.dp).clip(RoundedCornerShape(9.dp))
                     .clickable { advancedExpanded = !advancedExpanded }
                     .padding(horizontal = 2.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
