@@ -36,9 +36,40 @@ object ShapePresets {
     val basic = ShapePage(
         "basic",
         listOf(
+            // The first shape page mirrors the Note 3 line/geometry tools. The picker
+            // orders these by the reference; the remaining Saya presets follow afterwards.
             ShapePreset("line", ShapeKind.LINE),
             ShapePreset("arrow", ShapeKind.ARROW),
             ShapePreset("spline", ShapeKind.SPLINE),
+            ShapePreset(
+                "rubber_band", ShapeKind.POLYLINE,
+                iconPath = listOf(
+                    FreePath.lines(listOf(Pt(5.0, 38.0), Pt(17.0, 9.0), Pt(30.0, 38.0), Pt(43.0, 9.0)), closed = false),
+                ),
+            ),
+            ShapePreset(
+                "dotted_rubber_band", ShapeKind.POLYLINE,
+                iconPath = listOf(
+                    FreePath.lines(listOf(Pt(5.0, 38.0), Pt(8.0, 31.0)), closed = false),
+                    FreePath.lines(listOf(Pt(10.0, 26.0), Pt(13.0, 19.0)), closed = false),
+                    FreePath.lines(listOf(Pt(15.0, 14.0), Pt(17.0, 9.0)), closed = false),
+                    FreePath.lines(listOf(Pt(19.0, 14.0), Pt(22.0, 21.0)), closed = false),
+                    FreePath.lines(listOf(Pt(24.0, 26.0), Pt(27.0, 33.0)), closed = false),
+                    FreePath.lines(listOf(Pt(30.0, 38.0), Pt(33.0, 31.0)), closed = false),
+                    FreePath.lines(listOf(Pt(35.0, 26.0), Pt(38.0, 19.0)), closed = false),
+                    FreePath.lines(listOf(Pt(40.0, 14.0), Pt(43.0, 9.0)), closed = false),
+                ),
+            ),
+            ShapePreset(
+                "dotted_line", ShapeKind.LINE,
+                iconPath = listOf(
+                    FreePath.lines(listOf(Pt(6.0, 42.0), Pt(10.0, 38.0)), closed = false),
+                    FreePath.lines(listOf(Pt(14.0, 34.0), Pt(18.0, 30.0)), closed = false),
+                    FreePath.lines(listOf(Pt(22.0, 26.0), Pt(26.0, 22.0)), closed = false),
+                    FreePath.lines(listOf(Pt(30.0, 18.0), Pt(34.0, 14.0)), closed = false),
+                    FreePath.lines(listOf(Pt(38.0, 10.0), Pt(42.0, 6.0)), closed = false),
+                ),
+            ),
             ShapePreset("rectangle", ShapeKind.RECTANGLE),
             ShapePreset("rounded_rect", ShapeKind.ROUNDED_RECT),
             ShapePreset("square", ShapeKind.SQUARE),
