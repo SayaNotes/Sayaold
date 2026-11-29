@@ -623,6 +623,62 @@ private fun decodeToolbarArtwork(
             source = cropped
         }
     } else {
+        // Note 3 toolbar artwork was supplied as opaque white-background images. Convert the
+        // white paper to transparency and retain the black antialiased artwork, so it sits cleanly
+        // on the toolbar's warm-grey surface instead of showing a white tile.
+        val isNote3ToolbarArtwork = resId in setOf(
+            R.drawable.note3_add_page,
+            R.drawable.note3_handwriting_to_text,
+            R.drawable.note3_page_next,
+            R.drawable.note3_page_previous,
+            R.drawable.note3_redo,
+            R.drawable.note3_undo,
+            R.drawable.note3_pen_pencil,
+            R.drawable.note3_pen_calligraphy,
+            R.drawable.note3_pen_marker,
+            R.drawable.note3_pen_highlighter,
+            R.drawable.note3_pen_speed,
+            R.drawable.note3_pen_stamp,
+        )
+        if (isNote3ToolbarArtwork) {
+            val width = source.width
+            val height = source.height
+            val pixels = IntArray(width * height)
+            source.getPixels(pixels, 0, width, 0, 0, width, height)
+            var left = width
+            var top = height
+            var right = -1
+            var bottom = -1
+            for (i in pixels.indices) {
+                val pixel = pixels[i]
+                val luminance = (
+                    AndroidColor.red(pixel) * 0.299 +
+                        AndroidColor.green(pixel) * 0.587 +
+                        AndroidColor.blue(pixel) * 0.114
+                    ).toInt().coerceIn(0, 255)
+                val alpha = AndroidColor.alpha(pixel) * (255 - luminance) / 255
+                pixels[i] = AndroidColor.argb(alpha, 0, 0, 0)
+                if (alpha > 8) {
+                    val x = i % width
+                    val y = i / width
+                    left = minOf(left, x)
+                    top = minOf(top, y)
+                    right = maxOf(right, x)
+                    bottom = maxOf(bottom, y)
+                }
+            }
+            val transparent = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            transparent.setPixels(pixels, 0, width, 0, 0, width, height)
+            source.recycle()
+            source = if (right >= left && bottom >= top) {
+                Bitmap.createBitmap(transparent, left, top, right - left + 1, bottom - top + 1).also {
+                    if (it !== transparent) transparent.recycle()
+                }
+            } else {
+                transparent
+            }
+        }
+
         val isPenToolArtwork = resId in setOf(
             R.drawable.pen_tool_first_custom,
             R.drawable.pen_tool_speed,
