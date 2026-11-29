@@ -45,8 +45,24 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run unit tests
-        run: ./gradlew --no-daemon :app:testDebugUnitTest
+      - name: Run unit tests (retry transient repository rate limits)
+        shell: bash
+        run: |
+          set +e
+          for attempt in 1 2 3; do
+            echo "Unit-test attempt ${attempt}/3"
+            ./gradlew --no-daemon --refresh-dependencies :app:testDebugUnitTest
+            result=$?
+            if [ "$result" -eq 0 ]; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 30))
+              echo "Gradle failed (exit $result); waiting ${delay}s before retrying in case Maven Central is rate-limiting requests."
+              sleep "$delay"
+            fi
+          done
+          exit "$result"
 
       - name: Build debug APK
         if: inputs.build_apk
