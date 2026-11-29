@@ -52,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -93,12 +94,20 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
 
     // Cache the flattened preset list against the actual preference inputs. Building a fresh
     // list on every recomposition made remember(shapes) ineffective and needlessly rebuilt pages.
-    val shapes = remember(editor.hostHiddenShapes, editor.hostShapeOrder) {
-        ShapePresets.shown(editor.hostHiddenShapes, editor.hostShapeOrder).flatMap { it.presets }
+    val note3ShapeOrder = remember {
+        listOf(
+            "circle", "ellipse", "parallelogram", "right_triangle", "trapezoid",
+            "triangle", "square", "rubber_band", "dotted_rubber_band", "dotted_line",
+            "spline", "arrow", "line", ShapePresets.FREE_POLYGON,
+        )
     }
-    // Show five columns across four rows, using the existing vertical space to expose more
-    // presets per page without shrinking the shape artwork. Only the visible page is composed.
-    // The supplied Note-style panel has fifteen tiles: recognition plus fourteen shapes.
+    val shapes = remember(editor.hostHiddenShapes, editor.hostShapeOrder, note3ShapeOrder) {
+        val available = ShapePresets.shown(editor.hostHiddenShapes, editor.hostShapeOrder).flatMap { it.presets }
+        val byKey = available.associateBy { it.key }
+        val reference = note3ShapeOrder.mapNotNull(byKey::get)
+        reference + available.filterNot { it.key in note3ShapeOrder }
+    }
+    // One Note 3 page shows exactly fifteen tiles: recognizer plus fourteen shapes in 5 × 3.
     val shapePages = remember(shapes) { shapes.chunked(14) }
     val initialShapePage = config.shapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
     var visibleShapePage by remember(shapes) { mutableStateOf(initialShapePage) }
@@ -115,8 +124,6 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     }
 
     val paletteColors = editor.swatches(SwatchRole.SHAPE)
-    // The reference palette has a thirteenth quick-colour tile before its eyedropper.
-    val paletteDisplayColors = paletteColors + (editor.hostRecentColors.firstOrNull { it !in paletteColors } ?: Rgba(0, 205, 190))
     val ink = editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex) ?: Rgba(0, 0, 0)
     val activeShapeColor = if (config.fill) config.fillColor ?: ink else ink
     val selected = ShapePresets.byKey(config.preset)
@@ -146,8 +153,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             Row(
                 Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-                    .background(Color(0xFF171717))
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .background(Brush.verticalGradient(listOf(Color(0xFF333333), Color(0xFF050505))))
+                    .padding(horizontal = 14.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -211,7 +218,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             // Horizontal swipes and the arrows both switch the lightweight page state.
                             var horizontalDrag by remember { mutableStateOf(0f) }
                             Box(
-                                Modifier.fillMaxWidth().height(222.dp).pointerInput(page, shapePages.size) {
+                                Modifier.fillMaxWidth().height(270.dp).pointerInput(page, shapePages.size) {
                                     detectHorizontalDragGestures(
                                         onDragEnd = {
                                             if (horizontalDrag < -48f) changeShapePage(page + 1)
@@ -234,12 +241,12 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                         horizontalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterHorizontally),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Box(Modifier.weight(1f).height(70.dp), contentAlignment = Alignment.Center) {
+                                        Box(Modifier.weight(1f).height(86.dp), contentAlignment = Alignment.Center) {
                                             KindChip(
                                                 XnotesIcons.shapeRecognize,
                                                 "Recognize",
                                                 selected = editor.hostShapeRecognitionEnabled,
-                                                iconSize = 34.dp,
+                                                iconSize = 44.dp,
                                             ) {
                                                 val enable = !editor.hostShapeRecognitionEnabled
                                                 editor.updateShapeRecognitionEnabled(enable)
@@ -247,33 +254,29 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             }
                                             // The recognizer tile also carries the dedicated fill-bucket
                                             // action shown in the supplied Shape Recognizer reference.
-                                            Box(
-                                                Modifier.align(Alignment.BottomEnd).padding(3.dp).size(24.dp)
-                                                    .clip(CircleShape)
-                                                    .background(if (editor.hostBucketFillArmed) Color(0xFFFFD54F) else Color(0xFF242424))
-                                                    .border(1.dp, Color(0xFF080808), CircleShape)
+                                            // The small gold paint bucket is part of the recognizer
+                                            // tile in the original panel; it remains an independent action.
+                                            Icon(
+                                                Icons.Default.FormatColorFill,
+                                                contentDescription = "Bucket fill",
+                                                tint = if (editor.hostBucketFillArmed) Color(0xFFFFD54F) else Color(0xFFD5B477),
+                                                modifier = Modifier.align(Alignment.BottomEnd)
+                                                    .padding(end = 10.dp, bottom = 9.dp)
+                                                    .size(25.dp)
                                                     .clickable { editor.setBucketFillArmed(!editor.hostBucketFillArmed) },
-                                                contentAlignment = Alignment.Center,
-                                            ) {
-                                                Icon(
-                                                    Icons.Default.FormatColorFill,
-                                                    contentDescription = "Bucket fill",
-                                                    tint = if (editor.hostBucketFillArmed) Color.Black else Color.White,
-                                                    modifier = Modifier.size(15.dp),
-                                                )
-                                            }
+                                            )
                                         }
                                         shapePages[page].take(4).forEach { preset ->
-                                            Box(Modifier.weight(1f).height(70.dp), contentAlignment = Alignment.Center) {
+                                            Box(Modifier.weight(1f).height(86.dp), contentAlignment = Alignment.Center) {
                                                 KindChip(
                                                     ShapeIcons.of(preset),
                                                     chipLabel(preset),
                                                     selected = preset.key == config.preset,
                                                     latex = chipLatex(preset),
-                                                    iconSize = 34.dp,
+                                                    iconSize = 44.dp,
                                                 ) {
                                                     editor.updateShapeRecognitionEnabled(false)
-                                                    emit(config.choose(preset))
+                                                    emit(config.choose(preset).copy(dashed = preset.key in setOf("dotted_rubber_band", "dotted_line")))
                                                 }
                                             }
                                         }
@@ -286,7 +289,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                         ) {
                                             gridRow.forEach { preset ->
                                                 Box(
-                                                    modifier = Modifier.weight(1f).height(70.dp),
+                                                    modifier = Modifier.weight(1f).height(86.dp),
                                                     contentAlignment = Alignment.Center,
                                                 ) {
                                                     KindChip(
@@ -294,10 +297,10 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                         chipLabel(preset),
                                                         selected = preset.key == config.preset,
                                                         latex = chipLatex(preset),
-                                                        iconSize = 34.dp,
+                                                        iconSize = 44.dp,
                                                     ) {
                                                         editor.updateShapeRecognitionEnabled(false)
-                                                        emit(config.choose(preset))
+                                                        emit(config.choose(preset).copy(dashed = preset.key in setOf("dotted_rubber_band", "dotted_line")))
                                                     }
                                                 }
                                             }
@@ -341,23 +344,23 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 }
 
                 Column(
-                    Modifier.width(166.dp).height(236.dp)
+                    Modifier.width(206.dp).height(338.dp)
                         .clip(RoundedCornerShape(9.dp))
                         .background(Color(0xFF242424))
                         .border(1.dp, Color(0xFF080808), RoundedCornerShape(9.dp))
                         .padding(horizontal = 7.dp, vertical = 7.dp),
-                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     FlowRow(
                         maxItemsInEachRow = 3,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        paletteDisplayColors.forEachIndexed { paletteIndex, color ->
+                        paletteColors.forEachIndexed { paletteIndex, color ->
                             val swatchColor = color.toComposeColor()
                             val isCurrent = color == activeShapeColor
                             Box(
-                                Modifier.size(40.dp).clip(RoundedCornerShape(7.dp))
+                                Modifier.size(60.dp).clip(RoundedCornerShape(7.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (isCurrent) Modifier
@@ -375,11 +378,11 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             ) {}
                         }
                         // Place the eyedropper in the bottom-right cell, as in the reference.
-                        val remainder = paletteDisplayColors.size % 3
+                        val remainder = paletteColors.size % 3
                         val spacerCells = if (remainder == 0) 2 else 2 - remainder
-                        repeat(spacerCells.coerceAtLeast(0)) { Box(Modifier.size(40.dp)) }
+                        repeat(spacerCells.coerceAtLeast(0)) { Box(Modifier.size(60.dp)) }
                         Box(
-                            Modifier.size(40.dp).clip(RoundedCornerShape(7.dp))
+                            Modifier.size(60.dp).clip(RoundedCornerShape(7.dp))
                                 .background(Color(0xFF111111))
                                 .border(1.dp, Color(0xFF080808), RoundedCornerShape(7.dp))
                                 .clickable { colorPickerOpen = true },
@@ -389,13 +392,13 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                 Icons.Default.Colorize,
                                 contentDescription = "Choose custom colour",
                                 tint = Color.White,
-                                modifier = Modifier.size(21.dp),
+                                modifier = Modifier.size(24.dp),
                             )
                         }
                     }
 
                     editingPaletteColor?.let { paletteIndex ->
-                        val seed = paletteDisplayColors.getOrNull(paletteIndex)
+                        val seed = paletteColors.getOrNull(paletteIndex)
                         if (seed != null) ColorPickerPopup(
                             initial = seed,
                             recents = editor.hostRecentColors,
