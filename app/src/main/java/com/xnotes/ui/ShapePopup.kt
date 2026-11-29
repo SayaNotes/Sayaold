@@ -147,7 +147,6 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFFF7F7F7))
                 .border(1.dp, Color(0xFFD5D5D5), RoundedCornerShape(18.dp))
-                .padding(0.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
@@ -246,7 +245,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                 XnotesIcons.shapeRecognize,
                                                 "Recognize",
                                                 selected = editor.hostShapeRecognitionEnabled,
-                                                iconSize = 44.dp,
+                                                iconSize = 34.dp,
                                             ) {
                                                 val enable = !editor.hostShapeRecognitionEnabled
                                                 editor.updateShapeRecognitionEnabled(enable)
@@ -262,7 +261,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                 tint = if (editor.hostBucketFillArmed) Color(0xFFFFD54F) else Color(0xFFD5B477),
                                                 modifier = Modifier.align(Alignment.BottomEnd)
                                                     .padding(end = 10.dp, bottom = 9.dp)
-                                                    .size(25.dp)
+                                                    .size(20.dp)
                                                     .clickable { editor.setBucketFillArmed(!editor.hostBucketFillArmed) },
                                             )
                                         }
@@ -344,7 +343,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             editor.setSwatchColor(editor.hostActiveColorIndex, color)
                                             if (config.fill) emit(config.copy(fillColor = color))
                                         },
-                                        onLongClick = { editingPaletteColor = paletteIndex },
+                                        onLongClick = { colorPickerOpen = false; editingPaletteColor = paletteIndex },
                                     ),
                             ) {}
                         }
@@ -356,7 +355,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             Modifier.size(60.dp).clip(RoundedCornerShape(7.dp))
                                 .background(Color(0xFF111111))
                                 .border(1.dp, Color(0xFF080808), RoundedCornerShape(7.dp))
-                                .clickable { colorPickerOpen = true },
+                                .clickable { editingPaletteColor = null; colorPickerOpen = true },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
