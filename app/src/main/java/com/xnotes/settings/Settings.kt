@@ -99,7 +99,12 @@ data class Settings(
     fun rememberColor(c: Rgba): Settings =
         copy(recentColors = (listOf(c) + recentColors.filter { it != c }).take(24))
 
-    fun swatchesFor(role: SwatchRole): List<Rgba> = swatches[role] ?: role.defaults
+    fun swatchesFor(role: SwatchRole): List<Rgba> {
+        val saved = swatches[role] ?: return role.defaults
+        // A palette can gain reference colours in a later app version without discarding
+        // the user's existing custom swatches or leaving the new final slot missing.
+        return role.defaults.mapIndexed { index, fallback -> saved.getOrNull(index) ?: fallback }
+    }
 
     fun withSwatch(role: SwatchRole, index: Int, color: Rgba): Settings {
         val current = swatchesFor(role)
