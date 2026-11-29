@@ -255,7 +255,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 .shadow(14.dp, RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFFF7F7F7))
-                .border(1.dp, Color(0xFFD5D5D5), RoundedCornerShape(18.dp))
+                .border(1.dp, Color(0xFFD5D5D5), RoundedCornerShape(18.dp)),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
