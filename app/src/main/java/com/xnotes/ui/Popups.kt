@@ -46,6 +46,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Colorize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -193,6 +195,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     var inverse by remember(tool) { mutableStateOf(base.highlighterInverse) }
     var colorOverride by remember(tool) { mutableStateOf(base.colorOverride) }
     var editingPaletteColor by remember(tool) { mutableStateOf<Int?>(null) }
+    var colorPickerOpen by remember(tool) { mutableStateOf(false) }
     var advancedExpanded by remember(tool) { mutableStateOf(false) }
 
     fun emit(preview: Boolean = false) {
@@ -374,21 +377,33 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         val remainder = paletteColors.size % 3
                         val spacerCells = if (remainder == 0) 2 else 2 - remainder
                         repeat(spacerCells.coerceAtLeast(0)) { Spacer(Modifier.size(46.dp)) }
-                        Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) {
-                            ColorPickerDot(
-                                null,
-                                custom = false,
-                                onPick = { colorOverride = it; emit() },
-                                dismissOnPick = false,
-                            ) { dismissPicker, pick ->
-                                ColorPickerPopup(
-                                    initial = effectivePenColor,
-                                    recents = editor.hostRecentColors,
-                                    onDismiss = dismissPicker,
-                                    onPick = pick,
-                                )
-                            }
+                        Box(
+                            Modifier.size(46.dp).clip(RoundedCornerShape(7.dp))
+                                .background(Color(0xFF111111))
+                                .border(1.dp, Color(0xFF080808), RoundedCornerShape(7.dp))
+                                .clickable { colorPickerOpen = true },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Default.Colorize,
+                                contentDescription = "Choose custom colour",
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp),
+                            )
                         }
+
+                    }
+                    if (colorPickerOpen) {
+                        ColorPickerPopup(
+                            initial = effectivePenColor ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex) ?: Rgba(0, 0, 0),
+                            recents = editor.hostRecentColors,
+                            onDismiss = { colorPickerOpen = false },
+                            onPick = { picked ->
+                                colorOverride = picked
+                                emit()
+                                colorPickerOpen = false
+                            },
+                        )
                     }
                     editingPaletteColor?.let { paletteIndex ->
                         val seed = paletteColors.getOrNull(paletteIndex)
