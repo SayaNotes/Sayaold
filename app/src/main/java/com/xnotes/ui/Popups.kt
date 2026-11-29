@@ -308,8 +308,8 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 Row(
                         modifier = Modifier.weight(1f)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(LocalPalette.current.surface.toComposeColor())
-                            .border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(16.dp))
+                            .background(Color(0xFFECECEC))
+                            .border(1.dp, Color(0xFFC7C7C7), RoundedCornerShape(16.dp))
                             .padding(start = 6.dp, end = 6.dp, top = 7.dp, bottom = 0.dp)
                             .height(146.dp),
                         // A small fixed gap makes the five selector tiles feel distinct.
@@ -339,7 +339,6 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         .padding(horizontal = 6.dp, vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text(" ", color = Color.White, fontSize = 1.sp)
                     FlowRow(
                         maxItemsInEachRow = 3,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -1073,7 +1072,7 @@ private fun ToolModeButton(
                     contentScale = if (tool == Tool.STAMP) ContentScale.Crop else ContentScale.FillHeight,
                     alignment = if (tool == Tool.STAMP) Alignment.TopCenter else Alignment.Center,
                     modifier = Modifier.fillMaxWidth()
-                        .height(148.dp)
+                        .height(118.dp)
                         .align(Alignment.BottomCenter),
                 )
             }
