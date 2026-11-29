@@ -207,7 +207,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             // Horizontal swipes and the arrows both switch the lightweight page state.
                             var horizontalDrag by remember { mutableStateOf(0f) }
                             Box(
-                                Modifier.fillMaxWidth().height(184.dp).pointerInput(page, shapePages.size) {
+                                Modifier.fillMaxWidth().height(236.dp).pointerInput(page, shapePages.size) {
                                     detectHorizontalDragGestures(
                                         onDragEnd = {
                                             if (horizontalDrag < -48f) changeShapePage(page + 1)
@@ -230,12 +230,12 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                         horizontalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterHorizontally),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Box(Modifier.weight(1f).height(44.dp), contentAlignment = Alignment.Center) {
+                                        Box(Modifier.weight(1f).height(68.dp), contentAlignment = Alignment.Center) {
                                             KindChip(
                                                 XnotesIcons.shapeRecognize,
                                                 "Recognize",
                                                 selected = editor.hostShapeRecognitionEnabled,
-                                                iconSize = 25.dp,
+                                                iconSize = 36.dp,
                                             ) {
                                                 val enable = !editor.hostShapeRecognitionEnabled
                                                 editor.updateShapeRecognitionEnabled(enable)
