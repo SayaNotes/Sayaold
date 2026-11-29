@@ -1033,7 +1033,7 @@ private fun ToolModeButton(
     val palette = LocalPalette.current
     val label = stringResource(tool.labelRes)
     val art = when (tool) {
-        Tool.PEN -> R.drawable.pen_tool_first_custom
+        Tool.PEN -> R.drawable.pen_tool_pen
         Tool.SPEED -> R.drawable.pen_tool_speed
         Tool.CALLIGRAPHY -> R.drawable.pen_tool_calligraphy
         Tool.HIGHLIGHTER -> R.drawable.pen_tool_highlighter
