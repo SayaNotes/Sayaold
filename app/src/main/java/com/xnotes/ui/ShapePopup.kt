@@ -115,6 +115,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     }
 
     val paletteColors = editor.swatches(SwatchRole.SHAPE)
+    // The reference palette has a thirteenth quick-colour tile before its eyedropper.
+    val paletteDisplayColors = paletteColors + (editor.hostRecentColors.firstOrNull { it !in paletteColors } ?: Rgba(0, 205, 190))
     val ink = editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex) ?: Rgba(0, 0, 0)
     val activeShapeColor = if (config.fill) config.fillColor ?: ink else ink
     val selected = ShapePresets.byKey(config.preset)
@@ -204,7 +206,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         verticalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
                         if (shapePages.isNotEmpty()) {
-                            // Compose one 5 × 4 grid at a time. Avoids nested pager measurement
+                            // Compose one 5 × 3 grid at a time. Avoids nested pager measurement
                             // inside Material's dropdown popup, a known source of layout crashes.
                             // Horizontal swipes and the arrows both switch the lightweight page state.
                             var horizontalDrag by remember { mutableStateOf(0f) }
@@ -351,7 +353,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                         verticalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
-                        paletteColors.forEachIndexed { paletteIndex, color ->
+                        paletteDisplayColors.forEachIndexed { paletteIndex, color ->
                             val swatchColor = color.toComposeColor()
                             val isCurrent = color == activeShapeColor
                             Box(
@@ -373,7 +375,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             ) {}
                         }
                         // Place the eyedropper in the bottom-right cell, as in the reference.
-                        val remainder = paletteColors.size % 3
+                        val remainder = paletteDisplayColors.size % 3
                         val spacerCells = if (remainder == 0) 2 else 2 - remainder
                         repeat(spacerCells.coerceAtLeast(0)) { Box(Modifier.size(40.dp)) }
                         Box(
@@ -393,13 +395,13 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     }
 
                     editingPaletteColor?.let { paletteIndex ->
-                        val seed = paletteColors.getOrNull(paletteIndex)
+                        val seed = paletteDisplayColors.getOrNull(paletteIndex)
                         if (seed != null) ColorPickerPopup(
                             initial = seed,
                             recents = editor.hostRecentColors,
                             onDismiss = { editingPaletteColor = null },
                             onPick = { picked ->
-                                editor.setSwatch(SwatchRole.SHAPE, paletteIndex, picked)
+                                if (paletteIndex < paletteColors.size) editor.setSwatch(SwatchRole.SHAPE, paletteIndex, picked)
                                 if (activeShapeColor == seed) {
                                     if (config.fill) emit(config.copy(fillColor = picked))
                                     else editor.setSwatchColor(editor.hostActiveColorIndex, picked)
