@@ -238,6 +238,9 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
 
     // Twelve high-contrast presets arranged as the compact 3-column palette in the reference.
     val paletteColors = editor.swatches(SwatchRole.PEN)
+    // The reference includes a thirteenth quick-colour tile before the eyedropper.
+    // Use the newest recent colour when available; otherwise use the reference teal.
+    val paletteDisplayColors = paletteColors + (editor.hostRecentColors.firstOrNull { it !in paletteColors } ?: Rgba(0, 205, 190))
     val effectivePenColor = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
     // The six original Note-style nibs shown in the supplied Marker panel reference.
     val penTools = listOf(Tool.PEN, Tool.HIGHLIGHTER, Tool.TAPER, Tool.CALLIGRAPHY, Tool.SPEED, Tool.STAMP)
@@ -344,7 +347,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                         verticalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
-                        paletteColors.forEachIndexed { paletteIndex, swatch ->
+                        paletteDisplayColors.forEachIndexed { paletteIndex, swatch ->
                             val swatchColor = swatch.toComposeColor()
                             val selected = effectivePenColor == swatch
                             Box(
@@ -365,7 +368,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         // Keep the eyedropper in the final (right-hand) palette cell,
                         // exactly like the supplied Note-style reference, whatever the
                         // user's configured swatch count.
-                        val remainder = paletteColors.size % 3
+                        val remainder = paletteDisplayColors.size % 3
                         val spacerCells = if (remainder == 0) 2 else 2 - remainder
                         repeat(spacerCells.coerceAtLeast(0)) { Spacer(Modifier.size(40.dp)) }
                         Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
@@ -385,13 +388,13 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         }
                     }
                     editingPaletteColor?.let { paletteIndex ->
-                        val seed = paletteColors.getOrNull(paletteIndex)
+                        val seed = paletteDisplayColors.getOrNull(paletteIndex)
                         if (seed != null) ColorPickerPopup(
                             initial = seed,
                             recents = editor.hostRecentColors,
                             onDismiss = { editingPaletteColor = null },
                             onPick = { picked ->
-                                editor.setSwatch(SwatchRole.PEN, paletteIndex, picked)
+                                if (paletteIndex < paletteColors.size) editor.setSwatch(SwatchRole.PEN, paletteIndex, picked)
                                 if (colorOverride == seed) {
                                     colorOverride = picked
                                     emit()
