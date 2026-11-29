@@ -314,8 +314,8 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         Row(
                             modifier = Modifier.weight(1f)
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(Color(0xFFECECEC))
-                                .border(1.dp, Color(0xFFC7C7C7), RoundedCornerShape(16.dp))
+                                .background(Color.White)
+                                .border(1.dp, Color(0xFFD7D7D7), RoundedCornerShape(16.dp))
                                 .padding(start = 6.dp, end = 6.dp, top = 7.dp, bottom = 0.dp)
                                 .height(160.dp),
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -519,75 +519,53 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
  * preserving their original pencil wood, black lacquer, brush hair and metallic colours.
  * Flood-filling only from the bitmap edge keeps enclosed silver/white details in the pen itself.
  */
-private fun removeWhiteArtworkBackground(source: Bitmap): Bitmap {
+private fun cropNote3PenArtwork(source: Bitmap): Bitmap {
     val width = source.width
     val height = source.height
-    val count = width * height
-    val pixels = IntArray(count)
+    val pixels = IntArray(width * height)
     source.getPixels(pixels, 0, width, 0, 0, width, height)
-    val background = BooleanArray(count)
-    val queue = IntArray(count)
-    var head = 0
-    var tail = 0
 
-    fun isBackground(pixel: Int): Boolean {
-        if (AndroidColor.alpha(pixel) < 8) return true
+    // The supplied illustrations sit on a white square tile. Find the actual pen body
+    // (dark outlines, lacquer, brush hair and coloured wood) and crop away the tile edges.
+    // White/silver body areas remain inside this crop, while every pen shares the same
+    // bottom alignment because the crop ends at the last visible artwork row.
+    var left = width
+    var top = height
+    var right = -1
+    var bottom = -1
+    for (y in 0 until height) for (x in 0 until width) {
+        val pixel = pixels[y * width + x]
+        if (AndroidColor.alpha(pixel) < 8) continue
         val red = AndroidColor.red(pixel)
         val green = AndroidColor.green(pixel)
         val blue = AndroidColor.blue(pixel)
         val luminance = (red * 0.299 + green * 0.587 + blue * 0.114).toInt()
         val chroma = maxOf(red, green, blue) - minOf(red, green, blue)
-        return luminance >= 166 && chroma <= 48
-    }
-
-    fun add(index: Int) {
-        if (!background[index] && isBackground(pixels[index])) {
-            background[index] = true
-            queue[tail++] = index
-        }
-    }
-
-    for (x in 0 until width) {
-        add(x)
-        add((height - 1) * width + x)
-    }
-    for (y in 0 until height) {
-        add(y * width)
-        add(y * width + width - 1)
-    }
-    while (head < tail) {
-        val index = queue[head++]
-        val x = index % width
-        val y = index / width
-        if (x > 0) add(index - 1)
-        if (x + 1 < width) add(index + 1)
-        if (y > 0) add(index - width)
-        if (y + 1 < height) add(index + width)
-    }
-
-    var left = width
-    var top = height
-    var right = -1
-    var bottom = -1
-    for (index in pixels.indices) {
-        if (background[index]) {
-            pixels[index] = AndroidColor.TRANSPARENT
-        } else if (AndroidColor.alpha(pixels[index]) > 8) {
-            val x = index % width
-            val y = index / width
+        if (luminance < 145 || chroma > 45) {
             left = minOf(left, x)
             top = minOf(top, y)
             right = maxOf(right, x)
             bottom = maxOf(bottom, y)
         }
     }
-    val transparent = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-    transparent.setPixels(pixels, 0, width, 0, 0, width, height)
-    source.recycle()
-    if (right < left || bottom < top) return transparent
-    return Bitmap.createBitmap(transparent, left, top, right - left + 1, bottom - top + 1).also {
-        if (it !== transparent) transparent.recycle()
-    }
+    if (right < left || bottom < top) return source
+
+    val marginX = ((right - left + 1) * 0.10f).toInt().coerceAtLeast(8)
+    val marginTop = (height * 0.025f).toInt()
+    val cropLeft = (left - marginX).coerceAtLeast(0)
+    val cropRight = (right + marginX + 1).coerceAtMost(width)
+    val cropTop = (top - marginTop).coerceAtLeast(0)
+    // No bottom margin: all six nibs finish on the same visible baseline in the panel.
+    val cropBottom = (bottom + 1).coerceAtMost(height)
+    val cropped = Bitmap.createBitmap(
+        source,
+        cropLeft,
+        cropTop,
+        cropRight - cropLeft,
+        cropBottom - cropTop,
+    )
+    if (cropped !== source) source.recycle()
+    return cropped
 }
 
 /**
@@ -721,7 +699,7 @@ private fun decodeToolbarArtwork(
             R.drawable.note3_pen_stamp,
         )
         if (preserveColor && isNote3PenPanelArt) {
-            source = removeWhiteArtworkBackground(source)
+            source = cropNote3PenArtwork(source)
         } else if (isNote3ToolbarArtwork) {
             val width = source.width
             val height = source.height
