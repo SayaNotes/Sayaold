@@ -75,9 +75,11 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -947,7 +949,7 @@ private fun PageCounter(current: Int, count: Int, modifier: Modifier) {
     if (!LocalBar.current.vertical) {
         Box(modifier.size(LocalBar.current.button), contentAlignment = Alignment.Center) {
             Image(
-                bitmapPainterResource(R.drawable.note3_page_overview),
+                painterResource(R.drawable.note3_page_overview),
                 contentDescription = "Page overview",
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize(),
