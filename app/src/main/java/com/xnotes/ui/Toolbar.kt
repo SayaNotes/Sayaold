@@ -770,13 +770,9 @@ internal fun ToolbarIcon(
     val bar = LocalBar.current
     val glide = if (glideKey != null) LocalToolGlide.current else null
     val tint by animateColorAsState(
-        when {
-            !enabled -> palette.disabled.toComposeColor()
-            // The Note 3 toolbar uses consistently dark, high-contrast glyphs. Selection is
-            // communicated by the raised tile/glide surface, not by washing the icon out.
-            else -> androidx.compose.ui.graphics.Color.Black
-        },
-        // A gliding circle takes a moment to arrive, so the icon turns with it rather than ahead of it.
+        // Keep every toolbar glyph legible and the same black as the supplied PNG artwork.
+        // Disabled actions remain non-clickable; they are not faded to near-invisible grey.
+        androidx.compose.ui.graphics.Color.Black,
         tween(if (glide != null) 2 * SELECT_FADE_MS else SELECT_FADE_MS), label = "toolTint",
     )
     val fill by animateFloatAsState(if (active && glide == null) 1f else 0f, tween(SELECT_FADE_MS), label = "toolFill")
