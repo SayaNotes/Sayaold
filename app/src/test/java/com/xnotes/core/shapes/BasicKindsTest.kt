@@ -134,10 +134,10 @@ class BasicKindsTest {
         for (p in before.map(flip::apply)) assertTrue("missing $p in $after", after.any { it.distanceTo(p) < 1e-9 })
     }
 
-    @Test fun theBasicPageHasItsTwentyFiveChipsInOrder() {
+    @Test fun theBasicPageHasItsThirtyChipsInOrder() {
         val keys = ShapePresets.basic.presets.map { it.key }
-        assertEquals(25, keys.size)
-        assertEquals(listOf("line", "arrow", "spline", "rectangle", "rounded_rect", "square"), keys.take(6))
+        assertEquals(30, keys.size)
+        assertEquals(listOf("line", "line_segment", "arrow", "spline", "wave_line", "rubber_band"), keys.take(6))
         assertEquals(listOf("heart", "cloud", "ring", "pie", "arc", ShapePresets.FREE_POLYGON), keys.takeLast(6))
         assertEquals(6, ShapePresets.byKey("hexagon")!!.n)
     }
