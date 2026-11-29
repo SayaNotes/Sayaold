@@ -210,7 +210,9 @@ internal fun ToolbarFrame(
             ) {
                 Row(
                     (if (separateSections) {
-                        Modifier.fillMaxWidth().padding(horizontal = 4.dp)
+                        // Sectioned Note 3 bars use the full display width; edge islands must
+                        // meet the left/right display boundaries without a hidden inset.
+                        Modifier.fillMaxWidth()
                     } else {
                         Modifier
                             .weight(1f, fill = !look.floating)
