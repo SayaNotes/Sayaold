@@ -239,7 +239,8 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     // Twelve high-contrast presets arranged as the compact 3-column palette in the reference.
     val paletteColors = editor.swatches(SwatchRole.PEN)
     val effectivePenColor = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
-    val penTools = listOf(Tool.PEN, Tool.CALLIGRAPHY, Tool.SPEED, Tool.HIGHLIGHTER, Tool.TAPER, Tool.LASER, Tool.STAMP)
+    // The six original Note-style nibs shown in the supplied Marker panel reference.
+    val penTools = listOf(Tool.PEN, Tool.HIGHLIGHTER, Tool.TAPER, Tool.CALLIGRAPHY, Tool.SPEED, Tool.STAMP)
 
     DropdownMenu(
         expanded = true,
@@ -248,22 +249,24 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
         frameless = true,
     ) {
         Column(
-            Modifier.widthIn(max = 680.dp).fillMaxWidth()
-                .liquidGlassSurface(
-                    RoundedCornerShape(26.dp),
-                    LocalPalette.current.panel.toComposeColor(),
-                    elevation = 14.dp,
-                )
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.widthIn(max = 660.dp).fillMaxWidth()
+                .shadow(14.dp, RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color(0xFFF7F7F7))
+                .border(1.dp, Color(0xFFD5D5D5), RoundedCornerShape(18.dp))
+                .padding(horizontal = 10.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+                    .background(Color(0xFF171717))
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
             ) {
-                PopupTitle(stringResource(tool.labelRes))
-                Text("×", color = LocalPalette.current.text.toComposeColor(), fontSize = 20.sp,
+                Text(stringResource(tool.labelRes), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                Text("×", color = Color.White, fontSize = 22.sp,
                     modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp))
             }
 
@@ -301,7 +304,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                             .background(LocalPalette.current.surface.toComposeColor())
                             .border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(16.dp))
                             .padding(start = 6.dp, end = 6.dp, top = 7.dp, bottom = 0.dp)
-                            .height(166.dp),
+                            .height(146.dp),
                         // A small fixed gap makes the five selector tiles feel distinct.
                         // The tray height and shared bottom baseline stay exactly unchanged.
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -322,15 +325,16 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                     }
 
                 Column(
-                    modifier = Modifier.width(180.dp).height(180.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(10.dp))
-                        .padding(horizontal = 7.dp, vertical = 5.dp),
+                    modifier = Modifier.width(142.dp).height(180.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(Color(0xFF242424))
+                        .border(1.dp, Color(0xFF080808), RoundedCornerShape(9.dp))
+                        .padding(horizontal = 6.dp, vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    StyleCaption(stringResource(R.string.caption_colour))
+                    Text(" ", color = Color.White, fontSize = 1.sp)
                     FlowRow(
-                        maxItemsInEachRow = 4,
+                        maxItemsInEachRow = 3,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
@@ -338,13 +342,13 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                             val swatchColor = swatch.toComposeColor()
                             val selected = effectivePenColor == swatch
                             Box(
-                                Modifier.size(34.dp).clip(RoundedCornerShape(7.dp))
+                                Modifier.size(34.dp).clip(RoundedCornerShape(6.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (selected) Modifier
                                             .border(1.dp, Color.Black, RoundedCornerShape(5.dp))
                                             .border(2.5.dp, Color.White, RoundedCornerShape(5.dp))
-                                        else Modifier.border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(5.dp)),
+                                        else Modifier.border(1.dp, Color(0xFF111111), RoundedCornerShape(5.dp)),
                                     )
                                     .combinedClickable(
                                         onClick = { colorOverride = swatch; emit() },
