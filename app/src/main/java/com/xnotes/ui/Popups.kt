@@ -1172,16 +1172,17 @@ private fun ToolModeButton(
     val palette = LocalPalette.current
     val label = stringResource(tool.labelRes)
     val art = when (tool) {
-        Tool.PEN -> R.drawable.pen_tool_pen
-        Tool.SPEED -> R.drawable.pen_tool_speed
-        Tool.CALLIGRAPHY -> R.drawable.pen_tool_calligraphy
-        Tool.HIGHLIGHTER -> R.drawable.pen_tool_highlighter
-        Tool.TAPER -> R.drawable.pen_tool_taper
-        Tool.LASER -> R.drawable.pen_tool_laser
-        Tool.STAMP -> R.drawable.pen_tool_stamp
+        Tool.PEN -> R.drawable.note3_pen_pencil
+        Tool.TAPER -> R.drawable.note3_pen_marker
+        Tool.HIGHLIGHTER -> R.drawable.note3_pen_highlighter
+        Tool.CALLIGRAPHY -> R.drawable.note3_pen_calligraphy
+        Tool.SPEED -> R.drawable.note3_pen_speed
+        Tool.STAMP -> R.drawable.note3_pen_stamp
         else -> 0
     }
-    val artPainter = if (art != 0) bitmapPainterResource(art) else null
+    // The panel uses the supplied full-colour illustrations; the toolbar requests the
+    // same assets separately as monochrome silhouettes.
+    val artPainter = if (art != 0) bitmapPainterResource(art, preserveColor = true) else null
     Column(
         modifier = modifier
             // Fill the tray's available height so every tool rests on the same bottom line.
@@ -1209,12 +1210,11 @@ private fun ToolModeButton(
                     // Use a top-anchored crop for that tool so its defining upper artwork is
                     // visible without the top edge being clipped by a fill-height scale.
                     // Other tools retain the shared full-height, bottom-aligned presentation.
-                    contentScale = if (tool == Tool.STAMP) ContentScale.Crop else ContentScale.FillHeight,
-                    alignment = if (tool == Tool.STAMP) Alignment.TopCenter else Alignment.Center,
+                    contentScale = ContentScale.Fit,
+                    alignment = Alignment.BottomCenter,
                     modifier = Modifier.fillMaxWidth()
-                        .height(118.dp)
-                        .align(Alignment.BottomCenter)
-                        .then(if (tool == Tool.PEN) Modifier.offset(y = 4.dp) else Modifier),
+                        .height(130.dp)
+                        .align(Alignment.BottomCenter),
                 )
             }
         }
