@@ -220,7 +220,7 @@ fun Toolbar(
                     ToolbarSectionSurface {
                         section.visibleEntries.forEach { entry ->
                             if (entry.item == ToolbarItem.PAGE_NAV) {
-                                ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page)) { editor.addPage() }
+                                ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page), image = bitmapPainterResource(R.drawable.note3_add_page)) { editor.addPage() }
                             }
                             Item(entry.item)
                         }
@@ -354,13 +354,14 @@ private fun ToolbarItemView(
                 XnotesIcons.penToText,
                 "Handwriting to text",
                 active = editor.liveHandwritingToTextEnabled,
+                image = bitmapPainterResource(R.drawable.note3_handwriting_to_text),
             ) { editor.toggleLiveHandwritingToText() }
 
-        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO) { editor.undo() }
-        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO) { editor.redo() }
+        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.note3_undo)) { editor.undo() }
+        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.note3_redo)) { editor.redo() }
 
         ToolbarItem.PAGE_NAV -> {
-            ToolbarIcon(XnotesIcons.prev, stringResource(R.string.previous_page), shortcut = Keys.PREV_PAGE) { editor.prevPage() }
+            ToolbarIcon(XnotesIcons.prev, stringResource(R.string.previous_page), shortcut = Keys.PREV_PAGE, image = bitmapPainterResource(R.drawable.note3_page_previous)) { editor.prevPage() }
             Box {
                 Tooltip(stringResource(R.string.side_panel)) {
                     PageCounter(
@@ -382,7 +383,7 @@ private fun ToolbarItemView(
                     )
                 }
             }
-            ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE) { editor.nextPage() }
+            ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE, image = bitmapPainterResource(R.drawable.note3_page_next)) { editor.nextPage() }
         }
         ToolbarItem.SEARCH -> {
             val open = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.SEARCH
@@ -508,13 +509,13 @@ private fun ToolButton(
     // used by the pen chooser, simply cropped to the toolbar's icon footprint.
     val toolbarNib: ImageVector? = null
     val imageRes = when (displayTool) {
-        Tool.PEN -> R.drawable.pen_tool_pen
-        Tool.CALLIGRAPHY -> R.drawable.pen_tool_calligraphy
-        Tool.TAPER -> R.drawable.pen_tool_taper
-        Tool.HIGHLIGHTER -> R.drawable.pen_tool_highlighter
-        Tool.SPEED -> R.drawable.pen_tool_speed
+        Tool.PEN -> R.drawable.note3_pen_pencil
+        Tool.CALLIGRAPHY -> R.drawable.note3_pen_calligraphy
+        Tool.TAPER -> R.drawable.note3_pen_marker
+        Tool.HIGHLIGHTER -> R.drawable.note3_pen_highlighter
+        Tool.SPEED -> R.drawable.note3_pen_speed
         Tool.LASER -> R.drawable.pen_tool_laser
-        Tool.STAMP -> R.drawable.pen_tool_stamp
+        Tool.STAMP -> R.drawable.note3_pen_stamp
         else -> null
     }
     val nibMaskRes = null
@@ -795,7 +796,7 @@ internal fun ToolbarIcon(
             Box(
                 Modifier
                     .size(bar.circle)
-                    .clip(CircleShape)
+                    .clip(RoundedCornerShape(8.dp))
                     .then(
                         if (glide == null || glideKey == null) Modifier
                         else Modifier.onGloballyPositioned { c ->
@@ -805,23 +806,22 @@ internal fun ToolbarIcon(
                     .drawBehind {
                         // A quiet raised-glass lens: soft vertical body, a fine specular rim,
                         // and a small top reflection. The selected glide remains the top layer.
-                        drawCircle(brush = Brush.verticalGradient(listOf(glassTop, glassBase)))
-                        drawCircle(
-                            color = androidx.compose.ui.graphics.Color.White.copy(alpha = if (pressed) 0.34f else 0.16f),
-                            style = Stroke(width = size.minDimension * 0.035f),
+                        val tileCorner = androidx.compose.ui.geometry.CornerRadius(size.minDimension * 0.18f)
+                        if (image == null) {
+                            drawRoundRect(
+                                brush = Brush.verticalGradient(listOf(glassTop, glassBase)),
+                                cornerRadius = tileCorner,
+                            )
+                            drawRoundRect(
+                                color = androidx.compose.ui.graphics.Color.White.copy(alpha = if (pressed) 0.34f else 0.16f),
+                                cornerRadius = tileCorner,
+                                style = Stroke(width = size.minDimension * 0.035f),
+                            )
+                        }
+                        if (fill > 0f) drawRoundRect(
+                            color = circle.copy(alpha = circle.alpha * fill),
+                            cornerRadius = tileCorner,
                         )
-                        // A centered upper specular arc keeps the light direction consistent
-                        // across circular buttons instead of making the reflection look tilted.
-                        drawArc(
-                            color = androidx.compose.ui.graphics.Color.White.copy(alpha = if (pressed) 0.24f else 0.11f),
-                            startAngle = 205f,
-                            sweepAngle = 130f,
-                            useCenter = false,
-                            topLeft = Offset(size.width * 0.12f, size.height * 0.12f),
-                            size = androidx.compose.ui.geometry.Size(size.width * 0.76f, size.height * 0.76f),
-                            style = Stroke(width = size.minDimension * 0.045f),
-                        )
-                        if (fill > 0f) drawCircle(circle.copy(alpha = circle.alpha * fill))
                     }
                     .graphicsLayer {
                         scaleX = press
@@ -856,12 +856,12 @@ internal fun ToolbarIcon(
                 } else {
                     // The toolbar gets its own close crop of the selected pen artwork: show the
                     // nib and a little neck/body instead of shrinking the entire pen-panel drawing.
-                    Box(Modifier.size(bar.icon * 1.12f), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Image(
                             image,
                             contentDescription = contentDescription,
-                            contentScale = ContentScale.Crop,
-                            alignment = Alignment.TopCenter,
+                            contentScale = ContentScale.Fit,
+                            alignment = Alignment.Center,
                             modifier = Modifier.fillMaxSize(),
                         )
                         if (nibMask != null) {
