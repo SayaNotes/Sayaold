@@ -31,7 +31,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Colorize
-import androidx.compose.material.icons.filled.FormatColorFill
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -472,9 +471,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         }
                     }
                 }
-                if (editor.hostBucketFillArmed) {
-                    ToggleRow("Bucket fill armed", true) { editor.setBucketFillArmed(it) }
-                }
+                ToggleRow("Bucket fill", editor.hostBucketFillArmed) { editor.setBucketFillArmed(it) }
                 Text("Rotation snapping", color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(15, 45, 90).forEach { degrees ->
