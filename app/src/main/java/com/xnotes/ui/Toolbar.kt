@@ -85,6 +85,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xnotes.R
+import com.xnotes.settings.ToolbarPosition
 import com.xnotes.core.model.Rgba
 import com.xnotes.core.tools.Tool
 import com.xnotes.core.tools.ToolbarItem
@@ -968,12 +969,14 @@ private fun Rule() {
 private fun PageCounter(current: Int, count: Int, modifier: Modifier) {
     if (!LocalBar.current.vertical) {
         Box(modifier.size(LocalBar.current.button), contentAlignment = Alignment.Center) {
-            Image(
-                painterResource(R.drawable.note3_page_overview),
-                contentDescription = "Page overview",
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize(),
-            )
+            bitmapPainterResource(R.drawable.note3_page_overview)?.let { overviewPainter ->
+                Image(
+                    overviewPainter,
+                    contentDescription = "Page overview",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
             Text(
                 current.toString(),
                 color = androidx.compose.ui.graphics.Color(0xFF202020),
