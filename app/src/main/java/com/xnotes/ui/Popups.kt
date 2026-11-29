@@ -630,6 +630,7 @@ private fun decodeToolbarArtwork(
             R.drawable.note3_add_page,
             R.drawable.note3_handwriting_to_text,
             R.drawable.note3_page_next,
+            R.drawable.note3_page_overview,
             R.drawable.note3_page_previous,
             R.drawable.note3_redo,
             R.drawable.note3_undo,
