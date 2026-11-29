@@ -455,12 +455,7 @@ private fun ToolButton(
         }
         else -> icon
     }
-    // Mirror the active drawing ink on the shape glyph, just as pen nibs preview
-    // their selected colour. Shape strokes use the host toolbar's active colour.
-    val shapeIconTint = if (tool == Tool.SHAPE) {
-        editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor()
-            ?: androidx.compose.ui.graphics.Color.Black
-    } else null
+    // Toolbar glyphs share the same black ink as the supplied Note 3 artwork.
     if (displayIcon == null) return
     if (tool == Tool.LASSO) {
         val selectionActive = editor.tool == Tool.SELECT || editor.tool == Tool.LASSO
@@ -533,13 +528,14 @@ private fun ToolButton(
         ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor()
         ?: androidx.compose.ui.graphics.Color.Black
     val stampGlyph = if (displayTool == Tool.STAMP) editor.toolConfig(Tool.STAMP).stampGlyph else null
-    Box {
-        ToolbarIcon(
-            displayIcon,
-            stringResource(displayTool.labelRes),
+    androidx.compose.runtime.key(displayTool) {
+        Box {
+            ToolbarIcon(
+                displayIcon,
+                stringResource(displayTool.labelRes),
             active = armed,
             glideKey = displayTool,
-            iconTint = shapeIconTint,
+            iconTint = androidx.compose.ui.graphics.Color.Black,
             hint = if ((armed || editor.tool == tool) && configurable) stringResource(R.string.tip_tap_for_settings) else null,
             shortcut = PAGED_TOOL_KEYS[displayTool],
             image = image,
@@ -572,6 +568,7 @@ private fun ToolButton(
                 popupTool == Tool.TAPE -> TapeConfigPopup(editor) { setConfigForTool(null) }
                 else -> ToolConfigPopup(editor, popupTool, onSelectTool = { editor.selectTool(it); setConfigForTool(it) }) { setConfigForTool(null) }
             }
+        }
         }
     }
 }
@@ -763,7 +760,7 @@ internal fun ToolbarIcon(
             !enabled -> palette.disabled.toComposeColor()
             // The Note 3 toolbar uses consistently dark, high-contrast glyphs. Selection is
             // communicated by the raised tile/glide surface, not by washing the icon out.
-            else -> palette.text.toComposeColor()
+            else -> androidx.compose.ui.graphics.Color.Black
         },
         // A gliding circle takes a moment to arrive, so the icon turns with it rather than ahead of it.
         tween(if (glide != null) 2 * SELECT_FADE_MS else SELECT_FADE_MS), label = "toolTint",
