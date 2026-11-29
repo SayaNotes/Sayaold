@@ -19,8 +19,8 @@ class SettingsTest {
         val shape = SwatchRole.SHAPE.defaults.toMutableList().also { it[0] = Rgba(65, 43, 21, 255) }
         val original = Settings(swatches = mapOf(SwatchRole.PEN to pen, SwatchRole.SHAPE to shape))
         val restored = Settings.fromJson(original.toJson())
-        assertEquals(12, restored.swatchesFor(SwatchRole.PEN).size)
-        assertEquals(12, restored.swatchesFor(SwatchRole.SHAPE).size)
+        assertEquals(13, restored.swatchesFor(SwatchRole.PEN).size)
+        assertEquals(13, restored.swatchesFor(SwatchRole.SHAPE).size)
         assertEquals(pen, restored.swatchesFor(SwatchRole.PEN))
         assertEquals(shape, restored.swatchesFor(SwatchRole.SHAPE))
     }
