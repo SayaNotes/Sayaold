@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Colorize
 import androidx.compose.material.icons.filled.FormatColorFill
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
@@ -336,23 +337,15 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         Box(
                             Modifier.size(32.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(if (editor.hostBucketFillArmed) LocalPalette.current.selectionBackground.toComposeColor() else Color.Transparent)
-                                .border(
-                                    1.dp,
-                                    if (editor.hostBucketFillArmed) LocalPalette.current.accent.toComposeColor() else LocalPalette.current.border.toComposeColor(),
-                                    RoundedCornerShape(8.dp),
-                                )
-                                .clickable {
-                                    val arm = !editor.hostBucketFillArmed
-                                    editor.setBucketFillArmed(arm)
-                                    if (arm) onDismiss()
-                                },
+                                .background(Color(0xFF111111))
+                                .border(1.dp, Color(0xFF080808), RoundedCornerShape(8.dp))
+                                .clickable { colorPickerOpen = true },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                Icons.Default.FormatColorFill,
-                                contentDescription = "Bucket fill",
-                                tint = LocalPalette.current.text.toComposeColor(),
+                                Icons.Default.Colorize,
+                                contentDescription = "Choose custom colour",
+                                tint = Color.White,
                                 modifier = Modifier.size(18.dp),
                             )
                         }
@@ -438,14 +431,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         )
                     }
 
-                    if (canFill) {
-                        ToggleRow("Fill shape", config.fill) { emit(config.copy(fill = it)) }
-                        if (config.fill) {
-                            SliderRow("Fill opacity", (config.fillAlpha * 100.0).toFloat(), 0f..100f, onChangeFinished = { emit(config) }) {
-                                emit(config.copy(fillAlpha = (it / 100.0).coerceIn(0.0, 1.0)), preview = true)
-                            }
-                        }
-                    }
+
                 }
             }
 
@@ -478,6 +464,17 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     color = LocalPalette.current.textDim.toComposeColor(),
                     fontSize = 10.sp,
                 )
+                if (canFill) {
+                    ToggleRow("Fill shape", config.fill) { emit(config.copy(fill = it)) }
+                    if (config.fill) {
+                        SliderRow("Fill opacity", (config.fillAlpha * 100.0).toFloat(), 0f..100f, onChangeFinished = { emit(config) }) {
+                            emit(config.copy(fillAlpha = (it / 100.0).coerceIn(0.0, 1.0)), preview = true)
+                        }
+                    }
+                }
+                if (editor.hostBucketFillArmed) {
+                    ToggleRow("Bucket fill armed", true) { editor.setBucketFillArmed(it) }
+                }
                 Text("Rotation snapping", color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(15, 45, 90).forEach { degrees ->
