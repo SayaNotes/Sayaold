@@ -146,7 +146,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 .shadow(14.dp, RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFFF7F7F7))
-                .border(1.dp, Color(0xFFD5D5D5), RoundedCornerShape(18.dp))
+                .border(1.dp, Color(0xFFD5D5D5), RoundedCornerShape(18.dp)),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
@@ -214,7 +214,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         if (shapePages.isNotEmpty()) {
                             // Compose one 5 × 3 grid at a time. Avoids nested pager measurement
                             // inside Material's dropdown popup, a known source of layout crashes.
-                            // Horizontal swipes and the arrows both switch the lightweight page state.
+                            // Horizontal swipes switch the lightweight page state.
                             var horizontalDrag by remember { mutableStateOf(0f) }
                             Box(
                                 Modifier.fillMaxWidth().height(270.dp).pointerInput(page, shapePages.size) {
@@ -272,7 +272,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                     chipLabel(preset),
                                                     selected = preset.key == config.preset,
                                                     latex = chipLatex(preset),
-                                                    iconSize = 44.dp,
+                                                    iconSize = 34.dp,
                                                 ) {
                                                     editor.updateShapeRecognitionEnabled(false)
                                                     emit(config.choose(preset).copy(dashed = preset.key in setOf("dotted_rubber_band", "dotted_line")))
@@ -296,7 +296,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                         chipLabel(preset),
                                                         selected = preset.key == config.preset,
                                                         latex = chipLatex(preset),
-                                                        iconSize = 44.dp,
+                                                        iconSize = 34.dp,
                                                     ) {
                                                         editor.updateShapeRecognitionEnabled(false)
                                                         emit(config.choose(preset).copy(dashed = preset.key in setOf("dotted_rubber_band", "dotted_line")))
