@@ -243,11 +243,32 @@ fun Toolbar(
     }
 }
 
-/** A transparent layout group: the controls remain, without a separate island behind them. */
+/**
+ * One of the three independent Note 3-style toolbar islands. The artwork stays on the
+ * controls themselves; this is only the softly raised, warm-white tray behind each group.
+ */
 @Composable
 private fun ToolbarSectionSurface(content: @Composable () -> Unit) {
+    val island = RoundedCornerShape(11.dp)
     Row(
-        Modifier.padding(horizontal = 4.dp),
+        Modifier
+            .padding(horizontal = 4.dp)
+            .shadow(5.dp, island, clip = false)
+            .clip(island)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.98f),
+                        androidx.compose.ui.graphics.Color(0xFFF0F0F0).copy(alpha = 0.97f),
+                    ),
+                ),
+            )
+            .border(
+                1.dp,
+                androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
+                island,
+            )
+            .padding(horizontal = 3.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(0.dp),
     ) {
@@ -482,15 +503,16 @@ private fun ToolButton(
     val configurable = tool.isStroke || tool == Tool.SHAPE || tool == Tool.ERASER || tool == Tool.SELECT || tool == Tool.LASSO || tool == Tool.TEXT || tool == Tool.TABLE || tool == Tool.MARKUP || tool == Tool.TAPE
     // Four pen-family toolbar glyphs are purpose-drawn for the compact toolbar.
     // Laser and Stamp intentionally keep their existing artwork unchanged.
-    val toolbarNib = when (displayTool) {
-        Tool.PEN -> ImageVector.vectorResource(R.drawable.ic_toolbar_ballpoint_up)
-        Tool.SPEED -> ImageVector.vectorResource(R.drawable.ic_stroke_speed)
-        Tool.CALLIGRAPHY -> ImageVector.vectorResource(R.drawable.ic_toolbar_calligraphy_up)
-        Tool.TAPER -> ImageVector.vectorResource(R.drawable.ic_toolbar_taper_up)
-        Tool.HIGHLIGHTER -> ImageVector.vectorResource(R.drawable.ic_toolbar_highlighter_up)
-        else -> null
-    }
+    // Use the supplied illustrated nib artwork in the compact bar, rather than
+    // substituting generic monochrome vectors. These are the same original pen assets
+    // used by the pen chooser, simply cropped to the toolbar's icon footprint.
+    val toolbarNib: ImageVector? = null
     val imageRes = when (displayTool) {
+        Tool.PEN -> R.drawable.pen_tool_pen
+        Tool.CALLIGRAPHY -> R.drawable.pen_tool_calligraphy
+        Tool.TAPER -> R.drawable.pen_tool_taper
+        Tool.HIGHLIGHTER -> R.drawable.pen_tool_highlighter
+        Tool.SPEED -> R.drawable.pen_tool_speed
         Tool.LASER -> R.drawable.pen_tool_laser
         Tool.STAMP -> R.drawable.pen_tool_stamp
         else -> null
