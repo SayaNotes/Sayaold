@@ -243,13 +243,13 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             }
                                         }
                                         shapePages[page].take(4).forEach { preset ->
-                                            Box(Modifier.weight(1f).height(44.dp), contentAlignment = Alignment.Center) {
+                                            Box(Modifier.weight(1f).height(68.dp), contentAlignment = Alignment.Center) {
                                                 KindChip(
                                                     ShapeIcons.of(preset),
                                                     chipLabel(preset),
                                                     selected = preset.key == config.preset,
                                                     latex = chipLatex(preset),
-                                                    iconSize = 25.dp,
+                                                    iconSize = 36.dp,
                                                 ) {
                                                     editor.updateShapeRecognitionEnabled(false)
                                                     emit(config.choose(preset))
