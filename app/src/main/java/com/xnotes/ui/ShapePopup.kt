@@ -411,12 +411,6 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         }
                     }
 
-                    Text(
-                        "Custom colour",
-                        color = LocalPalette.current.textDim.toComposeColor(),
-                        fontSize = 10.sp,
-                        modifier = Modifier.clickable { colorPickerOpen = true }.padding(vertical = 2.dp),
-                    )
                     if (colorPickerOpen) {
                         ColorPickerPopup(
                             initial = activeShapeColor,
