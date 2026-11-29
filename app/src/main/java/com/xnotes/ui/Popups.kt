@@ -192,6 +192,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     var inverse by remember(tool) { mutableStateOf(base.highlighterInverse) }
     var colorOverride by remember(tool) { mutableStateOf(base.colorOverride) }
     var editingPaletteColor by remember(tool) { mutableStateOf<Int?>(null) }
+    var colorPickerOpen by remember(tool) { mutableStateOf(false) }
     var advancedExpanded by remember(tool) { mutableStateOf(false) }
 
     fun emit(preview: Boolean = false) {
@@ -332,35 +333,56 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                     }
 
                 Column(
-                    modifier = Modifier.width(142.dp).height(180.dp)
+                    modifier = Modifier.width(166.dp).height(236.dp)
                         .clip(RoundedCornerShape(9.dp))
                         .background(Color(0xFF242424))
                         .border(1.dp, Color(0xFF080808), RoundedCornerShape(9.dp))
-                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                        .padding(horizontal = 7.dp, vertical = 7.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     FlowRow(
                         maxItemsInEachRow = 3,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         paletteColors.forEachIndexed { paletteIndex, swatch ->
                             val swatchColor = swatch.toComposeColor()
                             val selected = effectivePenColor == swatch
                             Box(
-                                Modifier.size(34.dp).clip(RoundedCornerShape(6.dp))
+                                Modifier.size(40.dp).clip(RoundedCornerShape(7.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (selected) Modifier
-                                            .border(1.dp, Color.Black, RoundedCornerShape(5.dp))
-                                            .border(2.5.dp, Color.White, RoundedCornerShape(5.dp))
-                                        else Modifier.border(1.dp, Color(0xFF111111), RoundedCornerShape(5.dp)),
+                                            .border(1.dp, Color.Black, RoundedCornerShape(6.dp))
+                                            .border(2.5.dp, Color.White, RoundedCornerShape(6.dp))
+                                        else Modifier.border(1.dp, Color(0xFF111111), RoundedCornerShape(6.dp)),
                                     )
                                     .combinedClickable(
                                         onClick = { colorOverride = swatch; emit() },
                                         onLongClick = { editingPaletteColor = paletteIndex },
                                     ),
                             ) {}
+                        }
+                        // Keep the eyedropper in the final (right-hand) palette cell,
+                        // exactly like the supplied Note-style reference, whatever the
+                        // user's configured swatch count.
+                        val remainder = paletteColors.size % 3
+                        val spacerCells = if (remainder == 0) 2 else 2 - remainder
+                        repeat(spacerCells.coerceAtLeast(0)) { Spacer(Modifier.size(40.dp)) }
+                        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                            ColorPickerDot(
+                                null,
+                                custom = false,
+                                onPick = { colorOverride = it; emit() },
+                                dismissOnPick = false,
+                            ) { dismissPicker, pick ->
+                                ColorPickerPopup(
+                                    initial = effectivePenColor,
+                                    recents = editor.hostRecentColors,
+                                    onDismiss = { colorPickerOpen = false; dismissPicker() },
+                                    onPick = { picked -> pick(picked); colorPickerOpen = false },
+                                )
+                            }
                         }
                     }
                     editingPaletteColor?.let { paletteIndex ->
@@ -378,40 +400,6 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                                 editingPaletteColor = null
                             },
                         )
-                    }
-                    // Keep a visible selection marker when the active ink is a custom colour
-                    // rather than one of the twelve built-in swatches.
-                    val activePenColor = effectivePenColor
-                    if (activePenColor != null && activePenColor !in paletteColors) {
-                        val customColor = activePenColor.toComposeColor()
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
-                        ) {
-                            Box(
-                                Modifier.size(28.dp).clip(RoundedCornerShape(5.dp))
-                                    .background(customColor)
-                                    .border(1.dp, Color.Black, RoundedCornerShape(5.dp))
-                                    .border(2.5.dp, Color.White, RoundedCornerShape(5.dp)),
-                            ) {}
-                            Text("  Current", color = LocalPalette.current.textDim.toComposeColor(), fontSize = 10.sp)
-                        }
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                        ColorPickerDot(
-                            null,
-                            custom = false,
-                            onPick = { colorOverride = it; emit() },
-                            dismissOnPick = false,
-                        ) { dismissPicker, pick ->
-                            ColorPickerPopup(
-                                initial = editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex),
-                                recents = editor.hostRecentColors,
-                                onDismiss = dismissPicker,
-                                onPick = pick,
-                            )
-                        }
                     }
                 }
 
@@ -1132,7 +1120,8 @@ private fun ToolModeButton(
                     alignment = if (tool == Tool.STAMP) Alignment.TopCenter else Alignment.Center,
                     modifier = Modifier.fillMaxWidth()
                         .height(118.dp)
-                        .align(Alignment.BottomCenter),
+                        .align(Alignment.BottomCenter)
+                        .then(if (tool == Tool.PEN) Modifier.offset(y = 4.dp) else Modifier),
                 )
             }
         }
