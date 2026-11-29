@@ -98,7 +98,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         listOf(
             "circle", "ellipse", "parallelogram", "right_triangle", "trapezoid",
             "triangle", "square", "rubber_band", "dotted_rubber_band", "dotted_line",
-            "spline", "arrow", "line", ShapePresets.FREE_POLYGON,
+            "wave_line", "arrow", "line_segment", ShapePresets.FREE_POLYGON,
         )
     }
     val shapes = remember(editor.hostHiddenShapes, editor.hostShapeOrder, note3ShapeOrder) {
@@ -721,6 +721,11 @@ internal fun chipLabel(p: ShapePreset): String =
 @StringRes
 internal fun presetLabel(key: String): Int = when (key) {
     "line" -> R.string.shape_line
+    "line_segment" -> R.string.shape_line_segment
+    "rubber_band" -> R.string.shape_rubber_band
+    "dotted_rubber_band" -> R.string.shape_dotted_rubber_band
+    "dotted_line" -> R.string.shape_dotted_line
+    "wave_line" -> R.string.shape_wave_line
     "arrow" -> R.string.shape_arrow
     "spline" -> R.string.shape_spline
     "rectangle" -> R.string.shape_rectangle
