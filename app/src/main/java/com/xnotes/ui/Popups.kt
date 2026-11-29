@@ -192,7 +192,6 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     var inverse by remember(tool) { mutableStateOf(base.highlighterInverse) }
     var colorOverride by remember(tool) { mutableStateOf(base.colorOverride) }
     var editingPaletteColor by remember(tool) { mutableStateOf<Int?>(null) }
-    var colorPickerOpen by remember(tool) { mutableStateOf(false) }
     var advancedExpanded by remember(tool) { mutableStateOf(false) }
 
     fun emit(preview: Boolean = false) {
@@ -303,7 +302,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.Bottom,
             ) {
                 // Keep the pen family switcher available from the Speed Pen panel too.
                 Row(
@@ -379,8 +378,8 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                                 ColorPickerPopup(
                                     initial = effectivePenColor,
                                     recents = editor.hostRecentColors,
-                                    onDismiss = { colorPickerOpen = false; dismissPicker() },
-                                    onPick = { picked -> pick(picked); colorPickerOpen = false },
+                                    onDismiss = dismissPicker,
+                                    onPick = pick,
                                 )
                             }
                         }
