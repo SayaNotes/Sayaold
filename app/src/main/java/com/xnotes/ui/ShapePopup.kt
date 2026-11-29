@@ -96,7 +96,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     }
     // Show five columns across four rows, using the existing vertical space to expose more
     // presets per page without shrinking the shape artwork. Only the visible page is composed.
-    val shapePages = remember(shapes) { shapes.chunked(20) }
+    // The supplied Note-style panel has fifteen tiles: recognition plus fourteen shapes.
+    val shapePages = remember(shapes) { shapes.chunked(14) }
     val initialShapePage = config.shapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
     var visibleShapePage by remember(shapes) { mutableStateOf(initialShapePage) }
     val page = visibleShapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
@@ -130,25 +131,27 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 slideInVertically(initialOffsetY = { it / 32 }, animationSpec = tween(95, easing = FastOutSlowInEasing)),
         ) {
         Column(
-            Modifier.widthIn(max = 560.dp).fillMaxWidth()
-                .liquidGlassSurface(
-                    RoundedCornerShape(26.dp),
-                    LocalPalette.current.panel.toComposeColor(),
-                    elevation = 14.dp,
-                )
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(9.dp),
+            Modifier.widthIn(max = 700.dp).fillMaxWidth()
+                .shadow(14.dp, RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color(0xFFF7F7F7))
+                .border(1.dp, Color(0xFFD5D5D5), RoundedCornerShape(18.dp))
+                .padding(horizontal = 10.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
-                Modifier.fillMaxWidth(),
+                Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+                    .background(Color(0xFF171717))
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                PopupTitle("Shapes")
+                Text("Shape Recognizer", color = Color.White, fontSize = 17.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
                 Text(
                     "×",
-                    color = LocalPalette.current.text.toComposeColor(),
-                    fontSize = 20.sp,
+                    color = Color.White,
+                    fontSize = 22.sp,
                     modifier = Modifier.clip(CircleShape).clickable { onDismiss() }
                         .padding(horizontal = 5.dp),
                 )
@@ -191,7 +194,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             // Horizontal swipes and the arrows both switch the lightweight page state.
                             var horizontalDrag by remember { mutableStateOf(0f) }
                             Box(
-                                Modifier.fillMaxWidth().height(246.dp).pointerInput(page, shapePages.size) {
+                                Modifier.fillMaxWidth().height(184.dp).pointerInput(page, shapePages.size) {
                                     detectHorizontalDragGestures(
                                         onDragEnd = {
                                             if (horizontalDrag < -48f) changeShapePage(page + 1)
@@ -283,7 +286,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                 )
                                 Text(
                                     if (shapePages.size > 1) {
-                                        "${page * 20 + 1}–${minOf((page + 1) * 20, shapes.size)} of ${shapes.size}"
+                                        "${page * 14 + 1}–${minOf((page + 1) * 14, shapes.size)} of ${shapes.size}"
                                     } else "All shapes",
                                     color = LocalPalette.current.textDim.toComposeColor(),
                                     fontSize = 11.sp,
@@ -304,9 +307,10 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 }
 
                 Column(
-                    Modifier.width(176.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(LocalPalette.current.surface.toComposeColor().copy(alpha = 0.42f))
+                    Modifier.width(142.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(Color(0xFF242424))
+                        .border(1.dp, Color(0xFF080808), RoundedCornerShape(9.dp))
                         .padding(6.dp),
                     verticalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
@@ -315,7 +319,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text("Colour", color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
+                        Text(" ", color = Color.White, fontSize = 1.sp)
                         Box(
                             Modifier.size(32.dp)
                                 .clip(RoundedCornerShape(8.dp))
@@ -349,13 +353,13 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             val swatchColor = color.toComposeColor()
                             val isCurrent = color == activeShapeColor
                             Box(
-                                Modifier.size(44.dp).clip(RoundedCornerShape(7.dp))
+                                Modifier.size(34.dp).clip(RoundedCornerShape(6.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (isCurrent) Modifier
                                             .border(1.dp, Color.Black, RoundedCornerShape(6.dp))
                                             .border(2.5.dp, Color.White, RoundedCornerShape(6.dp))
-                                        else Modifier.border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(6.dp)),
+                                        else Modifier.border(1.dp, Color(0xFF111111), RoundedCornerShape(6.dp)),
                                     )
                                     .combinedClickable(
                                         onClick = {
