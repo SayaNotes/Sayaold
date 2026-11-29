@@ -35,6 +35,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -303,7 +304,7 @@ private fun ToolbarItemView(
         // Canvas-only items; a stored paged layout can never hold one, so nothing is drawn.
         ToolbarItem.WAYPOINTS, ToolbarItem.MINIMAP -> Unit
 
-        ToolbarItem.HOME -> ToolbarIcon(XnotesIcons.menu, stringResource(R.string.toolbar_home)) { onOpenBackstage() }
+        ToolbarItem.HOME -> ToolbarIcon(Icons.Outlined.Home, stringResource(R.string.toolbar_home)) { onOpenBackstage() }
         // A name has no room down a side rail.
         ToolbarItem.TITLE -> if (!LocalBar.current.vertical) Tooltip(stringResource(R.string.rename_note)) {
             Label(
@@ -760,8 +761,9 @@ internal fun ToolbarIcon(
     val tint by animateColorAsState(
         when {
             !enabled -> palette.disabled.toComposeColor()
-            active -> palette.selectionForeground.toComposeColor()
-            else -> palette.textDim.toComposeColor()
+            // The Note 3 toolbar uses consistently dark, high-contrast glyphs. Selection is
+            // communicated by the raised tile/glide surface, not by washing the icon out.
+            else -> palette.text.toComposeColor()
         },
         // A gliding circle takes a moment to arrive, so the icon turns with it rather than ahead of it.
         tween(if (glide != null) 2 * SELECT_FADE_MS else SELECT_FADE_MS), label = "toolTint",
@@ -779,7 +781,10 @@ internal fun ToolbarIcon(
     val glassBase = palette.surface.toComposeColor().copy(alpha = if (palette.isDark) 0.30f else 0.22f)
     Tooltip(contentDescription, hint = hint, shortcut = shortcut) {
         Box(
-            Modifier.size(bar.button).then(
+            Modifier.size(bar.button)
+                // Lift the armed tool above its neighbours, like the raised Note 3 selector.
+                .offset(y = if (glideKey != null && active) (-3).dp else 0.dp)
+                .then(
                 if (onLongClick == null) {
                     Modifier.clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
                 } else {
