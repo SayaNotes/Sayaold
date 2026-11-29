@@ -323,6 +323,7 @@ private fun ToolbarItemView(
                 stringResource(R.string.side_panel),
                 active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight,
                 shortcut = Keys.SIDEBAR,
+                image = bitmapPainterResource(R.drawable.note3_page_overview),
             ) {
                 if (editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight) {
                     editor.sidebarVisible = false
