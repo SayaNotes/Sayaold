@@ -237,11 +237,9 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
         if (preview) editor.previewToolConfig(tool, nextConfig) else editor.updateToolConfig(tool, nextConfig)
     }
 
-    // Twelve high-contrast presets arranged as the compact 3-column palette in the reference.
+    // Thirteen Note 3 swatches arranged in the reference's 3-column rail.
     val paletteColors = editor.swatches(SwatchRole.PEN)
     val effectivePenColor = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
-    // The six original Note-style nibs shown in the supplied Marker panel reference.
-    val penTools = listOf(Tool.PEN, Tool.HIGHLIGHTER, Tool.TAPER, Tool.CALLIGRAPHY, Tool.SPEED, Tool.STAMP)
 
     DropdownMenu(
         expanded = true,
@@ -255,7 +253,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFFF7F7F7))
                 .border(1.dp, Color(0xFFD5D5D5), RoundedCornerShape(18.dp))
-                .padding(horizontal = 10.dp, vertical = 9.dp),
+                .padding(0.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
@@ -274,7 +272,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
             // The reference is a two-column panel: slider and six pen styles on the
             // left, with one full-height colour rail on the right.
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 30.dp, vertical = 9.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.Top,
             ) {
@@ -412,7 +410,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
             }
 
             Row(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 30.dp).clip(RoundedCornerShape(8.dp))
                     .clickable { advancedExpanded = !advancedExpanded }
                     .padding(vertical = 5.dp, horizontal = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1206,10 +1204,7 @@ private fun ToolModeButton(
                 Image(
                     artPainter,
                     contentDescription = label,
-                    // Stamp artwork is intentionally framed around its sticker/emblem head.
-                    // Use a top-anchored crop for that tool so its defining upper artwork is
-                    // visible without the top edge being clipped by a fill-height scale.
-                    // Other tools retain the shared full-height, bottom-aligned presentation.
+                    // All six Note 3 pen illustrations share one fitted viewport and baseline.
                     contentScale = ContentScale.Fit,
                     alignment = Alignment.BottomCenter,
                     modifier = Modifier.fillMaxWidth()
