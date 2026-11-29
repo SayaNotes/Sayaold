@@ -103,7 +103,7 @@ data class ShapeConfig(
     }
 
     /** True when the chosen chip places a polygon corner by corner rather than dragging a box. */
-    val placesCorners: Boolean get() = preset == ShapePresets.FREE_POLYGON
+    val placesCorners: Boolean get() = preset == ShapePresets.FREE_POLYGON || preset == "rubber_band" || preset == "dotted_rubber_band"
 
     /** A polygon (closed) or polyline (open) through page-space [points], in this style. */
     fun placedShape(points: List<Pt>, closed: Boolean, outline: Rgba, width: Double): ShapeItem {
