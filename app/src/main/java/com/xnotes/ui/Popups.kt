@@ -640,6 +640,8 @@ private fun decodeToolbarArtwork(
             R.drawable.note3_pen_highlighter,
             R.drawable.note3_pen_speed,
             R.drawable.note3_pen_stamp,
+            // The legacy laser nib is the one remaining bitmap pen glyph in the toolbar.
+            R.drawable.pen_tool_laser,
         )
         if (isNote3ToolbarArtwork) {
             val width = source.width
