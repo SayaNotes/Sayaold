@@ -66,6 +66,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.IntrinsicMeasurable
@@ -238,9 +239,6 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
 
     // Twelve high-contrast presets arranged as the compact 3-column palette in the reference.
     val paletteColors = editor.swatches(SwatchRole.PEN)
-    // The reference includes a thirteenth quick-colour tile before the eyedropper.
-    // Use the newest recent colour when available; otherwise use the reference teal.
-    val paletteDisplayColors = paletteColors + (editor.hostRecentColors.firstOrNull { it !in paletteColors } ?: Rgba(0, 205, 190))
     val effectivePenColor = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
     // The six original Note-style nibs shown in the supplied Marker panel reference.
     val penTools = listOf(Tool.PEN, Tool.HIGHLIGHTER, Tool.TAPER, Tool.CALLIGRAPHY, Tool.SPEED, Tool.STAMP)
@@ -252,7 +250,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
         frameless = true,
     ) {
         Column(
-            Modifier.widthIn(max = 660.dp).fillMaxWidth()
+            Modifier.widthIn(max = 720.dp).fillMaxWidth()
                 .shadow(14.dp, RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFFF7F7F7))
@@ -265,93 +263,101 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-                    .background(Color(0xFF171717))
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .background(Brush.verticalGradient(listOf(Color(0xFF333333), Color(0xFF050505))))
+                    .padding(horizontal = 14.dp, vertical = 7.dp),
             ) {
                 Text(if (tool == Tool.PEN) "Marker" else stringResource(tool.labelRes), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
                 Text("×", color = Color.White, fontSize = 22.sp,
                     modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp))
             }
 
-            // Size first, then the unchanged pen box with its palette alongside.
-            // Size stays at the top of the pen panel.
+            // The reference is a two-column panel: slider and six pen styles on the
+            // left, with one full-height colour rail on the right.
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top,
             ) {
-                Box(Modifier.weight(1f)) {
-                    DesignedSizeSlider(
-                        value = width,
-                        valueRange = ToolConversions.widthRange(tool).let { it.start.toFloat()..it.endInclusive.toFloat() },
-                        onValueChange = { width = it; emit(preview = true) },
-                        onValueChangeFinished = { emit() },
-                    )
-                }
-                Box(
-                    Modifier.size(42.dp).clip(CircleShape)
-                        .background(Color(0xFFE7E7E7))
-                        .border(1.dp, Color(0xFFD0D0D0), CircleShape),
-                    contentAlignment = Alignment.Center,
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Box(
-                        Modifier.size(width.coerceIn(2f, 16f).dp)
-                            .clip(CircleShape)
-                            .background(effectivePenColor?.toComposeColor() ?: Color.Black),
-                    )
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                // Keep the pen family switcher available from the Speed Pen panel too.
-                Row(
-                        modifier = Modifier.weight(1f)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFFECECEC))
-                            .border(1.dp, Color(0xFFC7C7C7), RoundedCornerShape(16.dp))
-                            .padding(start = 6.dp, end = 6.dp, top = 7.dp, bottom = 0.dp)
-                            .height(146.dp),
-                        // A small fixed gap makes the five selector tiles feel distinct.
-                        // The tray height and shared bottom baseline stay exactly unchanged.
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.Bottom,
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        penTools.forEach { candidate ->
-                            ToolModeButton(
-                                candidate,
-                                selected = candidate == tool,
-                                // Keep a small inset on each tile so the selector buttons
-                                // read narrower without changing the tray's overall dimensions.
-                                modifier = Modifier.weight(1f),
-                                nibColor = (if (candidate == tool) effectivePenColor else editor.toolConfig(candidate).colorOverride)
-                                    ?.toComposeColor()
-                                    ?: (editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor() ?: Color.Black),
-                            ) { onSelectTool(candidate) }
+                        Box(Modifier.weight(1f)) {
+                            DesignedSizeSlider(
+                                value = width,
+                                valueRange = ToolConversions.widthRange(tool).let { it.start.toFloat()..it.endInclusive.toFloat() },
+                                onValueChange = { width = it; emit(preview = true) },
+                                onValueChangeFinished = { emit() },
+                            )
+                        }
+                        Box(
+                            Modifier.size(42.dp).clip(CircleShape)
+                                .background(Color(0xFFE7E7E7))
+                                .border(1.dp, Color(0xFFD0D0D0), CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(
+                                Modifier.size(width.coerceIn(2f, 16f).dp)
+                                    .clip(CircleShape)
+                                    .background(effectivePenColor?.toComposeColor() ?: Color.Black),
+                            )
                         }
                     }
 
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.Bottom,
+                    ) {
+                        Row(
+                            modifier = Modifier.weight(1f)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(Color(0xFFECECEC))
+                                .border(1.dp, Color(0xFFC7C7C7), RoundedCornerShape(16.dp))
+                                .padding(start = 6.dp, end = 6.dp, top = 7.dp, bottom = 0.dp)
+                                .height(160.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.Bottom,
+                        ) {
+                            // Prestigio Note 3 order: ball pen, marker, highlighter,
+                            // calligraphy, speed pen, stamp pen.
+                            val penTools = listOf(Tool.PEN, Tool.TAPER, Tool.HIGHLIGHTER, Tool.CALLIGRAPHY, Tool.SPEED, Tool.STAMP)
+                            penTools.forEach { candidate ->
+                                ToolModeButton(
+                                    candidate,
+                                    selected = candidate == tool,
+                                    modifier = Modifier.weight(1f),
+                                    nibColor = (if (candidate == tool) effectivePenColor else editor.toolConfig(candidate).colorOverride)
+                                        ?.toComposeColor()
+                                        ?: (editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor() ?: Color.Black),
+                                ) { onSelectTool(candidate) }
+                            }
+                        }
+                    }
+                }
+
                 Column(
-                    modifier = Modifier.width(166.dp).height(236.dp)
+                    modifier = Modifier.width(166.dp).height(264.dp)
                         .clip(RoundedCornerShape(9.dp))
                         .background(Color(0xFF242424))
                         .border(1.dp, Color(0xFF080808), RoundedCornerShape(9.dp))
                         .padding(horizontal = 7.dp, vertical = 7.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     FlowRow(
                         maxItemsInEachRow = 3,
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                         verticalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
-                        paletteDisplayColors.forEachIndexed { paletteIndex, swatch ->
+                        paletteColors.forEachIndexed { paletteIndex, swatch ->
                             val swatchColor = swatch.toComposeColor()
                             val selected = effectivePenColor == swatch
                             Box(
-                                Modifier.size(40.dp).clip(RoundedCornerShape(7.dp))
+                                Modifier.size(46.dp).clip(RoundedCornerShape(7.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (selected) Modifier
@@ -365,13 +371,12 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                                     ),
                             ) {}
                         }
-                        // Keep the eyedropper in the final (right-hand) palette cell,
-                        // exactly like the supplied Note-style reference, whatever the
-                        // user's configured swatch count.
-                        val remainder = paletteDisplayColors.size % 3
+                        // Thirteen swatches occupy the first cell of the final row; the
+                        // eyedropper stays in the lower-right cell like the reference.
+                        val remainder = paletteColors.size % 3
                         val spacerCells = if (remainder == 0) 2 else 2 - remainder
-                        repeat(spacerCells.coerceAtLeast(0)) { Spacer(Modifier.size(40.dp)) }
-                        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                        repeat(spacerCells.coerceAtLeast(0)) { Spacer(Modifier.size(46.dp)) }
+                        Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) {
                             ColorPickerDot(
                                 null,
                                 custom = false,
@@ -388,13 +393,13 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         }
                     }
                     editingPaletteColor?.let { paletteIndex ->
-                        val seed = paletteDisplayColors.getOrNull(paletteIndex)
+                        val seed = paletteColors.getOrNull(paletteIndex)
                         if (seed != null) ColorPickerPopup(
                             initial = seed,
                             recents = editor.hostRecentColors,
                             onDismiss = { editingPaletteColor = null },
                             onPick = { picked ->
-                                if (paletteIndex < paletteColors.size) editor.setSwatch(SwatchRole.PEN, paletteIndex, picked)
+                                editor.setSwatch(SwatchRole.PEN, paletteIndex, picked)
                                 if (colorOverride == seed) {
                                     colorOverride = picked
                                     emit()
@@ -404,7 +409,6 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         )
                     }
                 }
-
             }
 
             Row(
@@ -513,12 +517,88 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
 
 
 /**
+ * Remove the near-white rounded-square tile from the supplied Note 3 pen illustrations while
+ * preserving their original pencil wood, black lacquer, brush hair and metallic colours.
+ * Flood-filling only from the bitmap edge keeps enclosed silver/white details in the pen itself.
+ */
+private fun removeWhiteArtworkBackground(source: Bitmap): Bitmap {
+    val width = source.width
+    val height = source.height
+    val count = width * height
+    val pixels = IntArray(count)
+    source.getPixels(pixels, 0, width, 0, 0, width, height)
+    val background = BooleanArray(count)
+    val queue = IntArray(count)
+    var head = 0
+    var tail = 0
+
+    fun isBackground(pixel: Int): Boolean {
+        if (AndroidColor.alpha(pixel) < 8) return true
+        val red = AndroidColor.red(pixel)
+        val green = AndroidColor.green(pixel)
+        val blue = AndroidColor.blue(pixel)
+        val luminance = (red * 0.299 + green * 0.587 + blue * 0.114).toInt()
+        val chroma = maxOf(red, green, blue) - minOf(red, green, blue)
+        return luminance >= 166 && chroma <= 48
+    }
+
+    fun add(index: Int) {
+        if (!background[index] && isBackground(pixels[index])) {
+            background[index] = true
+            queue[tail++] = index
+        }
+    }
+
+    for (x in 0 until width) {
+        add(x)
+        add((height - 1) * width + x)
+    }
+    for (y in 0 until height) {
+        add(y * width)
+        add(y * width + width - 1)
+    }
+    while (head < tail) {
+        val index = queue[head++]
+        val x = index % width
+        val y = index / width
+        if (x > 0) add(index - 1)
+        if (x + 1 < width) add(index + 1)
+        if (y > 0) add(index - width)
+        if (y + 1 < height) add(index + width)
+    }
+
+    var left = width
+    var top = height
+    var right = -1
+    var bottom = -1
+    for (index in pixels.indices) {
+        if (background[index]) {
+            pixels[index] = AndroidColor.TRANSPARENT
+        } else if (AndroidColor.alpha(pixels[index]) > 8) {
+            val x = index % width
+            val y = index / width
+            left = minOf(left, x)
+            top = minOf(top, y)
+            right = maxOf(right, x)
+            bottom = maxOf(bottom, y)
+        }
+    }
+    val transparent = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    transparent.setPixels(pixels, 0, width, 0, 0, width, height)
+    source.recycle()
+    if (right < left || bottom < top) return transparent
+    return Bitmap.createBitmap(transparent, left, top, right - left + 1, bottom - top + 1).also {
+        if (it !== transparent) transparent.recycle()
+    }
+}
+
+/**
  * Decode toolbar artwork through Android's bitmap decoder rather than painterResource.
  * The latter assumes a BitmapDrawable for raster resources; these nodpi PNG/WebP assets can
  * resolve to another drawable implementation on some Android versions and crash popup composition.
  * A missing decorative asset simply leaves the control's native fallback visible.
  */
-private data class ToolbarArtworkKey(val resourceId: Int, val cropToArtResourceId: Int?)
+private data class ToolbarArtworkKey(val resourceId: Int, val cropToArtResourceId: Int?, val preserveColor: Boolean)
 
 private object ToolbarArtworkCache {
     private val bitmaps = object : android.util.LruCache<ToolbarArtworkKey, ImageBitmap>(24 * 1024 * 1024) {
@@ -540,9 +620,9 @@ private object ToolbarArtworkCache {
  * in a small process-wide LRU so subsequent panel openings are immediate.
  */
 @Composable
-internal fun bitmapPainterResource(resId: Int, cropToArtRes: Int? = null): BitmapPainter? {
+internal fun bitmapPainterResource(resId: Int, cropToArtRes: Int? = null, preserveColor: Boolean = false): BitmapPainter? {
     val context = LocalContext.current.applicationContext
-    val key = remember(resId, cropToArtRes) { ToolbarArtworkKey(resId, cropToArtRes) }
+    val key = remember(resId, cropToArtRes, preserveColor) { ToolbarArtworkKey(resId, cropToArtRes, preserveColor) }
     val cached = remember(key) { ToolbarArtworkCache.get(key) }
     val image by androidx.compose.runtime.produceState<ImageBitmap?>(
         initialValue = cached,
@@ -551,7 +631,7 @@ internal fun bitmapPainterResource(resId: Int, cropToArtRes: Int? = null): Bitma
     ) {
         if (value == null) {
             value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                ToolbarArtworkCache.get(key) ?: decodeToolbarArtwork(context, resId, cropToArtRes)?.also {
+                ToolbarArtworkCache.get(key) ?: decodeToolbarArtwork(context, resId, cropToArtRes, preserveColor)?.also {
                     ToolbarArtworkCache.put(key, it)
                 }
             }
@@ -564,6 +644,7 @@ private fun decodeToolbarArtwork(
     context: android.content.Context,
     resId: Int,
     cropToArtRes: Int?,
+    preserveColor: Boolean,
 ): ImageBitmap? = runCatching {
     var decoded = BitmapFactory.decodeResource(context.resources, resId)
     if (decoded == null) {
@@ -633,7 +714,17 @@ private fun decodeToolbarArtwork(
             // The legacy laser nib is the one remaining bitmap pen glyph in the toolbar.
             R.drawable.pen_tool_laser,
         )
-        if (isNote3ToolbarArtwork) {
+        val isNote3PenPanelArt = resId in setOf(
+            R.drawable.note3_pen_pencil,
+            R.drawable.note3_pen_marker,
+            R.drawable.note3_pen_highlighter,
+            R.drawable.note3_pen_calligraphy,
+            R.drawable.note3_pen_speed,
+            R.drawable.note3_pen_stamp,
+        )
+        if (preserveColor && isNote3PenPanelArt) {
+            source = removeWhiteArtworkBackground(source)
+        } else if (isNote3ToolbarArtwork) {
             val width = source.width
             val height = source.height
             val pixels = IntArray(width * height)
