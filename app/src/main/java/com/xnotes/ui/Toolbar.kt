@@ -781,6 +781,11 @@ internal fun ToolbarIcon(
         Box(
             Modifier.size(bar.button)
                 // Lift the armed tool above its neighbours, like the raised Note 3 selector.
+                .shadow(
+                    elevation = if (glideKey != null && active) 4.dp else 0.dp,
+                    shape = RoundedCornerShape(9.dp),
+                    clip = false,
+                )
                 .offset(y = if (glideKey != null && active) (-3).dp else 0.dp)
                 .then(
                 if (onLongClick == null) {
