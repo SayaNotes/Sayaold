@@ -251,7 +251,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
         frameless = true,
     ) {
         Column(
-            Modifier.widthIn(max = 720.dp).fillMaxWidth()
+            Modifier.widthIn(max = 760.dp).fillMaxWidth()
                 .shadow(14.dp, RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFFF7F7F7))
