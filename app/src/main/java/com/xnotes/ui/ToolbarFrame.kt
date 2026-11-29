@@ -85,6 +85,7 @@ internal fun ColumnScope.ToolbarAround(
     bar: @Composable () -> Unit,
     onCover: (Double, Double, Double, Double) -> Unit,
     allowCanvasUnderFloatingBar: Boolean = false,
+    edgeToEdgeFloatingBar: Boolean = false,
     content: @Composable (floatingBar: @Composable BoxScope.() -> Unit) -> Unit,
 ) {
     val look = LocalToolbarLook.current
@@ -124,7 +125,11 @@ internal fun ColumnScope.ToolbarAround(
             content {
                 // At the bottom, let the floating toolbar meet the screen edge. Keep the
                 // horizontal and top breathing room so the three islands remain distinct.
-                val edgePadding = if (position == ToolbarPosition.BOTTOM) {
+                val edgePadding = if (position == ToolbarPosition.BOTTOM && edgeToEdgeFloatingBar) {
+                    // Note 3's three toolbar islands meet the physical screen edges. Only the
+                    // top keeps breathing room; neither horizontal edge nor the bottom is inset.
+                    Modifier.padding(top = FLOAT_MARGIN)
+                } else if (position == ToolbarPosition.BOTTOM) {
                     Modifier.padding(start = FLOAT_MARGIN, top = FLOAT_MARGIN, end = FLOAT_MARGIN, bottom = 0.dp)
                 } else {
                     Modifier.padding(FLOAT_MARGIN)
