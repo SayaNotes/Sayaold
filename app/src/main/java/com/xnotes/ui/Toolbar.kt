@@ -593,6 +593,10 @@ private fun ToolButton(
                 nibColor = nibColor,
                 toolbarNib = toolbarNib,
                 stampGlyph = stampGlyph,
+                iconScale = when (tool) {
+                    Tool.PAN, Tool.ERASER, Tool.SHAPE -> 1.28f
+                    else -> 1.12f
+                },
                 iconTint = when {
                     tool == Tool.LASSO || tool == Tool.SELECT || tool == Tool.ERASER -> androidx.compose.ui.graphics.Color.Unspecified
                     displayTool.isStroke -> nibColor
