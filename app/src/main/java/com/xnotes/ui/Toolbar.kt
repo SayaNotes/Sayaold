@@ -769,7 +769,8 @@ internal fun ToolbarIcon(
 ) {
     val bar = LocalBar.current
     val glide = if (glideKey != null) LocalToolGlide.current else null
-    val activeInk = androidx.compose.ui.graphics.Color(0xFF1677B8)
+    // The Note 3 reference uses dark, fully legible glyphs on raised porcelain keys.
+    val activeInk = androidx.compose.ui.graphics.Color(0xFF252525)
     val tint by animateColorAsState(
         if (active) activeInk else androidx.compose.ui.graphics.Color(0xFF30343A),
         tween(if (glide != null) 2 * SELECT_FADE_MS else SELECT_FADE_MS), label = "toolTint",
@@ -806,31 +807,38 @@ internal fun ToolbarIcon(
                 label = "toolSelectedLift",
             )
             val selectedScale by animateFloatAsState(
-                if (active) 1.08f else 1f,
+                if (active) 1.055f else 1f,
                 tween(190),
                 label = "toolSelectedScale",
             )
+            val keyShape = RoundedCornerShape(10.dp)
             Box(
                 Modifier
-                    .size(bar.circle + if (active) 4.dp else 0.dp)
-                    // A raised porcelain-like puck recreates the Note 3 selected-tool
-                    // treatment: the selected control sits physically above the white tray.
-                    .then(
-                        if (active) Modifier
-                            .shadow(7.dp, CircleShape, clip = false)
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(
-                                        androidx.compose.ui.graphics.Color.White,
-                                        androidx.compose.ui.graphics.Color(0xFFE9EDF1),
-                                    ),
-                                ),
-                                CircleShape,
-                            )
-                            .border(1.dp, androidx.compose.ui.graphics.Color.White, CircleShape)
-                        else Modifier
+                    // Every control gets its own softly bevelled square key. The active
+                    // key grows slightly and rises clear of the shared bottom tray.
+                    .size(if (active) bar.button - 1.dp else bar.button - 3.dp)
+                    .shadow(if (active) 8.dp else 2.5.dp, keyShape, clip = false)
+                    .background(
+                        Brush.verticalGradient(
+                            if (active) listOf(
+                                androidx.compose.ui.graphics.Color.White,
+                                androidx.compose.ui.graphics.Color(0xFFF7F7F7),
+                                androidx.compose.ui.graphics.Color(0xFFE0E2E5),
+                            ) else listOf(
+                                androidx.compose.ui.graphics.Color(0xFFFCFCFC),
+                                androidx.compose.ui.graphics.Color(0xFFF0F0F0),
+                                androidx.compose.ui.graphics.Color(0xFFE2E2E2),
+                            ),
+                        ),
+                        keyShape,
                     )
-                    .clip(CircleShape)
+                    .border(
+                        1.dp,
+                        if (active) androidx.compose.ui.graphics.Color.White
+                        else androidx.compose.ui.graphics.Color(0xFFFDFDFD),
+                        keyShape,
+                    )
+                    .clip(keyShape)
                     .then(
                         if (glide == null || glideKey == null) Modifier
                         else Modifier.onGloballyPositioned { c ->
@@ -841,7 +849,7 @@ internal fun ToolbarIcon(
                         scaleX = press * selectedScale
                         scaleY = press * selectedScale
                         // The selected icon and its raised puck emerge from the tray.
-                        translationY = (-7.dp.toPx() * selectedLift) + if (pressed) 1.2f else 0f
+                        translationY = (-9.dp.toPx() * selectedLift) + if (pressed) 1.2f else 0f
                     },
                 contentAlignment = Alignment.Center,
             ) {
