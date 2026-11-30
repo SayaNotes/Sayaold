@@ -353,6 +353,11 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
                         ToolbarEntry(ToolbarItem.LASSO, oldSelection.visible),
                         byItem.getValue(ToolbarItem.UNDO),
                         byItem.getValue(ToolbarItem.REDO),
+                        // These tools were added after the old default layout. Keep them
+                        // beside the Note 3 core without letting their generic insertion
+                        // anchors split the eight-button reference toolbar.
+                        ToolbarEntry(ToolbarItem.WAND, visible = false),
+                        ToolbarEntry(ToolbarItem.TAPE, visible = false),
                         ToolbarEntry(ToolbarItem.HANDWRITING_TEXT, visible = false),
                     )
                     val extras = section.entries.drop(legacyLength)
