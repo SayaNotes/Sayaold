@@ -339,9 +339,9 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
 
                 Column(
                     Modifier.width(140.dp).height(228.dp)
-                        .clip(RoundedCornerShape(9.dp))
-                        .background(Color.Black)
-                        .border(1.dp, Color.Black, RoundedCornerShape(9.dp))
+                        .clip(RoundedCornerShape(13.dp))
+                        .background(Brush.linearGradient(listOf(Color(0xFFEAF6FF), Color(0xFFD3EAFE), Color(0xFFE5F2FC))))
+                        .border(1.dp, Color(0xFF9CCBEA), RoundedCornerShape(13.dp))
                         .padding(horizontal = 6.dp, vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
@@ -378,8 +378,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         repeat(spacerCells) { Box(Modifier.size(40.dp)) }
                         Box(
                             Modifier.size(40.dp).clip(RoundedCornerShape(7.dp))
-                                .background(Color(0xFF111111))
-                                .border(1.dp, Color(0xFF080808), RoundedCornerShape(7.dp))
+                                .background(Brush.linearGradient(listOf(Color(0xFF174F79), Color(0xFF247EAF))))
+                                .border(1.dp, Color(0xFF123F61), RoundedCornerShape(7.dp))
                                 .clickable { editingPaletteColor = null; colorPickerOpen = true },
                             contentAlignment = Alignment.Center,
                         ) {
