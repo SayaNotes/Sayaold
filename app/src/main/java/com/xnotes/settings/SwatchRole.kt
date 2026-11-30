@@ -11,7 +11,7 @@ enum class SwatchRole(val id: String, val defaults: List<Rgba>) {
     /** A template's own colour parameters, such as a cover's board. */
     TEMPLATE("template", listOf(Rgba(34, 56, 90), Rgba(29, 58, 51), Rgba(90, 35, 40), Rgba(200, 169, 126), Rgba(239, 232, 216))),
     // Prestigio Note 3 palette order: warm primaries, cool colours, neutrals, then teal.
-    PEN("pen", listOf(Rgba(254, 0, 0), Rgba(255, 130, 1), Rgba(255, 195, 0), Rgba(26, 216, 55), Rgba(53, 29, 187), Rgba(17, 111, 222), Rgba(36, 160, 184), Rgba(255, 0, 214), Rgba(1, 111, 0), Rgba(0, 0, 0), Rgba(141, 128, 109), Rgba(255, 255, 255), Rgba(0, 227, 208), Rgba(128, 0, 128), Rgba(128, 64, 0), Rgba(128, 128, 128))),
+    PEN("pen", listOf(Rgba(254, 0, 0), Rgba(255, 130, 1), Rgba(255, 195, 0), Rgba(26, 216, 55), Rgba(53, 29, 187), Rgba(17, 111, 222), Rgba(36, 160, 184), Rgba(255, 0, 214), Rgba(1, 111, 0), Rgba(0, 0, 0), Rgba(141, 128, 109), Rgba(255, 255, 255), Rgba(0, 227, 208))),
     SHAPE("shape", listOf(Rgba(254, 0, 0), Rgba(255, 130, 1), Rgba(255, 195, 0), Rgba(26, 216, 55), Rgba(53, 29, 187), Rgba(17, 111, 222), Rgba(36, 160, 184), Rgba(255, 0, 214), Rgba(1, 111, 0), Rgba(0, 0, 0), Rgba(141, 128, 109), Rgba(255, 255, 255), Rgba(0, 227, 208)));
 
 }
