@@ -930,7 +930,7 @@ internal fun ToolbarIcon(
                         colorFilter = ColorFilter.tint(nibColor, BlendMode.SrcIn),
                         modifier = Modifier.size(bar.icon * 1.38f),
                     )
-                } else if (image == null && glideKey !in setOf(
+                } else if (image == null && glideKey !in setOf<Any>(
                     Tool.PEN, Tool.CALLIGRAPHY, Tool.SPEED, Tool.TAPER, Tool.LASER,
                     Tool.STAMP, Tool.HIGHLIGHTER, Tool.ERASER, Tool.PAN, Tool.SELECT, Tool.LASSO,
                 )) {
