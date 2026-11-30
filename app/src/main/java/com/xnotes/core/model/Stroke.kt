@@ -596,19 +596,12 @@ class Stroke(
         else bounds()
 
     /**
-     * Live laser preview: keep the pointer bright but avoid the widest blur pass on every
-     * stylus sample. The full four-layer glow is restored once the stroke is finished and
-     * enters its timed whole-trail fade, reducing frame work while the user is drawing.
+     * Live laser preview: draw a bright, solid pointer while the stylus is moving. Blur layers
+     * and the white-hot core are deferred until pen-up, avoiding per-frame offscreen blur and
+     * temporary array allocations on lower-powered tablets.
      */
     private fun paintLaserLive(r: Renderer, g: StrokeGeometry, color: Rgba) {
-        val s = config.neonStrength.coerceIn(0.0, 1.0)
-        val body = color.withAlpha(255)
-        val tightR = (config.baseWidth * (NEON_BLOOM_TIGHT_FACTOR_MIN + NEON_BLOOM_TIGHT_FACTOR_SPAN * s))
-            .coerceAtLeast(NEON_BLOOM_TIGHT_MIN)
-        paintBloom(r, g, body, tightR, NEON_BLOOM_TIGHT_ALPHA_MIN + NEON_BLOOM_TIGHT_ALPHA_SPAN * s)
-        paintFills(r, g, lighten(body, NEON_BODY_LIGHTEN))
-        val core = FloatArray(g.halfWidths.size) { (g.halfWidths[it] * NEON_CORE_FRAC).toFloat() }
-        r.fillDiskRibbon(g.centerline, core, Rgba(255, 255, 255, 255))
+        paintFills(r, g, lighten(color.withAlpha(255), NEON_BODY_LIGHTEN))
     }
 
     private fun paintNeon(r: Renderer, g: StrokeGeometry, color: Rgba) {
