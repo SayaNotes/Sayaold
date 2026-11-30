@@ -151,10 +151,10 @@ object ShapeIcons {
         if (fillPaths.isNotEmpty()) {
             // Monochrome blue water-glass body: depth comes from layered blue tones,
             // never white or another colour. The translucent inner edge gives a wet-glass sheen.
-            builder.addPath(pathData = nodes(fillPaths), fill = SolidColor(Color(0xFF287FB8)))
+            builder.addPath(pathData = nodes(fillPaths), fill = SolidColor(Color(0xFF8EC9F5)))
             builder.addPath(
                 pathData = nodes(fillPaths),
-                stroke = SolidColor(Color(0xA65CB8F2)),
+                stroke = SolidColor(Color(0xFFD9F0FF)),
                 strokeLineWidth = 1.35f,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
@@ -162,14 +162,14 @@ object ShapeIcons {
         }
         builder.addPath(
             pathData = nodes(paths.filter { it.role.strokes }),
-            stroke = SolidColor(Color(0xFF164F78)),
+            stroke = SolidColor(Color(0xFF151515)),
             strokeLineWidth = STROKE.toFloat(),
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
         )
         // Filled arrowheads keep their solid outline colour, not the shape's blue fill.
         val solid = paths.filter { it.role == PathRole.HEAD_FILLED }
-        if (solid.isNotEmpty()) builder.addPath(pathData = nodes(solid), fill = SolidColor(Color(0xFF287FB8)))
+        if (solid.isNotEmpty()) builder.addPath(pathData = nodes(solid), fill = SolidColor(Color(0xFF8EC9F5)))
         return builder.build()
     }
 
