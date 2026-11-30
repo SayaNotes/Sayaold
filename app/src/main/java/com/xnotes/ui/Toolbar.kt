@@ -226,7 +226,7 @@ fun Toolbar(
                     }
                     ToolbarSectionSurface(
                         edgeSection = index == 0 || index == sections.lastIndex,
-                        compact = index == sections.lastIndex,
+                        compact = true,
                     ) {
                         section.visibleEntries.forEach { entry ->
                             if (entry.item == ToolbarItem.PAGE_NAV) {
@@ -284,7 +284,6 @@ private fun ToolbarSectionSurface(
             .then(if (edgeSection) Modifier else Modifier.padding(horizontal = 4.dp))
             .height(bar.thickness)
             .shadow(5.dp, island, clip = false)
-            .clip(island)
             .background(
                 Brush.verticalGradient(
                     listOf(
@@ -292,6 +291,7 @@ private fun ToolbarSectionSurface(
                         androidx.compose.ui.graphics.Color(0xFFF0F0F0).copy(alpha = 0.97f),
                     ),
                 ),
+                island,
             )
             .border(
                 1.dp,
@@ -826,8 +826,25 @@ internal fun ToolbarIcon(
     // makes controls feel as though they hesitate before responding.
     val press by animateFloatAsState(if (pressed) 0.97f else 1f, tween(85), label = "toolPress")
     Tooltip(contentDescription, hint = hint, shortcut = shortcut) {
+        val selectedLift by animateFloatAsState(
+            if (active) 1f else 0f,
+            tween(190),
+            label = "toolSelectedLift",
+        )
+        val selectedScale by animateFloatAsState(
+            if (active) 1.055f else 1f,
+            tween(190),
+            label = "toolSelectedScale",
+        )
         Box(
-            Modifier.size(bar.button)
+            Modifier
+                .size(bar.button)
+                .zIndex(if (active) 2f else 0f)
+                .graphicsLayer {
+                    scaleX = press * selectedScale
+                    scaleY = press * selectedScale
+                    translationY = (-10.dp.toPx() * selectedLift) + if (pressed) 1.2f else 0f
+                }
                 .then(
                 if (onLongClick == null) {
                     Modifier.clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
@@ -844,16 +861,6 @@ internal fun ToolbarIcon(
             ),
             contentAlignment = Alignment.Center,
         ) {
-            val selectedLift by animateFloatAsState(
-                if (active) 1f else 0f,
-                tween(190),
-                label = "toolSelectedLift",
-            )
-            val selectedScale by animateFloatAsState(
-                if (active) 1.055f else 1f,
-                tween(190),
-                label = "toolSelectedScale",
-            )
             val keyShape = RoundedCornerShape(9.dp)
             Box(
                 Modifier
@@ -895,12 +902,7 @@ internal fun ToolbarIcon(
                             glide.row?.let { glide.centers[glideKey] = it.localPositionOf(c, Offset(c.size.width / 2f, c.size.height / 2f)) }
                         },
                     )
-                    .graphicsLayer {
-                        scaleX = press * selectedScale
-                        scaleY = press * selectedScale
-                        // The selected icon and its raised puck emerge from the tray.
-                        translationY = (-9.dp.toPx() * selectedLift) + if (pressed) 1.2f else 0f
-                    },
+                    ,
                 contentAlignment = Alignment.Center,
             ) {
                 if (toolbarNib != null && image != null) {
