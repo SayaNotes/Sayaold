@@ -1395,7 +1395,7 @@ class InteractionController(
         // A laser pointer should not require a hard press: keep its body width stable while
         // retaining the configured taper. This also avoids pressure-sensor spikes making it look harsh.
         val cfg0 = configFor(drawTool).let { cfg ->
-            if (drawTool == Tool.LASER) cfg.copy(pressureEnabled = false, pressureMinFactor = 1.0) else cfg
+            if (drawTool == Tool.LASER) cfg.copy(pressureEnabled = false, pressureMinFactor = 1.0, taperEnabled = false, taperMinFactor = 1.0) else cfg
         }
         // SCALE off: normalise the stroke to its 100%-zoom size by dividing the spatial
         // dimensions by the draw-time zoom, so it draws at a constant on-screen thickness
