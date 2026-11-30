@@ -57,6 +57,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -357,7 +359,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 }
 
                 Column(
-                    Modifier.width(190.dp).height(368.dp)
+                    Modifier.width(230.dp).height(368.dp)
                         .clip(RoundedCornerShape(17.dp))
                         .background(Brush.verticalGradient(listOf(Color(0xFF050505), Color(0xFF303030))))
                         .border(1.dp, Color(0xFF101010), RoundedCornerShape(17.dp))
@@ -373,7 +375,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             val swatchColor = color.toComposeColor()
                             val isCurrent = color == activeShapeColor
                             Box(
-                                Modifier.size(50.dp).clip(RoundedCornerShape(9.dp))
+                                Modifier.size(64.dp).clip(RoundedCornerShape(10.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (isCurrent) Modifier
@@ -394,9 +396,9 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         // bucket fill lives on the recognizer tile, as in Note 3.
                         val remainder = paletteColors.size % 3
                         val spacerCells = (3 - remainder - 1).coerceAtLeast(0)
-                        repeat(spacerCells) { Box(Modifier.size(50.dp)) }
+                        repeat(spacerCells) { Box(Modifier.size(64.dp)) }
                         Box(
-                            Modifier.size(50.dp).clip(RoundedCornerShape(9.dp))
+                            Modifier.size(64.dp).clip(RoundedCornerShape(10.dp))
                                 .background(Color(0xFF202124))
                                 .border(1.dp, Color(0xFF080808), RoundedCornerShape(7.dp))
                                 .clickable { editingPaletteColor = null; colorPickerOpen = true },
@@ -496,6 +498,23 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     }
                 }
             }
+
+            Canvas(Modifier.fillMaxWidth().height(18.dp)) {
+                val left = 36.dp.toPx()
+                val tip = 58.dp.toPx()
+                val right = 80.dp.toPx()
+                val depth = size.height
+                val pointer = Path().apply {
+                    moveTo(left, 0f)
+                    lineTo(tip, depth)
+                    lineTo(right, 0f)
+                    close()
+                }
+                drawPath(pointer, Color(0xFFFAFAFA))
+                drawLine(Color(0xFFB8B8B8), Offset(left, 0f), Offset(tip, depth), 1.dp.toPx())
+                drawLine(Color(0xFFB8B8B8), Offset(tip, depth), Offset(right, 0f), 1.dp.toPx())
+            }
+
         }
         }
     }
