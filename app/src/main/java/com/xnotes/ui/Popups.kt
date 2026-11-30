@@ -2210,14 +2210,14 @@ fun SelectConfigPopup(
         Column(
             Modifier.widthIn(min = 320.dp, max = 410.dp)
                 .clip(RoundedCornerShape(22.dp))
-                .background(Brush.linearGradient(listOf(Color(0xFFF4FAFF), Color(0xFFDDEEFF), Color(0xFFEAF5FC))))
-                .border(1.dp, Color(0xFF9CCBEA), RoundedCornerShape(22.dp))
+                .background(Color(0xFF101114))
+                .border(1.dp, Color(0xFF30343A), RoundedCornerShape(22.dp))
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
-                    .background(Brush.horizontalGradient(listOf(Color(0xFF174F79), Color(0xFF247EAF)))).padding(horizontal = 12.dp, vertical = 7.dp),
+                    .background(Color(0xFF050607)).padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -2686,10 +2686,10 @@ internal fun ModeChip(
     val palette = LocalPalette.current
     val shape = if (note3Style) RoundedCornerShape(9.dp) else MaterialTheme.shapes.extraSmall
     val fill = if (note3Style) {
-        if (selected) Color(0xFFBFE2FA) else Color(0xFFEAF5FD).copy(alpha = 0.78f)
+        if (selected) Color(0xFF17496B).copy(alpha = 0.92f) else Color(0xFF17212A)
     } else if (selected) palette.selectionBackground.toComposeColor() else palette.surface.toComposeColor()
     val edge = if (note3Style) {
-        if (selected) Color(0xFF168DDA) else Color(0xFFB7D5EA)
+        if (selected) Color(0xFF72C5FF) else Color(0xFF355E78)
     } else if (selected) palette.accent.toComposeColor() else palette.border.toComposeColor()
     Box(
         modifier
@@ -2701,7 +2701,7 @@ internal fun ModeChip(
     ) {
         Text(
             label,
-            color = if (note3Style) Color(0xFF173F5B) else if (selected) Color(0xFF202020) else palette.text.toComposeColor(),
+            color = if (note3Style) Color(0xFFD8F0FF) else if (selected) Color(0xFF202020) else palette.text.toComposeColor(),
             fontWeight = FontWeight.Medium,
             fontSize = 12.sp,
         )
