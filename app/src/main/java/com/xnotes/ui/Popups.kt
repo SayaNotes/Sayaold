@@ -350,13 +350,13 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         .clip(RoundedCornerShape(9.dp))
                         .background(Color.Black)
                         .border(1.dp, Color.Black, RoundedCornerShape(9.dp))
-                        .padding(horizontal = 7.dp, vertical = 7.dp),
+                        .padding(horizontal = 6.dp, vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     FlowRow(
                         maxItemsInEachRow = 3,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         paletteColors.forEachIndexed { paletteIndex, swatch ->
                             val swatchColor = swatch.toComposeColor()
@@ -380,7 +380,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         // the eyedropper occupies the final cell at bottom-right.
                         val remainder = paletteColors.size % 3
                         val spacerCells = if (remainder == 0) 2 else 2 - remainder
-                        repeat(spacerCells.coerceAtLeast(0)) { Spacer(Modifier.size(46.dp)) }
+                        repeat(spacerCells.coerceAtLeast(0)) { Spacer(Modifier.size(40.dp)) }
                         Box(
                             Modifier.size(40.dp).clip(RoundedCornerShape(7.dp))
                                 .background(Color(0xFF111111))
