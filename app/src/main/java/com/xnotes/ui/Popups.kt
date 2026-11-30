@@ -796,7 +796,13 @@ private fun decodeToolbarArtwork(
         }
     } else {
         if (resId == R.drawable.pen_size_track || resId == R.drawable.pen_size_thumb) {
-            source = enhancedSliderArtwork(context, resId) ?: removeSliderArtworkBackground(source)
+            val enhanced = enhancedSliderArtwork(context, resId)
+            if (enhanced != null) {
+                source.recycle()
+                source = enhanced
+            } else {
+                source = removeSliderArtworkBackground(source)
+            }
         }
         // Note 3 toolbar artwork was supplied as opaque white-background images. Convert the
         // white paper to transparency and retain the black antialiased artwork, so it sits cleanly
