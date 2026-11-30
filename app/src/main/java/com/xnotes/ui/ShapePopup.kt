@@ -281,7 +281,9 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             Spacer(Modifier.weight(1f).height(56.dp))
                                         }
                                     }
-                                    shapePages[page].drop(4).chunked(5).forEachIndexed { rowIndex, gridRow ->
+                                    val remainingShapeTiles = shapePages[page].drop(4)
+                                    for (rowIndex in 0..1) {
+                                        val gridRow = remainingShapeTiles.drop(rowIndex * 5).take(5)
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterHorizontally),
@@ -298,6 +300,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                         selected = preset.key == config.preset,
                                                         latex = chipLatex(preset),
                                                         iconSize = 34.dp,
+                                                        note3Style = true,
                                                     ) {
                                                         editor.updateShapeRecognitionEnabled(false)
                                                         emit(config.choose(preset).copy(dashed = preset.key in setOf("dotted_rubber_band", "dotted_line")))
@@ -323,6 +326,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                 }
                                             }
                                         }
+                                    }
                                     }
                                 }
                             }
