@@ -2469,15 +2469,29 @@ internal fun functionLabel(expr: String): String = when (expr) {
 
 
 @Composable
-internal fun KindChip(icon: ImageVector, label: String, selected: Boolean, latex: String? = null, iconSize: Dp = 20.dp, onClick: () -> Unit) {
+internal fun KindChip(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    latex: String? = null,
+    iconSize: Dp = 20.dp,
+    note3Style: Boolean = false,
+    onClick: () -> Unit,
+) {
     val palette = LocalPalette.current
     val tint = if (selected) Color(0xFF202020) else palette.text.toComposeColor()
+    val chipShape: Shape = if (note3Style) RoundedCornerShape(8.dp) else MaterialTheme.shapes.extraSmall
+    val chipBackground = if (note3Style) Color.White else if (selected) Color(0xFFE8E0D2) else palette.surface.toComposeColor()
+    val chipBorder = if (note3Style) {
+        if (selected) Color(0xFF168DDA) else Color(0xFFD0D0D0)
+    } else if (selected) palette.accent.toComposeColor() else palette.border.toComposeColor()
+    val chipBorderWidth = if (note3Style && selected) 2.dp else 1.dp
     Tooltip(label) {
         Box(
             Modifier
-                .clip(MaterialTheme.shapes.extraSmall)
-                .background(if (selected) Color(0xFFE8E0D2) else palette.surface.toComposeColor())
-                .border(1.dp, if (selected) palette.accent.toComposeColor() else palette.border.toComposeColor(), MaterialTheme.shapes.extraSmall)
+                .clip(chipShape)
+                .background(chipBackground)
+                .border(chipBorderWidth, chipBorder, chipShape)
                 .clickable(onClick = onClick)
                 // A LaTeX chip trades side padding for width so it stays as wide as an icon chip.
                 .padding(horizontal = if (latex == null) 8.dp else 1.dp, vertical = 8.dp),
