@@ -1392,8 +1392,8 @@ class InteractionController(
         // Capture content-px → dp scale now, so the speed pen judges gesture speed in
         // zoom- and density-independent dp regardless of how the stroke is later viewed.
         val speedScale = state.zoom / state.devicePxPerDp
-        // A laser pointer should not require a hard press: keep its body width stable while
-        // retaining the configured taper. This also avoids pressure-sensor spikes making it look harsh.
+        // A laser pointer should not require a hard press or taper at the tail: keep its
+        // body width stable throughout the gesture. This also avoids pressure-sensor spikes.
         val cfg0 = configFor(drawTool).let { cfg ->
             if (drawTool == Tool.LASER) cfg.copy(pressureEnabled = false, pressureMinFactor = 1.0, taperEnabled = false, taperMinFactor = 1.0) else cfg
         }
