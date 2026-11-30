@@ -106,7 +106,7 @@ object XnotesIcons {
         "m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z",
     )
 
-    // Angled Note 3 eraser block with a cool-blue working strip and a graphite end cap.
+    // Note 3 eraser: diagonal blue-and-white block with a dark bevel.
     val eraser = ImageVector.Builder(
         name = "xn_note3_eraser",
         defaultWidth = 24.dp,
@@ -115,58 +115,123 @@ object XnotesIcons {
         viewportHeight = 24f,
     ).apply {
         addPath(
-            pathData = PathParser().parsePathString(
-                "M7.1 4.2a2.1 2.1 0 0 1 3 0l9.7 9.7a2.1 2.1 0 0 1 0 3L15.2 21H8.6l-5.7-5.7a2.1 2.1 0 0 1 0-3Z",
-            ).toNodes(),
-            fill = SolidColor(Color(0xFFDDE2E8)),
-            stroke = SolidColor(Color(0xFF343A40)),
+            pathData = PathParser().parsePathString("M3 12.8 12.8 3a2 2 0 0 1 2.8 0l5.4 5.4a2 2 0 0 1 0 2.8L11.2 21H8.4L3 15.6a2 2 0 0 1 0-2.8Z").toNodes(),
+            fill = SolidColor(Color(0xFFE6EBF0)),
+            stroke = SolidColor(Color(0xFF303942)),
             strokeLineWidth = 0.8f,
             strokeLineJoin = StrokeJoin.Round,
         )
         addPath(
-            pathData = PathParser().parsePathString("M5.1 12.5 11.5 6.1 17.8 12.4 11.4 18.8Z").toNodes(),
-            fill = SolidColor(Color(0xFF55A9D8)),
-            stroke = SolidColor(Color(0xFF287BAE)),
-            strokeLineWidth = 0.55f,
+            pathData = PathParser().parsePathString("M5.2 12.8 12.8 5.2 18.8 11.2 11.2 18.8Z").toNodes(),
+            fill = SolidColor(Color(0xFF58B4E8)),
+            stroke = SolidColor(Color(0xFF287EAF)),
+            strokeLineWidth = 0.45f,
         )
         addPath(
-            pathData = PathParser().parsePathString("M8.2 21 15.1 14.1").toNodes(),
-            stroke = SolidColor(Color(0xFF5A626B)),
+            pathData = PathParser().parsePathString("M8.2 20.8 15.8 13.2").toNodes(),
+            stroke = SolidColor(Color(0xFF69727C)),
             strokeLineWidth = 1.1f,
             strokeLineCap = StrokeCap.Round,
         )
         addPath(
-            pathData = PathParser().parsePathString("M8.1 5.2 18.7 15.8").toNodes(),
-            stroke = SolidColor(Color.White),
+            pathData = PathParser().parsePathString("M6.1 12.2 12.3 6").toNodes(),
+            stroke = SolidColor(Color(0xFFFFFFFF)),
             strokeLineWidth = 0.8f,
             strokeLineCap = StrokeCap.Round,
         )
     }.build()
-    // The palm-and-fingers hand silhouette replaces the generic four-way pan arrows.
-    val pan = icon(
-        "M7.5 12V6.2a1.35 1.35 0 0 1 2.7 0V11",
-        "M10.2 10V4.8a1.35 1.35 0 0 1 2.7 0V11",
-        "M12.9 10V5.8a1.35 1.35 0 0 1 2.7 0V12",
-        "M15.6 11V8.1a1.35 1.35 0 0 1 2.7 0v6.7c0 4.1-2.6 6.2-6.2 6.2h-1.4c-2.1 0-3.5-.8-4.7-2.5l-2.2-3.1a1.55 1.55 0 0 1 2.5-1.8l1.2 1.4",
-    )
 
+    // Filled, porcelain-style open hand used by the Pan control.
+    val pan = ImageVector.Builder(
+        name = "xn_note3_pan_hand",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).apply {
+        addPath(
+            pathData = PathParser().parsePathString(
+                "M6.8 12V6.4a1.35 1.35 0 0 1 2.7 0v4.1V4.9a1.35 1.35 0 0 1 2.7 0v5.7V5.8a1.35 1.35 0 0 1 2.7 0v5.1V8.1a1.35 1.35 0 0 1 2.7 0v6.4c0 4.1-2.6 6.8-6.4 6.8h-.7c-2.2 0-3.8-.9-5-2.7l-2-3a1.5 1.5 0 0 1 2.4-1.8l1.6 1.8Z",
+            ).toNodes(),
+            fill = SolidColor(Color(0xFFF3F4F5)),
+            stroke = SolidColor(Color(0xFF6C737A)),
+            strokeLineWidth = 0.85f,
+            strokeLineJoin = StrokeJoin.Round,
+        )
+        addPath(
+            pathData = PathParser().parsePathString("M8.1 6.3v5.2M10.8 5v6.5M13.5 5.8v5.7M16.2 8.1v4").toNodes(),
+            stroke = SolidColor(Color(0xFFB6BEC6)),
+            strokeLineWidth = 0.55f,
+            strokeLineCap = StrokeCap.Round,
+        )
+    }.build()
+
+    // Cursor arrow: retain the bold, filled pointer used in the reference.
     val select = premiumFilledIcon(
         bodyPath = "M4 2.8 4 20.7 9.1 15.6 12.7 22 16.1 20.1 12.6 13.7 20.2 13.7Z",
         insetPath = null,
         highlightPath = "M5.4 5.2v12.1l3.2-3.2",
     )
-    // Free selection, drawn as the marquee it leaves behind: a freehand loop in marching ants.
-    // A sweeping lasso-arrow mark, matching the expressive arrow in the supplied toolbar.
-    val lasso = icon(
-        "M3 19C7.2 18.2 8.3 14.4 10.2 10.5C12.2 6.5 15.1 4.2 20.5 4",
-        "M15.7 2.8 20.8 4 18.1 8.5",
-        "M4 19.2 2.5 16.4",
-    )
-    // The reference's polygon-and-hand gesture: one clear geometric outline and a tap hand.
-    val shape = icon(
-        "M4 11 8.2 3.2h8.2L21 11Z",
-        "M12.8 21v-5.3a1.1 1.1 0 0 1 2.2 0v1.1-2.1a1.05 1.05 0 0 1 2.1 0v2-1.1a1 1 0 0 1 2 0v2.2-0.5a1 1 0 0 1 2 0v2.1c0 2-1.3 3.2-3.4 3.2h-2.3c-1.3 0-2.1-.5-2.6-1.6Z",
-    )
+
+    // The lasso's sweeping black arrow and the small golden pointing hand are separate paths.
+    val lasso = ImageVector.Builder(
+        name = "xn_note3_lasso_arrow",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).apply {
+        addPath(
+            pathData = PathParser().parsePathString("M2.4 20C7.2 19.2 8.7 15.3 10.4 11.4 12.4 7.4 15.1 4.5 21 3.5").toNodes(),
+            stroke = SolidColor(Color(0xFF17191C)),
+            strokeLineWidth = 2.8f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        )
+        addPath(
+            pathData = PathParser().parsePathString("M15.7 2.2 21.4 3.4 18.3 8.5Z").toNodes(),
+            fill = SolidColor(Color(0xFF17191C)),
+            stroke = SolidColor(Color(0xFF090A0B)),
+            strokeLineWidth = 0.55f,
+        )
+        addPath(
+            pathData = PathParser().parsePathString("M8.5 20.8c-.8-.7-1.2-1.5-1.6-2.5l-1.1-2.7c-.4-1.1 1-1.8 1.7-.9l1.1 1.3v-3.2c0-1.2 1.8-1.2 1.8 0v2.1l.6-.8c.6-.8 1.8-.3 1.7.6v1.1l.5-.6c.7-.7 1.7-.1 1.5.8l-.6 2.4c-.4 1.6-1.5 2.5-3.1 2.5Z").toNodes(),
+            fill = SolidColor(Color(0xFFF2C85D)),
+            stroke = SolidColor(Color(0xFFB18A2D)),
+            strokeLineWidth = 0.65f,
+            strokeLineJoin = StrokeJoin.Round,
+        )
+    }.build()
+
+    // Shape mode: outlined trapezoid plus the golden fingertip gesture shown in the reference.
+    val shape = ImageVector.Builder(
+        name = "xn_note3_shape_hand",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).apply {
+        addPath(
+            pathData = PathParser().parsePathString("M3.5 11.1 7.8 3.1h8.5l5.1 8Z").toNodes(),
+            stroke = SolidColor(Color(0xFF17191C)),
+            strokeLineWidth = 1.45f,
+            strokeLineJoin = StrokeJoin.Round,
+        )
+        addPath(
+            pathData = PathParser().parsePathString("M13.8 22c-.9-.7-1.5-1.6-1.9-2.7l-1.2-3.4c-.4-1.1 1-1.9 1.8-1l1.3 1.5v-4.2c0-1.3 2-1.3 2 0v3l.7-.9c.7-.8 1.9-.3 1.8.7v1.2l.6-.7c.7-.7 1.8-.1 1.6.8l-.6 2.7c-.4 1.8-1.6 2.9-3.4 2.9Z").toNodes(),
+            fill = SolidColor(Color(0xFFF2C85D)),
+            stroke = SolidColor(Color(0xFFB18A2D)),
+            strokeLineWidth = 0.7f,
+            strokeLineJoin = StrokeJoin.Round,
+        )
+        addPath(
+            pathData = PathParser().parsePathString("M14 14.7v1.4").toNodes(),
+            stroke = SolidColor(Color(0xFFFFF2C5)),
+            strokeLineWidth = 0.55f,
+            strokeLineCap = StrokeCap.Round,
+        )
+    }.build()
+
     // The inline text tool: a caret (I-beam, Lucide "text-cursor"), not the old text-box "T".
     val text = icon(
         "M17 21h-1a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4h1",
