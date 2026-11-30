@@ -86,7 +86,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.toDp
 import androidx.compose.ui.unit.sp
 import com.xnotes.R
 import com.xnotes.settings.ToolbarPosition
@@ -910,7 +909,7 @@ internal fun ToolbarIcon(
                     // reflective shading and the barrel visible underneath.
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                         Image(
-                            image,
+                            painter = image,
                             contentDescription = contentDescription,
                             contentScale = ContentScale.Crop,
                             filterQuality = FilterQuality.High,
