@@ -461,17 +461,17 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 val hasPressure = tool == Tool.PEN || tool == Tool.CALLIGRAPHY || tool == Tool.SPEED || tool == Tool.TAPER
                 val hasStabilization = tool in setOf(Tool.PEN, Tool.CALLIGRAPHY, Tool.HIGHLIGHTER, Tool.SPEED, Tool.TAPER, Tool.DASHED)
                 if (hasPressure) {
-                    ToggleRow(stringResource(R.string.caption_pressure), pressure) { pressure = it; emit() }
-                    SliderRow(stringResource(R.string.caption_sensitivity), sensitivity, 0f..100f, enabled = pressure, onChangeFinished = { emit() }) { sensitivity = it; emit(preview = true) }
+                    ToggleRow(stringResource(R.string.caption_pressure), pressure, darkText = true) { pressure = it; emit() }
+                    SliderRow(stringResource(R.string.caption_sensitivity), sensitivity, 0f..100f, enabled = pressure, darkText = true, onChangeFinished = { emit() }) { sensitivity = it; emit(preview = true) }
                 }
                 if (hasStabilization) {
-                    ToggleRow("Stabilization", stabilization > 0f) {
+                    ToggleRow("Stabilization", stabilization > 0f, darkText = true) {
                         stabilization = if (it) 50f else 0f
                         emitStabilization()
                     }
                     if (stabilization > 0f) {
-                        SliderRow("Strength", stabilization, 0f..100f, onChangeFinished = { emitStabilization() }) { stabilization = it; emitStabilization(preview = true) }
-                        SliderRow("Crossover", stabilizationCrossover, 0f..100f, onChangeFinished = { emitStabilization() }) { stabilizationCrossover = it; emitStabilization(preview = true) }
+                        SliderRow("Strength", stabilization, 0f..100f, darkText = true, onChangeFinished = { emitStabilization() }) { stabilization = it; emitStabilization(preview = true) }
+                        SliderRow("Crossover", stabilizationCrossover, 0f..100f, darkText = true, onChangeFinished = { emitStabilization() }) { stabilizationCrossover = it; emitStabilization(preview = true) }
                     }
                 }
                 if (tool == Tool.STAMP) {
@@ -483,14 +483,14 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                     }
                     OutlinedTextField(value = stampGlyph, onValueChange = { stampGlyph = normalizeStampGlyph(it); emit() },
                         label = { Text(stringResource(R.string.stamp_custom)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    SliderRow(stringResource(R.string.stamp_spacing), stampSpacing, 8f..160f, onChangeFinished = { emit() }) { stampSpacing = it; emit(preview = true) }
+                    SliderRow(stringResource(R.string.stamp_spacing), stampSpacing, 8f..160f, darkText = true, onChangeFinished = { emit() }) { stampSpacing = it; emit(preview = true) }
                 }
-                if (tool == Tool.CALLIGRAPHY) SliderRow(stringResource(R.string.caption_multiplier), multiplier, 1f..5f, onChangeFinished = { emit() }) { multiplier = it; emit(preview = true) }
-                if (tool == Tool.SPEED) SliderRow("Thinning", speedThinning, 0f..100f, onChangeFinished = { emit() }) { speedThinning = it; emit(preview = true) }
+                if (tool == Tool.CALLIGRAPHY) SliderRow(stringResource(R.string.caption_multiplier), multiplier, 1f..5f, darkText = true, onChangeFinished = { emit() }) { multiplier = it; emit(preview = true) }
+                if (tool == Tool.SPEED) SliderRow("Thinning", speedThinning, 0f..100f, darkText = true, onChangeFinished = { emit() }) { speedThinning = it; emit(preview = true) }
                 if (tool == Tool.TAPER) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         StyleCaption(stringResource(R.string.caption_tip_width), dark = true)
-                        Text(taperTip.toInt().toString(), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
+                        Text(taperTip.toInt().toString(), color = Color(0xFF202020), fontSize = 11.sp)
                     }
                     DesignedSizeSlider(taperTip, 0f..100f, onValueChangeFinished = { emit() }) { taperTip = it; emit(preview = true) }
                 }
@@ -512,19 +512,19 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         }
                     }
                 }
-                if (tool != Tool.LASER) ToggleRow(stringResource(R.string.caption_scale), scale) { scale = it; emit() }
+                if (tool != Tool.LASER) ToggleRow(stringResource(R.string.caption_scale), scale, darkText = true) { scale = it; emit() }
                 if (tool == Tool.DASHED) {
-                    SliderRow(stringResource(R.string.caption_dash), dashLen, 2f..40f, onChangeFinished = { emit() }) { dashLen = it; emit(preview = true) }
-                    SliderRow(stringResource(R.string.caption_gap), gapLen, 2f..40f, onChangeFinished = { emit() }) { gapLen = it; emit(preview = true) }
+                    SliderRow(stringResource(R.string.caption_dash), dashLen, 2f..40f, darkText = true, onChangeFinished = { emit() }) { dashLen = it; emit(preview = true) }
+                    SliderRow(stringResource(R.string.caption_gap), gapLen, 2f..40f, darkText = true, onChangeFinished = { emit() }) { gapLen = it; emit(preview = true) }
                 }
                 if (tool == Tool.HIGHLIGHTER) {
-                    SliderRow(stringResource(R.string.caption_intensity), intensity, 10f..100f, onChangeFinished = { emit() }) { intensity = it; emit(preview = true) }
-                    ToggleRow(stringResource(R.string.caption_straight_line), straight) { straight = it; emit() }
-                    ToggleRow(stringResource(R.string.caption_inverse), inverse) { inverse = it; emit() }
+                    SliderRow(stringResource(R.string.caption_intensity), intensity, 10f..100f, darkText = true, onChangeFinished = { emit() }) { intensity = it; emit(preview = true) }
+                    ToggleRow(stringResource(R.string.caption_straight_line), straight, darkText = true) { straight = it; emit() }
+                    ToggleRow(stringResource(R.string.caption_inverse), inverse, darkText = true) { inverse = it; emit() }
                 }
                 if (tool.isStroke && tool != Tool.HIGHLIGHTER && tool != Tool.DASHED && tool != Tool.LASER) {
-                    ToggleRow(stringResource(R.string.caption_neon), glow) { glow = it; emit() }
-                    if (glow) SliderRow(stringResource(R.string.caption_glow_intensity), glowIntensity, 0f..100f, onChangeFinished = { emit() }) { glowIntensity = it; emit(preview = true) }
+                    ToggleRow(stringResource(R.string.caption_neon), glow, darkText = true) { glow = it; emit() }
+                    if (glow) SliderRow(stringResource(R.string.caption_glow_intensity), glowIntensity, 0f..100f, darkText = true, onChangeFinished = { emit() }) { glowIntensity = it; emit(preview = true) }
                 }
             }
         }
@@ -2424,9 +2424,9 @@ internal fun PopupTitle(text: String) {
 }
 
 @Composable
-internal fun ToggleRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun ToggleRow(label: String, checked: Boolean, darkText: Boolean = false, onChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.widthIn(min = 220.dp).fillMaxWidth()) {
-        Text(label, color = if (LocalPalette.current.isDark) LocalPalette.current.text.toComposeColor() else Color(0xFF202020), fontSize = 12.sp)
+        Text(label, color = if (darkText) Color(0xFF202020) else if (LocalPalette.current.isDark) LocalPalette.current.text.toComposeColor() else Color(0xFF202020), fontSize = 12.sp)
         Switch(checked = checked, onCheckedChange = onChange)
     }
 }
@@ -2438,12 +2438,13 @@ internal fun SliderRow(
     range: ClosedFloatingPointRange<Float>,
     enabled: Boolean = true,
     onChangeFinished: (() -> Unit)? = null,
+    darkText: Boolean = false,
     onChange: (Float) -> Unit,
 ) {
     Column {
         Text(
             "$label  ${"%.0f".format(value)}",
-            color = if (LocalPalette.current.isDark) (if (enabled) LocalPalette.current.text else LocalPalette.current.textDim).toComposeColor() else if (enabled) Color(0xFF202020) else Color(0xFF777777),
+            color = if (darkText) (if (enabled) Color(0xFF202020) else Color(0xFF777777)) else if (LocalPalette.current.isDark) (if (enabled) LocalPalette.current.text else LocalPalette.current.textDim).toComposeColor() else if (enabled) Color(0xFF202020) else Color(0xFF777777),
             fontSize = 12.sp,
         )
         DesignedSizeSlider(
