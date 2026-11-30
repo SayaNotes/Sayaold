@@ -86,16 +86,22 @@ object ShapeIcons {
             viewportWidth = GRID,
             viewportHeight = GRID,
         )
+        // Note 3's geometric tiles use a pale-blue interior with a dark outline.
+        // Paint fills first so the original geometry remains crisp above them.
+        val filled = paths.filter { it.role.fills && it.role != PathRole.HEAD_FILLED }
+        if (filled.isNotEmpty()) {
+            builder.addPath(pathData = nodes(filled), fill = SolidColor(Color(0xFF8CC5F2)))
+        }
         builder.addPath(
             pathData = nodes(paths.filter { it.role.strokes }),
-            stroke = SolidColor(Color.White),
+            stroke = SolidColor(Color(0xFF30343A)),
             strokeLineWidth = STROKE.toFloat(),
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
         )
-        // A filled head is solid in the glyph too.
+        // Filled arrowheads keep their solid outline colour, not the shape's blue fill.
         val solid = paths.filter { it.role == PathRole.HEAD_FILLED }
-        if (solid.isNotEmpty()) builder.addPath(pathData = nodes(solid), fill = SolidColor(Color.White))
+        if (solid.isNotEmpty()) builder.addPath(pathData = nodes(solid), fill = SolidColor(Color(0xFF30343A)))
         return builder.build()
     }
 
