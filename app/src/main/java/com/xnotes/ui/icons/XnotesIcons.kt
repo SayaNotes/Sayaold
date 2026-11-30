@@ -106,28 +106,66 @@ object XnotesIcons {
         "m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z",
     )
 
-    val eraser = premiumFilledIcon(
-        bodyPath = "M7.1 4.2a2.1 2.1 0 0 1 3 0l9.7 9.7a2.1 2.1 0 0 1 0 3L15.2 21H8.6l-5.7-5.7a2.1 2.1 0 0 1 0-3Z",
-        insetPath = "M8.2 21 15.1 14.1",
-        highlightPath = "M8.1 5.2 18.7 15.8",
+    // Angled Note 3 eraser block with a cool-blue working strip and a graphite end cap.
+    val eraser = ImageVector.Builder(
+        name = "xn_note3_eraser",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).apply {
+        addPath(
+            pathData = PathParser().parsePathString(
+                "M7.1 4.2a2.1 2.1 0 0 1 3 0l9.7 9.7a2.1 2.1 0 0 1 0 3L15.2 21H8.6l-5.7-5.7a2.1 2.1 0 0 1 0-3Z",
+            ).toNodes(),
+            fill = SolidColor(Color(0xFFDDE2E8)),
+            stroke = SolidColor(Color(0xFF343A40)),
+            strokeLineWidth = 0.8f,
+            strokeLineJoin = StrokeJoin.Round,
+        )
+        addPath(
+            pathData = PathParser().parsePathString("M5.1 12.5 11.5 6.1 17.8 12.4 11.4 18.8Z").toNodes(),
+            fill = SolidColor(Color(0xFF55A9D8)),
+            stroke = SolidColor(Color(0xFF287BAE)),
+            strokeLineWidth = 0.55f,
+        )
+        addPath(
+            pathData = PathParser().parsePathString("M8.2 21 15.1 14.1").toNodes(),
+            stroke = SolidColor(Color(0xFF5A626B)),
+            strokeLineWidth = 1.1f,
+            strokeLineCap = StrokeCap.Round,
+        )
+        addPath(
+            pathData = PathParser().parsePathString("M8.1 5.2 18.7 15.8").toNodes(),
+            stroke = SolidColor(Color.White),
+            strokeLineWidth = 0.8f,
+            strokeLineCap = StrokeCap.Round,
+        )
+    }.build()
+    // The palm-and-fingers hand silhouette replaces the generic four-way pan arrows.
+    val pan = icon(
+        "M7.5 12V6.2a1.35 1.35 0 0 1 2.7 0V11",
+        "M10.2 10V4.8a1.35 1.35 0 0 1 2.7 0V11",
+        "M12.9 10V5.8a1.35 1.35 0 0 1 2.7 0V12",
+        "M15.6 11V8.1a1.35 1.35 0 0 1 2.7 0v6.7c0 4.1-2.6 6.2-6.2 6.2h-1.4c-2.1 0-3.5-.8-4.7-2.5l-2.2-3.1a1.55 1.55 0 0 1 2.5-1.8l1.2 1.4",
     )
-    val pan = icon("M5 9 2 12l3 3", "M9 5l3-3 3 3", "M15 19l-3 3-3-3", "M19 9l3 3-3 3", "M2 12h20", "M12 2v20")
+
     val select = premiumFilledIcon(
         bodyPath = "M4 2.8 4 20.7 9.1 15.6 12.7 22 16.1 20.1 12.6 13.7 20.2 13.7Z",
         insetPath = null,
         highlightPath = "M5.4 5.2v12.1l3.2-3.2",
     )
     // Free selection, drawn as the marquee it leaves behind: a freehand loop in marching ants.
+    // A sweeping lasso-arrow mark, matching the expressive arrow in the supplied toolbar.
     val lasso = icon(
-        "M21.4 8.3Q22.9 10.4 21.7 12.8", "M19.7 14.9Q17.6 16.1 15.5 17.3",
-        "M13 18.8Q10.8 19.9 8.4 19.6", "M5.7 18.5Q3.7 16.9 3.6 14.4",
-        "M3.6 11.4Q3.7 9 4.9 6.9", "M7.1 4.9Q9.3 3.9 11.7 4.3",
-        "M14.6 4.8Q17 5.4 19.1 6.4",
+        "M3 19C7.2 18.2 8.3 14.4 10.2 10.5C12.2 6.5 15.1 4.2 20.5 4",
+        "M15.7 2.8 20.8 4 18.1 8.5",
+        "M4 19.2 2.5 16.4",
     )
+    // The reference's polygon-and-hand gesture: one clear geometric outline and a tap hand.
     val shape = icon(
-        "M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z",
-        rect(3.0, 14.0, 7.0, 7.0),
-        circle(17.5, 17.5, 3.5),
+        "M4 11 8.2 3.2h8.2L21 11Z",
+        "M12.8 21v-5.3a1.1 1.1 0 0 1 2.2 0v1.1-2.1a1.05 1.05 0 0 1 2.1 0v2-1.1a1 1 0 0 1 2 0v2.2-0.5a1 1 0 0 1 2 0v2.1c0 2-1.3 3.2-3.4 3.2h-2.3c-1.3 0-2.1-.5-2.6-1.6Z",
     )
     // The inline text tool: a caret (I-beam, Lucide "text-cursor"), not the old text-box "T".
     val text = icon(
