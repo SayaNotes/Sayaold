@@ -169,10 +169,10 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 )
             }
 
-            // Match the Pen panel's proportions: the shape selector gets the broad
-            // left column; colour and the bucket action sit together in the narrow right rail.
+            // Match the Note 3 panel proportions: the 5 × 3 shape grid is on the
+            // left and the 3 × 5 colour rail is on the right.
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 36.dp, vertical = 9.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 9.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.Top,
             ) {
@@ -226,7 +226,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             // Horizontal swipes switch the lightweight page state.
                             var horizontalDrag by remember { mutableStateOf(0f) }
                             Box(
-                                Modifier.fillMaxWidth().height(270.dp).pointerInput(page, shapePages.size) {
+                                Modifier.fillMaxWidth().height(180.dp).pointerInput(page, shapePages.size) {
                                     detectHorizontalDragGestures(
                                         onDragEnd = {
                                             if (horizontalDrag < -48f) changeShapePage(page + 1)
@@ -249,7 +249,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                         horizontalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterHorizontally),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Box(Modifier.weight(1f).height(86.dp), contentAlignment = Alignment.Center) {
+                                        Box(Modifier.weight(1f).height(56.dp), contentAlignment = Alignment.Center) {
                                             KindChip(
                                                 XnotesIcons.shapeRecognize,
                                                 "Recognize",
@@ -275,7 +275,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             )
                                         }
                                         shapePages[page].take(4).forEach { preset ->
-                                            Box(Modifier.weight(1f).height(86.dp), contentAlignment = Alignment.Center) {
+                                            Box(Modifier.weight(1f).height(56.dp), contentAlignment = Alignment.Center) {
                                                 KindChip(
                                                     ShapeIcons.of(preset),
                                                     chipLabel(preset),
@@ -289,7 +289,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             }
                                         }
                                         repeat((4 - shapePages[page].take(4).size).coerceAtLeast(0)) {
-                                            Spacer(Modifier.weight(1f).height(86.dp))
+                                            Spacer(Modifier.weight(1f).height(56.dp))
                                         }
                                     }
                                     shapePages[page].drop(4).chunked(5).forEach { gridRow ->
@@ -300,7 +300,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                         ) {
                                             gridRow.forEach { preset ->
                                                 Box(
-                                                    modifier = Modifier.weight(1f).height(86.dp),
+                                                    modifier = Modifier.weight(1f).height(56.dp),
                                                     contentAlignment = Alignment.Center,
                                                 ) {
                                                     KindChip(
@@ -316,7 +316,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                 }
                                             }
                                             repeat((5 - gridRow.size).coerceAtLeast(0)) {
-                                                Spacer(Modifier.weight(1f).height(86.dp))
+                                                Spacer(Modifier.weight(1f).height(56.dp))
                                             }
                                         }
                                     }
@@ -329,23 +329,23 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 }
 
                 Column(
-                    Modifier.width(206.dp).height(338.dp)
+                    Modifier.width(140.dp).height(228.dp)
                         .clip(RoundedCornerShape(9.dp))
                         .background(Color.Black)
                         .border(1.dp, Color.Black, RoundedCornerShape(9.dp))
-                        .padding(horizontal = 7.dp, vertical = 7.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     FlowRow(
                         maxItemsInEachRow = 3,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         paletteColors.forEachIndexed { paletteIndex, color ->
                             val swatchColor = color.toComposeColor()
                             val isCurrent = color == activeShapeColor
                             Box(
-                                Modifier.size(52.dp).clip(RoundedCornerShape(7.dp))
+                                Modifier.size(40.dp).clip(RoundedCornerShape(7.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (isCurrent) Modifier
@@ -366,9 +366,9 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         // bucket fill lives on the recognizer tile, as in Note 3.
                         val remainder = paletteColors.size % 3
                         val spacerCells = (3 - remainder - 1).coerceAtLeast(0)
-                        repeat(spacerCells) { Box(Modifier.size(52.dp)) }
+                        repeat(spacerCells) { Box(Modifier.size(40.dp)) }
                         Box(
-                            Modifier.size(52.dp).clip(RoundedCornerShape(7.dp))
+                            Modifier.size(40.dp).clip(RoundedCornerShape(7.dp))
                                 .background(Color(0xFF111111))
                                 .border(1.dp, Color(0xFF080808), RoundedCornerShape(7.dp))
                                 .clickable { editingPaletteColor = null; colorPickerOpen = true },
