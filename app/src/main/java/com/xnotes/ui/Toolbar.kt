@@ -386,7 +386,7 @@ private fun ToolbarItemView(
         ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.note3_redo)) { editor.redo() }
 
         ToolbarItem.PAGE_NAV -> {
-            ToolbarIcon(XnotesIcons.prev, stringResource(R.string.previous_page), shortcut = Keys.PREV_PAGE) { editor.prevPage() }
+            ToolbarIcon(XnotesIcons.prev, stringResource(R.string.previous_page), shortcut = Keys.PREV_PAGE, image = bitmapPainterResource(R.drawable.note3_page_previous)) { editor.prevPage() }
             Box {
                 Tooltip(stringResource(R.string.side_panel)) {
                     PageCounter(
@@ -571,15 +571,17 @@ private fun ToolButton(
                 stampGlyph = stampGlyph,
             ) {
                 if ((armed || editor.tool == tool) && configurable) {
-                    setConfigForTool(if (tool == Tool.SELECT && editor.tool == Tool.LASSO) Tool.LASSO else popupTool)
+                    setConfigForTool(if (penFamilySlot) Tool.PEN else if (tool == Tool.SELECT && editor.tool == Tool.LASSO) Tool.LASSO else popupTool)
                 } else {
                     editor.selectTool(if (penFamilySlot) editor.lastPenTool else tool)
                     setConfigForTool(null)
                 }
             }
         }
-        if (configForTool == popupTool || (tool == Tool.SELECT && configForTool == Tool.LASSO)) {
+        val penPanelOpen = penFamilySlot && configForTool == Tool.PEN
+        if (penPanelOpen || configForTool == popupTool || (tool == Tool.SELECT && configForTool == Tool.LASSO)) {
             when {
+                penPanelOpen -> ToolConfigPopup(editor, popupTool, onSelectTool = { next -> editor.selectTool(next) }) { setConfigForTool(null) }
                 popupTool == Tool.SHAPE -> ShapeConfigPopup(editor) { setConfigForTool(null) }
                 popupTool == Tool.TABLE -> TableConfigPopup(editor) { setConfigForTool(null) }
                 popupTool == Tool.ERASER -> EraserConfigPopup(editor) { setConfigForTool(null) }
