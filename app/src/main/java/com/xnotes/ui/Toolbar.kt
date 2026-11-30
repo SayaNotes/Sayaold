@@ -223,7 +223,7 @@ fun Toolbar(
                     ToolbarSectionSurface(edgeSection = index == 0 || index == sections.lastIndex) {
                         section.visibleEntries.forEach { entry ->
                             if (entry.item == ToolbarItem.PAGE_NAV) {
-                                ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page)) { editor.addPage() }
+                                ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page), image = bitmapPainterResource(R.drawable.note3_add_page)) { editor.addPage() }
                             }
                             Item(entry.item)
                         }
