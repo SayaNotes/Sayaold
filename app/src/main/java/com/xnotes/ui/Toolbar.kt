@@ -895,14 +895,12 @@ internal fun ToolbarIcon(
                         ),
                         keyShape,
                     )
-                    .clip(keyShape)
                     .then(
                         if (glide == null || glideKey == null) Modifier
                         else Modifier.onGloballyPositioned { c ->
                             glide.row?.let { glide.centers[glideKey] = it.localPositionOf(c, Offset(c.size.width / 2f, c.size.height / 2f)) }
                         },
-                    )
-                    ,
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 if (toolbarNib != null && image != null) {
