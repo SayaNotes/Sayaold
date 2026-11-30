@@ -360,12 +360,12 @@ private fun ToolbarItemView(
         ToolbarItem.SELECT, ToolbarItem.LASSO, ToolbarItem.SCREENSHOT, ToolbarItem.SHAPE,
         ToolbarItem.TEXT, ToolbarItem.TEXT_BOX, ToolbarItem.TABLE, ToolbarItem.TAPE, ToolbarItem.INSERT_SPACE -> {
             val tool = Tool.fromId(item.id)
-            if (tool != null) ToolButton(editor, tool, toolIcons[tool], configForTool, setConfigForTool)
+            if (tool != null) ToolButton(editor, tool, toolIcons[tool], toolIcons, configForTool, setConfigForTool)
         }
 
         // Marks a PDF's text, so a note without a PDF has no use for it.
         ToolbarItem.MARKUP ->
-            if (editor.hasPdf) ToolButton(editor, Tool.MARKUP, toolIcons[Tool.MARKUP], configForTool, setConfigForTool)
+            if (editor.hasPdf) ToolButton(editor, Tool.MARKUP, toolIcons[Tool.MARKUP], toolIcons, configForTool, setConfigForTool)
 
         ToolbarItem.WAND ->
             ToolbarIcon(XnotesIcons.magicWand, stringResource(R.string.tool_wand), active = editor.wandEnabled) { editor.toggleWand() }
@@ -466,6 +466,7 @@ private fun ToolButton(
     editor: Editor,
     tool: Tool,
     icon: ImageVector?,
+    toolIcons: Map<Tool, ImageVector>,
     configForTool: Tool?,
     setConfigForTool: (Tool?) -> Unit,
 ) {
