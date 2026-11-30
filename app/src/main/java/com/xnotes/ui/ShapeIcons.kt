@@ -88,13 +88,13 @@ object ShapeIcons {
             // A dark outer contour with a slim blue inner stroke gives these line-only
             // tools the same layered Note 3 treatment as the filled geometry chips.
             pathData = path,
-            stroke = SolidColor(Color(0xFF234B68)),
+            stroke = SolidColor(Color(0xFF151515)),
             strokeLineWidth = (STROKE.toFloat() + 1.8f),
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
         ).addPath(
             pathData = path,
-            stroke = SolidColor(Color(0xFF55A9E8)),
+            stroke = SolidColor(Color(0xFF151515)),
             strokeLineWidth = 2.2f,
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
