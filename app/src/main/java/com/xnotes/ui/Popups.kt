@@ -1257,7 +1257,7 @@ private fun ToolModeButton(
             .fillMaxHeight()
             .shadow(if (selected) 8.dp else 0.dp, RoundedCornerShape(9.dp))
             .clip(RoundedCornerShape(9.dp))
-            .background(if (selected) palette.selectionBackground.toComposeColor() else Color.Transparent)
+            .background(if (selected) Color(0xFFE8E0D2) else Color.Transparent)
             .border(1.dp, if (selected) palette.accent.toComposeColor() else Color.Transparent, RoundedCornerShape(9.dp))
             .clickable(onClick = onClick)
             .padding(start = 2.dp, end = 2.dp, top = 5.dp, bottom = 0.dp),
@@ -2459,12 +2459,12 @@ internal fun functionLabel(expr: String): String = when (expr) {
 @Composable
 internal fun KindChip(icon: ImageVector, label: String, selected: Boolean, latex: String? = null, iconSize: Dp = 20.dp, onClick: () -> Unit) {
     val palette = LocalPalette.current
-    val tint = if (selected) palette.selectionForeground.toComposeColor() else palette.text.toComposeColor()
+    val tint = if (selected) Color(0xFF202020) else palette.text.toComposeColor()
     Tooltip(label) {
         Box(
             Modifier
                 .clip(MaterialTheme.shapes.extraSmall)
-                .background(if (selected) palette.selectionBackground.toComposeColor() else palette.surface.toComposeColor())
+                .background(if (selected) Color(0xFFE8E0D2) else palette.surface.toComposeColor())
                 .border(1.dp, if (selected) palette.accent.toComposeColor() else palette.border.toComposeColor(), MaterialTheme.shapes.extraSmall)
                 .clickable(onClick = onClick)
                 // A LaTeX chip trades side padding for width so it stays as wide as an icon chip.
@@ -2598,7 +2598,7 @@ internal fun ModeChip(
     ) {
         Text(
             label,
-            color = if (selected) palette.selectionForeground.toComposeColor() else palette.text.toComposeColor(),
+            color = if (selected) Color(0xFF202020) else palette.text.toComposeColor(),
             fontWeight = FontWeight.Medium,
             fontSize = 12.sp,
         )
