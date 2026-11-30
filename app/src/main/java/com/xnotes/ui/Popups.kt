@@ -553,19 +553,23 @@ private fun enhancedSliderArtwork(context: android.content.Context, resId: Int):
     val width = reference.width
     val height = reference.height
     val part = if (resId == R.drawable.pen_size_thumb) {
-        val left = (width * 0.185f).toInt().coerceIn(0, width - 1)
-        val right = (width * 0.295f).toInt().coerceIn(left + 1, width)
-        val top = (height * 0.12f).toInt().coerceIn(0, height - 1)
-        val bottom = (height * 0.88f).toInt().coerceIn(top + 1, height)
+        // The knob sits at roughly 14.3–22.1% of the supplied canvas.
+        // The previous 18.5–29.5% crop cut off its left edge and included empty space,
+        // making the thumb look clipped and badly proportioned.
+        val left = (width * 0.142f).toInt().coerceIn(0, width - 1)
+        val right = (width * 0.222f).toInt().coerceIn(left + 1, width)
+        val top = (height * 0.32f).toInt().coerceIn(0, height - 1)
+        val bottom = (height * 0.56f).toInt().coerceIn(top + 1, height)
         Bitmap.createBitmap(reference, left, top, right - left, bottom - top)
     } else {
-        val top = (height * 0.29f).toInt().coerceIn(0, height - 1)
-        val bottom = (height * 0.71f).toInt().coerceIn(top + 1, height)
+        // Keep the crop close to the actual rail. The old 29–71% vertical crop
+        // included a large amount of blank canvas and made the rail look too thin after scaling.
+        val top = (height * 0.36f).toInt().coerceIn(0, height - 1)
+        val bottom = (height * 0.53f).toInt().coerceIn(top + 1, height)
         Bitmap.createBitmap(reference, 0, top, width, bottom - top).let { track ->
-            // The reference contains a sample thumb. Rebuild the short track hidden beneath
-            // it by interpolating the same row's neighbouring pixels; painting white here
-            // left a pale/black patch that became visible as the live thumb moved away.
-            repairSliderTrackGap(track, 0.185f, 0.295f)
+            // Remove only the original thumb's footprint so the live thumb can travel
+            // across a continuous rail without leaving a pale/black rectangular patch.
+            repairSliderTrackGap(track, 0.142f, 0.222f)
         }
     }
     reference.recycle()
