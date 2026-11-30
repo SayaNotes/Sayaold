@@ -2613,6 +2613,7 @@ internal fun KindChip(
     latex: String? = null,
     iconSize: Dp = 20.dp,
     note3Style: Boolean = false,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val palette = LocalPalette.current
@@ -2628,7 +2629,7 @@ internal fun KindChip(
     val chipBorderWidth = if (note3Style && selected) 2.dp else 1.dp
     Tooltip(label) {
         Box(
-            Modifier
+            modifier
                 .shadow(if (note3Style) 3.dp else 0.dp, chipShape)
                 .clip(chipShape)
                 .background(chipBackground)
