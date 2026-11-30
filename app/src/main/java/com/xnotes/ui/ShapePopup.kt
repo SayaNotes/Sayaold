@@ -148,14 +148,14 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             Modifier.widthIn(max = 760.dp).fillMaxWidth()
                 .shadow(14.dp, RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFFF7F7F7))
-                .border(1.dp, Color(0xFFD5D5D5), RoundedCornerShape(18.dp)),
+                .background(Brush.linearGradient(listOf(Color(0xFFF4FAFF), Color(0xFFDDEEFF), Color(0xFFEAF5FC))))
+                .border(1.dp, Color(0xFF9CCBEA), RoundedCornerShape(18.dp)),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
                 Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-                    .background(Color.Black)
+                    .background(Brush.horizontalGradient(listOf(Color(0xFF174F79), Color(0xFF247EAF))))
                     .padding(horizontal = 14.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -217,7 +217,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     Column(
                         Modifier.fillMaxWidth()
                             .clip(RoundedCornerShape(15.dp))
-                            .background(LocalPalette.current.surface.toComposeColor())
+                            .background(Color(0xFFD8ECFA).copy(alpha = 0.78f))
+                            .border(1.dp, Color(0xFFB1D5EC), RoundedCornerShape(15.dp))
                             .padding(horizontal = 9.dp, vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
@@ -432,7 +433,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             ) {
                 Text(
                     "Advanced settings",
-                    color = Color(0xFF202020),
+                    color = Color(0xFF173F5B),
                     fontSize = 12.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
                 )
