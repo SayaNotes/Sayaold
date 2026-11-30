@@ -266,8 +266,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-                    .background(Color.Black)
+                    .premiumPanelHeader(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
                     .padding(horizontal = 14.dp, vertical = 7.dp),
             ) {
                 Text(if (tool == Tool.PEN) "Marker" else stringResource(tool.labelRes), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
@@ -2074,6 +2073,27 @@ private fun ZoomLimitRow(label: String, enabled: Boolean, value: Int, onToggle: 
     }
 }
 
+
+/** Shared subtle OLED liquid-glass treatment for the title strip of tool panels. */
+internal fun Modifier.premiumPanelHeader(shape: Shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)): Modifier =
+    this.clip(shape)
+        .background(
+            Brush.verticalGradient(
+                listOf(
+                    Color(0xF522252A),
+                    Color(0xF20D0F12),
+                    Color(0xF7050607),
+                ),
+            ),
+        )
+        .border(
+            1.dp,
+            Brush.verticalGradient(
+                listOf(Color.White.copy(alpha = 0.20f), Color.White.copy(alpha = 0.055f)),
+            ),
+            shape,
+        )
+
 /** Eraser configuration popup: a STROKE/AREA mode picker and a SIZE slider (the eraser radius). */
 @Composable
 fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
@@ -2112,8 +2132,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
-                    .background(Color(0xFF050607)).padding(horizontal = 12.dp, vertical = 7.dp),
+                Modifier.fillMaxWidth().premiumPanelHeader(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)).padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
