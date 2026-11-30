@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -83,6 +85,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toDp
 import androidx.compose.ui.unit.sp
 import com.xnotes.R
 import com.xnotes.settings.ToolbarPosition
@@ -221,12 +224,19 @@ fun Toolbar(
                                 .pointerInteropFilter { false },
                         )
                     }
-                    ToolbarSectionSurface(edgeSection = index == 0 || index == sections.lastIndex) {
+                    ToolbarSectionSurface(
+                        edgeSection = index == 0 || index == sections.lastIndex,
+                        compact = index == sections.lastIndex,
+                    ) {
                         section.visibleEntries.forEach { entry ->
                             if (entry.item == ToolbarItem.PAGE_NAV) {
-                                ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page), image = bitmapPainterResource(R.drawable.add_new_page, preserveColor = true)) { editor.addPage() }
+                                Box(Modifier.graphicsLayer(scaleX = 0.90f, scaleY = 0.90f)) {
+                                    ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page), image = bitmapPainterResource(R.drawable.add_new_page, preserveColor = true)) { editor.addPage() }
+                                }
                             }
-                            Item(entry.item)
+                            if (index == sections.lastIndex) {
+                                Box(Modifier.graphicsLayer(scaleX = 0.90f, scaleY = 0.90f)) { Item(entry.item) }
+                            } else Item(entry.item)
                         }
                     }
                 }
@@ -254,10 +264,13 @@ fun Toolbar(
 @Composable
 private fun ToolbarSectionSurface(
     edgeSection: Boolean,
+    compact: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val bar = LocalBar.current
     val attachedToBottom = LocalToolbarLook.current.position == ToolbarPosition.BOTTOM
+    val density = LocalDensity.current
+    val navigationInset = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }
     // The lower edge is square and flush with the display edge; only the upper corners
     // remain rounded. At the top edge the treatment is mirrored.
     val island = if (attachedToBottom) {
@@ -267,6 +280,7 @@ private fun ToolbarSectionSurface(
     }
     Row(
         Modifier
+            .then(if (compact && attachedToBottom && navigationInset > 0.dp) Modifier.offset(y = -navigationInset) else Modifier)
             .then(if (edgeSection) Modifier else Modifier.padding(horizontal = 4.dp))
             .height(bar.thickness)
             .shadow(5.dp, island, clip = false)
@@ -954,6 +968,7 @@ internal fun ToolbarIcon(
                             // The toolbar shows only the nib end of the pen illustration.
                             // Crop aggressively instead of fitting the entire pen-panel graphic.
                             contentScale = ContentScale.Crop,
+                            filterQuality = FilterQuality.High,
                             alignment = Alignment.TopCenter,
                             modifier = imageSize?.let { Modifier.size(it) } ?: Modifier.fillMaxSize(),
                         )
