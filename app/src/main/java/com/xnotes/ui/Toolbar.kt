@@ -960,15 +960,17 @@ internal fun ToolbarIcon(
                     // The toolbar gets its own close crop of the selected pen artwork: show the
                     // nib and a little neck/body instead of shrinking the entire pen-panel drawing.
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Image(
-                            painter = image,
-                            contentDescription = contentDescription,
-                            // The toolbar shows only the nib end of the pen illustration.
-                            // Crop aggressively instead of fitting the entire pen-panel graphic.
-                            contentScale = ContentScale.Crop,
-                            alignment = Alignment.TopCenter,
-                            modifier = imageSize?.let { Modifier.size(it) } ?: Modifier.fillMaxSize(),
-                        )
+                        image?.let { toolbarImage ->
+                            Image(
+                                painter = toolbarImage,
+                                contentDescription = contentDescription,
+                                // The toolbar shows only the nib end of the pen illustration.
+                                // Crop aggressively instead of fitting the entire pen-panel graphic.
+                                contentScale = ContentScale.Crop,
+                                alignment = Alignment.TopCenter,
+                                modifier = imageSize?.let { Modifier.size(it) } ?: Modifier.fillMaxSize(),
+                            )
+                        }
                         if (nibMask != null) {
                             Image(
                                 painter = nibMask,
