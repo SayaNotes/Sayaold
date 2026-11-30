@@ -388,8 +388,8 @@ private fun ToolbarItemView(
                 image = bitmapPainterResource(R.drawable.note3_handwriting_to_text, preserveColor = true),
             ) { editor.toggleLiveHandwritingToText() }
 
-        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.note3_undo, preserveColor = true)) { editor.undo() }
-        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.note3_redo, preserveColor = true)) { editor.redo() }
+        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, iconScale = 1.30f) { editor.undo() }
+        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, iconScale = 1.30f) { editor.redo() }
 
         ToolbarItem.PAGE_NAV -> {
             ToolbarIcon(
@@ -551,17 +551,20 @@ private fun ToolButton(
     val highlighterToolbarNib = ImageVector.vectorResource(R.drawable.ic_toolbar_highlighter_up)
     val speedToolbarNib = ImageVector.vectorResource(R.drawable.ic_toolbar_speed_nib)
     val toolbarNib: ImageVector? = when (displayTool) {
-        Tool.PEN, Tool.DASHED -> ballpointToolbarNib
+        // The reference shows the complete graphite-and-wood pencil, not a detached nib.
+        Tool.PEN -> null
+        Tool.DASHED -> ballpointToolbarNib
         Tool.CALLIGRAPHY -> calligraphyToolbarNib
         Tool.TAPER -> taperToolbarNib
         Tool.SPEED -> speedToolbarNib
         Tool.HIGHLIGHTER -> highlighterToolbarNib
         else -> null
     }
-    // Speed retains its metallic bitmap, with a separate nib-only tint overlay.
-    // Laser and Stamp keep their original purpose-built artwork and are never tinted.
+    // Use the exact pencil silhouette for the main Pen key. Other pen families keep
+    // their own dedicated nib/artwork. Laser and Stamp are never ink-tinted.
     val toolbarPenArtwork = if (penFamilySlot && (toolbarNib == null || displayTool == Tool.SPEED)) {
         when (displayTool) {
+            Tool.PEN -> R.drawable.pen_tool_pen
             Tool.SPEED -> R.drawable.pen_tool_speed
             Tool.LASER -> R.drawable.pen_tool_laser
             Tool.STAMP -> R.drawable.pen_tool_stamp
@@ -594,11 +597,13 @@ private fun ToolButton(
                 toolbarNib = toolbarNib,
                 stampGlyph = stampGlyph,
                 iconScale = when (tool) {
-                    Tool.PAN, Tool.ERASER, Tool.SHAPE -> 1.28f
+                    Tool.SELECT -> 1.30f
+                    Tool.PAN, Tool.ERASER, Tool.SHAPE, Tool.LASSO -> 1.28f
                     else -> 1.12f
                 },
                 iconTint = when {
-                    tool == Tool.LASSO || tool == Tool.SELECT || tool == Tool.ERASER -> androidx.compose.ui.graphics.Color.Unspecified
+                    tool == Tool.SELECT || tool == Tool.ERASER -> androidx.compose.ui.graphics.Color.Unspecified
+                    tool == Tool.LASSO || tool == Tool.SHAPE || tool == Tool.PAN -> androidx.compose.ui.graphics.Color(0xFF202124)
                     displayTool.isStroke -> nibColor
                     else -> null
                 },
