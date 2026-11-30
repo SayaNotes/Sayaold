@@ -823,13 +823,13 @@ internal fun ToolbarIcon(
                 tween(190),
                 label = "toolSelectedScale",
             )
-            val keyShape = RoundedCornerShape(10.dp)
+            val keyShape = RoundedCornerShape(9.dp)
             Box(
                 Modifier
                     // Every control gets its own softly bevelled square key. The active
                     // key grows slightly and rises clear of the shared bottom tray.
                     .size(if (active) bar.button - 1.dp else bar.button - 3.dp)
-                    .shadow(if (active) 8.dp else 2.5.dp, keyShape, clip = false)
+                    .shadow(if (active) 9.dp else 3.dp, keyShape, clip = false)
                     .background(
                         Brush.verticalGradient(
                             if (active) listOf(
@@ -846,8 +846,15 @@ internal fun ToolbarIcon(
                     )
                     .border(
                         1.dp,
-                        if (active) androidx.compose.ui.graphics.Color.White
-                        else androidx.compose.ui.graphics.Color(0xFFFDFDFD),
+                        Brush.verticalGradient(
+                            if (active) listOf(
+                                androidx.compose.ui.graphics.Color.White,
+                                androidx.compose.ui.graphics.Color(0xFFD7DCE1),
+                            ) else listOf(
+                                androidx.compose.ui.graphics.Color.White,
+                                androidx.compose.ui.graphics.Color(0xFFC9CED3),
+                            ),
+                        ),
                         keyShape,
                     )
                     .clip(keyShape)
