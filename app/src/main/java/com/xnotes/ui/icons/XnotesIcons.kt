@@ -324,8 +324,15 @@ object XnotesIcons {
     val table = icon(rect(3.0, 4.0, 18.0, 16.0), "M3 12 H21", "M9 4 V20", "M15 4 V20")
 
     // Shape-kind glyphs for the shape tool's kind picker (line / arrow / rect / ellipse / circle / triangle).
-    val undo = icon("M9 14 4 9l5-5", "M20 20v-7a4 4 0 0 0-4-4H4")
-    val redo = icon("M15 14l5-5-5-5", "M4 20v-7a4 4 0 0 1 4-4h12")
+    // Bold, filled curved arrows from the Note 3 reference rather than thin outline glyphs.
+    val undo = premiumFilledIcon(
+        bodyPath = "M3 9.2 10.1 2.4v4.1c6.8 0 10.9 4.2 10.9 10.2v4.1c-1.3-5.1-4.7-7.6-10.9-7.6v3.1Z",
+        highlightPath = "M5.2 9.1 9.1 5.3",
+    )
+    val redo = premiumFilledIcon(
+        bodyPath = "M21 9.2 13.9 2.4v4.1C7.1 6.5 3 10.7 3 16.7v4.1c1.3-5.1 4.7-7.6 10.9-7.6v3.1Z",
+        highlightPath = "M18.8 9.1 14.9 5.3",
+    )
     val zoomIn = icon(circle(11.0, 11.0, 8.0), "M21 21l-4.35-4.35", "M11 8v6", "M8 11h6")
     val zoomOut = icon(circle(11.0, 11.0, 8.0), "M21 21l-4.35-4.35", "M8 11h6")
     val fit = icon("M8 3H5a2 2 0 0 0-2 2v3", "M21 8V5a2 2 0 0 0-2-2h-3", "M3 16v3a2 2 0 0 0 2 2h3", "M16 21h3a2 2 0 0 0 2-2v-3")
