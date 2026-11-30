@@ -483,7 +483,7 @@ private fun ToolButton(
         tool == Tool.SHAPE -> when {
             editor.hostShapeRecognitionEnabled -> XnotesIcons.shapeRecognize
             editor.hostShapeConfig.connector != null -> ShapeIcons.connector(editor.hostShapeConfig.connector!!)
-            else -> ShapeIcons.of(editor.hostShapeConfig.chip)
+            else -> ShapeIcons.toolbar(editor.hostShapeConfig.chip, editor.hostShapeConfig.fill)
         }
         penFamilySlot -> toolIcons[displayTool] ?: icon
         else -> icon
