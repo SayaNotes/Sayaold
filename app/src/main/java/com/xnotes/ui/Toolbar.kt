@@ -553,8 +553,6 @@ private fun ToolButton(
             else -> 0
         }
     } else 0
-    val image = if (toolbarPenArtwork != 0) bitmapPainterResource(toolbarPenArtwork) else null
-    val imageSize = if (image != null) LocalBar.current.icon * 1.24f else null
     val toolbarNib: ImageVector? = null
     val nibMask: androidx.compose.ui.graphics.painter.Painter? = null
     val nibColor = editor.toolConfig(displayTool).colorOverride?.toComposeColor()
@@ -562,9 +560,12 @@ private fun ToolButton(
         ?: androidx.compose.ui.graphics.Color.Black
     val stampGlyph = if (displayTool == Tool.STAMP) editor.toolConfig(Tool.STAMP).stampGlyph else null
     Box {
-        // Only the toolbar button is keyed to the selected pen artwork. Keep its popup
-        // outside that key so switching pen styles updates the same open panel in place.
-        androidx.compose.runtime.key(displayTool) {
+        // Key the painter creation itself to the active pen, not just the Image node.
+        // This prevents a remembered bitmap painter from briefly retaining the previous
+        // pen artwork while the selected style changes.
+        androidx.compose.runtime.key(displayTool, toolbarPenArtwork) {
+            val image = if (toolbarPenArtwork != 0) bitmapPainterResource(toolbarPenArtwork) else null
+            val imageSize = if (image != null) LocalBar.current.icon * 1.22f else null
             ToolbarIcon(
                 displayIcon,
                 stringResource(displayTool.labelRes),
@@ -585,7 +586,7 @@ private fun ToolButton(
                 },
             ) {
                 if ((armed || editor.tool == tool) && configurable) {
-                    setConfigForTool(if (penFamilySlot) Tool.PEN else if (tool == Tool.SELECT && editor.tool == Tool.LASSO) Tool.LASSO else popupTool)
+                    setConfigForTool(if (penFamilySlot) Tool.PEN else if (tool == Tool.SELECT && editor.tool == Tool.LASSO) Tool.PEN else popupTool)
                 } else {
                     editor.selectTool(if (penFamilySlot) editor.lastPenTool else tool)
                     setConfigForTool(null)
@@ -834,8 +835,10 @@ internal fun ToolbarIcon(
                         Image(
                             image,
                             contentDescription = contentDescription,
-                            contentScale = ContentScale.Fit,
-                            alignment = Alignment.Center,
+                            // The toolbar shows only the nib end of the pen illustration.
+                            // Crop aggressively instead of fitting the entire pen-panel graphic.
+                            contentScale = ContentScale.Crop,
+                            alignment = Alignment.TopCenter,
                             modifier = imageSize?.let { Modifier.size(it) } ?: Modifier.fillMaxSize(),
                         )
                         if (nibMask != null) {
