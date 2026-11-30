@@ -138,26 +138,27 @@ object ShapeIcons {
         // Paint fills first so the original geometry remains crisp above them.
         val filled = paths.filter { it.role.fills && it.role != PathRole.HEAD_FILLED }
         if (filled.isNotEmpty()) {
-            // Cool water-blue glass body with a fine translucent highlight along its surface.
-            builder.addPath(pathData = nodes(filled), fill = SolidColor(Color(0xFF82C9F7)))
+            // Monochrome blue water-glass body: depth comes from layered blue tones,
+            // never white or another colour. The translucent inner edge gives a wet-glass sheen.
+            builder.addPath(pathData = nodes(filled), fill = SolidColor(Color(0xFF287FB8)))
             builder.addPath(
                 pathData = nodes(filled),
-                stroke = SolidColor(Color(0xBFFFFFFF)),
-                strokeLineWidth = 1.15f,
+                stroke = SolidColor(Color(0xA65CB8F2)),
+                strokeLineWidth = 1.35f,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             )
         }
         builder.addPath(
             pathData = nodes(paths.filter { it.role.strokes }),
-            stroke = SolidColor(Color(0xFF30343A)),
+            stroke = SolidColor(Color(0xFF164F78)),
             strokeLineWidth = STROKE.toFloat(),
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
         )
         // Filled arrowheads keep their solid outline colour, not the shape's blue fill.
         val solid = paths.filter { it.role == PathRole.HEAD_FILLED }
-        if (solid.isNotEmpty()) builder.addPath(pathData = nodes(solid), fill = SolidColor(Color(0xFF30343A)))
+        if (solid.isNotEmpty()) builder.addPath(pathData = nodes(solid), fill = SolidColor(Color(0xFF287FB8)))
         return builder.build()
     }
 
