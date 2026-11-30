@@ -100,7 +100,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         listOf(
             "circle", "ellipse", "parallelogram", "right_triangle", "trapezoid",
             "triangle", "square", "rubber_band", "dotted_rubber_band", "dotted_line",
-            "wave_line", "arrow", "line_segment", ShapePresets.FREE_POLYGON,
+            "wave_line", "arrow", "line_segment",
         )
     }
     val shapes = remember(editor.hostHiddenShapes, editor.hostShapeOrder, note3ShapeOrder) {
@@ -110,7 +110,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         reference + available.filterNot { it.key in note3ShapeOrder }
     }
     // One Note 3 page shows exactly fifteen tiles: recognizer plus fourteen shapes in 5 × 3.
-    val shapePages = remember(shapes) { shapes.chunked(14) }
+    val shapePages = remember(shapes) { shapes.chunked(13) }
     val initialShapePage = config.shapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
     var visibleShapePage by remember(shapes) { mutableStateOf(initialShapePage) }
     val page = visibleShapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
@@ -260,19 +260,6 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                 editor.updateShapeRecognitionEnabled(enable)
                                                 if (enable) editor.activatePenForShapeRecognition()
                                             }
-                                            // The recognizer tile also carries the dedicated fill-bucket
-                                            // action shown in the supplied Shape Recognizer reference.
-                                            // The small gold paint bucket is part of the recognizer
-                                            // tile in the original panel; it remains an independent action.
-                                            Icon(
-                                                Icons.Default.FormatColorFill,
-                                                contentDescription = "Bucket fill",
-                                                tint = if (editor.hostBucketFillArmed) Color(0xFFFFD54F) else Color(0xFFD5B477),
-                                                modifier = Modifier.align(Alignment.BottomEnd)
-                                                    .padding(end = 10.dp, bottom = 9.dp)
-                                                    .size(20.dp)
-                                                    .clickable { editor.setBucketFillArmed(!editor.hostBucketFillArmed) },
-                                            )
                                         }
                                         shapePages[page].take(4).forEach { preset ->
                                             Box(Modifier.weight(1f).height(56.dp), contentAlignment = Alignment.Center) {
@@ -292,7 +279,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             Spacer(Modifier.weight(1f).height(56.dp))
                                         }
                                     }
-                                    shapePages[page].drop(4).chunked(5).forEach { gridRow ->
+                                    shapePages[page].drop(4).chunked(5).forEachIndexed { rowIndex, gridRow ->
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterHorizontally),
@@ -315,8 +302,22 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                     }
                                                 }
                                             }
-                                            repeat((5 - gridRow.size).coerceAtLeast(0)) {
-                                                Spacer(Modifier.weight(1f).height(56.dp))
+                                            if (rowIndex == 1) {
+                                                repeat((4 - gridRow.size).coerceAtLeast(0)) {
+                                                    Spacer(Modifier.weight(1f).height(56.dp))
+                                                }
+                                                Box(Modifier.weight(1f).height(56.dp), contentAlignment = Alignment.Center) {
+                                                    KindChip(
+                                                        Icons.Default.FormatColorFill,
+                                                        "Bucket fill",
+                                                        selected = editor.hostBucketFillArmed,
+                                                        iconSize = 30.dp,
+                                                    ) { editor.setBucketFillArmed(!editor.hostBucketFillArmed) }
+                                                }
+                                            } else {
+                                                repeat((5 - gridRow.size).coerceAtLeast(0)) {
+                                                    Spacer(Modifier.weight(1f).height(56.dp))
+                                                }
                                             }
                                         }
                                     }
