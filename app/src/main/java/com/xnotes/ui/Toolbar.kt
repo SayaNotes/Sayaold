@@ -541,19 +541,30 @@ private fun ToolButton(
     val configurable = tool.isStroke || tool == Tool.SHAPE || tool == Tool.ERASER || tool == Tool.SELECT || tool == Tool.LASSO || tool == Tool.TEXT || tool == Tool.TABLE || tool == Tool.MARKUP || tool == Tool.TAPE
     // Use the compact Note 3 toolbar artwork for each selected pen style. The larger
     // selector illustrations remain exclusively inside the Pen Panel.
-    val toolbarPenArtwork = if (penFamilySlot) {
+    // Use the dedicated Note 3 nib silhouettes in the toolbar. These are separate
+    // from the full-size selector artwork and can be ink-tinted without recolouring
+    // the pen barrel or losing the individual nib designs.
+    val ballpointToolbarNib = ImageVector.vectorResource(R.drawable.ic_toolbar_ballpoint_up)
+    val calligraphyToolbarNib = ImageVector.vectorResource(R.drawable.ic_toolbar_calligraphy_up)
+    val taperToolbarNib = ImageVector.vectorResource(R.drawable.ic_toolbar_taper_up)
+    val highlighterToolbarNib = ImageVector.vectorResource(R.drawable.ic_toolbar_highlighter_up)
+    val toolbarNib: ImageVector? = when (displayTool) {
+        Tool.PEN, Tool.DASHED -> ballpointToolbarNib
+        Tool.CALLIGRAPHY -> calligraphyToolbarNib
+        Tool.TAPER -> taperToolbarNib
+        Tool.HIGHLIGHTER -> highlighterToolbarNib
+        else -> null
+    }
+    // Speed keeps its custom metallic illustration; laser and stamp keep their
+    // purpose-built artwork and are deliberately never ink-tinted.
+    val toolbarPenArtwork = if (penFamilySlot && toolbarNib == null) {
         when (displayTool) {
-            Tool.PEN -> R.drawable.pen_tool_pen
-            Tool.TAPER -> R.drawable.pen_tool_taper
-            Tool.CALLIGRAPHY -> R.drawable.pen_tool_calligraphy
             Tool.SPEED -> R.drawable.pen_tool_speed
-            Tool.HIGHLIGHTER -> R.drawable.pen_tool_highlighter
             Tool.LASER -> R.drawable.pen_tool_laser
             Tool.STAMP -> R.drawable.pen_tool_stamp
             else -> 0
         }
     } else 0
-    val toolbarNib: ImageVector? = null
     val nibMask: androidx.compose.ui.graphics.painter.Painter? = null
     val nibColor = editor.toolConfig(displayTool).colorOverride?.toComposeColor()
         ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor()
@@ -565,7 +576,7 @@ private fun ToolButton(
         // pen artwork while the selected style changes.
         androidx.compose.runtime.key(displayTool, toolbarPenArtwork) {
             val image = if (toolbarPenArtwork != 0) bitmapPainterResource(toolbarPenArtwork) else null
-            val imageSize = if (image != null) LocalBar.current.icon * 1.22f else null
+            val imageSize = if (image != null) LocalBar.current.icon * 1.48f else null
             ToolbarIcon(
                 displayIcon,
                 stringResource(displayTool.labelRes),
@@ -833,15 +844,14 @@ internal fun ToolbarIcon(
                 contentAlignment = Alignment.Center,
             ) {
                 if (toolbarNib != null) {
-                    // Toolbar-specific upright nibs follow the selected pen's ink colour.
+                    // The Note 3 toolbar gives the nib most of the visual weight, with
+                    // only a short neck visible. Tint this dedicated silhouette alone so
+                    // the barrel, engraving and other artwork are never recoloured.
                     Icon(
                         toolbarNib,
                         contentDescription = contentDescription,
-                        // The nib is a live preview of the selected ink. Resolve its colour
-                        // from the active tool override or toolbar colour so changing ink updates
-                        // the toolbar glyph immediately, independently of selection-state tint.
                         tint = nibColor,
-                        modifier = Modifier.size(bar.icon * 1.18f),
+                        modifier = Modifier.size(bar.icon * 1.48f),
                     )
                 } else if (image == null && nibMask != null) {
                     // The regular pen uses the nib silhouette alone in the toolbar; do not show
