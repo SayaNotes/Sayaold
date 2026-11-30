@@ -438,7 +438,7 @@ class Stroke(
             // bounds/hit-testing/erasing, so the whole line stays selectable through the gaps.
             tool == Tool.DASHED -> paintDashed(r, g, color)
             // The highlighter never glows (a translucent marker; glow is meaningless there).
-            config.neon && tool != Tool.HIGHLIGHTER -> paintNeon(r, g, color)
+            config.neon && tool != Tool.HIGHLIGHTER -> if (tool == Tool.LASER && !finished) paintLaserLive(r, g, color) else paintNeon(r, g, color)
             color.a >= 255 -> {
                 // Opaque ink: draw ribbon + caps directly.
                 paintFills(r, g, color)
@@ -594,6 +594,22 @@ class Stroke(
     override fun paintBounds(): Rect =
         if (config.neon && tool != Tool.HIGHLIGHTER) bounds().outset(neonGlowRadius() * 2 + 4)
         else bounds()
+
+    /**
+     * Live laser preview: keep the pointer bright but avoid the widest blur pass on every
+     * stylus sample. The full four-layer glow is restored once the stroke is finished and
+     * enters its timed whole-trail fade, reducing frame work while the user is drawing.
+     */
+    private fun paintLaserLive(r: Renderer, g: StrokeGeometry, color: Rgba) {
+        val s = config.neonStrength.coerceIn(0.0, 1.0)
+        val body = color.withAlpha(255)
+        val tightR = (config.baseWidth * (NEON_BLOOM_TIGHT_FACTOR_MIN + NEON_BLOOM_TIGHT_FACTOR_SPAN * s))
+            .coerceAtLeast(NEON_BLOOM_TIGHT_MIN)
+        paintBloom(r, g, body, tightR, NEON_BLOOM_TIGHT_ALPHA_MIN + NEON_BLOOM_TIGHT_ALPHA_SPAN * s)
+        paintFills(r, g, lighten(body, NEON_BODY_LIGHTEN))
+        val core = FloatArray(g.halfWidths.size) { (g.halfWidths[it] * NEON_CORE_FRAC).toFloat() }
+        r.fillDiskRibbon(g.centerline, core, Rgba(255, 255, 255, 255))
+    }
 
     private fun paintNeon(r: Renderer, g: StrokeGeometry, color: Rgba) {
         val s = config.neonStrength.coerceIn(0.0, 1.0)
