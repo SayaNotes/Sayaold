@@ -2191,7 +2191,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         Box(
                             Modifier.weight(1f).height(38.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .border(1.dp, LocalPalette.current.border.toComposeColor(), RoundedCornerShape(10.dp))
+                                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(10.dp))
                                 .clickable { editor.clearWholePage() }
                                 .padding(horizontal = 6.dp),
                             contentAlignment = Alignment.Center,
@@ -2208,7 +2208,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             StyleCaption(stringResource(R.string.caption_size), dark = true)
-                            Text("%.1f".format(size), color = Color(0xFFE6EBF0), fontSize = 11.sp)
+                            Text("%.1f".format(size), color = Color(0xFF202020), fontSize = 11.sp)
                         }
                         DesignedSizeSlider(size, r.start.toFloat()..r.endInclusive.toFloat(), onValueChangeFinished = { emit() }) { size = it; emit(preview = true) }
                     }
@@ -2218,10 +2218,10 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     ToggleRow(stringResource(R.string.caption_scale), scale, darkText = true) { scale = it; emit() }
                     // Re-arm the previous pen/highlighter once an erase lifts, so a quick fix doesn't strand
                     // you in the eraser.
-                    ToggleRow(stringResource(R.string.caption_switch_back), switchBack, lightText = true) { switchBack = it; emit() }
-                    if (editor.hostHasPdf) ToggleRow(stringResource(R.string.caption_erase_markups), markups, lightText = true) { markups = it; emit() }
+                    ToggleRow(stringResource(R.string.caption_switch_back), switchBack, darkText = true) { switchBack = it; emit() }
+                    if (editor.hostHasPdf) ToggleRow(stringResource(R.string.caption_erase_markups), markups, darkText = true) { markups = it; emit() }
                     // A pen scribbled over ink erases it without picking up the eraser.
-                    ToggleRow(stringResource(R.string.caption_scribble_erase), scribble, lightText = true) { scribble = it; emit() }
+                    ToggleRow(stringResource(R.string.caption_scribble_erase), scribble, darkText = true) { scribble = it; emit() }
                 }
             }
         }
@@ -2250,9 +2250,9 @@ fun SelectConfigPopup(
     ) {
         Column(
             Modifier.widthIn(min = 320.dp, max = 410.dp)
-                .clip(RoundedCornerShape(22.dp))
-                .background(Color(0xFF101114))
-                .border(1.dp, Color(0xFF30343A), RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color(0xFFFAFAFA))
+                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -2279,11 +2279,11 @@ fun SelectConfigPopup(
                     onDismiss()
                 }
             }
-            ToggleRow(stringResource(R.string.caption_select_whole_items), whole, lightText = true) { whole = it; emit() }
+            ToggleRow(stringResource(R.string.caption_select_whole_items), whole, darkText = true) { whole = it; emit() }
             // Re-arm the previous pen/highlighter once a selection action (move, resize, delete,
             // cut, copy, duplicate) finishes, so a quick edit doesn't strand you in select.
             if (tool == Tool.SELECT) {
-                ToggleRow(stringResource(R.string.caption_switch_back), switchBack, lightText = true) { switchBack = it; emit() }
+                ToggleRow(stringResource(R.string.caption_switch_back), switchBack, darkText = true) { switchBack = it; emit() }
             }
         }
     }
