@@ -83,12 +83,14 @@ import kotlinx.coroutines.launch
 @Composable
 fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     var config by remember { mutableStateOf(editor.hostShapeConfig) }
+    var strokeWidthPreview by remember(config.preset) { mutableStateOf(config.strokeWidth.toFloat()) }
     var colorPickerOpen by remember { mutableStateOf(false) }
     var editingPaletteColor by remember { mutableStateOf<Int?>(null) }
     var advancedExpanded by remember { mutableStateOf(false) }
 
     fun emit(next: ShapeConfig, preview: Boolean = false) {
         config = next
+        strokeWidthPreview = next.strokeWidth.toFloat()
         if (preview) editor.previewShapeConfig(next) else editor.updateShapeConfig(next)
     }
 
@@ -185,19 +187,26 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     ) {
                         Box(Modifier.weight(1f)) {
                             DesignedSizeSlider(
-                                value = config.strokeWidth.toFloat(),
+                                value = strokeWidthPreview,
                                 valueRange = 1f..20f,
-                                onValueChangeFinished = { emit(config) },
-                            ) { emit(config.copy(strokeWidth = it.toDouble()), preview = true) }
+                                onValueChangeFinished = {
+                                    emit(config.copy(strokeWidth = strokeWidthPreview.toDouble()))
+                                },
+                            ) {
+                                strokeWidthPreview = it
+                                emit(config.copy(strokeWidth = it.toDouble()), preview = true)
+                            }
                         }
+                        val widthFraction = ((strokeWidthPreview - 1f) / 19f).coerceIn(0f, 1f)
+                        val previewDotSize = (4f + widthFraction * 26f).dp
                         Box(
-                            Modifier.size(42.dp).clip(CircleShape)
-                                .background(Color(0xFFE7E7E7))
-                                .border(1.dp, Color(0xFFD0D0D0), CircleShape),
+                            Modifier.size(44.dp).clip(CircleShape)
+                                .background(Color.White)
+                                .border(1.dp, Color(0xFFBFC3C7), CircleShape),
                             contentAlignment = Alignment.Center,
                         ) {
                             Box(
-                                Modifier.size(config.strokeWidth.coerceIn(2.0, 16.0).dp)
+                                Modifier.size(previewDotSize)
                                     .clip(CircleShape)
                                     .background(activeShapeColor.toComposeColor()),
                             )
@@ -323,14 +332,14 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 ) {
                     FlowRow(
                         maxItemsInEachRow = 3,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         paletteColors.forEachIndexed { paletteIndex, color ->
                             val swatchColor = color.toComposeColor()
                             val isCurrent = color == activeShapeColor
                             Box(
-                                Modifier.size(60.dp).clip(RoundedCornerShape(7.dp))
+                                Modifier.size(52.dp).clip(RoundedCornerShape(7.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (isCurrent) Modifier
@@ -347,12 +356,27 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                     ),
                             ) {}
                         }
-                        // Place the eyedropper in the bottom-right cell, as in the reference.
+                        // The final palette row reserves its two right-hand cells for
+                        // bucket fill and the eyedropper, matching the Note 3 shortcut rail.
                         val remainder = paletteColors.size % 3
-                        val spacerCells = if (remainder == 0) 2 else 2 - remainder
-                        repeat(spacerCells.coerceAtLeast(0)) { Box(Modifier.size(60.dp)) }
+                        val spacerCells = if (remainder == 0) 0 else 3 - remainder - 2
+                        repeat(spacerCells.coerceAtLeast(0)) { Box(Modifier.size(52.dp)) }
                         Box(
-                            Modifier.size(60.dp).clip(RoundedCornerShape(7.dp))
+                            Modifier.size(52.dp).clip(RoundedCornerShape(7.dp))
+                                .background(if (editor.hostBucketFillArmed) Color(0xFF5B4820) else Color(0xFF111111))
+                                .border(1.dp, Color(0xFF080808), RoundedCornerShape(7.dp))
+                                .clickable { editor.setBucketFillArmed(!editor.hostBucketFillArmed) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Default.FormatColorFill,
+                                contentDescription = "Bucket fill",
+                                tint = if (editor.hostBucketFillArmed) Color(0xFFFFD54F) else Color(0xFFD5B477),
+                                modifier = Modifier.size(23.dp),
+                            )
+                        }
+                        Box(
+                            Modifier.size(52.dp).clip(RoundedCornerShape(7.dp))
                                 .background(Color(0xFF111111))
                                 .border(1.dp, Color(0xFF080808), RoundedCornerShape(7.dp))
                                 .clickable { editingPaletteColor = null; colorPickerOpen = true },
@@ -362,7 +386,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                 Icons.Default.Colorize,
                                 contentDescription = "Choose custom colour",
                                 tint = Color.White,
-                                modifier = Modifier.size(24.dp),
+                                modifier = Modifier.size(23.dp),
                             )
                         }
                     }
