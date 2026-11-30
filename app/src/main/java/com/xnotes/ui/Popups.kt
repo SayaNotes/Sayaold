@@ -257,9 +257,9 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
         Column(
             Modifier.widthIn(max = 760.dp).fillMaxWidth()
                 .shadow(14.dp, RoundedCornerShape(18.dp))
-                .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFFF7F7F7))
-                .border(1.dp, Color(0xFFD5D5D5), RoundedCornerShape(18.dp)),
+                .clip(RoundedCornerShape(22.dp))
+                .background(Color(0xFFFAFAFA))
+                .border(1.dp, Color(0xFFBEBEBE), RoundedCornerShape(22.dp)),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
@@ -267,7 +267,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFF333333), Color(0xFF050505))))
+                    .background(Color.Black)
                     .padding(horizontal = 14.dp, vertical = 7.dp),
             ) {
                 Text(if (tool == Tool.PEN) "Marker" else stringResource(tool.labelRes), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
@@ -324,7 +324,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                                 .background(Color.White)
                                 .border(1.dp, Color(0xFFD7D7D7), RoundedCornerShape(16.dp))
                                 .padding(start = 6.dp, end = 6.dp, top = 7.dp, bottom = 0.dp)
-                                .height(160.dp),
+                                .height(316.dp),
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.Bottom,
                         ) {
@@ -348,8 +348,8 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 Column(
                     modifier = Modifier.width(166.dp).height(316.dp)
                         .clip(RoundedCornerShape(9.dp))
-                        .background(Color(0xFF242424))
-                        .border(1.dp, Color(0xFF080808), RoundedCornerShape(9.dp))
+                        .background(Color.Black)
+                        .border(1.dp, Color.Black, RoundedCornerShape(9.dp))
                         .padding(horizontal = 7.dp, vertical = 7.dp),
                     verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
@@ -435,8 +435,8 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text("Advanced settings", color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                Text(if (advancedExpanded) "⌃" else "⌄", color = LocalPalette.current.textDim.toComposeColor(), fontSize = 16.sp)
+                Text("Advanced settings", color = Color(0xFF202020), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                Text(if (advancedExpanded) "⌃" else "⌄", color = Color(0xFF505050), fontSize = 16.sp)
             }
 
             if (advancedExpanded) {
@@ -2029,21 +2029,20 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     ) {
         Column(
             Modifier.widthIn(min = 410.dp, max = 560.dp)
-                .liquidGlassSurface(
-                    RoundedCornerShape(26.dp),
-                    LocalPalette.current.panel.toComposeColor(),
-                    elevation = 14.dp,
-                )
+                .clip(RoundedCornerShape(22.dp))
+                .background(Color(0xFFFAFAFA))
+                .border(1.dp, Color(0xFFBEBEBE), RoundedCornerShape(22.dp))
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
-                Modifier.fillMaxWidth(),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+                    .background(Color.Black).padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                PopupTitle(stringResource(R.string.title_eraser))
-                Text("×", color = LocalPalette.current.text.toComposeColor(), fontSize = 20.sp,
+                Text(stringResource(R.string.title_eraser), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                Text("×", color = Color.White, fontSize = 20.sp,
                     modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp))
             }
             Row(
@@ -2134,22 +2133,20 @@ fun SelectConfigPopup(
     ) {
         Column(
             Modifier.widthIn(min = 320.dp, max = 410.dp)
-                .liquidGlassSurface(
-                    RoundedCornerShape(26.dp),
-                    LocalPalette.current.panel.toComposeColor().copy(alpha = if (LocalPalette.current.isDark) 0.66f else 0.72f),
-                    edge = LocalPalette.current.border.toComposeColor().copy(alpha = 0.86f),
-                    elevation = 14.dp,
-                )
+                .clip(RoundedCornerShape(22.dp))
+                .background(Color(0xFFFAFAFA))
+                .border(1.dp, Color(0xFFBEBEBE), RoundedCornerShape(22.dp))
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
-                Modifier.fillMaxWidth(),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+                    .background(Color.Black).padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                PopupTitle(stringResource(if (tool == Tool.LASSO) R.string.tool_lasso else R.string.title_select))
-                Text("×", color = LocalPalette.current.text.toComposeColor(), fontSize = 20.sp,
+                Text(stringResource(if (tool == Tool.LASSO) R.string.tool_lasso else R.string.title_select), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                Text("×", color = Color.White, fontSize = 20.sp,
                     modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp))
             }
             Row(
@@ -2402,7 +2399,7 @@ internal fun PopupTitle(text: String) {
 @Composable
 internal fun ToggleRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.widthIn(min = 220.dp).fillMaxWidth()) {
-        Text(label, color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
+        Text(label, color = if (LocalPalette.current.isDark) LocalPalette.current.text.toComposeColor() else Color(0xFF202020), fontSize = 12.sp)
         Switch(checked = checked, onCheckedChange = onChange)
     }
 }
@@ -2419,7 +2416,7 @@ internal fun SliderRow(
     Column {
         Text(
             "$label  ${"%.0f".format(value)}",
-            color = (if (enabled) LocalPalette.current.text else LocalPalette.current.textDim).toComposeColor(),
+            color = if (LocalPalette.current.isDark) (if (enabled) LocalPalette.current.text else LocalPalette.current.textDim).toComposeColor() else if (enabled) Color(0xFF202020) else Color(0xFF777777),
             fontSize = 12.sp,
         )
         DesignedSizeSlider(
