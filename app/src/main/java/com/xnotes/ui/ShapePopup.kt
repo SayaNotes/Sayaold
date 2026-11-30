@@ -255,6 +255,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                 "Recognize",
                                                 selected = editor.hostShapeRecognitionEnabled,
                                                 iconSize = 34.dp,
+                                                note3Style = true,
                                             ) {
                                                 val enable = !editor.hostShapeRecognitionEnabled
                                                 editor.updateShapeRecognitionEnabled(enable)
@@ -269,6 +270,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                     selected = preset.key == config.preset,
                                                     latex = chipLatex(preset),
                                                     iconSize = 34.dp,
+                                                    note3Style = true,
                                                 ) {
                                                     editor.updateShapeRecognitionEnabled(false)
                                                     emit(config.choose(preset).copy(dashed = preset.key in setOf("dotted_rubber_band", "dotted_line")))
@@ -312,6 +314,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                         "Bucket fill",
                                                         selected = editor.hostBucketFillArmed,
                                                         iconSize = 30.dp,
+                                                        note3Style = true,
                                                     ) { editor.setBucketFillArmed(!editor.hostBucketFillArmed) }
                                                 }
                                             } else {
