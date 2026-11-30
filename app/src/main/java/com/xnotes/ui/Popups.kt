@@ -809,7 +809,22 @@ private fun decodeToolbarArtwork(
                         AndroidColor.green(pixel) * 0.587 +
                         AndroidColor.blue(pixel) * 0.114
                     ).toInt().coerceIn(0, 255)
-                val alpha = AndroidColor.alpha(pixel) * (255 - luminance) / 255
+                val chroma = maxOf(
+                    AndroidColor.red(pixel),
+                    AndroidColor.green(pixel),
+                    AndroidColor.blue(pixel),
+                ) - minOf(
+                    AndroidColor.red(pixel),
+                    AndroidColor.green(pixel),
+                    AndroidColor.blue(pixel),
+                )
+                val alpha = AndroidColor.alpha(pixel) * (
+                    if (preserveColor && chroma > 24) {
+                        255 - minOf(AndroidColor.red(pixel), AndroidColor.green(pixel), AndroidColor.blue(pixel))
+                    } else {
+                        255 - luminance
+                    }
+                ) / 255
                 // Preserve the original Note 3 icon pigments while removing its white
                 // paper background. Black/grey artwork remains opaque; coloured details
                 // (such as the blue page/pen accents) retain their actual hue.
