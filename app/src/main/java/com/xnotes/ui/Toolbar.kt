@@ -1034,7 +1034,7 @@ private fun Rule() {
 private fun PageCounter(current: Int, count: Int, modifier: Modifier) {
     if (!LocalBar.current.vertical) {
         Box(modifier.size(LocalBar.current.button), contentAlignment = Alignment.Center) {
-            bitmapPainterResource(R.drawable.note3_page_overview, preserveColor = true)?.let { overviewPainter ->
+            bitmapPainterResource(R.drawable.sidebar, preserveColor = true)?.let { overviewPainter ->
                 Image(
                     overviewPainter,
                     contentDescription = "Page overview",
