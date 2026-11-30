@@ -2146,9 +2146,10 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     ) {
         Column(
             Modifier.widthIn(min = 410.dp, max = 560.dp)
-                .clip(RoundedCornerShape(22.dp))
-                .background(Color(0xFF101114))
-                .border(1.dp, Color(0xFF30343A), RoundedCornerShape(22.dp))
+                .shadow(14.dp, RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color(0xFFFAFAFA))
+                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -2173,10 +2174,10 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                            ModeChip("Pixel Eraser", selected = eraseMode == EraseMode.AREA, modifier = Modifier.fillMaxWidth().height(38.dp), note3Style = true) { eraseMode = EraseMode.AREA; emit() }
+                            WhitePanelModeChip("Pixel Eraser", selected = eraseMode == EraseMode.AREA, modifier = Modifier.fillMaxWidth().height(38.dp)) { eraseMode = EraseMode.AREA; emit() }
                         }
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                            ModeChip("Stroke Eraser", selected = eraseMode == EraseMode.STROKE, modifier = Modifier.fillMaxWidth().height(38.dp), note3Style = true) { eraseMode = EraseMode.STROKE; emit() }
+                            WhitePanelModeChip("Stroke Eraser", selected = eraseMode == EraseMode.STROKE, modifier = Modifier.fillMaxWidth().height(38.dp)) { eraseMode = EraseMode.STROKE; emit() }
                         }
                     }
                     Row(
@@ -2185,7 +2186,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                            ModeChip("Lasso Eraser", selected = eraseMode == EraseMode.LASSO, modifier = Modifier.fillMaxWidth().height(38.dp), note3Style = true) { eraseMode = EraseMode.LASSO; emit() }
+                            WhitePanelModeChip("Lasso Eraser", selected = eraseMode == EraseMode.LASSO, modifier = Modifier.fillMaxWidth().height(38.dp)) { eraseMode = EraseMode.LASSO; emit() }
                         }
                         Box(
                             Modifier.weight(1f).height(38.dp)
@@ -2197,7 +2198,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         ) {
                             Text(
                                 "Clear whole page",
-                                color = Color(0xFFE6EBF0),
+                                color = Color(0xFF202020),
                                 fontSize = 10.sp,
                                 textAlign = TextAlign.Center,
                             )
@@ -2206,7 +2207,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     val r = ToolConversions.widthRange(Tool.ERASER)
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            StyleCaption(stringResource(R.string.caption_size), light = true)
+                            StyleCaption(stringResource(R.string.caption_size), dark = true)
                             Text("%.1f".format(size), color = Color(0xFFE6EBF0), fontSize = 11.sp)
                         }
                         DesignedSizeSlider(size, r.start.toFloat()..r.endInclusive.toFloat(), onValueChangeFinished = { emit() }) { size = it; emit(preview = true) }
@@ -2214,7 +2215,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     // SCALE off: the eraser holds a constant on-screen size whatever zoom you are at.
-                    ToggleRow(stringResource(R.string.caption_scale), scale, lightText = true) { scale = it; emit() }
+                    ToggleRow(stringResource(R.string.caption_scale), scale, darkText = true) { scale = it; emit() }
                     // Re-arm the previous pen/highlighter once an erase lifts, so a quick fix doesn't strand
                     // you in the eraser.
                     ToggleRow(stringResource(R.string.caption_switch_back), switchBack, lightText = true) { switchBack = it; emit() }
@@ -2269,11 +2270,11 @@ fun SelectConfigPopup(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ModeChip("Rectangular", tool == Tool.SELECT, note3Style = true) {
+                WhitePanelModeChip("Rectangular", tool == Tool.SELECT) {
                     if (tool != Tool.SELECT) onSelectTool(Tool.SELECT)
                     onDismiss()
                 }
-                ModeChip("Free hand lasso", tool == Tool.LASSO, note3Style = true) {
+                WhitePanelModeChip("Free hand lasso", tool == Tool.LASSO) {
                     if (tool != Tool.LASSO) onSelectTool(Tool.LASSO)
                     onDismiss()
                 }
