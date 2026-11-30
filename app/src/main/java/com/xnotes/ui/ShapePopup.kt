@@ -362,8 +362,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                     ),
                             ) {}
                         }
-                        // The final palette row reserves its two right-hand cells for
-                        // bucket fill and the eyedropper, matching the Note 3 shortcut rail.
+                        // The final palette row leaves one spacer before the eyedropper;
+                        // bucket fill lives on the recognizer tile, as in Note 3.
                         val remainder = paletteColors.size % 3
                         val spacerCells = (3 - remainder - 1).coerceAtLeast(0)
                         repeat(spacerCells) { Box(Modifier.size(52.dp)) }
