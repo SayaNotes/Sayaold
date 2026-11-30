@@ -138,7 +138,15 @@ object ShapeIcons {
         // Paint fills first so the original geometry remains crisp above them.
         val filled = paths.filter { it.role.fills && it.role != PathRole.HEAD_FILLED }
         if (filled.isNotEmpty()) {
-            builder.addPath(pathData = nodes(filled), fill = SolidColor(Color(0xFF8CC5F2)))
+            // Cool water-blue glass body with a fine translucent highlight along its surface.
+            builder.addPath(pathData = nodes(filled), fill = SolidColor(Color(0xFF82C9F7)))
+            builder.addPath(
+                pathData = nodes(filled),
+                stroke = SolidColor(Color(0xBFFFFFFF)),
+                strokeLineWidth = 1.15f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            )
         }
         builder.addPath(
             pathData = nodes(paths.filter { it.role.strokes }),
