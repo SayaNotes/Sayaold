@@ -455,7 +455,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 ToggleRow("Snap to Align", config.snapToAlign) { emit(config.copy(snapToAlign = it)) }
                 Text(
                     "Aligns edges, centres, matching dimensions and grid lines while drawing, moving or resizing shapes.",
-                    color = LocalPalette.current.textDim.toComposeColor(),
+                    color = Color(0xFF505050),
                     fontSize = 10.sp,
                 )
                 if (canFill) {
@@ -467,7 +467,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     }
                 }
                 ToggleRow("Bucket fill", editor.hostBucketFillArmed) { editor.setBucketFillArmed(it) }
-                Text("Rotation snapping", color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
+                Text("Rotation snapping", color = Color(0xFF202020), fontSize = 12.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(15, 45, 90).forEach { degrees ->
                         Text(
