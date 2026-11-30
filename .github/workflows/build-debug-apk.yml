@@ -39,8 +39,28 @@ jobs:
           packages: platform-tools
 
       - name: Install Android platform, NDK and CMake
+        shell: bash
         run: |
-          sdkmanager --install "platforms;android-36" "ndk;27.0.12077973" "cmake;3.22.1"
+          sdkmanager --install "platforms;android-36" "cmake;3.22.1"
+
+          # NDK downloads can occasionally arrive as incomplete ZIP archives.
+          # Retry the NDK separately and remove any partial installation first.
+          set +e
+          for attempt in 1 2 3; do
+            echo "NDK installation attempt ${attempt}/3"
+            rm -rf "$ANDROID_SDK_ROOT/ndk/27.0.12077973"
+            sdkmanager --install "ndk;27.0.12077973"
+            result=$?
+            if [ "$result" -eq 0 ]; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 20))
+              echo "NDK installation failed (exit $result); retrying in ${delay}s."
+              sleep "$delay"
+            fi
+          done
+          exit "$result"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
