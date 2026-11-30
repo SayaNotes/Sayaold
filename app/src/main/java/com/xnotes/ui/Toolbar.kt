@@ -519,11 +519,8 @@ private fun ToolButton(
     val selectionModeActive = tool == Tool.SELECT && editor.tool == Tool.LASSO
     val armed = penFamilyActive || editor.tool == tool || selectionModeActive
     val configurable = tool.isStroke || tool == Tool.SHAPE || tool == Tool.ERASER || tool == Tool.SELECT || tool == Tool.LASSO || tool == Tool.TEXT || tool == Tool.TABLE || tool == Tool.MARKUP || tool == Tool.TAPE
-    // Four pen-family toolbar glyphs are purpose-drawn for the compact toolbar.
-    // Laser and Stamp intentionally keep their existing artwork unchanged.
-    // Use the supplied illustrated nib artwork in the compact bar, rather than
-    // substituting generic monochrome vectors. These are the same original pen assets
-    // used by the pen chooser, simply cropped to the toolbar's icon footprint.
+    // The compact toolbar uses its own small Note 3 glyph assets. The pen chooser
+    // deliberately uses the separate full-height pen_tool_* selector illustrations.
     val toolbarNib: ImageVector? = null
     val imageRes = when (displayTool) {
         Tool.PEN -> R.drawable.note3_pen_pencil
