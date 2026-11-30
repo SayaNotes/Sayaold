@@ -326,23 +326,26 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
             // Only migrate when its exact old core order is still present, so custom user layouts
             // and manually rearranged tool groups are never rewritten.
             val oldDefaultCore = listOf(
-                ToolbarItem.LASSO, ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER,
-                ToolbarItem.SHAPE, ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT,
-                ToolbarItem.UNDO, ToolbarItem.REDO,
-            )
-            val newDefaultCore = listOf(
-                ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER, ToolbarItem.SHAPE,
-                ToolbarItem.PAN, ToolbarItem.LASSO, ToolbarItem.UNDO, ToolbarItem.REDO,
-                ToolbarItem.HANDWRITING_TEXT,
+                // After the legacy Select -> combined Lasso normalisation above.
+                ToolbarItem.LASSO, ToolbarItem.PEN, ToolbarItem.ERASER, ToolbarItem.SHAPE,
+                ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT, ToolbarItem.UNDO, ToolbarItem.REDO,
             )
             val migratedSections = sections.map { section ->
                 val items = section.entries.map { it.item }
                 if (items.take(oldDefaultCore.size) == oldDefaultCore) {
                     val byItem = section.entries.associateBy { it.item }
-                    val core = newDefaultCore.map { item ->
-                        val old = byItem.getValue(item)
-                        old.copy(visible = item != ToolbarItem.HANDWRITING_TEXT)
-                    }
+                    val legacySelection = byItem.getValue(ToolbarItem.LASSO)
+                    val core = listOf(
+                        ToolbarEntry(ToolbarItem.SELECT, legacySelection.visible),
+                        byItem.getValue(ToolbarItem.PEN),
+                        byItem.getValue(ToolbarItem.ERASER),
+                        byItem.getValue(ToolbarItem.SHAPE),
+                        byItem.getValue(ToolbarItem.PAN),
+                        ToolbarEntry(ToolbarItem.LASSO, legacySelection.visible),
+                        byItem.getValue(ToolbarItem.UNDO),
+                        byItem.getValue(ToolbarItem.REDO),
+                        ToolbarEntry(ToolbarItem.HANDWRITING_TEXT, visible = false),
+                    )
                     val extras = section.entries.drop(oldDefaultCore.size)
                     section.copy(entries = core + extras)
                 } else section
