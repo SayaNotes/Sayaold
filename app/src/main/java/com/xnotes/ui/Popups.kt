@@ -553,10 +553,10 @@ private fun enhancedSliderArtwork(context: android.content.Context, resId: Int):
     val width = reference.width
     val height = reference.height
     val part = if (resId == R.drawable.pen_size_thumb) {
-        val left = (width * 0.198f).toInt().coerceIn(0, width - 1)
-        val right = (width * 0.282f).toInt().coerceIn(left + 1, width)
-        val top = (height * 0.16f).toInt().coerceIn(0, height - 1)
-        val bottom = (height * 0.84f).toInt().coerceIn(top + 1, height)
+        val left = (width * 0.185f).toInt().coerceIn(0, width - 1)
+        val right = (width * 0.295f).toInt().coerceIn(left + 1, width)
+        val top = (height * 0.12f).toInt().coerceIn(0, height - 1)
+        val bottom = (height * 0.88f).toInt().coerceIn(top + 1, height)
         Bitmap.createBitmap(reference, left, top, right - left, bottom - top)
     } else {
         val top = (height * 0.29f).toInt().coerceIn(0, height - 1)
@@ -565,7 +565,7 @@ private fun enhancedSliderArtwork(context: android.content.Context, resId: Int):
             // The reference contains a sample thumb. Rebuild the short track hidden beneath
             // it by interpolating the same row's neighbouring pixels; painting white here
             // left a pale/black patch that became visible as the live thumb moved away.
-            repairSliderTrackGap(track, 0.19f, 0.29f)
+            repairSliderTrackGap(track, 0.185f, 0.295f)
         }
     }
     reference.recycle()
@@ -616,8 +616,8 @@ private fun removeSliderArtworkBackground(source: Bitmap): Bitmap {
         val red = AndroidColor.red(pixel)
         val green = AndroidColor.green(pixel)
         val blue = AndroidColor.blue(pixel)
-        return minOf(red, green, blue) >= 242 &&
-            maxOf(red, green, blue) - minOf(red, green, blue) <= 20
+        return minOf(red, green, blue) >= 238 &&
+            maxOf(red, green, blue) - minOf(red, green, blue) <= 22
     }
 
     fun seed(index: Int) {
@@ -1037,7 +1037,7 @@ internal fun DesignedSizeSlider(
         Box(
             Modifier.fillMaxWidth().height(8.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFFE7E7E7)),
+                .background(Color(0xFFD8DCE0)),
         )
         trackPainter?.let {
             Image(it, null, contentScale = ContentScale.FillBounds,
