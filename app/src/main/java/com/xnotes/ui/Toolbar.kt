@@ -469,12 +469,22 @@ private fun ToolButton(
     configForTool: Tool?,
     setConfigForTool: (Tool?) -> Unit,
 ) {
-    val displayIcon = when (tool) {
-        Tool.SHAPE -> when {
+    // Resolve the selected pen style before choosing either its bitmap artwork or its
+    // vector fallback. Both representations must track the same active pen.
+    val penFamilySlot = tool.isPenPanelStyle
+    val penFamilyActive = penFamilySlot && editor.tool.isPenPanelStyle
+    val displayTool = if (penFamilySlot) {
+        editor.tool.takeIf { it.isPenPanelStyle }
+            ?: editor.lastPenTool.takeIf { it.isPenPanelStyle }
+            ?: tool
+    } else tool
+    val displayIcon = when {
+        tool == Tool.SHAPE -> when {
             editor.hostShapeRecognitionEnabled -> XnotesIcons.shapeRecognize
             editor.hostShapeConfig.connector != null -> ShapeIcons.connector(editor.hostShapeConfig.connector!!)
             else -> ShapeIcons.of(editor.hostShapeConfig.chip)
         }
+        penFamilySlot -> toolIcons[displayTool] ?: icon
         else -> icon
     }
     // Toolbar glyphs share the same black ink as the supplied Note 3 artwork.
@@ -511,19 +521,8 @@ private fun ToolButton(
         }
         return
     }
-    // The pen family is one settings panel. Whichever pen-family slot is present in a
-    // customized toolbar must open that same panel while a pen style is active; otherwise
-    // a toolbar containing PEN (but not the legacy TAPER slot) cannot reopen its settings.
-    // Keep the active style's artwork and settings as the panel's selected tool.
-    val penFamilySlot = tool.isPenPanelStyle
-    val penFamilyActive = penFamilySlot && editor.tool.isPenPanelStyle
-    // Keep the toolbar glyph tied to the last explicitly selected pen style.
-    // This remains correct even when the active drawing tool temporarily changes away.
-    val displayTool = if (penFamilySlot) {
-        editor.tool.takeIf { it.isPenPanelStyle }
-            ?: editor.lastPenTool.takeIf { it.isPenPanelStyle }
-            ?: tool
-    } else tool
+    // The selected style remains active in the shared pen family, even if the toolbar
+    // contains only one of its pen slots.
     val popupTool = displayTool
     val selectionModeActive = tool == Tool.SELECT && editor.tool == Tool.LASSO
     val armed = penFamilyActive || editor.tool == tool || selectionModeActive
