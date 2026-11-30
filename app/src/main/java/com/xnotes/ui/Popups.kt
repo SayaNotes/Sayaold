@@ -2197,7 +2197,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         ) {
                             Text(
                                 "Clear whole page",
-                                color = LocalPalette.current.text.toComposeColor(),
+                                color = Color(0xFFE6EBF0),
                                 fontSize = 10.sp,
                                 textAlign = TextAlign.Center,
                             )
