@@ -244,7 +244,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             // Horizontal swipes switch the lightweight page state.
                             var horizontalDrag by remember { mutableStateOf(0f) }
                             Box(
-                                Modifier.fillMaxWidth().height(180.dp).pointerInput(page, shapePages.size) {
+                                Modifier.fillMaxWidth().height(258.dp).pointerInput(page, shapePages.size) {
                                     detectHorizontalDragGestures(
                                         onDragEnd = {
                                             if (horizontalDrag < -48f) changeShapePage(page + 1)
@@ -267,13 +267,14 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                         horizontalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterHorizontally),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Box(Modifier.weight(1f).height(56.dp), contentAlignment = Alignment.Center) {
+                                        Box(Modifier.weight(1f).height(82.dp), contentAlignment = Alignment.Center) {
                                             KindChip(
                                                 XnotesIcons.shapeRecognize,
                                                 "Recognize",
                                                 selected = editor.hostShapeRecognitionEnabled,
                                                 iconSize = 34.dp,
                                                 note3Style = true,
+                                                modifier = Modifier.fillMaxWidth().height(76.dp),
                                             ) {
                                                 val enable = !editor.hostShapeRecognitionEnabled
                                                 editor.updateShapeRecognitionEnabled(enable)
@@ -281,7 +282,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             }
                                         }
                                         shapePages[page].take(4).forEach { preset ->
-                                            Box(Modifier.weight(1f).height(56.dp), contentAlignment = Alignment.Center) {
+                                            Box(Modifier.weight(1f).height(82.dp), contentAlignment = Alignment.Center) {
                                                 KindChip(
                                                     ShapeIcons.of(preset),
                                                     chipLabel(preset),
@@ -289,6 +290,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                     latex = chipLatex(preset),
                                                     iconSize = 34.dp,
                                                     note3Style = true,
+                                                    modifier = Modifier.fillMaxWidth().height(76.dp),
                                                 ) {
                                                     editor.updateShapeRecognitionEnabled(false)
                                                     emit(config.choose(preset).copy(dashed = preset.key in setOf("dotted_rubber_band", "dotted_line")))
@@ -296,7 +298,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             }
                                         }
                                         repeat((4 - shapePages[page].take(4).size).coerceAtLeast(0)) {
-                                            Spacer(Modifier.weight(1f).height(56.dp))
+                                            Spacer(Modifier.weight(1f).height(82.dp))
                                         }
                                     }
                                     val remainingShapeTiles = shapePages[page].drop(4)
@@ -309,7 +311,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                         ) {
                                             gridRow.forEach { preset ->
                                                 Box(
-                                                    modifier = Modifier.weight(1f).height(56.dp),
+                                                    modifier = Modifier.weight(1f).height(82.dp),
                                                     contentAlignment = Alignment.Center,
                                                 ) {
                                                     KindChip(
@@ -319,6 +321,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                         latex = chipLatex(preset),
                                                         iconSize = 34.dp,
                                                         note3Style = true,
+                                                        modifier = Modifier.fillMaxWidth().height(76.dp),
                                                     ) {
                                                         editor.updateShapeRecognitionEnabled(false)
                                                         emit(config.choose(preset).copy(dashed = preset.key in setOf("dotted_rubber_band", "dotted_line")))
@@ -327,9 +330,9 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             }
                                             if (rowIndex == 1) {
                                                 repeat((4 - gridRow.size).coerceAtLeast(0)) {
-                                                    Spacer(Modifier.weight(1f).height(56.dp))
+                                                    Spacer(Modifier.weight(1f).height(82.dp))
                                                 }
-                                                Box(Modifier.weight(1f).height(56.dp), contentAlignment = Alignment.Center) {
+                                                Box(Modifier.weight(1f).height(82.dp), contentAlignment = Alignment.Center) {
                                                     KindChip(
                                                         Icons.Default.FormatColorFill,
                                                         "Bucket fill",
@@ -354,7 +357,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 }
 
                 Column(
-                    Modifier.width(176.dp).height(304.dp)
+                    Modifier.width(190.dp).height(368.dp)
                         .clip(RoundedCornerShape(17.dp))
                         .background(Brush.verticalGradient(listOf(Color(0xFF050505), Color(0xFF303030))))
                         .border(1.dp, Color(0xFF101010), RoundedCornerShape(17.dp))
