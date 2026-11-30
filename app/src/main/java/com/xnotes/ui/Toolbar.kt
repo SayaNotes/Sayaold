@@ -912,7 +912,6 @@ internal fun ToolbarIcon(
                             painter = image,
                             contentDescription = contentDescription,
                             contentScale = ContentScale.Crop,
-                            filterQuality = FilterQuality.High,
                             alignment = Alignment.TopCenter,
                             modifier = imageSize?.let { Modifier.size(it) } ?: Modifier.fillMaxSize(),
                         )
@@ -977,8 +976,7 @@ internal fun ToolbarIcon(
                                 painter = nibMask,
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
-                                filterQuality = FilterQuality.High,
-                                alignment = Alignment.TopCenter,
+                                   alignment = Alignment.TopCenter,
                                 colorFilter = ColorFilter.tint(nibColor, BlendMode.SrcIn),
                                 modifier = Modifier.fillMaxSize(),
                             )
