@@ -47,6 +47,17 @@ object ShapeIcons {
         else cache.getOrPut("preset/${preset.key}") { glyph(preset.kind, preset.n, preset.adj, preset.iconPath) }
     }
 
+    /**
+     * Compact toolbar glyph for the active shape. The toolbar mirrors the selected fill setting:
+     * ordinary shapes remain hollow; only an explicitly filled shape is rendered solid.
+     */
+    fun toolbar(preset: ShapePreset, filled: Boolean): ImageVector =
+        if (preset.key == "rubber_band" || preset.key == "dotted_rubber_band") of(preset)
+        else cache.getOrPut("toolbar/${preset.key}/$filled") {
+            if (preset.iconPath == null) glyph(preset.kind, preset.n, preset.adj, null, filled)
+            else glyph(preset.kind, preset.n, preset.adj, preset.iconPath, filled)
+        }
+
     private fun lineGlyph(name: String, dashed: Boolean): ImageVector {
         val path = PathBuilder().apply {
             if (dashed) {
@@ -90,11 +101,11 @@ object ShapeIcons {
         ).build()
     }
 
-    private fun glyph(kind: ShapeKind, n: Int, adj: DoubleArray, path: List<com.xnotes.core.vector.VectorContour>?): ImageVector {
+    private fun glyph(kind: ShapeKind, n: Int, adj: DoubleArray, path: List<com.xnotes.core.vector.VectorContour>?, filled: Boolean = true): ImageVector {
         val box = boxFor(kind)
         val start = if (kind.isEndpointShape) Pt(box.left, box.bottom) else box.topLeft
         val end = if (kind.isEndpointShape) Pt(box.right, box.top) else Pt(box.right, box.bottom)
-        return build("shape-${kind.id}", ShapeItem(kind, start, end, Rgba(255, 255, 255), STROKE, path = path, adj = adj.copyOf(), n = n))
+        return build("shape-${kind.id}", ShapeItem(kind, start, end, Rgba(255, 255, 255), STROKE, path = path, adj = adj.copyOf(), n = n), filled)
     }
 
     /** A head picker's glyph: a short line ending in [head], at its left end for a start picker. */
@@ -124,9 +135,9 @@ object ShapeIcons {
             build("connector-${preset.key}", paths)
         }
 
-    private fun build(name: String, item: ShapeItem): ImageVector = build(name, item.paths())
+    private fun build(name: String, item: ShapeItem, filled: Boolean = true): ImageVector = build(name, item.paths(), filled)
 
-    private fun build(name: String, paths: List<ShapePath>): ImageVector {
+    private fun build(name: String, paths: List<ShapePath>, filled: Boolean = true): ImageVector {
         val builder = ImageVector.Builder(
             name = name,
             defaultWidth = 24.dp,
@@ -136,13 +147,13 @@ object ShapeIcons {
         )
         // Note 3's geometric tiles use a pale-blue interior with a dark outline.
         // Paint fills first so the original geometry remains crisp above them.
-        val filled = paths.filter { it.role.fills && it.role != PathRole.HEAD_FILLED }
-        if (filled.isNotEmpty()) {
+        val fillPaths = if (filled) paths.filter { it.role.fills && it.role != PathRole.HEAD_FILLED } else emptyList()
+        if (fillPaths.isNotEmpty()) {
             // Monochrome blue water-glass body: depth comes from layered blue tones,
             // never white or another colour. The translucent inner edge gives a wet-glass sheen.
-            builder.addPath(pathData = nodes(filled), fill = SolidColor(Color(0xFF287FB8)))
+            builder.addPath(pathData = nodes(fillPaths), fill = SolidColor(Color(0xFF287FB8)))
             builder.addPath(
-                pathData = nodes(filled),
+                pathData = nodes(fillPaths),
                 stroke = SolidColor(Color(0xA65CB8F2)),
                 strokeLineWidth = 1.35f,
                 strokeLineCap = StrokeCap.Round,
