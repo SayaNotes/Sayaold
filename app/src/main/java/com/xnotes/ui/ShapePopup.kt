@@ -466,7 +466,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     listOf(15, 45, 90).forEach { degrees ->
                         Text(
                             "$degrees°",
-                            color = if (config.angleSnapDegrees == degrees) LocalPalette.current.accent.toComposeColor() else LocalPalette.current.text.toComposeColor(),
+                            color = if (config.angleSnapDegrees == degrees) Color(0xFF9FD7FF) else Color(0xFFE6EBF0),
                             fontSize = 12.sp,
                             modifier = Modifier.clip(RoundedCornerShape(8.dp))
                                 .background(Color(0xFF20252B))
