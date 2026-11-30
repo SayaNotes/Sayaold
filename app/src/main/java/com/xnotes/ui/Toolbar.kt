@@ -602,8 +602,10 @@ private fun ToolButton(
                     else -> 1.12f
                 },
                 iconTint = when {
-                    tool == Tool.SELECT || tool == Tool.ERASER -> androidx.compose.ui.graphics.Color.Unspecified
-                    tool == Tool.LASSO || tool == Tool.SHAPE || tool == Tool.PAN -> androidx.compose.ui.graphics.Color(0xFF202124)
+                    // These artwork assets contain their own graphite, silver and gold
+                    // colours; preserve them rather than applying one flat tint.
+                    tool == Tool.SELECT || tool == Tool.ERASER || tool == Tool.LASSO ||
+                        tool == Tool.SHAPE || tool == Tool.PAN -> androidx.compose.ui.graphics.Color.Unspecified
                     displayTool.isStroke -> nibColor
                     else -> null
                 },
