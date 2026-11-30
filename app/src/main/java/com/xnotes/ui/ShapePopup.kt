@@ -154,7 +154,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             Row(
                 Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFF333333), Color(0xFF050505))))
+                    .background(Color.Black)
                     .padding(horizontal = 14.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -288,6 +288,9 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                 }
                                             }
                                         }
+                                        repeat((4 - shapePages[page].take(4).size).coerceAtLeast(0)) {
+                                            Spacer(Modifier.weight(1f).height(86.dp))
+                                        }
                                     }
                                     shapePages[page].drop(4).chunked(5).forEach { gridRow ->
                                         Row(
@@ -312,6 +315,9 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                     }
                                                 }
                                             }
+                                            repeat((5 - gridRow.size).coerceAtLeast(0)) {
+                                                Spacer(Modifier.weight(1f).height(86.dp))
+                                            }
                                         }
                                     }
                                 }
@@ -325,8 +331,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 Column(
                     Modifier.width(206.dp).height(338.dp)
                         .clip(RoundedCornerShape(9.dp))
-                        .background(Color(0xFF242424))
-                        .border(1.dp, Color(0xFF080808), RoundedCornerShape(9.dp))
+                        .background(Color.Black)
+                        .border(1.dp, Color.Black, RoundedCornerShape(9.dp))
                         .padding(horizontal = 7.dp, vertical = 7.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -432,13 +438,13 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             ) {
                 Text(
                     "Advanced settings",
-                    color = LocalPalette.current.text.toComposeColor(),
+                    color = Color(0xFF202020),
                     fontSize = 12.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
                 )
                 Text(
                     if (advancedExpanded) "⌃" else "⌄",
-                    color = LocalPalette.current.textDim.toComposeColor(),
+                    color = Color(0xFF5A5A5A),
                     fontSize = 16.sp,
                 )
             }
