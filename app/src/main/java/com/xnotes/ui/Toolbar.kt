@@ -140,7 +140,7 @@ fun Toolbar(
             Tool.PAN to XnotesIcons.pan,
             Tool.SELECT to XnotesIcons.select,
             // Both rectangular and freehand modes share the rectangular-select arrow glyph.
-            Tool.LASSO to XnotesIcons.select,
+            Tool.LASSO to XnotesIcons.lasso,
             Tool.SCREENSHOT to XnotesIcons.scissors,
             Tool.SHAPE to XnotesIcons.shape,
             Tool.TEXT to XnotesIcons.text,
@@ -508,7 +508,7 @@ private fun ToolButton(
                 icon = displayIcon,
                 contentDescription = stringResource(R.string.tool_lasso),
                 active = selectionActive,
-                iconTint = androidx.compose.ui.graphics.Color.Unspecified,
+                iconTint = androidx.compose.ui.graphics.Color(0xFF252525),
                 glideKey = Tool.LASSO,
                 hint = stringResource(R.string.hint_lasso_tap_hold),
                 shortcut = PAGED_TOOL_KEYS[Tool.LASSO],
