@@ -908,6 +908,15 @@ internal fun ToolbarIcon(
                     )
                 } else if (image == null) {
                     Icon(icon, contentDescription = contentDescription, tint = iconTint ?: tint, modifier = Modifier.size(bar.icon * iconScale))
+                    if (glideKey == Tool.ERASER) {
+                        Text(
+                            "Eraser",
+                            color = androidx.compose.ui.graphics.Color.White,
+                            fontSize = 5.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.align(Alignment.Center).graphicsLayer { rotationZ = -45f },
+                        )
+                    }
                 } else {
                     // The toolbar gets its own close crop of the selected pen artwork: show the
                     // nib and a little neck/body instead of shrinking the entire pen-panel drawing.
