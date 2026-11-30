@@ -787,9 +787,36 @@ internal fun ToolbarIcon(
             ),
             contentAlignment = Alignment.Center,
         ) {
+            val selectedLift by animateFloatAsState(
+                if (active) 1f else 0f,
+                tween(190),
+                label = "toolSelectedLift",
+            )
+            val selectedScale by animateFloatAsState(
+                if (active) 1.08f else 1f,
+                tween(190),
+                label = "toolSelectedScale",
+            )
             Box(
                 Modifier
-                    .size(bar.circle)
+                    .size(bar.circle + if (active) 4.dp else 0.dp)
+                    // A raised porcelain-like puck recreates the Note 3 selected-tool
+                    // treatment: the selected control sits physically above the white tray.
+                    .then(
+                        if (active) Modifier
+                            .shadow(7.dp, CircleShape, clip = false)
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(
+                                        androidx.compose.ui.graphics.Color.White,
+                                        androidx.compose.ui.graphics.Color(0xFFE9EDF1),
+                                    ),
+                                ),
+                                CircleShape,
+                            )
+                            .border(1.dp, androidx.compose.ui.graphics.Color.White, CircleShape)
+                        else Modifier
+                    )
                     .clip(CircleShape)
                     .then(
                         if (glide == null || glideKey == null) Modifier
@@ -798,10 +825,10 @@ internal fun ToolbarIcon(
                         },
                     )
                     .graphicsLayer {
-                        scaleX = press
-                        scaleY = press
-                        // Lift only the selected glyph; no grey side-to-side selection tile.
-                        translationY = (if (active) -3.dp.toPx() else 0f) + if (pressed) 1.2f else 0f
+                        scaleX = press * selectedScale
+                        scaleY = press * selectedScale
+                        // The selected icon and its raised puck emerge from the tray.
+                        translationY = (-7.dp.toPx() * selectedLift) + if (pressed) 1.2f else 0f
                     },
                 contentAlignment = Alignment.Center,
             ) {
