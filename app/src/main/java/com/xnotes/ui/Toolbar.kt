@@ -762,17 +762,14 @@ internal fun ToolbarIcon(
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
-    val palette = LocalPalette.current
     val bar = LocalBar.current
     val glide = if (glideKey != null) LocalToolGlide.current else null
+    val activeInk = androidx.compose.ui.graphics.Color(0xFF1677B8)
     val tint by animateColorAsState(
-        // Use the active Note 3-style accent for vector glyphs; supplied bitmap artwork
-        // keeps its original multicolour pixels and is never passed through this tint.
-        palette.accent.toComposeColor(),
+        if (active) activeInk else androidx.compose.ui.graphics.Color(0xFF30343A),
         tween(if (glide != null) 2 * SELECT_FADE_MS else SELECT_FADE_MS), label = "toolTint",
     )
     if (glide != null) DisposableEffect(glide, glideKey) { onDispose { glide.centers.remove(glideKey) } }
-    val activeInk = androidx.compose.ui.graphics.Color(0xFF1677B8)
     // No ripple: the circle is the feedback, and a white flash over it reads as a glitch.
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -856,7 +853,7 @@ internal fun ToolbarIcon(
                         modifier = Modifier.size(bar.icon * 1.38f),
                     )
                 } else if (image == null) {
-                    Icon(icon, contentDescription = contentDescription, tint = iconTint ?: if (active) activeInk else androidx.compose.ui.graphics.Color(0xFF30343A), modifier = Modifier.size(bar.icon * 1.12f))
+                    Icon(icon, contentDescription = contentDescription, tint = iconTint ?: tint, modifier = Modifier.size(bar.icon * 1.12f))
                 } else {
                     // The toolbar gets its own close crop of the selected pen artwork: show the
                     // nib and a little neck/body instead of shrinking the entire pen-panel drawing.
