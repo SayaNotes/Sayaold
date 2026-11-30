@@ -963,7 +963,7 @@ internal fun ToolbarIcon(
                     // nib and a little neck/body instead of shrinking the entire pen-panel drawing.
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Image(
-                            image,
+                            painter = image,
                             contentDescription = contentDescription,
                             // The toolbar shows only the nib end of the pen illustration.
                             // Crop aggressively instead of fitting the entire pen-panel graphic.
@@ -974,7 +974,7 @@ internal fun ToolbarIcon(
                         )
                         if (nibMask != null) {
                             Image(
-                                nibMask,
+                                painter = nibMask,
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
                                 filterQuality = FilterQuality.High,
