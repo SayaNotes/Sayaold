@@ -359,22 +359,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         // The final palette row reserves its two right-hand cells for
                         // bucket fill and the eyedropper, matching the Note 3 shortcut rail.
                         val remainder = paletteColors.size % 3
-                        val spacerCells = if (remainder == 0) 0 else 3 - remainder - 2
-                        repeat(spacerCells.coerceAtLeast(0)) { Box(Modifier.size(52.dp)) }
-                        Box(
-                            Modifier.size(52.dp).clip(RoundedCornerShape(7.dp))
-                                .background(if (editor.hostBucketFillArmed) Color(0xFF5B4820) else Color(0xFF111111))
-                                .border(1.dp, Color(0xFF080808), RoundedCornerShape(7.dp))
-                                .clickable { editor.setBucketFillArmed(!editor.hostBucketFillArmed) },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                Icons.Default.FormatColorFill,
-                                contentDescription = "Bucket fill",
-                                tint = if (editor.hostBucketFillArmed) Color(0xFFFFD54F) else Color(0xFFD5B477),
-                                modifier = Modifier.size(23.dp),
-                            )
-                        }
+                        val spacerCells = (3 - remainder - 2).coerceAtLeast(0)
+                        repeat(spacerCells) { Box(Modifier.size(52.dp)) }
                         Box(
                             Modifier.size(52.dp).clip(RoundedCornerShape(7.dp))
                                 .background(Color(0xFF111111))
@@ -386,6 +372,20 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                 Icons.Default.Colorize,
                                 contentDescription = "Choose custom colour",
                                 tint = Color.White,
+                                modifier = Modifier.size(23.dp),
+                            )
+                        }
+                        Box(
+                            Modifier.size(52.dp).clip(RoundedCornerShape(7.dp))
+                                .background(if (editor.hostBucketFillArmed) Color(0xFF5B4820) else Color(0xFF111111))
+                                .border(1.dp, Color(0xFF080808), RoundedCornerShape(7.dp))
+                                .clickable { editor.setBucketFillArmed(!editor.hostBucketFillArmed) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Default.FormatColorFill,
+                                contentDescription = "Bucket fill",
+                                tint = if (editor.hostBucketFillArmed) Color(0xFFFFD54F) else Color(0xFFD5B477),
                                 modifier = Modifier.size(23.dp),
                             )
                         }
