@@ -786,24 +786,21 @@ internal fun ToolbarIcon(
         palette.accent.toComposeColor(),
         tween(if (glide != null) 2 * SELECT_FADE_MS else SELECT_FADE_MS), label = "toolTint",
     )
-    val fill by animateFloatAsState(if (active && glide == null) 1f else 0f, tween(SELECT_FADE_MS), label = "toolFill")
     if (glide != null) DisposableEffect(glide, glideKey) { onDispose { glide.centers.remove(glideKey) } }
-    val circle = androidx.compose.ui.graphics.Color(0xFFE8E0D2)
+    val activeInk = androidx.compose.ui.graphics.Color(0xFF1677B8)
     // No ripple: the circle is the feedback, and a white flash over it reads as a glitch.
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     // Keep press feedback short and restrained: a slow spring on every toolbar tap
     // makes controls feel as though they hesitate before responding.
     val press by animateFloatAsState(if (pressed) 0.97f else 1f, tween(85), label = "toolPress")
-    val glassTop = androidx.compose.ui.graphics.Color.White.copy(alpha = if (pressed) 0.25f else 0.13f)
-    val glassBase = palette.surface.toComposeColor().copy(alpha = if (palette.isDark) 0.30f else 0.22f)
     Tooltip(contentDescription, hint = hint, shortcut = shortcut) {
         Box(
             Modifier.size(bar.button)
                 // Move the complete selected control and its elevation together.
-                .offset(y = if (glideKey != null && active) (-3).dp else 0.dp)
+                .offset(y = if (active) (-2.5).dp else 0.dp)
                 .shadow(
-                    elevation = if (glideKey != null && active) 4.dp else 0.dp,
+                    elevation = if (active) 2.dp else 0.dp,
                     shape = RoundedCornerShape(9.dp),
                     clip = false,
                 )
@@ -834,24 +831,16 @@ internal fun ToolbarIcon(
                         },
                     )
                     .drawBehind {
-                        // A quiet raised-glass lens: soft vertical body, a fine specular rim,
-                        // and a small top reflection. The selected glide remains the top layer.
-                        val tileCorner = androidx.compose.ui.geometry.CornerRadius(size.minDimension * 0.18f)
-                        if (image == null) {
+                        // No opaque tile behind selected tools: only a restrained blue
+                        // hairline keeps the state legible without the old white-square flash.
+                        if (active) {
+                            val tileCorner = androidx.compose.ui.geometry.CornerRadius(size.minDimension * 0.18f)
                             drawRoundRect(
-                                brush = Brush.verticalGradient(listOf(glassTop, glassBase)),
+                                color = activeInk.copy(alpha = 0.42f),
                                 cornerRadius = tileCorner,
-                            )
-                            drawRoundRect(
-                                color = androidx.compose.ui.graphics.Color.White.copy(alpha = if (pressed) 0.34f else 0.16f),
-                                cornerRadius = tileCorner,
-                                style = Stroke(width = size.minDimension * 0.035f),
+                                style = Stroke(width = size.minDimension * 0.045f),
                             )
                         }
-                        if (fill > 0f) drawRoundRect(
-                            color = circle.copy(alpha = circle.alpha * fill),
-                            cornerRadius = tileCorner,
-                        )
                     }
                     .graphicsLayer {
                         scaleX = press
@@ -882,7 +871,7 @@ internal fun ToolbarIcon(
                         modifier = Modifier.size(bar.icon * 1.38f),
                     )
                 } else if (image == null) {
-                    Icon(icon, contentDescription = contentDescription, tint = iconTint ?: tint, modifier = Modifier.size(bar.icon * 1.12f))
+                    Icon(icon, contentDescription = contentDescription, tint = iconTint ?: if (active) activeInk else androidx.compose.ui.graphics.Color(0xFF30343A), modifier = Modifier.size(bar.icon * 1.12f))
                 } else {
                     // The toolbar gets its own close crop of the selected pen artwork: show the
                     // nib and a little neck/body instead of shrinking the entire pen-panel drawing.
