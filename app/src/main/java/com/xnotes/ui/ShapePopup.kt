@@ -58,7 +58,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -341,11 +340,12 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                         selected = editor.hostBucketFillArmed,
                                                         iconSize = 30.dp,
                                                         note3Style = true,
+                                                        modifier = Modifier.fillMaxWidth().height(76.dp),
                                                     ) { editor.setBucketFillArmed(!editor.hostBucketFillArmed) }
                                                 }
                                             } else {
                                                 repeat((5 - gridRow.size).coerceAtLeast(0)) {
-                                                    Spacer(Modifier.weight(1f).height(56.dp))
+                                                    Spacer(Modifier.weight(1f).height(82.dp))
                                                 }
                                             }
                                         }
