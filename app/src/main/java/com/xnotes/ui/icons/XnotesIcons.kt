@@ -322,7 +322,6 @@ object XnotesIcons {
         "M7 9.5V6h3.5", "M17 9.5V6h-3.5", "M7 14.5V18h3.5", "M17 14.5V18h-3.5",
     )
     val view = icon("M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z", circle(12.0, 12.0, 3.0))
-    val home = icon("M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z", "M9 22V12h6v10")
     val share = icon("M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8", "M16 6l-4-4-4 4", "M12 2v13")
     val check = icon("M20 6 9 17l-5-5")
     /** A page with an arrow leaving it: pages taken out into a note of their own. */
