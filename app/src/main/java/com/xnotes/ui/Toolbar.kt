@@ -967,7 +967,6 @@ internal fun ToolbarIcon(
                             // The toolbar shows only the nib end of the pen illustration.
                             // Crop aggressively instead of fitting the entire pen-panel graphic.
                             contentScale = ContentScale.Crop,
-                            filterQuality = FilterQuality.High,
                             alignment = Alignment.TopCenter,
                             modifier = imageSize?.let { Modifier.size(it) } ?: Modifier.fillMaxSize(),
                         )
