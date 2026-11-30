@@ -586,7 +586,7 @@ private fun ToolButton(
                 },
             ) {
                 if ((armed || editor.tool == tool) && configurable) {
-                    setConfigForTool(if (penFamilySlot) Tool.PEN else if (tool == Tool.SELECT && editor.tool == Tool.LASSO) Tool.PEN else popupTool)
+                    setConfigForTool(if (penFamilySlot) Tool.PEN else if (tool == Tool.SELECT && editor.tool == Tool.LASSO) Tool.LASSO else popupTool)
                 } else {
                     editor.selectTool(if (penFamilySlot) editor.lastPenTool else tool)
                     setConfigForTool(null)
