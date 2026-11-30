@@ -223,7 +223,7 @@ fun Toolbar(
                     ToolbarSectionSurface(edgeSection = index == 0 || index == sections.lastIndex) {
                         section.visibleEntries.forEach { entry ->
                             if (entry.item == ToolbarItem.PAGE_NAV) {
-                                ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page), image = bitmapPainterResource(R.drawable.note3_add_page)) { editor.addPage() }
+                                ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page), image = bitmapPainterResource(R.drawable.note3_add_page, preserveColor = true)) { editor.addPage() }
                             }
                             Item(entry.item)
                         }
@@ -336,7 +336,7 @@ private fun ToolbarItemView(
                     stringResource(R.string.side_panel),
                     active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight,
                     shortcut = Keys.SIDEBAR,
-                    image = bitmapPainterResource(R.drawable.note3_page_overview),
+                    image = bitmapPainterResource(R.drawable.note3_page_overview, preserveColor = true),
                 ) {
                     if (editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight) {
                         editor.sidebarVisible = false
@@ -379,14 +379,14 @@ private fun ToolbarItemView(
                 XnotesIcons.penToText,
                 "Handwriting to text",
                 active = editor.liveHandwritingToTextEnabled,
-                image = bitmapPainterResource(R.drawable.note3_handwriting_to_text),
+                image = bitmapPainterResource(R.drawable.note3_handwriting_to_text, preserveColor = true),
             ) { editor.toggleLiveHandwritingToText() }
 
-        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.note3_undo)) { editor.undo() }
-        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.note3_redo)) { editor.redo() }
+        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.note3_undo, preserveColor = true)) { editor.undo() }
+        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.note3_redo, preserveColor = true)) { editor.redo() }
 
         ToolbarItem.PAGE_NAV -> {
-            ToolbarIcon(XnotesIcons.prev, stringResource(R.string.previous_page), shortcut = Keys.PREV_PAGE, image = bitmapPainterResource(R.drawable.note3_page_previous)) { editor.prevPage() }
+            ToolbarIcon(XnotesIcons.prev, stringResource(R.string.previous_page), shortcut = Keys.PREV_PAGE, image = bitmapPainterResource(R.drawable.note3_page_previous, preserveColor = true)) { editor.prevPage() }
             Box {
                 Tooltip(stringResource(R.string.side_panel)) {
                     PageCounter(
@@ -408,7 +408,7 @@ private fun ToolbarItemView(
                     )
                 }
             }
-            ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE, image = bitmapPainterResource(R.drawable.note3_page_next)) { editor.nextPage() }
+            ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE, image = bitmapPainterResource(R.drawable.note3_page_next, preserveColor = true)) { editor.nextPage() }
         }
         ToolbarItem.SEARCH -> {
             val open = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.SEARCH
@@ -545,7 +545,7 @@ private fun ToolButton(
     // Stroke tools show only the selected nib silhouette in the toolbar.
     // Keep the full pen artwork inside the pen panel; the toolbar icon must stay
     // visually consistent in footprint with neighbouring lasso/arrow controls.
-    val image = imageRes?.takeUnless { nibMaskRes != null }?.let { bitmapPainterResource(it) }
+    val image = imageRes?.takeUnless { nibMaskRes != null }?.let { bitmapPainterResource(it, preserveColor = true) }
     // Use the same safe mask decoder as the pen panel. It also normalizes the taper PNG
     // into an alpha silhouette, keeping the toolbar nib preview in sync with the selected ink.
     val nibMask = nibMaskRes?.let { bitmapPainterResource(it) }
@@ -977,7 +977,7 @@ private fun Rule() {
 private fun PageCounter(current: Int, count: Int, modifier: Modifier) {
     if (!LocalBar.current.vertical) {
         Box(modifier.size(LocalBar.current.button), contentAlignment = Alignment.Center) {
-            bitmapPainterResource(R.drawable.note3_page_overview)?.let { overviewPainter ->
+            bitmapPainterResource(R.drawable.note3_page_overview, preserveColor = true)?.let { overviewPainter ->
                 Image(
                     overviewPainter,
                     contentDescription = "Page overview",
