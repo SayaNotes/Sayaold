@@ -284,7 +284,8 @@ private fun ToolbarSectionSurface(
                 island,
             )
             .padding(horizontal = 3.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        // Anchor every key to the tray's lower edge, matching the common Note 3 baseline.
+        verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(0.dp),
     ) {
         content()
