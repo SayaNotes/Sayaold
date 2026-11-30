@@ -240,7 +240,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
         if (preview) editor.previewToolConfig(tool, nextConfig) else editor.updateToolConfig(tool, nextConfig)
     }
 
-    // The pen panel has its own 16-colour rail; toolbar glyphs are not reused here.
+    // The pen panel has its own Note 3 colour rail; toolbar glyphs are not reused here.
     val paletteColors = editor.swatches(SwatchRole.PEN).take(13)
     val effectivePenColor = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
     val penWidthRange = ToolConversions.widthRange(tool).let { it.start.toFloat()..it.endInclusive.toFloat() }
@@ -275,7 +275,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                     modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp))
             }
 
-            // The reference is a two-column panel: slider and six pen styles on the
+            // The reference is a two-column panel: slider and seven pen styles on the
             // left, with one full-height colour rail on the right.
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 30.dp, vertical = 9.dp),
@@ -1273,6 +1273,7 @@ private fun ToolModeButton(
         Tool.TAPER -> R.drawable.pen_tool_taper
         Tool.HIGHLIGHTER -> R.drawable.pen_tool_highlighter
         Tool.CALLIGRAPHY -> R.drawable.pen_tool_calligraphy
+        Tool.LASER -> R.drawable.pen_tool_laser
         Tool.SPEED -> R.drawable.pen_tool_speed
         Tool.STAMP -> R.drawable.pen_tool_stamp
         else -> 0
@@ -1301,7 +1302,7 @@ private fun ToolModeButton(
                 Image(
                     artPainter,
                     contentDescription = label,
-                    // All six Note 3 pen illustrations share one fitted viewport and baseline.
+                    // All seven pen illustrations share one fitted viewport and baseline.
                     contentScale = ContentScale.Fit,
                     alignment = Alignment.BottomCenter,
                     modifier = Modifier.fillMaxWidth()
