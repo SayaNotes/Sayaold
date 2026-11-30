@@ -241,7 +241,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     }
 
     // The pen panel has its own Note 3 colour rail; toolbar glyphs are not reused here.
-    val paletteColors = editor.swatches(SwatchRole.PEN).take(13)
+    val paletteColors = editor.swatches(SwatchRole.PEN).take(14)
     val effectivePenColor = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
     val penWidthRange = ToolConversions.widthRange(tool).let { it.start.toFloat()..it.endInclusive.toFloat() }
     val widthFraction = ((width - penWidthRange.start) /
@@ -376,8 +376,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                                     ),
                             ) {}
                         }
-                        // Thirteen Note 3 swatches fill four rows and the first cell of the fifth;
-                        // the eyedropper occupies the final cell at bottom-right.
+                        // Fourteen Note 3 swatches fill the grid; the eyedropper occupies the final cell at bottom-right.
                         val remainder = paletteColors.size % 3
                         val spacerCells = if (remainder == 0) 2 else 2 - remainder
                         repeat(spacerCells.coerceAtLeast(0)) { Spacer(Modifier.size(40.dp)) }
@@ -442,7 +441,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
             if (advancedExpanded) {
                 HorizontalDivider(color = LocalPalette.current.border.toComposeColor())
                 if (tool != Tool.LASER) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StyleCaption(stringResource(R.string.caption_colour))
+                    StyleCaption(stringResource(R.string.caption_colour), dark = true)
                     ModeChip(stringResource(R.string.default_choice), colorOverride == null) { colorOverride = null; emit() }
                     ColorPickerDot(
                         colorOverride,
@@ -476,7 +475,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                     }
                 }
                 if (tool == Tool.STAMP) {
-                    StyleCaption(stringResource(R.string.stamp_choose))
+                    StyleCaption(stringResource(R.string.stamp_choose), dark = true)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf("⭐", "✨", "❤️", "✓", "✔", "★", "🌸", "🔥", "⚡", "•", "♥", "✦").forEach { glyph ->
                             ModeChip(glyph, stampGlyph == glyph) { stampGlyph = glyph; emit() }
@@ -490,13 +489,13 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 if (tool == Tool.SPEED) SliderRow("Thinning", speedThinning, 0f..100f, onChangeFinished = { emit() }) { speedThinning = it; emit(preview = true) }
                 if (tool == Tool.TAPER) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        StyleCaption(stringResource(R.string.caption_tip_width))
+                        StyleCaption(stringResource(R.string.caption_tip_width), dark = true)
                         Text(taperTip.toInt().toString(), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
                     }
                     DesignedSizeSlider(taperTip, 0f..100f, onValueChangeFinished = { emit() }) { taperTip = it; emit(preview = true) }
                 }
                 if (tool == Tool.LASER) {
-                    StyleCaption("Visible duration")
+                    StyleCaption("Visible duration", dark = true)
                     Row(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -1306,7 +1305,7 @@ private fun ToolModeButton(
                     contentScale = ContentScale.Fit,
                     alignment = Alignment.BottomCenter,
                     modifier = Modifier.fillMaxWidth()
-                        .height(112.dp)
+                        .height(124.dp)
                         .align(Alignment.BottomCenter),
                 )
             }
@@ -1766,10 +1765,10 @@ internal fun TemplateParamControls(
 }
 
 @Composable
-internal fun StyleCaption(text: String) {
+internal fun StyleCaption(text: String, dark: Boolean = false) {
     Text(
         text,
-        color = LocalPalette.current.textDim.toComposeColor(),
+        color = if (dark) Color(0xFF202020) else LocalPalette.current.textDim.toComposeColor(),
         fontSize = 12.sp,
     )
 }
