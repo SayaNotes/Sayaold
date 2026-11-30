@@ -61,7 +61,8 @@ class ToolbarLayoutTest {
             listOf(
                 ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER, ToolbarItem.SHAPE,
                 ToolbarItem.PAN, ToolbarItem.LASSO, ToolbarItem.UNDO, ToolbarItem.REDO,
-                ToolbarItem.WAND, ToolbarItem.TAPE, ToolbarItem.HANDWRITING_TEXT,
+                ToolbarItem.WAND, ToolbarItem.TAPE, ToolbarItem.READER,
+                ToolbarItem.INSERT_SPACE, ToolbarItem.HANDWRITING_TEXT,
             ),
             migrated.sections[1].entries.map { it.item },
         )
