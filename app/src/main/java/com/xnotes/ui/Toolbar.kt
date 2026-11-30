@@ -260,9 +260,9 @@ private fun ToolbarSectionSurface(
     // The lower edge is square and flush with the display edge; only the upper corners
     // remain rounded. At the top edge the treatment is mirrored.
     val island = if (attachedToBottom) {
-        RoundedCornerShape(topStart = 11.dp, topEnd = 11.dp, bottomStart = 0.dp, bottomEnd = 0.dp)
+        RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 0.dp, bottomEnd = 0.dp)
     } else {
-        RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomStart = 11.dp, bottomEnd = 11.dp)
+        RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
     }
     Row(
         Modifier
@@ -330,20 +330,29 @@ private fun ToolbarItemView(
         ToolbarItem.READER ->
             ToolbarIcon(Icons.Outlined.AutoStories, stringResource(R.string.tool_reader)) { editor.enterReader() }
         ToolbarItem.SIDEBAR ->
-            ToolbarIcon(
-                XnotesIcons.thumbnails,
-                stringResource(R.string.side_panel),
-                active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight,
-                shortcut = Keys.SIDEBAR,
-                image = bitmapPainterResource(R.drawable.note3_page_overview),
-            ) {
-                if (editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight) {
-                    editor.sidebarVisible = false
-                } else {
-                    editor.sidebarOnRight = false
-                    editor.sidePanelTab = SidePanelTab.PAGES
-                    editor.sidebarVisible = true
+            Box {
+                ToolbarIcon(
+                    XnotesIcons.thumbnails,
+                    stringResource(R.string.side_panel),
+                    active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight,
+                    shortcut = Keys.SIDEBAR,
+                    image = bitmapPainterResource(R.drawable.note3_page_overview),
+                ) {
+                    if (editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight) {
+                        editor.sidebarVisible = false
+                    } else {
+                        editor.sidebarOnRight = false
+                        editor.sidePanelTab = SidePanelTab.PAGES
+                        editor.sidebarVisible = true
+                    }
                 }
+                Text(
+                    (editor.pageIndex + 1).toString(),
+                    color = androidx.compose.ui.graphics.Color(0xFF202020),
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp),
+                )
             }
 
         ToolbarItem.PEN, ToolbarItem.DASHED, ToolbarItem.CALLIGRAPHY, ToolbarItem.SPEED,
@@ -544,28 +553,29 @@ private fun ToolButton(
         ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor()
         ?: androidx.compose.ui.graphics.Color.Black
     val stampGlyph = if (displayTool == Tool.STAMP) editor.toolConfig(Tool.STAMP).stampGlyph else null
-    androidx.compose.runtime.key(displayTool) {
-        Box {
+    Box {
+        // Only the toolbar button is keyed to the selected pen artwork. Keep its popup
+        // outside that key so switching pen styles updates the same open panel in place.
+        androidx.compose.runtime.key(displayTool) {
             ToolbarIcon(
                 displayIcon,
                 stringResource(displayTool.labelRes),
-            active = armed,
-            glideKey = displayTool,
-            iconTint = androidx.compose.ui.graphics.Color.Black,
-            hint = if ((armed || editor.tool == tool) && configurable) stringResource(R.string.tip_tap_for_settings) else null,
-            shortcut = PAGED_TOOL_KEYS[displayTool],
-            image = image,
-            nibMask = nibMask,
-            nibColor = nibColor,
-            toolbarNib = toolbarNib,
-            stampGlyph = stampGlyph,
-        ) {
-            if ((armed || editor.tool == tool) && configurable) {
-                setConfigForTool(if (tool == Tool.SELECT && editor.tool == Tool.LASSO) Tool.LASSO else popupTool)
-            } else {
-                // Every pen-family slot restores the last selected pen style.
-                editor.selectTool(if (penFamilySlot) editor.lastPenTool else tool)
-                setConfigForTool(null)
+                active = armed,
+                glideKey = displayTool,
+                hint = if ((armed || editor.tool == tool) && configurable) stringResource(R.string.tip_tap_for_settings) else null,
+                shortcut = PAGED_TOOL_KEYS[displayTool],
+                image = image,
+                nibMask = nibMask,
+                nibColor = nibColor,
+                toolbarNib = toolbarNib,
+                stampGlyph = stampGlyph,
+            ) {
+                if ((armed || editor.tool == tool) && configurable) {
+                    setConfigForTool(if (tool == Tool.SELECT && editor.tool == Tool.LASSO) Tool.LASSO else popupTool)
+                } else {
+                    editor.selectTool(if (penFamilySlot) editor.lastPenTool else tool)
+                    setConfigForTool(null)
+                }
             }
         }
         if (configForTool == popupTool || (tool == Tool.SELECT && configForTool == Tool.LASSO)) {
@@ -583,7 +593,6 @@ private fun ToolButton(
                 popupTool == Tool.TAPE -> TapeConfigPopup(editor) { setConfigForTool(null) }
                 else -> ToolConfigPopup(editor, popupTool, onSelectTool = { editor.selectTool(it); setConfigForTool(it) }) { setConfigForTool(null) }
             }
-        }
         }
     }
 }
@@ -771,14 +780,14 @@ internal fun ToolbarIcon(
     val bar = LocalBar.current
     val glide = if (glideKey != null) LocalToolGlide.current else null
     val tint by animateColorAsState(
-        // Keep every toolbar glyph legible and the same black as the supplied PNG artwork.
-        // Disabled actions remain non-clickable; they are not faded to near-invisible grey.
-        androidx.compose.ui.graphics.Color.Black,
+        // Use the active Note 3-style accent for vector glyphs; supplied bitmap artwork
+        // keeps its original multicolour pixels and is never passed through this tint.
+        palette.accent.toComposeColor(),
         tween(if (glide != null) 2 * SELECT_FADE_MS else SELECT_FADE_MS), label = "toolTint",
     )
     val fill by animateFloatAsState(if (active && glide == null) 1f else 0f, tween(SELECT_FADE_MS), label = "toolFill")
     if (glide != null) DisposableEffect(glide, glideKey) { onDispose { glide.centers.remove(glideKey) } }
-    val circle = palette.selectionBackground.toComposeColor()
+    val circle = androidx.compose.ui.graphics.Color(0xFFE8E0D2)
     // No ripple: the circle is the feedback, and a white flash over it reads as a glitch.
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -816,7 +825,7 @@ internal fun ToolbarIcon(
             Box(
                 Modifier
                     .size(bar.circle)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(CircleShape)
                     .then(
                         if (glide == null || glideKey == null) Modifier
                         else Modifier.onGloballyPositioned { c ->
