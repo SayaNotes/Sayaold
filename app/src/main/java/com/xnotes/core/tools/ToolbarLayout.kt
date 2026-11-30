@@ -358,6 +358,8 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
                         // anchors split the eight-button reference toolbar.
                         ToolbarEntry(ToolbarItem.WAND, visible = false),
                         ToolbarEntry(ToolbarItem.TAPE, visible = false),
+                        ToolbarEntry(ToolbarItem.READER, visible = false),
+                        ToolbarEntry(ToolbarItem.INSERT_SPACE, visible = false),
                         ToolbarEntry(ToolbarItem.HANDWRITING_TEXT, visible = false),
                     )
                     val extras = section.entries.drop(legacyLength)
