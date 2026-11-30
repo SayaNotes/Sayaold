@@ -376,8 +376,8 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                                     ),
                             ) {}
                         }
-                        // Sixteen swatches fill five rows plus the first cell of the last row;
-                        // the eyedropper stays anchored at the bottom-right.
+                        // Thirteen Note 3 swatches fill four rows and the first cell of the fifth;
+                        // the eyedropper occupies the final cell at bottom-right.
                         val remainder = paletteColors.size % 3
                         val spacerCells = if (remainder == 0) 2 else 2 - remainder
                         repeat(spacerCells.coerceAtLeast(0)) { Spacer(Modifier.size(46.dp)) }
