@@ -218,8 +218,10 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
                 ),
                 ToolbarSection(
                     listOf(
-                        ToolbarItem.LASSO, ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER, ToolbarItem.SHAPE,
-                        ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT, ToolbarItem.UNDO, ToolbarItem.REDO,
+                        // Match the supplied Note 3 toolbar order exactly.
+                        ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER, ToolbarItem.SHAPE,
+                        ToolbarItem.PAN, ToolbarItem.LASSO, ToolbarItem.UNDO, ToolbarItem.REDO,
+                        ToolbarItem.HANDWRITING_TEXT,
                         ToolbarItem.SPEED, ToolbarItem.TAPER, ToolbarItem.LASER, ToolbarItem.STAMP, ToolbarItem.HIGHLIGHTER,
                         ToolbarItem.WAND, ToolbarItem.TAPE, ToolbarItem.DASHED, ToolbarItem.CALLIGRAPHY,
                         ToolbarItem.READER, ToolbarItem.INSERT_SPACE, ToolbarItem.SCREENSHOT,
@@ -229,8 +231,8 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
                         ToolbarEntry(
                             it,
                             it in setOf(
-                                ToolbarItem.LASSO, ToolbarItem.PEN, ToolbarItem.ERASER,
-                                ToolbarItem.SHAPE, ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT, ToolbarItem.UNDO, ToolbarItem.REDO,
+                                ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER,
+                                ToolbarItem.SHAPE, ToolbarItem.PAN, ToolbarItem.LASSO, ToolbarItem.UNDO, ToolbarItem.REDO,
                             ),
                         )
                     },
@@ -319,7 +321,33 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
                 )
             }
             if (sections.all { it.entries.isEmpty() }) return fallback
-            return ToolbarLayout(sections).withMissingItemsAppended(among)
+
+            // One-time compatibility migration for the app's former untouched default bar.
+            // Only migrate when its exact old core order is still present, so custom user layouts
+            // and manually rearranged tool groups are never rewritten.
+            val oldDefaultCore = listOf(
+                ToolbarItem.LASSO, ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER,
+                ToolbarItem.SHAPE, ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT,
+                ToolbarItem.UNDO, ToolbarItem.REDO,
+            )
+            val newDefaultCore = listOf(
+                ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER, ToolbarItem.SHAPE,
+                ToolbarItem.PAN, ToolbarItem.LASSO, ToolbarItem.UNDO, ToolbarItem.REDO,
+                ToolbarItem.HANDWRITING_TEXT,
+            )
+            val migratedSections = sections.map { section ->
+                val items = section.entries.map { it.item }
+                if (items.take(oldDefaultCore.size) == oldDefaultCore) {
+                    val byItem = section.entries.associateBy { it.item }
+                    val core = newDefaultCore.map { item ->
+                        val old = byItem.getValue(item)
+                        old.copy(visible = item != ToolbarItem.HANDWRITING_TEXT)
+                    }
+                    val extras = section.entries.drop(oldDefaultCore.size)
+                    section.copy(entries = core + extras)
+                } else section
+            }
+            return ToolbarLayout(migratedSections).withMissingItemsAppended(among)
         }
     }
 }
