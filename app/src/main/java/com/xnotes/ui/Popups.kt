@@ -324,7 +324,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                                 .background(Color.White)
                                 .border(1.dp, Color(0xFFD7D7D7), RoundedCornerShape(16.dp))
                                 .padding(start = 6.dp, end = 6.dp, top = 7.dp, bottom = 0.dp)
-                                .height(316.dp),
+                                .height(140.dp),
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.Bottom,
                         ) {
@@ -346,12 +346,12 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 }
 
                 Column(
-                    modifier = Modifier.width(166.dp).height(316.dp)
+                    modifier = Modifier.width(140.dp).height(228.dp)
                         .clip(RoundedCornerShape(9.dp))
                         .background(Color.Black)
                         .border(1.dp, Color.Black, RoundedCornerShape(9.dp))
                         .padding(horizontal = 7.dp, vertical = 7.dp),
-                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     FlowRow(
                         maxItemsInEachRow = 3,
@@ -362,7 +362,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                             val swatchColor = swatch.toComposeColor()
                             val selected = effectivePenColor == swatch
                             Box(
-                                Modifier.size(46.dp).clip(RoundedCornerShape(7.dp))
+                                Modifier.size(40.dp).clip(RoundedCornerShape(7.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (selected) Modifier
@@ -382,7 +382,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         val spacerCells = if (remainder == 0) 2 else 2 - remainder
                         repeat(spacerCells.coerceAtLeast(0)) { Spacer(Modifier.size(46.dp)) }
                         Box(
-                            Modifier.size(46.dp).clip(RoundedCornerShape(7.dp))
+                            Modifier.size(40.dp).clip(RoundedCornerShape(7.dp))
                                 .background(Color(0xFF111111))
                                 .border(1.dp, Color(0xFF080808), RoundedCornerShape(7.dp))
                                 .clickable { editingPaletteColor = null; colorPickerOpen = true },
@@ -1290,7 +1290,7 @@ private fun ToolModeButton(
                     contentScale = ContentScale.Fit,
                     alignment = Alignment.BottomCenter,
                     modifier = Modifier.fillMaxWidth()
-                        .height(130.dp)
+                        .height(112.dp)
                         .align(Alignment.BottomCenter),
                 )
             }
