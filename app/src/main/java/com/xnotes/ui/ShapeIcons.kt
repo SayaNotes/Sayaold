@@ -50,13 +50,21 @@ object ShapeIcons {
     private fun lineGlyph(name: String, dashed: Boolean): ImageVector {
         val path = PathBuilder().apply {
             if (dashed) {
-                moveTo(5f, 20f); lineTo(12f, 17f)
-                moveTo(18f, 14f); lineTo(25f, 11f)
-                moveTo(31f, 8f); lineTo(39f, 5f)
+                // Dashes follow the same three-point zig-zag as the solid rubber band.
+                moveTo(5f, 38f); lineTo(8f, 31f)
+                moveTo(10f, 26f); lineTo(13f, 19f)
+                moveTo(15f, 14f); lineTo(17f, 9f)
+                moveTo(17f, 9f); lineTo(20f, 16f)
+                moveTo(22f, 21f); lineTo(25f, 28f)
+                moveTo(27f, 33f); lineTo(30f, 38f)
+                moveTo(30f, 38f); lineTo(33f, 31f)
+                moveTo(35f, 26f); lineTo(38f, 19f)
+                moveTo(40f, 14f); lineTo(43f, 9f)
             } else {
-                moveTo(5f, 20f); lineTo(39f, 5f)
-                moveTo(5f, 20f); lineTo(9f, 16f)
-                moveTo(39f, 5f); lineTo(35f, 9f)
+                moveTo(5f, 38f)
+                lineTo(17f, 9f)
+                lineTo(30f, 38f)
+                lineTo(43f, 9f)
             }
         }.nodes
         return ImageVector.Builder(
