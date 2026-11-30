@@ -388,8 +388,8 @@ private fun ToolbarItemView(
                 image = bitmapPainterResource(R.drawable.note3_handwriting_to_text, preserveColor = true),
             ) { editor.toggleLiveHandwritingToText() }
 
-        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, iconScale = 1.30f) { editor.undo() }
-        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, iconScale = 1.30f) { editor.redo() }
+        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, iconScale = 1.30f, iconTint = if (editor.canUndo) androidx.compose.ui.graphics.Color(0xFF202124) else androidx.compose.ui.graphics.Color(0xFFB8BDC3)) { editor.undo() }
+        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, iconScale = 1.30f, iconTint = if (editor.canRedo) androidx.compose.ui.graphics.Color(0xFF202124) else androidx.compose.ui.graphics.Color(0xFFB8BDC3)) { editor.redo() }
 
         ToolbarItem.PAGE_NAV -> {
             ToolbarIcon(
