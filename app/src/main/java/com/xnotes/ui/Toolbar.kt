@@ -395,7 +395,7 @@ private fun ToolbarItemView(
                 XnotesIcons.prev,
                 stringResource(R.string.previous_page),
                 shortcut = Keys.PREV_PAGE,
-                image = bitmapPainterResource(R.drawable.note3_page_previous, preserveColor = true),
+                image = bitmapPainterResource(R.drawable.note3_page_previous_custom, preserveColor = true),
             ) { editor.prevPage() }
             Box {
                 Tooltip(stringResource(R.string.side_panel)) {
