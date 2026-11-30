@@ -241,7 +241,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     }
 
     // The pen panel has its own 16-colour rail; toolbar glyphs are not reused here.
-    val paletteColors = editor.swatches(SwatchRole.PEN)
+    val paletteColors = editor.swatches(SwatchRole.PEN).take(13)
     val effectivePenColor = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
     val penWidthRange = ToolConversions.widthRange(tool).let { it.start.toFloat()..it.endInclusive.toFloat() }
     val widthFraction = ((width - penWidthRange.start) /
