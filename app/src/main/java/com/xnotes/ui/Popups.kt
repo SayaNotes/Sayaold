@@ -548,7 +548,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
  * two resource IDs, so the updated artwork is applied consistently across every panel.
  */
 private fun enhancedSliderArtwork(context: android.content.Context, resId: Int): Bitmap? = runCatching {
-    val reference = BitmapFactory.decodeResource(context.resources, R.drawable.pen_size_slider_reference)
+    val reference = BitmapFactory.decodeResource(context.resources, R.drawable.size_slider)
         ?: return@runCatching null
     val width = reference.width
     val height = reference.height
