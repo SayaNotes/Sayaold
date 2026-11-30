@@ -52,6 +52,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -560,22 +561,46 @@ private fun enhancedSliderArtwork(context: android.content.Context, resId: Int):
     } else {
         val top = (height * 0.29f).toInt().coerceIn(0, height - 1)
         val bottom = (height * 0.71f).toInt().coerceIn(top + 1, height)
-        Bitmap.createBitmap(reference, 0, top, width, bottom - top).also { track ->
-            // The source includes the thumb at its example position. Clear that patch so
-            // the live thumb can move freely without leaving a second, stationary knob.
-            val left = width * 0.19f
-            val right = width * 0.29f
-            android.graphics.Canvas(track).drawRect(
-                left, 0f, right, track.height.toFloat(),
-                android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                    color = AndroidColor.WHITE
-                },
-            )
+        Bitmap.createBitmap(reference, 0, top, width, bottom - top).let { track ->
+            // The reference contains a sample thumb. Rebuild the short track hidden beneath
+            // it by interpolating the same row's neighbouring pixels; painting white here
+            // left a pale/black patch that became visible as the live thumb moved away.
+            repairSliderTrackGap(track, 0.19f, 0.29f)
         }
     }
     reference.recycle()
     removeSliderArtworkBackground(part)
 }.getOrNull()
+
+
+private fun repairSliderTrackGap(source: Bitmap, leftFraction: Float, rightFraction: Float): Bitmap {
+    val width = source.width
+    val height = source.height
+    val pixels = IntArray(width * height)
+    source.getPixels(pixels, 0, width, 0, 0, width, height)
+    val left = (width * leftFraction).toInt().coerceIn(1, width - 2)
+    val right = (width * rightFraction).toInt().coerceIn(left + 1, width - 1)
+    for (y in 0 until height) {
+        val a = pixels[y * width + left - 1]
+        val b = pixels[y * width + right + 1]
+        val span = (right - left + 2).toFloat()
+        for (x in left..right) {
+            val t = (x - left + 1) / span
+            fun channel(shift: Int): Int {
+                val av = (a ushr shift) and 0xFF
+                val bv = (b ushr shift) and 0xFF
+                return (av + (bv - av) * t).toInt().coerceIn(0, 255)
+            }
+            pixels[y * width + x] = AndroidColor.argb(
+                channel(24), channel(16), channel(8), channel(0),
+            )
+        }
+    }
+    val repaired = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    repaired.setPixels(pixels, 0, width, 0, 0, width, height)
+    source.recycle()
+    return repaired
+}
 
 private fun removeSliderArtworkBackground(source: Bitmap): Bitmap {
     val width = source.width
@@ -591,8 +616,8 @@ private fun removeSliderArtworkBackground(source: Bitmap): Bitmap {
         val red = AndroidColor.red(pixel)
         val green = AndroidColor.green(pixel)
         val blue = AndroidColor.blue(pixel)
-        return minOf(red, green, blue) >= 246 &&
-            maxOf(red, green, blue) - minOf(red, green, blue) <= 14
+        return minOf(red, green, blue) >= 242 &&
+            maxOf(red, green, blue) - minOf(red, green, blue) <= 20
     }
 
     fun seed(index: Int) {
@@ -901,6 +926,7 @@ private fun decodeToolbarArtwork(
 
         val isPenToolArtwork = resId in setOf(
             R.drawable.pen_tool_first_custom,
+            R.drawable.pen_tool_pen,
             R.drawable.pen_tool_speed,
             R.drawable.pen_tool_calligraphy,
             R.drawable.pen_tool_highlighter,
@@ -1017,15 +1043,6 @@ internal fun DesignedSizeSlider(
             Image(it, null, contentScale = ContentScale.FillBounds,
                 modifier = Modifier.fillMaxWidth().height(8.dp))
         }
-        Box(
-            Modifier.fillMaxWidth().height(8.dp)
-                .graphicsLayer {
-                    scaleX = fraction
-                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
-                }
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFF414345)),
-        )
         thumbPainter?.let {
             Image(
                 it,
@@ -1813,10 +1830,14 @@ internal fun TemplateParamControls(
 }
 
 @Composable
-internal fun StyleCaption(text: String, dark: Boolean = false) {
+internal fun StyleCaption(text: String, dark: Boolean = false, light: Boolean = false) {
     Text(
         text,
-        color = if (dark) Color(0xFF202020) else LocalPalette.current.textDim.toComposeColor(),
+        color = when {
+            dark -> Color(0xFF202020)
+            light -> Color(0xFFE6EBF0)
+            else -> LocalPalette.current.textDim.toComposeColor()
+        },
         fontSize = 12.sp,
     )
 }
@@ -2185,21 +2206,21 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     val r = ToolConversions.widthRange(Tool.ERASER)
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            StyleCaption(stringResource(R.string.caption_size))
-                            Text("%.1f".format(size), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
+                            StyleCaption(stringResource(R.string.caption_size), light = true)
+                            Text("%.1f".format(size), color = Color(0xFFE6EBF0), fontSize = 11.sp)
                         }
                         DesignedSizeSlider(size, r.start.toFloat()..r.endInclusive.toFloat(), onValueChangeFinished = { emit() }) { size = it; emit(preview = true) }
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     // SCALE off: the eraser holds a constant on-screen size whatever zoom you are at.
-                    ToggleRow(stringResource(R.string.caption_scale), scale) { scale = it; emit() }
+                    ToggleRow(stringResource(R.string.caption_scale), scale, lightText = true) { scale = it; emit() }
                     // Re-arm the previous pen/highlighter once an erase lifts, so a quick fix doesn't strand
                     // you in the eraser.
-                    ToggleRow(stringResource(R.string.caption_switch_back), switchBack) { switchBack = it; emit() }
-                    if (editor.hostHasPdf) ToggleRow(stringResource(R.string.caption_erase_markups), markups) { markups = it; emit() }
+                    ToggleRow(stringResource(R.string.caption_switch_back), switchBack, lightText = true) { switchBack = it; emit() }
+                    if (editor.hostHasPdf) ToggleRow(stringResource(R.string.caption_erase_markups), markups, lightText = true) { markups = it; emit() }
                     // A pen scribbled over ink erases it without picking up the eraser.
-                    ToggleRow(stringResource(R.string.caption_scribble_erase), scribble) { scribble = it; emit() }
+                    ToggleRow(stringResource(R.string.caption_scribble_erase), scribble, lightText = true) { scribble = it; emit() }
                 }
             }
         }
@@ -2257,11 +2278,11 @@ fun SelectConfigPopup(
                     onDismiss()
                 }
             }
-            ToggleRow(stringResource(R.string.caption_select_whole_items), whole) { whole = it; emit() }
+            ToggleRow(stringResource(R.string.caption_select_whole_items), whole, lightText = true) { whole = it; emit() }
             // Re-arm the previous pen/highlighter once a selection action (move, resize, delete,
             // cut, copy, duplicate) finishes, so a quick edit doesn't strand you in select.
             if (tool == Tool.SELECT) {
-                ToggleRow(stringResource(R.string.caption_switch_back), switchBack) { switchBack = it; emit() }
+                ToggleRow(stringResource(R.string.caption_switch_back), switchBack, lightText = true) { switchBack = it; emit() }
             }
         }
     }
@@ -2393,7 +2414,7 @@ fun TapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
                 }
                 DesignedSizeSlider(width, range.start.toFloat()..range.endInclusive.toFloat(), onValueChangeFinished = { emit() }) { width = it; emit(preview = true) }
-                ToggleRow(stringResource(R.string.caption_scale), scale) { scale = it; emit() }
+                ToggleRow(stringResource(R.string.caption_scale), scale, lightText = true) { scale = it; emit() }
             }
             Spacer(Modifier.size(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -2492,10 +2513,36 @@ internal fun PopupTitle(text: String) {
 }
 
 @Composable
-internal fun ToggleRow(label: String, checked: Boolean, darkText: Boolean = false, onChange: (Boolean) -> Unit) {
+internal fun ToggleRow(
+    label: String,
+    checked: Boolean,
+    darkText: Boolean = false,
+    lightText: Boolean = false,
+    onChange: (Boolean) -> Unit,
+) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.widthIn(min = 220.dp).fillMaxWidth()) {
-        Text(label, color = if (darkText) Color(0xFF202020) else if (LocalPalette.current.isDark) LocalPalette.current.text.toComposeColor() else Color(0xFF202020), fontSize = 12.sp)
-        Switch(checked = checked, onCheckedChange = onChange)
+        Text(
+            label,
+            color = when {
+                darkText -> Color(0xFF202020)
+                lightText -> Color(0xFFE6EBF0)
+                LocalPalette.current.isDark -> LocalPalette.current.text.toComposeColor()
+                else -> Color(0xFF202020)
+            },
+            fontSize = 12.sp,
+        )
+        Switch(
+            checked = checked,
+            onCheckedChange = onChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Color(0xFFF5F7F9),
+                uncheckedThumbColor = Color(0xFFF5F7F9),
+                checkedTrackColor = Color(0xFF303840),
+                uncheckedTrackColor = Color(0xFFB8BEC5),
+                checkedBorderColor = Color(0xFF303840),
+                uncheckedBorderColor = Color(0xFF9299A1),
+            ),
+        )
     }
 }
 
@@ -2507,12 +2554,18 @@ internal fun SliderRow(
     enabled: Boolean = true,
     onChangeFinished: (() -> Unit)? = null,
     darkText: Boolean = false,
+    lightText: Boolean = false,
     onChange: (Float) -> Unit,
 ) {
     Column {
         Text(
             "$label  ${"%.0f".format(value)}",
-            color = if (darkText) (if (enabled) Color(0xFF202020) else Color(0xFF777777)) else if (LocalPalette.current.isDark) (if (enabled) LocalPalette.current.text else LocalPalette.current.textDim).toComposeColor() else if (enabled) Color(0xFF202020) else Color(0xFF777777),
+            color = when {
+                darkText -> if (enabled) Color(0xFF202020) else Color(0xFF777777)
+                lightText -> if (enabled) Color(0xFFE6EBF0) else Color(0xFF8D98A3)
+                LocalPalette.current.isDark -> (if (enabled) LocalPalette.current.text else LocalPalette.current.textDim).toComposeColor()
+                else -> if (enabled) Color(0xFF202020) else Color(0xFF777777)
+            },
             fontSize = 12.sp,
         )
         DesignedSizeSlider(
