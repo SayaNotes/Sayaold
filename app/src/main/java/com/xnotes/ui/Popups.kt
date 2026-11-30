@@ -2106,14 +2106,14 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         Column(
             Modifier.widthIn(min = 410.dp, max = 560.dp)
                 .clip(RoundedCornerShape(22.dp))
-                .background(Color(0xFFFAFAFA))
-                .border(1.dp, Color(0xFFBEBEBE), RoundedCornerShape(22.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFFF4FAFF), Color(0xFFDDEEFF), Color(0xFFEAF5FC))))
+                .border(1.dp, Color(0xFF9CCBEA), RoundedCornerShape(22.dp))
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
-                    .background(Color.Black).padding(horizontal = 12.dp, vertical = 7.dp),
+                    .background(Brush.horizontalGradient(listOf(Color(0xFF174F79), Color(0xFF247EAF)))).padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -2210,14 +2210,14 @@ fun SelectConfigPopup(
         Column(
             Modifier.widthIn(min = 320.dp, max = 410.dp)
                 .clip(RoundedCornerShape(22.dp))
-                .background(Color(0xFFFAFAFA))
-                .border(1.dp, Color(0xFFBEBEBE), RoundedCornerShape(22.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFFF4FAFF), Color(0xFFDDEEFF), Color(0xFFEAF5FC))))
+                .border(1.dp, Color(0xFF9CCBEA), RoundedCornerShape(22.dp))
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
-                    .background(Color.Black).padding(horizontal = 12.dp, vertical = 7.dp),
+                    .background(Brush.horizontalGradient(listOf(Color(0xFF174F79), Color(0xFF247EAF)))).padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -2544,11 +2544,15 @@ internal fun KindChip(
     onClick: () -> Unit,
 ) {
     val palette = LocalPalette.current
-    val tint = if (selected) Color(0xFF202020) else palette.text.toComposeColor()
-    val chipShape: Shape = if (note3Style) RoundedCornerShape(8.dp) else MaterialTheme.shapes.extraSmall
-    val chipBackground = if (note3Style) Color.White else if (selected) Color(0xFFE8E0D2) else palette.surface.toComposeColor()
+    // Note 3 shape glyphs are intentionally multi-tone (pale blue fill + dark outline).
+    // Color.Unspecified below preserves those per-path colours instead of flattening them to gray.
+    val tint = if (selected) Color(0xFF1677B8) else palette.text.toComposeColor()
+    val chipShape: Shape = if (note3Style) RoundedCornerShape(9.dp) else MaterialTheme.shapes.extraSmall
+    val chipBackground = if (note3Style) {
+        if (selected) Color(0xFFBFE2FA).copy(alpha = 0.78f) else Color(0xFFEAF5FD).copy(alpha = 0.68f)
+    } else if (selected) Color(0xFFE8E0D2) else palette.surface.toComposeColor()
     val chipBorder = if (note3Style) {
-        if (selected) Color(0xFF168DDA) else Color(0xFFD0D0D0)
+        if (selected) Color(0xFF168DDA) else Color(0xFFB7D5EA)
     } else if (selected) palette.accent.toComposeColor() else palette.border.toComposeColor()
     val chipBorderWidth = if (note3Style && selected) 2.dp else 1.dp
     Tooltip(label) {
@@ -2562,7 +2566,7 @@ internal fun KindChip(
                 .padding(horizontal = if (latex == null) 8.dp else 1.dp, vertical = 8.dp),
         ) {
             if (latex == null) {
-                Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(iconSize))
+                Icon(icon, contentDescription = label, tint = if (note3Style) Color.Unspecified else tint, modifier = Modifier.size(iconSize))
             } else {
                 Box(Modifier.size(34.dp, 20.dp).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
                     Latex(latex, Modifier.scaleDownToFit(), LatexConfig(fontSize = 13.sp, theme = LatexTheme.light(tint, Color.Transparent)))
