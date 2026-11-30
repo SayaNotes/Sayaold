@@ -240,9 +240,13 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
         if (preview) editor.previewToolConfig(tool, nextConfig) else editor.updateToolConfig(tool, nextConfig)
     }
 
-    // Thirteen Note 3 swatches arranged in the reference's 3-column rail.
+    // The pen panel has its own 16-colour rail; toolbar glyphs are not reused here.
     val paletteColors = editor.swatches(SwatchRole.PEN)
     val effectivePenColor = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
+    val penWidthRange = ToolConversions.widthRange(tool).let { it.start.toFloat()..it.endInclusive.toFloat() }
+    val widthFraction = ((width - penWidthRange.start) /
+        (penWidthRange.endInclusive - penWidthRange.start).coerceAtLeast(0.001f)).coerceIn(0f, 1f)
+    val previewDotSize = (4f + widthFraction * 26f).dp
 
     DropdownMenu(
         expanded = true,
@@ -290,19 +294,20 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         Box(Modifier.weight(1f)) {
                             DesignedSizeSlider(
                                 value = width,
-                                valueRange = ToolConversions.widthRange(tool).let { it.start.toFloat()..it.endInclusive.toFloat() },
+                                valueRange = penWidthRange,
                                 onValueChange = { width = it; emit(preview = true) },
                                 onValueChangeFinished = { emit() },
                             )
                         }
+                        // The preview maps the entire slider range to a visible sample size.
                         Box(
-                            Modifier.size(42.dp).clip(CircleShape)
-                                .background(Color(0xFFE7E7E7))
-                                .border(1.dp, Color(0xFFD0D0D0), CircleShape),
+                            Modifier.size(44.dp).clip(CircleShape)
+                                .background(Color.White)
+                                .border(1.dp, Color(0xFFBFC3C7), CircleShape),
                             contentAlignment = Alignment.Center,
                         ) {
                             Box(
-                                Modifier.size(width.coerceIn(2f, 16f).dp)
+                                Modifier.size(previewDotSize)
                                     .clip(CircleShape)
                                     .background(effectivePenColor?.toComposeColor() ?: Color.Black),
                             )
@@ -341,7 +346,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 }
 
                 Column(
-                    modifier = Modifier.width(166.dp).height(264.dp)
+                    modifier = Modifier.width(166.dp).height(316.dp)
                         .clip(RoundedCornerShape(9.dp))
                         .background(Color(0xFF242424))
                         .border(1.dp, Color(0xFF080808), RoundedCornerShape(9.dp))
@@ -371,8 +376,8 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                                     ),
                             ) {}
                         }
-                        // Thirteen swatches occupy the first cell of the final row; the
-                        // eyedropper stays in the lower-right cell like the reference.
+                        // Sixteen swatches fill five rows plus the first cell of the last row;
+                        // the eyedropper stays anchored at the bottom-right.
                         val remainder = paletteColors.size % 3
                         val spacerCells = if (remainder == 0) 2 else 2 - remainder
                         repeat(spacerCells.coerceAtLeast(0)) { Spacer(Modifier.size(46.dp)) }
@@ -533,6 +538,77 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
  * wood, lacquer, brush hair and silver body details. The crop ends at the last visible artwork
  * row so all six pen illustrations share one true bottom baseline.
  */
+/**
+ * Strip the opaque near-white canvas from the metallic size slider assets.
+ * A border-seeded flood fill removes only background connected to the outside, preserving
+ * the silver gradients and bright specular highlights enclosed by the track and thumb.
+ */
+private fun removeSliderArtworkBackground(source: Bitmap): Bitmap {
+    val width = source.width
+    val height = source.height
+    val pixels = IntArray(width * height)
+    source.getPixels(pixels, 0, width, 0, 0, width, height)
+    val visited = BooleanArray(pixels.size)
+    val queue = java.util.ArrayDeque<Int>()
+
+    fun isPaper(index: Int): Boolean {
+        val pixel = pixels[index]
+        if (AndroidColor.alpha(pixel) < 8) return false
+        val red = AndroidColor.red(pixel)
+        val green = AndroidColor.green(pixel)
+        val blue = AndroidColor.blue(pixel)
+        return minOf(red, green, blue) >= 246 &&
+            maxOf(red, green, blue) - minOf(red, green, blue) <= 14
+    }
+
+    fun seed(index: Int) {
+        if (!visited[index] && isPaper(index)) {
+            visited[index] = true
+            queue.addLast(index)
+        }
+    }
+
+    for (x in 0 until width) {
+        seed(x)
+        seed((height - 1) * width + x)
+    }
+    for (y in 0 until height) {
+        seed(y * width)
+        seed(y * width + width - 1)
+    }
+
+    while (queue.isNotEmpty()) {
+        val index = queue.removeFirst()
+        val x = index % width
+        val y = index / width
+        pixels[index] = AndroidColor.TRANSPARENT
+        if (x > 0) seed(index - 1)
+        if (x + 1 < width) seed(index + 1)
+        if (y > 0) seed(index - width)
+        if (y + 1 < height) seed(index + width)
+    }
+
+    var left = width
+    var top = height
+    var right = -1
+    var bottom = -1
+    for (i in pixels.indices) {
+        if (AndroidColor.alpha(pixels[i]) <= 8) continue
+        left = minOf(left, i % width)
+        top = minOf(top, i / width)
+        right = maxOf(right, i % width)
+        bottom = maxOf(bottom, i / width)
+    }
+    if (right < left || bottom < top) return source
+
+    val cleaned = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    cleaned.setPixels(pixels, 0, width, 0, 0, width, height)
+    val cropped = Bitmap.createBitmap(cleaned, left, top, right - left + 1, bottom - top + 1)
+    if (cropped !== cleaned) cleaned.recycle()
+    if (cropped !== source) source.recycle()
+    return cropped
+}
+
 private fun cropNote3PenArtwork(source: Bitmap): Bitmap {
     val width = source.width
     val height = source.height
@@ -684,6 +760,9 @@ private fun decodeToolbarArtwork(
             source = cropped
         }
     } else {
+        if (resId == R.drawable.pen_size_track || resId == R.drawable.pen_size_thumb) {
+            source = removeSliderArtworkBackground(source)
+        }
         // Note 3 toolbar artwork was supplied as opaque white-background images. Convert the
         // white paper to transparency and retain the black antialiased artwork, so it sits cleanly
         // on the toolbar's warm-grey surface instead of showing a white tile.
@@ -1161,18 +1240,17 @@ private fun ToolModeButton(
 ) {
     val palette = LocalPalette.current
     val label = stringResource(tool.labelRes)
+    // Dedicated Note 3 pen-selector artwork, not the compact toolbar glyphs.
     val art = when (tool) {
-        Tool.PEN -> R.drawable.note3_pen_pencil
-        Tool.TAPER -> R.drawable.note3_pen_marker
-        Tool.HIGHLIGHTER -> R.drawable.note3_pen_highlighter
-        Tool.CALLIGRAPHY -> R.drawable.note3_pen_calligraphy
-        Tool.SPEED -> R.drawable.note3_pen_speed
-        Tool.STAMP -> R.drawable.note3_pen_stamp
+        Tool.PEN -> R.drawable.pen_tool_first_custom
+        Tool.TAPER -> R.drawable.pen_tool_taper
+        Tool.HIGHLIGHTER -> R.drawable.pen_tool_highlighter
+        Tool.CALLIGRAPHY -> R.drawable.pen_tool_calligraphy
+        Tool.SPEED -> R.drawable.pen_tool_speed
+        Tool.STAMP -> R.drawable.pen_tool_stamp
         else -> 0
     }
-    // The panel uses the supplied full-colour illustrations; the toolbar requests the
-    // same assets separately as monochrome silhouettes.
-    val artPainter = if (art != 0) bitmapPainterResource(art, preserveColor = true) else null
+    val artPainter = if (art != 0) bitmapPainterResource(art) else null
     Column(
         modifier = modifier
             // Fill the tray's available height so every tool rests on the same bottom line.
