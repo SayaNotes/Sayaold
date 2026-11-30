@@ -2115,6 +2115,38 @@ internal fun Modifier.premiumPanelHeader(shape: Shape = RoundedCornerShape(topSt
             shape,
         )
 
+@Composable
+private fun WhitePanelModeChip(
+    label: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(9.dp)
+    Box(
+        modifier
+            .shadow(2.dp, shape)
+            .clip(shape)
+            .background(if (selected) Color(0xFFEAF5FF) else Color.White)
+            .border(
+                if (selected) 2.dp else 1.dp,
+                if (selected) Color(0xFF168FE5) else Color(0xFFD1D3D5),
+                shape,
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label,
+            color = Color(0xFF202020),
+            fontWeight = FontWeight.Medium,
+            fontSize = 12.sp,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
 /** Eraser configuration popup: a STROKE/AREA mode picker and a SIZE slider (the eraser radius). */
 @Composable
 fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
