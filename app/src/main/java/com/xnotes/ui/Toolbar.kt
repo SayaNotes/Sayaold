@@ -508,7 +508,13 @@ private fun ToolButton(
     // Keep the active style's artwork and settings as the panel's selected tool.
     val penFamilySlot = tool.isPenPanelStyle
     val penFamilyActive = penFamilySlot && editor.tool.isPenPanelStyle
-    val displayTool = if (penFamilyActive) editor.tool else tool
+    // Keep the toolbar glyph tied to the last explicitly selected pen style.
+    // This remains correct even when the active drawing tool temporarily changes away.
+    val displayTool = if (penFamilySlot) {
+        editor.tool.takeIf { it.isPenPanelStyle }
+            ?: editor.lastPenTool.takeIf { it.isPenPanelStyle }
+            ?: tool
+    } else tool
     val popupTool = displayTool
     val selectionModeActive = tool == Tool.SELECT && editor.tool == Tool.LASSO
     val armed = penFamilyActive || editor.tool == tool || selectionModeActive
@@ -560,9 +566,8 @@ private fun ToolButton(
             if ((armed || editor.tool == tool) && configurable) {
                 setConfigForTool(if (tool == Tool.SELECT && editor.tool == Tool.LASSO) Tool.LASSO else popupTool)
             } else {
-                // The toolbar's regular Pen slot restores the last chosen pen style rather
-                // than silently reverting to the default ballpoint after another tool was used.
-                editor.selectTool(if (tool == Tool.PEN) editor.lastPenTool else tool)
+                // Every pen-family slot restores the last selected pen style.
+                editor.selectTool(if (penFamilySlot) editor.lastPenTool else tool)
                 setConfigForTool(null)
             }
         }
