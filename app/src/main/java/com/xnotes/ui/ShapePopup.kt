@@ -148,13 +148,16 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             Modifier.widthIn(max = 760.dp).fillMaxWidth()
                 .shadow(14.dp, RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFF101114))
-                .border(1.dp, Color(0xFF30343A), RoundedCornerShape(18.dp)),
+                .background(Color(0xFFF7F7F7))
+                .border(1.dp, Color(0xFFBFC2C5), RoundedCornerShape(18.dp)),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
                 Modifier.fillMaxWidth()
-                    .premiumPanelHeader(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+                    .background(
+                        Brush.verticalGradient(listOf(Color(0xFF3A3A3A), Color(0xFF050505))),
+                        RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
+                    )
                     .padding(horizontal = 14.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -216,8 +219,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     Column(
                         Modifier.fillMaxWidth()
                             .clip(RoundedCornerShape(15.dp))
-                            .background(Color(0xFF191D22))
-                            .border(1.dp, Color(0xFF343B43), RoundedCornerShape(15.dp))
+                            .background(Color(0xFFE9EAEC))
+                            .border(1.dp, Color(0xFFB9BDC1), RoundedCornerShape(15.dp))
                             .padding(horizontal = 9.dp, vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
@@ -339,8 +342,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 Column(
                     Modifier.width(140.dp).height(228.dp)
                         .clip(RoundedCornerShape(13.dp))
-                        .background(Color(0xFF050607))
-                        .border(1.dp, Color(0xFF30343A), RoundedCornerShape(13.dp))
+                        .background(Brush.verticalGradient(listOf(Color(0xFF050505), Color(0xFF303030))))
+                        .border(1.dp, Color(0xFF101010), RoundedCornerShape(13.dp))
                         .padding(horizontal = 6.dp, vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
@@ -377,8 +380,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         repeat(spacerCells) { Box(Modifier.size(40.dp)) }
                         Box(
                             Modifier.size(40.dp).clip(RoundedCornerShape(7.dp))
-                                .background(Color(0xFF173B55))
-                                .border(1.dp, Color(0xFF3A83B6), RoundedCornerShape(7.dp))
+                                .background(Color(0xFF202124))
+                                .border(1.dp, Color(0xFF080808), RoundedCornerShape(7.dp))
                                 .clickable { editingPaletteColor = null; colorPickerOpen = true },
                             contentAlignment = Alignment.Center,
                         ) {
@@ -432,13 +435,13 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             ) {
                 Text(
                     "Advanced settings",
-                    color = Color(0xFF9FD7FF),
+                    color = Color(0xFF303030),
                     fontSize = 12.sp,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
                 )
                 Text(
                     if (advancedExpanded) "⌃" else "⌄",
-                    color = Color(0xFFB8C5CF),
+                    color = Color(0xFF55585B),
                     fontSize = 16.sp,
                 )
             }
@@ -449,7 +452,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 ToggleRow("Snap to Align", config.snapToAlign, lightText = true) { emit(config.copy(snapToAlign = it)) }
                 Text(
                     "Aligns edges, centres, matching dimensions and grid lines while drawing, moving or resizing shapes.",
-                    color = Color(0xFFB8C5CF),
+                    color = Color(0xFF55585B),
                     fontSize = 10.sp,
                 )
                 if (canFill) {
@@ -461,7 +464,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     }
                 }
                 ToggleRow("Bucket fill", editor.hostBucketFillArmed, lightText = true) { editor.setBucketFillArmed(it) }
-                Text("Rotation snapping", color = Color(0xFFE3EAF0), fontSize = 12.sp)
+                Text("Rotation snapping", color = Color(0xFF292929), fontSize = 12.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(15, 45, 90).forEach { degrees ->
                         Text(
@@ -469,7 +472,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             color = if (config.angleSnapDegrees == degrees) Color(0xFF9FD7FF) else Color(0xFFE6EBF0),
                             fontSize = 12.sp,
                             modifier = Modifier.clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFF20252B))
+                                .background(Color(0xFFE6E7E8))
                                 .clickable { emit(config.copy(angleSnapDegrees = degrees)) }
                                 .padding(horizontal = 12.dp, vertical = 7.dp),
                         )
