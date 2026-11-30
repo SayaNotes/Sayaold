@@ -386,7 +386,7 @@ private fun ToolbarItemView(
         ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.note3_redo, preserveColor = true)) { editor.redo() }
 
         ToolbarItem.PAGE_NAV -> {
-            ToolbarIcon(XnotesIcons.prev, stringResource(R.string.previous_page), shortcut = Keys.PREV_PAGE, image = bitmapPainterResource(R.drawable.note3_page_previous, preserveColor = true)) { editor.prevPage() }
+            ToolbarIcon(XnotesIcons.prev, stringResource(R.string.previous_page), shortcut = Keys.PREV_PAGE) { editor.prevPage() }
             Box {
                 Tooltip(stringResource(R.string.side_panel)) {
                     PageCounter(
@@ -527,27 +527,11 @@ private fun ToolButton(
     val selectionModeActive = tool == Tool.SELECT && editor.tool == Tool.LASSO
     val armed = penFamilyActive || editor.tool == tool || selectionModeActive
     val configurable = tool.isStroke || tool == Tool.SHAPE || tool == Tool.ERASER || tool == Tool.SELECT || tool == Tool.LASSO || tool == Tool.TEXT || tool == Tool.TABLE || tool == Tool.MARKUP || tool == Tool.TAPE
-    // The compact toolbar uses its own small Note 3 glyph assets. The pen chooser
-    // deliberately uses the separate full-height pen_tool_* selector illustrations.
+    // Toolbar pen glyphs stay vector-based; the detailed coloured artwork belongs in
+    // the selector panel, never as a bitmap tile with a visible white rectangle.
     val toolbarNib: ImageVector? = null
-    val imageRes = when (displayTool) {
-        Tool.PEN -> R.drawable.note3_pen_pencil
-        Tool.CALLIGRAPHY -> R.drawable.note3_pen_calligraphy
-        Tool.TAPER -> R.drawable.note3_pen_marker
-        Tool.HIGHLIGHTER -> R.drawable.note3_pen_highlighter
-        Tool.SPEED -> R.drawable.note3_pen_speed
-        Tool.LASER -> R.drawable.pen_tool_laser
-        Tool.STAMP -> R.drawable.note3_pen_stamp
-        else -> null
-    }
-    val nibMaskRes = null
-    // Stroke tools show only the selected nib silhouette in the toolbar.
-    // Keep the full pen artwork inside the pen panel; the toolbar icon must stay
-    // visually consistent in footprint with neighbouring lasso/arrow controls.
-    val image = imageRes?.takeUnless { nibMaskRes != null }?.let { bitmapPainterResource(it, preserveColor = true) }
-    // Use the same safe mask decoder as the pen panel. It also normalizes the taper PNG
-    // into an alpha silhouette, keeping the toolbar nib preview in sync with the selected ink.
-    val nibMask = nibMaskRes?.let { bitmapPainterResource(it) }
+    val image: androidx.compose.ui.graphics.painter.Painter? = null
+    val nibMask: androidx.compose.ui.graphics.painter.Painter? = null
     val nibColor = editor.toolConfig(displayTool).colorOverride?.toComposeColor()
         ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor()
         ?: androidx.compose.ui.graphics.Color.Black
@@ -568,6 +552,7 @@ private fun ToolButton(
                 nibColor = nibColor,
                 toolbarNib = toolbarNib,
                 stampGlyph = stampGlyph,
+                iconTint = if (displayTool.isStroke) nibColor else null,
             ) {
                 if ((armed || editor.tool == tool) && configurable) {
                     setConfigForTool(if (penFamilySlot) Tool.PEN else if (tool == Tool.SELECT && editor.tool == Tool.LASSO) Tool.LASSO else popupTool)
