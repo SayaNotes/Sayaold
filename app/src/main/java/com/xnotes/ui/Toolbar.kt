@@ -65,6 +65,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -897,6 +898,7 @@ internal fun ToolbarIcon(
                             image,
                             contentDescription = contentDescription,
                             contentScale = ContentScale.Crop,
+                            filterQuality = FilterQuality.High,
                             alignment = Alignment.TopCenter,
                             modifier = imageSize?.let { Modifier.size(it) } ?: Modifier.fillMaxSize(),
                         )
@@ -928,7 +930,10 @@ internal fun ToolbarIcon(
                         colorFilter = ColorFilter.tint(nibColor, BlendMode.SrcIn),
                         modifier = Modifier.size(bar.icon * 1.38f),
                     )
-                } else if (image == null) {
+                } else if (image == null && glideKey !in setOf(
+                    Tool.PEN, Tool.CALLIGRAPHY, Tool.SPEED, Tool.TAPER, Tool.LASER,
+                    Tool.STAMP, Tool.HIGHLIGHTER, Tool.ERASER, Tool.PAN, Tool.SELECT, Tool.LASSO,
+                )) {
                     Icon(icon, contentDescription = contentDescription, tint = iconTint ?: tint, modifier = Modifier.size(bar.icon * iconScale))
                     if (glideKey == Tool.ERASER) {
                         Text(
@@ -957,6 +962,7 @@ internal fun ToolbarIcon(
                                 nibMask,
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
+                                filterQuality = FilterQuality.High,
                                 alignment = Alignment.TopCenter,
                                 colorFilter = ColorFilter.tint(nibColor, BlendMode.SrcIn),
                                 modifier = Modifier.fillMaxSize(),
