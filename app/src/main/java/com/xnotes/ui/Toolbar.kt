@@ -316,7 +316,12 @@ private fun ToolbarItemView(
         // Canvas-only items; a stored paged layout can never hold one, so nothing is drawn.
         ToolbarItem.WAYPOINTS, ToolbarItem.MINIMAP -> Unit
 
-        ToolbarItem.HOME -> ToolbarIcon(Icons.Outlined.Home, stringResource(R.string.toolbar_home)) { onOpenBackstage() }
+        ToolbarItem.HOME -> ToolbarIcon(
+            XnotesIcons.home,
+            stringResource(R.string.toolbar_home),
+            iconTint = androidx.compose.ui.graphics.Color.Unspecified,
+            iconScale = 1.34f,
+        ) { onOpenBackstage() }
         // A name has no room down a side rail.
         ToolbarItem.TITLE -> if (!LocalBar.current.vertical) Tooltip(stringResource(R.string.rename_note)) {
             Label(
@@ -386,7 +391,12 @@ private fun ToolbarItemView(
         ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.note3_redo, preserveColor = true)) { editor.redo() }
 
         ToolbarItem.PAGE_NAV -> {
-            ToolbarIcon(XnotesIcons.prev, stringResource(R.string.previous_page), shortcut = Keys.PREV_PAGE) { editor.prevPage() }
+            ToolbarIcon(
+                XnotesIcons.prev,
+                stringResource(R.string.previous_page),
+                shortcut = Keys.PREV_PAGE,
+                image = bitmapPainterResource(R.drawable.note3_page_previous, preserveColor = true),
+            ) { editor.prevPage() }
             Box {
                 Tooltip(stringResource(R.string.side_panel)) {
                     PageCounter(
@@ -528,10 +538,23 @@ private fun ToolButton(
     val selectionModeActive = tool == Tool.SELECT && editor.tool == Tool.LASSO
     val armed = penFamilyActive || editor.tool == tool || selectionModeActive
     val configurable = tool.isStroke || tool == Tool.SHAPE || tool == Tool.ERASER || tool == Tool.SELECT || tool == Tool.LASSO || tool == Tool.TEXT || tool == Tool.TABLE || tool == Tool.MARKUP || tool == Tool.TAPE
-    // Toolbar pen glyphs stay vector-based; the detailed coloured artwork belongs in
-    // the selector panel, never as a bitmap tile with a visible white rectangle.
+    // Use the compact Note 3 toolbar artwork for each selected pen style. The larger
+    // selector illustrations remain exclusively inside the Pen Panel.
+    val toolbarPenArtwork = if (penFamilySlot) {
+        when (displayTool) {
+            Tool.PEN -> R.drawable.pen_tool_pen
+            Tool.TAPER -> R.drawable.pen_tool_taper
+            Tool.CALLIGRAPHY -> R.drawable.pen_tool_calligraphy
+            Tool.SPEED -> R.drawable.pen_tool_speed
+            Tool.HIGHLIGHTER -> R.drawable.pen_tool_highlighter
+            Tool.LASER -> R.drawable.pen_tool_laser
+            Tool.STAMP -> R.drawable.pen_tool_stamp
+            else -> 0
+        }
+    } else 0
+    val image = if (toolbarPenArtwork != 0) bitmapPainterResource(toolbarPenArtwork) else null
+    val imageSize = if (image != null) LocalBar.current.icon * 1.24f else null
     val toolbarNib: ImageVector? = null
-    val image: androidx.compose.ui.graphics.painter.Painter? = null
     val nibMask: androidx.compose.ui.graphics.painter.Painter? = null
     val nibColor = editor.toolConfig(displayTool).colorOverride?.toComposeColor()
         ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor()
@@ -549,11 +572,16 @@ private fun ToolButton(
                 hint = if ((armed || editor.tool == tool) && configurable) stringResource(R.string.tip_tap_for_settings) else null,
                 shortcut = PAGED_TOOL_KEYS[displayTool],
                 image = image,
+                imageSize = imageSize,
                 nibMask = nibMask,
                 nibColor = nibColor,
                 toolbarNib = toolbarNib,
                 stampGlyph = stampGlyph,
-                iconTint = if (displayTool.isStroke) nibColor else null,
+                iconTint = when {
+                    tool == Tool.LASSO || tool == Tool.ERASER -> androidx.compose.ui.graphics.Color.Unspecified
+                    displayTool.isStroke -> nibColor
+                    else -> null
+                },
             ) {
                 if ((armed || editor.tool == tool) && configurable) {
                     setConfigForTool(if (penFamilySlot) Tool.PEN else if (tool == Tool.SELECT && editor.tool == Tool.LASSO) Tool.LASSO else popupTool)
@@ -688,49 +716,8 @@ private class GlideTrip {
  * back into a circle as it lands.
  */
 @Composable
-internal fun Modifier.toolGlide(glide: ToolGlide, armed: Any?): Modifier {
-    val target = glide.centers[armed]
-    val density = LocalDensity.current
-    val bar = LocalBar.current
-    val r = with(density) { bar.circle.toPx() / 2 }
-    val trip = remember { GlideTrip() }
-    val progress = remember { Animatable(1f) }
-    val shown = remember { Animatable(0f) }
-    LaunchedEffect(target) {
-        if (target == null) {
-            shown.animateTo(0f, tween(SELECT_FADE_MS))
-            return@LaunchedEffect
-        }
-        val t = progress.value
-        val along = if (bar.vertical) target.y else target.x
-        trip.carry = if (shown.value == 0f) 0f else trip.drawnOut(t)
-        trip.from = if (shown.value == 0f) along else trip.x(t)
-        trip.to = along
-        trip.across = if (bar.vertical) target.x else target.y
-        val hopDp = abs(trip.to - trip.from) / density.density
-        // Longer hops stretch further, levelling off towards the cap rather than hitting it.
-        trip.stretch = with(density) { GLIDE_MAX_STRETCH.toPx() } * (1 - exp(-hopDp / GLIDE_REACH_DP))
-        launch { shown.animateTo(1f, tween(SELECT_FADE_MS)) }
-        progress.snapTo(0f)
-        progress.animateTo(1f, tween((GLIDE_BASE_MS + hopDp * GLIDE_MS_PER_DP).toInt().coerceAtMost(GLIDE_MAX_MS), easing = LinearEasing))
-    }
-    val fill = androidx.compose.ui.graphics.Color(0xFFE8E0D2)
-    return onPlaced { glide.row = it }.drawBehind {
-        if (shown.value == 0f) return@drawBehind
-        val t = progress.value
-        val x = trip.x(t)
-        val s = trip.drawnOut(t)
-        // The leading side takes most of the stretch, so the tail seems to trail behind.
-        val ahead = if (trip.to >= trip.from) GLIDE_LEAD else 1 - GLIDE_LEAD
-        val start = x - r - s * (1 - ahead)
-        drawRoundRect(
-            fill.copy(alpha = fill.alpha * shown.value),
-            topLeft = if (bar.vertical) Offset(trip.across - r, start) else Offset(start, trip.across - r),
-            size = if (bar.vertical) Size(2 * r, 2 * r + s) else Size(2 * r + s, 2 * r),
-            cornerRadius = CornerRadius(r),
-        )
-    }
-}
+internal fun Modifier.toolGlide(glide: ToolGlide, armed: Any?): Modifier =
+    onPlaced { glide.row = it }
 
 private val GLIDE_MAX_STRETCH = 48.dp
 private const val GLIDE_REACH_DP = 120f
@@ -760,6 +747,8 @@ internal fun ToolbarIcon(
     toolbarNib: ImageVector? = null,
     stampGlyph: String? = null,
     iconTint: androidx.compose.ui.graphics.Color? = null,
+    iconScale: Float = 1.12f,
+    imageSize: androidx.compose.ui.unit.Dp? = null,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
@@ -780,13 +769,6 @@ internal fun ToolbarIcon(
     Tooltip(contentDescription, hint = hint, shortcut = shortcut) {
         Box(
             Modifier.size(bar.button)
-                // Move the complete selected control and its elevation together.
-                .offset(y = if (active) (-2.5).dp else 0.dp)
-                .shadow(
-                    elevation = if (active) 2.dp else 0.dp,
-                    shape = RoundedCornerShape(9.dp),
-                    clip = false,
-                )
                 .then(
                 if (onLongClick == null) {
                     Modifier.clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
@@ -813,22 +795,11 @@ internal fun ToolbarIcon(
                             glide.row?.let { glide.centers[glideKey] = it.localPositionOf(c, Offset(c.size.width / 2f, c.size.height / 2f)) }
                         },
                     )
-                    .drawBehind {
-                        // No opaque tile behind selected tools: only a restrained blue
-                        // hairline keeps the state legible without the old white-square flash.
-                        if (active) {
-                            val tileCorner = androidx.compose.ui.geometry.CornerRadius(size.minDimension * 0.18f)
-                            drawRoundRect(
-                                color = activeInk.copy(alpha = 0.42f),
-                                cornerRadius = tileCorner,
-                                style = Stroke(width = size.minDimension * 0.045f),
-                            )
-                        }
-                    }
                     .graphicsLayer {
                         scaleX = press
                         scaleY = press
-                        translationY = if (pressed) 1.2f else 0f
+                        // Lift only the selected glyph; no grey side-to-side selection tile.
+                        translationY = (if (active) -3.dp.toPx() else 0f) + if (pressed) 1.2f else 0f
                     },
                 contentAlignment = Alignment.Center,
             ) {
@@ -854,7 +825,7 @@ internal fun ToolbarIcon(
                         modifier = Modifier.size(bar.icon * 1.38f),
                     )
                 } else if (image == null) {
-                    Icon(icon, contentDescription = contentDescription, tint = iconTint ?: tint, modifier = Modifier.size(bar.icon * 1.12f))
+                    Icon(icon, contentDescription = contentDescription, tint = iconTint ?: tint, modifier = Modifier.size(bar.icon * iconScale))
                 } else {
                     // The toolbar gets its own close crop of the selected pen artwork: show the
                     // nib and a little neck/body instead of shrinking the entire pen-panel drawing.
@@ -864,7 +835,7 @@ internal fun ToolbarIcon(
                             contentDescription = contentDescription,
                             contentScale = ContentScale.Fit,
                             alignment = Alignment.Center,
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = imageSize?.let { Modifier.size(it) } ?: Modifier.fillMaxSize(),
                         )
                         if (nibMask != null) {
                             Image(
