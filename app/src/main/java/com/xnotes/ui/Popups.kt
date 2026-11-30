@@ -153,7 +153,7 @@ fun ToolConfigPopup(
     onSelectTool: (Tool) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var selectedTool by remember(tool) { mutableStateOf(tool) }
+    var selectedTool by remember(editor) { mutableStateOf(editor.tool.takeIf { it.isPenPanelStyle } ?: tool) }
     // Keep the popup composition mounted while switching pen styles. The content's small
     // per-tool state is keyed below, so switching styles updates controls without tearing down
     // and rebuilding the entire glass popup.
@@ -330,7 +330,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         ) {
                             // Prestigio Note 3 order: ball pen, marker, highlighter,
                             // calligraphy, speed pen, stamp pen.
-                            val penTools = listOf(Tool.PEN, Tool.TAPER, Tool.HIGHLIGHTER, Tool.CALLIGRAPHY, Tool.SPEED, Tool.STAMP)
+                            val penTools = listOf(Tool.PEN, Tool.TAPER, Tool.HIGHLIGHTER, Tool.CALLIGRAPHY, Tool.LASER, Tool.STAMP, Tool.SPEED)
                             penTools.forEach { candidate ->
                                 ToolModeButton(
                                     candidate,
