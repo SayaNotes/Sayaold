@@ -38,9 +38,41 @@ object ShapeIcons {
         cache.getOrPut("${kind.id}/$n/${adj.joinToString(",")}") { glyph(kind, n, adj, null) }
 
     /** A chip's glyph, a free kind's drawn from the outline the chip carries for it. */
-    fun of(preset: ShapePreset): ImageVector =
-        if (preset.iconPath == null) of(preset.kind, preset.n, preset.adj)
+    fun of(preset: ShapePreset): ImageVector = when (preset.key) {
+        // The two Note 3 band tools are intentionally not geometric outlines: show their
+        // actual connector/line behaviour so the otherwise-empty-looking tiles are recognisable.
+        "rubber_band" -> cache.getOrPut("preset/rubber_band") { lineGlyph("rubber-band", dashed = false) }
+        "dotted_rubber_band" -> cache.getOrPut("preset/dotted_rubber_band") { lineGlyph("dotted-rubber-band", dashed = true) }
+        else -> if (preset.iconPath == null) of(preset.kind, preset.n, preset.adj)
         else cache.getOrPut("preset/${preset.key}") { glyph(preset.kind, preset.n, preset.adj, preset.iconPath) }
+    }
+
+    private fun lineGlyph(name: String, dashed: Boolean): ImageVector {
+        val path = PathBuilder().apply {
+            if (dashed) {
+                moveTo(5f, 20f); lineTo(12f, 17f)
+                moveTo(18f, 14f); lineTo(25f, 11f)
+                moveTo(31f, 8f); lineTo(39f, 5f)
+            } else {
+                moveTo(5f, 20f); lineTo(39f, 5f)
+                moveTo(5f, 20f); lineTo(9f, 16f)
+                moveTo(39f, 5f); lineTo(35f, 9f)
+            }
+        }.nodes
+        return ImageVector.Builder(
+            name = name,
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = GRID,
+            viewportHeight = GRID,
+        ).addPath(
+            pathData = path,
+            stroke = SolidColor(Color(0xFF30343A)),
+            strokeLineWidth = STROKE.toFloat(),
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ).build()
+    }
 
     private fun glyph(kind: ShapeKind, n: Int, adj: DoubleArray, path: List<com.xnotes.core.vector.VectorContour>?): ImageVector {
         val box = boxFor(kind)
