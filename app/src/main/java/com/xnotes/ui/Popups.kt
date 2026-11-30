@@ -2620,16 +2620,16 @@ internal fun KindChip(
     // Color.Unspecified below preserves those per-path colours instead of flattening them to gray.
     val tint = if (selected) Color(0xFF1677B8) else palette.text.toComposeColor()
     val chipShape: Shape = if (note3Style) RoundedCornerShape(9.dp) else MaterialTheme.shapes.extraSmall
-    val chipBackground = if (note3Style) {
-        if (selected) Color(0xFF17496B).copy(alpha = 0.82f) else Color(0xFF17212A).copy(alpha = 0.92f)
-    } else if (selected) Color(0xFFE8E0D2) else palette.surface.toComposeColor()
+    val chipBackground = if (note3Style) Color(0xFFFDFDFD)
+        else if (selected) Color(0xFFE8E0D2) else palette.surface.toComposeColor()
     val chipBorder = if (note3Style) {
-        if (selected) Color(0xFF72C5FF) else Color(0xFF355E78)
+        if (selected) Color(0xFF168FE5) else Color(0xFFD1D3D5)
     } else if (selected) palette.accent.toComposeColor() else palette.border.toComposeColor()
     val chipBorderWidth = if (note3Style && selected) 2.dp else 1.dp
     Tooltip(label) {
         Box(
             Modifier
+                .shadow(if (note3Style) 3.dp else 0.dp, chipShape)
                 .clip(chipShape)
                 .background(chipBackground)
                 .border(chipBorderWidth, chipBorder, chipShape)
