@@ -7,6 +7,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
@@ -49,6 +50,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -145,11 +148,11 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 slideInVertically(initialOffsetY = { it / 32 }, animationSpec = tween(95, easing = FastOutSlowInEasing)),
         ) {
         Column(
-            Modifier.widthIn(max = 760.dp).fillMaxWidth()
+            Modifier.widthIn(max = 820.dp).fillMaxWidth()
                 .shadow(14.dp, RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFFF7F7F7))
-                .border(1.dp, Color(0xFFBFC2C5), RoundedCornerShape(18.dp)),
+                .background(Color(0xFFFAFAFA))
+                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp)),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
@@ -158,15 +161,15 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         Brush.verticalGradient(listOf(Color(0xFF3A3A3A), Color(0xFF050505))),
                         RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
                     )
-                    .padding(horizontal = 14.dp, vertical = 7.dp),
+                    .padding(horizontal = 22.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text("Shape Recognizer", color = Color.White, fontSize = 17.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+                Text("Shape Recognizer", color = Color.White, fontSize = 22.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
                 Text(
                     "×",
                     color = Color.White,
-                    fontSize = 22.sp,
+                    fontSize = 28.sp,
                     modifier = Modifier.clip(CircleShape).clickable { onDismiss() }
                         .padding(horizontal = 5.dp),
                 )
@@ -175,7 +178,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             // Match the Note 3 panel proportions: the 5 × 3 shape grid is on the
             // left and the 3 × 5 colour rail is on the right.
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 9.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.Top,
             ) {
@@ -186,7 +189,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     Row(
                         Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         Box(Modifier.weight(1f)) {
                             DesignedSizeSlider(
@@ -203,11 +206,21 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         val widthFraction = ((strokeWidthPreview - 1f) / 19f).coerceIn(0f, 1f)
                         val previewDotSize = (4f + widthFraction * 26f).dp
                         Box(
-                            Modifier.size(44.dp).clip(CircleShape)
-                                .background(Color.White)
+                            Modifier.size(82.dp).clip(CircleShape)
                                 .border(1.dp, Color(0xFFBFC3C7), CircleShape),
                             contentAlignment = Alignment.Center,
                         ) {
+                            Canvas(Modifier.size(82.dp).clip(CircleShape)) {
+                                val cell = size.width / 8f
+                                for (y in 0 until 8) for (x in 0 until 8) {
+                                    drawRect(
+                                        color = if ((x + y) % 2 == 0) Color(0xFFFDFDFD) else Color(0xFFE2E3E4),
+                                        topLeft = Offset(x * cell, y * cell),
+                                        size = Size(cell, cell),
+                                    )
+                                }
+                                drawCircle(Color.Black, radius = 4.dp.toPx())
+                            }
                             Box(
                                 Modifier.size(previewDotSize)
                                     .clip(CircleShape)
@@ -218,10 +231,11 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
 
                     Column(
                         Modifier.fillMaxWidth()
-                            .clip(RoundedCornerShape(15.dp))
-                            .background(Color(0xFFE9EAEC))
-                            .border(1.dp, Color(0xFFB9BDC1), RoundedCornerShape(15.dp))
-                            .padding(horizontal = 9.dp, vertical = 8.dp),
+                            .shadow(5.dp, RoundedCornerShape(20.dp))
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(Brush.verticalGradient(listOf(Color(0xFFE1E2E3), Color(0xFFFFFFFF))))
+                            .border(1.dp, Color(0xFFB5B7B9), RoundedCornerShape(20.dp))
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
                         if (shapePages.isNotEmpty()) {
@@ -340,11 +354,11 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 }
 
                 Column(
-                    Modifier.width(140.dp).height(228.dp)
-                        .clip(RoundedCornerShape(13.dp))
+                    Modifier.width(176.dp).height(304.dp)
+                        .clip(RoundedCornerShape(17.dp))
                         .background(Brush.verticalGradient(listOf(Color(0xFF050505), Color(0xFF303030))))
-                        .border(1.dp, Color(0xFF101010), RoundedCornerShape(13.dp))
-                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                        .border(1.dp, Color(0xFF101010), RoundedCornerShape(17.dp))
+                        .padding(horizontal = 9.dp, vertical = 9.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     FlowRow(
@@ -356,7 +370,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             val swatchColor = color.toComposeColor()
                             val isCurrent = color == activeShapeColor
                             Box(
-                                Modifier.size(40.dp).clip(RoundedCornerShape(7.dp))
+                                Modifier.size(50.dp).clip(RoundedCornerShape(9.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (isCurrent) Modifier
@@ -377,9 +391,9 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         // bucket fill lives on the recognizer tile, as in Note 3.
                         val remainder = paletteColors.size % 3
                         val spacerCells = (3 - remainder - 1).coerceAtLeast(0)
-                        repeat(spacerCells) { Box(Modifier.size(40.dp)) }
+                        repeat(spacerCells) { Box(Modifier.size(50.dp)) }
                         Box(
-                            Modifier.size(40.dp).clip(RoundedCornerShape(7.dp))
+                            Modifier.size(50.dp).clip(RoundedCornerShape(9.dp))
                                 .background(Color(0xFF202124))
                                 .border(1.dp, Color(0xFF080808), RoundedCornerShape(7.dp))
                                 .clickable { editingPaletteColor = null; colorPickerOpen = true },
@@ -389,7 +403,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                 Icons.Default.Colorize,
                                 contentDescription = "Choose custom colour",
                                 tint = Color.White,
-                                modifier = Modifier.size(23.dp),
+                                modifier = Modifier.size(27.dp),
                             )
                         }
                     }
