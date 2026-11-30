@@ -25,8 +25,8 @@ class ToolbarLayoutTest {
         )
         assertEquals(
             listOf(
-                ToolbarItem.LASSO, ToolbarItem.PEN, ToolbarItem.ERASER, ToolbarItem.SHAPE,
-                ToolbarItem.PAN, ToolbarItem.HANDWRITING_TEXT, ToolbarItem.UNDO, ToolbarItem.REDO,
+                ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER, ToolbarItem.SHAPE,
+                ToolbarItem.PAN, ToolbarItem.LASSO, ToolbarItem.UNDO, ToolbarItem.REDO,
             ),
             d.sections[1].visibleEntries.map { it.item },
         )
@@ -44,6 +44,34 @@ class ToolbarLayoutTest {
 
     @Test fun defaultRoundTripsThroughRaw() {
         assertEquals(ToolbarLayout.DEFAULT, ToolbarLayout.fromRaw(ToolbarLayout.DEFAULT.toRaw()))
+    }
+
+    @Test fun previousDefaultToolbarMigratesToNote3ReferenceOrder() {
+        val legacy = listOf(
+            listOf("home" to true, "title" to false, "sidebar" to true),
+            listOf(
+                "lasso" to true, "select" to false, "pen" to true, "eraser" to true,
+                "shape" to true, "pan" to true, "handwriting_text" to true,
+                "undo" to true, "redo" to true,
+            ),
+            listOf("colors" to false, "page_nav" to true),
+        )
+        val migrated = ToolbarLayout.fromRaw(legacy)
+        assertEquals(
+            listOf(
+                ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER, ToolbarItem.SHAPE,
+                ToolbarItem.PAN, ToolbarItem.LASSO, ToolbarItem.UNDO, ToolbarItem.REDO,
+                ToolbarItem.HANDWRITING_TEXT,
+            ),
+            migrated.sections[1].entries.map { it.item },
+        )
+        assertEquals(
+            listOf(
+                ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER, ToolbarItem.SHAPE,
+                ToolbarItem.PAN, ToolbarItem.LASSO, ToolbarItem.UNDO, ToolbarItem.REDO,
+            ),
+            migrated.sections[1].visibleEntries.map { it.item },
+        )
     }
 
     @Test fun emptyRawYieldsDefault() {
