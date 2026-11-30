@@ -548,16 +548,18 @@ private fun ToolButton(
     val calligraphyToolbarNib = ImageVector.vectorResource(R.drawable.ic_toolbar_calligraphy_up)
     val taperToolbarNib = ImageVector.vectorResource(R.drawable.ic_toolbar_taper_up)
     val highlighterToolbarNib = ImageVector.vectorResource(R.drawable.ic_toolbar_highlighter_up)
+    val speedToolbarNib = ImageVector.vectorResource(R.drawable.ic_toolbar_speed_nib)
     val toolbarNib: ImageVector? = when (displayTool) {
         Tool.PEN, Tool.DASHED -> ballpointToolbarNib
         Tool.CALLIGRAPHY -> calligraphyToolbarNib
         Tool.TAPER -> taperToolbarNib
+        Tool.SPEED -> speedToolbarNib
         Tool.HIGHLIGHTER -> highlighterToolbarNib
         else -> null
     }
-    // Speed keeps its custom metallic illustration; laser and stamp keep their
-    // purpose-built artwork and are deliberately never ink-tinted.
-    val toolbarPenArtwork = if (penFamilySlot && toolbarNib == null) {
+    // Speed retains its metallic bitmap, with a separate nib-only tint overlay.
+    // Laser and Stamp keep their original purpose-built artwork and are never tinted.
+    val toolbarPenArtwork = if (penFamilySlot && (toolbarNib == null || displayTool == Tool.SPEED)) {
         when (displayTool) {
             Tool.SPEED -> R.drawable.pen_tool_speed
             Tool.LASER -> R.drawable.pen_tool_laser
@@ -843,10 +845,31 @@ internal fun ToolbarIcon(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                if (toolbarNib != null) {
-                    // The Note 3 toolbar gives the nib most of the visual weight, with
-                    // only a short neck visible. Tint this dedicated silhouette alone so
-                    // the barrel, engraving and other artwork are never recoloured.
+                if (toolbarNib != null && image != null) {
+                    // Speed keeps its metallic source artwork. This transparent, matching-
+                    // aspect overlay colours only the nib and leaves the breather hole,
+                    // reflective shading and the barrel visible underneath.
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                        Image(
+                            image,
+                            contentDescription = contentDescription,
+                            contentScale = ContentScale.Crop,
+                            alignment = Alignment.TopCenter,
+                            modifier = imageSize?.let { Modifier.size(it) } ?: Modifier.fillMaxSize(),
+                        )
+                        val overlayWidth = imageSize ?: (bar.icon * 1.48f)
+                        Icon(
+                            toolbarNib,
+                            contentDescription = null,
+                            tint = nibColor.copy(alpha = 0.62f),
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .size(width = overlayWidth, height = overlayWidth * (352f / 256f)),
+                        )
+                    }
+                } else if (toolbarNib != null) {
+                    // Dedicated Note 3 nib silhouettes colour only the nib; the full
+                    // selector artwork remains exclusive to the Pen Panel.
                     Icon(
                         toolbarNib,
                         contentDescription = contentDescription,
