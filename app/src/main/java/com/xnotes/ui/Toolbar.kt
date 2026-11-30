@@ -139,7 +139,7 @@ fun Toolbar(
             Tool.ERASER to XnotesIcons.eraser,
             Tool.PAN to XnotesIcons.pan,
             Tool.SELECT to XnotesIcons.select,
-            // Both rectangular and freehand modes share the rectangular-select arrow glyph.
+            // The rectangular cursor and freehand lasso use their own distinct reference glyphs.
             Tool.LASSO to XnotesIcons.lasso,
             Tool.SCREENSHOT to XnotesIcons.scissors,
             Tool.SHAPE to XnotesIcons.shape,
@@ -904,8 +904,7 @@ internal fun ToolbarIcon(
                         modifier = Modifier.size(bar.icon * 1.48f),
                     )
                 } else if (image == null && nibMask != null) {
-                    // The regular pen uses the nib silhouette alone in the toolbar; do not show
-                    // the full pen artwork or its neck/body in the circular button.
+                    // Optional masked-nib fallback for pen artwork that does not have a dedicated bitmap.
                     Image(
                         nibMask,
                         contentDescription = contentDescription,
