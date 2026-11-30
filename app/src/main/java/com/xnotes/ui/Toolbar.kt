@@ -507,6 +507,7 @@ private fun ToolButton(
                 icon = displayIcon,
                 contentDescription = stringResource(R.string.tool_lasso),
                 active = selectionActive,
+                iconTint = androidx.compose.ui.graphics.Color.Unspecified,
                 glideKey = Tool.LASSO,
                 hint = stringResource(R.string.hint_lasso_tap_hold),
                 shortcut = PAGED_TOOL_KEYS[Tool.LASSO],
