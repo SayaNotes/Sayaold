@@ -542,6 +542,42 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
  * A border-seeded flood fill removes only background connected to the outside, preserving
  * the silver gradients and bright specular highlights enclosed by the track and thumb.
  */
+/**
+ * Split the new high-resolution Note 3-style slider reference into its draggable
+ * metallic thumb and continuous track. All DesignedSizeSlider instances share these
+ * two resource IDs, so the updated artwork is applied consistently across every panel.
+ */
+private fun enhancedSliderArtwork(context: android.content.Context, resId: Int): Bitmap? = runCatching {
+    val reference = BitmapFactory.decodeResource(context.resources, R.drawable.pen_size_slider_reference)
+        ?: return@runCatching null
+    val width = reference.width
+    val height = reference.height
+    val part = if (resId == R.drawable.pen_size_thumb) {
+        val left = (width * 0.198f).toInt().coerceIn(0, width - 1)
+        val right = (width * 0.282f).toInt().coerceIn(left + 1, width)
+        val top = (height * 0.16f).toInt().coerceIn(0, height - 1)
+        val bottom = (height * 0.84f).toInt().coerceIn(top + 1, height)
+        Bitmap.createBitmap(reference, left, top, right - left, bottom - top)
+    } else {
+        val top = (height * 0.29f).toInt().coerceIn(0, height - 1)
+        val bottom = (height * 0.71f).toInt().coerceIn(top + 1, height)
+        Bitmap.createBitmap(reference, 0, top, width, bottom - top).also { track ->
+            // The source includes the thumb at its example position. Clear that patch so
+            // the live thumb can move freely without leaving a second, stationary knob.
+            val left = width * 0.19f
+            val right = width * 0.29f
+            android.graphics.Canvas(track).drawRect(
+                left, 0f, right, track.height.toFloat(),
+                android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = AndroidColor.WHITE
+                },
+            )
+        }
+    }
+    reference.recycle()
+    removeSliderArtworkBackground(part)
+}.getOrNull()
+
 private fun removeSliderArtworkBackground(source: Bitmap): Bitmap {
     val width = source.width
     val height = source.height
@@ -760,7 +796,7 @@ private fun decodeToolbarArtwork(
         }
     } else {
         if (resId == R.drawable.pen_size_track || resId == R.drawable.pen_size_thumb) {
-            source = removeSliderArtworkBackground(source)
+            source = enhancedSliderArtwork(context, resId) ?: removeSliderArtworkBackground(source)
         }
         // Note 3 toolbar artwork was supplied as opaque white-background images. Convert the
         // white paper to transparency and retain the black antialiased artwork, so it sits cleanly
@@ -965,6 +1001,13 @@ internal fun DesignedSizeSlider(
             .graphicsLayer { alpha = if (enabled) 1f else 0.42f },
         contentAlignment = Alignment.CenterStart,
     ) {
+        // A neutral base keeps the short section behind the moving metallic thumb
+        // continuous; the enhanced artwork supplies the visible silver track and outline.
+        Box(
+            Modifier.fillMaxWidth().height(8.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFFE7E7E7)),
+        )
         trackPainter?.let {
             Image(it, null, contentScale = ContentScale.FillBounds,
                 modifier = Modifier.fillMaxWidth().height(8.dp))
