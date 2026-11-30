@@ -2133,10 +2133,10 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                            ModeChip("Pixel Eraser", selected = eraseMode == EraseMode.AREA, modifier = Modifier.fillMaxWidth().height(38.dp)) { eraseMode = EraseMode.AREA; emit() }
+                            ModeChip("Pixel Eraser", selected = eraseMode == EraseMode.AREA, modifier = Modifier.fillMaxWidth().height(38.dp), note3Style = true) { eraseMode = EraseMode.AREA; emit() }
                         }
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                            ModeChip("Stroke Eraser", selected = eraseMode == EraseMode.STROKE, modifier = Modifier.fillMaxWidth().height(38.dp)) { eraseMode = EraseMode.STROKE; emit() }
+                            ModeChip("Stroke Eraser", selected = eraseMode == EraseMode.STROKE, modifier = Modifier.fillMaxWidth().height(38.dp), note3Style = true) { eraseMode = EraseMode.STROKE; emit() }
                         }
                     }
                     Row(
@@ -2145,7 +2145,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                            ModeChip("Lasso Eraser", selected = eraseMode == EraseMode.LASSO, modifier = Modifier.fillMaxWidth().height(38.dp)) { eraseMode = EraseMode.LASSO; emit() }
+                            ModeChip("Lasso Eraser", selected = eraseMode == EraseMode.LASSO, modifier = Modifier.fillMaxWidth().height(38.dp), note3Style = true) { eraseMode = EraseMode.LASSO; emit() }
                         }
                         Box(
                             Modifier.weight(1f).height(38.dp)
@@ -2229,11 +2229,11 @@ fun SelectConfigPopup(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                ModeChip("Rectangular", tool == Tool.SELECT) {
+                ModeChip("Rectangular", tool == Tool.SELECT, note3Style = true) {
                     if (tool != Tool.SELECT) onSelectTool(Tool.SELECT)
                     onDismiss()
                 }
-                ModeChip("Free hand lasso", tool == Tool.LASSO) {
+                ModeChip("Free hand lasso", tool == Tool.LASSO, note3Style = true) {
                     if (tool != Tool.LASSO) onSelectTool(Tool.LASSO)
                     onDismiss()
                 }
@@ -2680,20 +2680,28 @@ internal fun ModeChip(
     label: String,
     selected: Boolean,
     modifier: Modifier = Modifier,
+    note3Style: Boolean = false,
     onClick: () -> Unit,
 ) {
     val palette = LocalPalette.current
+    val shape = if (note3Style) RoundedCornerShape(9.dp) else MaterialTheme.shapes.extraSmall
+    val fill = if (note3Style) {
+        if (selected) Color(0xFFBFE2FA) else Color(0xFFEAF5FD).copy(alpha = 0.78f)
+    } else if (selected) palette.selectionBackground.toComposeColor() else palette.surface.toComposeColor()
+    val edge = if (note3Style) {
+        if (selected) Color(0xFF168DDA) else Color(0xFFB7D5EA)
+    } else if (selected) palette.accent.toComposeColor() else palette.border.toComposeColor()
     Box(
         modifier
-            .clip(MaterialTheme.shapes.extraSmall)
-            .background(if (selected) palette.selectionBackground.toComposeColor() else palette.surface.toComposeColor())
-            .border(1.dp, if (selected) palette.accent.toComposeColor() else palette.border.toComposeColor(), MaterialTheme.shapes.extraSmall)
+            .clip(shape)
+            .background(fill)
+            .border(if (note3Style && selected) 1.6.dp else 1.dp, edge, shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 6.dp),
     ) {
         Text(
             label,
-            color = if (selected) Color(0xFF202020) else palette.text.toComposeColor(),
+            color = if (note3Style) Color(0xFF173F5B) else if (selected) Color(0xFF202020) else palette.text.toComposeColor(),
             fontWeight = FontWeight.Medium,
             fontSize = 12.sp,
         )
