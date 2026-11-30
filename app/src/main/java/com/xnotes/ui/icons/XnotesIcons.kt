@@ -37,6 +37,47 @@ object XnotesIcons {
         ).build()
     }
 
+
+    private fun premiumFilledIcon(
+        bodyPath: String,
+        insetPath: String? = null,
+        highlightPath: String? = null,
+    ): ImageVector {
+        val builder = ImageVector.Builder(
+            name = "xn_premium_filled",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        )
+        builder.addPath(
+            pathData = PathParser().parsePathString(bodyPath).toNodes(),
+            fill = SolidColor(Color(0xFF3B424A)),
+            stroke = SolidColor(Color(0xFF171B20)),
+            strokeLineWidth = 0.8f,
+            strokeLineJoin = StrokeJoin.Round,
+        )
+        if (insetPath != null) {
+            builder.addPath(
+                pathData = PathParser().parsePathString(insetPath).toNodes(),
+                fill = SolidColor(Color(0xFF20262C)),
+                stroke = SolidColor(Color(0xFF15191D)),
+                strokeLineWidth = 0.45f,
+                strokeLineJoin = StrokeJoin.Round,
+            )
+        }
+        if (highlightPath != null) {
+            builder.addPath(
+                pathData = PathParser().parsePathString(highlightPath).toNodes(),
+                stroke = SolidColor(Color(0xFFB5BEC7)),
+                strokeLineWidth = 0.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            )
+        }
+        return builder.build()
+    }
+
     private fun circle(cx: Double, cy: Double, r: Double): String =
         "M ${cx - r} $cy a $r $r 0 1 0 ${2 * r} 0 a $r $r 0 1 0 ${-2 * r} 0"
 
@@ -65,12 +106,17 @@ object XnotesIcons {
         "m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z",
     )
 
-    val eraser = icon(
-        "m7 21-4.3-4.3a1.7 1.7 0 0 1 0-2.4l9.6-9.6a1.7 1.7 0 0 1 2.4 0l5.6 5.6a1.7 1.7 0 0 1 0 2.4L13 21Z",
-        "M22 21H7",
+    val eraser = premiumFilledIcon(
+        bodyPath = "M7.1 4.2a2.1 2.1 0 0 1 3 0l9.7 9.7a2.1 2.1 0 0 1 0 3L15.2 21H8.6l-5.7-5.7a2.1 2.1 0 0 1 0-3Z",
+        insetPath = "M8.2 21 15.1 14.1",
+        highlightPath = "M8.1 5.2 18.7 15.8",
     )
     val pan = icon("M5 9 2 12l3 3", "M9 5l3-3 3 3", "M15 19l-3 3-3-3", "M19 9l3 3-3 3", "M2 12h20", "M12 2v20")
-    val select = icon("M3 3l7.07 16.97 2.51-7.39 7.39-2.51Z", "M13 13l6 6")
+    val select = premiumFilledIcon(
+        bodyPath = "M4 2.8 4 20.7 9.1 15.6 12.7 22 16.1 20.1 12.6 13.7 20.2 13.7Z",
+        insetPath = null,
+        highlightPath = "M5.4 5.2v12.1l3.2-3.2",
+    )
     // Free selection, drawn as the marquee it leaves behind: a freehand loop in marching ants.
     val lasso = icon(
         "M21.4 8.3Q22.9 10.4 21.7 12.8", "M19.7 14.9Q17.6 16.1 15.5 17.3",
@@ -190,6 +236,12 @@ object XnotesIcons {
         "M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4",
         roundRect(12.0, 13.0, 10.0, 7.0, 2.0),
     )
+    val home = premiumFilledIcon(
+        bodyPath = "M2.8 10.6 12 3l9.2 7.6v8.8a1.6 1.6 0 0 1-1.6 1.6H4.4a1.6 1.6 0 0 1-1.6-1.6Z",
+        insetPath = "M9 21v-6.1a3 3 0 0 1 6 0V21Z",
+        highlightPath = "M4.5 10.4 12 4.2l7.5 6.2",
+    )
+
     val prev = icon("M15 18l-6-6 6-6")
     val next = icon("M9 18l6-6-6-6")
     val file = icon("M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z", "M14 2v6h6")
