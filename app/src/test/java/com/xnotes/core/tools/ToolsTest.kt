@@ -63,8 +63,9 @@ class ToolsTest {
         assertEquals(Rgba(255, 0, 0, 255), laser.colorOverride)
         assertTrue(laser.neon)
         assertEquals(1.0, laser.neonStrength, 1e-9)
-        assertTrue(laser.taperEnabled)
-        assertEquals(0.50, laser.taperMinFactor, 1e-9)
+        // The laser is a constant-width pointer; its trail fades after pen-up instead of tapering.
+        assertFalse(laser.taperEnabled)
+        assertEquals(1.0, laser.taperMinFactor, 1e-9)
         // A tool without an entry uses ToolConfig() = (3.0, on, 0.35, 0.0).
         assertEquals(ToolConfig().copy(rgba = ToolDefaults.configFor(Tool.PAN).rgba), ToolDefaults.configFor(Tool.PAN))
     }
