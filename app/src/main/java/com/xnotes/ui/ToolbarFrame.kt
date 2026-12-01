@@ -66,6 +66,9 @@ internal fun barMetrics(size: ToolbarSize): BarMetrics = when (size) {
 
 internal val LocalBar = staticCompositionLocalOf { barMetrics(ToolbarSize.REGULAR) }
 
+/** True while rendering the three bottom toolbar islands. */
+internal val LocalToolbarIslands = staticCompositionLocalOf { false }
+
 /** Where a menu opens from its anchor; a side rail sets it so its menus open beside the rail. */
 internal val LocalMenuOffset = compositionLocalOf { DpOffset.Zero }
 

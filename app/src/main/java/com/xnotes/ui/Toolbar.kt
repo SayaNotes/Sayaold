@@ -46,6 +46,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -281,33 +282,36 @@ private fun ToolbarSectionSurface(
     } else {
         RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
     }
-    Row(
-        Modifier
-            .then(if (compact && attachedToBottom && navigationInset > 0.dp) Modifier.offset(y = -navigationInset) else Modifier)
-            // Let the keys use the full tray width; the keys themselves provide
-            // the visual separation, so extra inset only leaves unused white strips.
-            .height(bar.thickness)
-            .shadow(5.dp, island, clip = false)
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        androidx.compose.ui.graphics.Color.White.copy(alpha = 0.98f),
-                        androidx.compose.ui.graphics.Color(0xFFF0F0F0).copy(alpha = 0.97f),
+    // Slightly enlarge every key in the three islands so it uses the tray's
+    // height more completely, while retaining a small, even porcelain margin.
+    val islandBar = bar.copy(button = bar.button + 4.dp, icon = bar.icon * 1.08f)
+    CompositionLocalProvider(LocalBar provides islandBar, LocalToolbarIslands provides true) {
+        Row(
+            Modifier
+                .then(if (compact && attachedToBottom && navigationInset > 0.dp) Modifier.offset(y = -navigationInset) else Modifier)
+                .height(bar.thickness)
+                .shadow(5.dp, island, clip = false)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.98f),
+                            androidx.compose.ui.graphics.Color(0xFFF0F0F0).copy(alpha = 0.97f),
+                        ),
                     ),
-                ),
-                island,
-            )
-            .border(
-                1.dp,
-                androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
-                island,
-            )
-            .padding(horizontal = 3.dp),
-        // Anchor every key to the tray's lower edge, matching the common Note 3 baseline.
-        verticalAlignment = Alignment.Bottom,
-        horizontalArrangement = Arrangement.spacedBy(0.dp),
-    ) {
-        content()
+                    island,
+                )
+                .border(
+                    1.dp,
+                    androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
+                    island,
+                )
+                .padding(horizontal = 3.dp),
+            // Keep all keys seated on the bottom baseline; none float above the tray.
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(0.dp),
+        ) {
+            content()
+        }
     }
 }
 
@@ -820,6 +824,7 @@ internal fun ToolbarIcon(
     onClick: () -> Unit,
 ) {
     val bar = LocalBar.current
+    val toolbarIslands = LocalToolbarIslands.current
     val glide = if (glideKey != null) LocalToolGlide.current else null
     // The Note 3 reference uses dark, fully legible glyphs on raised porcelain keys.
     val activeInk = androidx.compose.ui.graphics.Color(0xFF252525)
@@ -852,7 +857,7 @@ internal fun ToolbarIcon(
                 .graphicsLayer {
                     scaleX = press * selectedScale
                     scaleY = press * selectedScale
-                    translationY = (-10.dp.toPx() * selectedLift) + if (pressed) 1.2f else 0f
+                    translationY = (if (toolbarIslands) 0f else -10.dp.toPx() * selectedLift) + if (pressed) 1.2f else 0f
                 }
                 .then(
                 if (onLongClick == null) {
