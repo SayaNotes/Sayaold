@@ -230,17 +230,13 @@ fun Toolbar(
                     ) {
                         section.visibleEntries.forEach { entry ->
                             if (entry.item == ToolbarItem.PAGE_NAV) {
-                                Box(Modifier.graphicsLayer(scaleX = 0.90f, scaleY = 0.90f)) {
-                                    ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page), image = bitmapPainterResource(R.drawable.toolbar_add_page, preserveColor = true)) { editor.addPage() }
-                                }
+                                ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page), image = bitmapPainterResource(R.drawable.toolbar_add_page, preserveColor = true)) { editor.addPage() }
                             }
                             if (index == sections.lastIndex) {
-                                // PAGE_NAV (and other grouped items) emits multiple controls.
-                                // A Box stacks those siblings on top of each other, hiding the
-                                // previous button and page-overview counter beneath the next key.
-                                // A Row gives each control its own width and keeps the whole
-                                // navigation cluster inside the right-hand white island.
-                                Row(Modifier.offset(y = -8.dp).graphicsLayer(scaleX = 0.90f, scaleY = 0.90f)) {
+                                // Keep every control at the same full button size and on the
+                                // same baseline. Scaling and lifting this group made the lower
+                                // edges of the page keys appear clipped inside the white tray.
+                                Row {
                                     Item(entry.item)
                                 }
                             } else Item(entry.item)
@@ -288,7 +284,8 @@ private fun ToolbarSectionSurface(
     Row(
         Modifier
             .then(if (compact && attachedToBottom && navigationInset > 0.dp) Modifier.offset(y = -navigationInset) else Modifier)
-            .then(if (edgeSection) Modifier else Modifier.padding(horizontal = 4.dp))
+            // Let the keys use the full tray width; the keys themselves provide
+            // the visual separation, so extra inset only leaves unused white strips.
             .height(bar.thickness)
             .shadow(5.dp, island, clip = false)
             .background(
