@@ -25,8 +25,8 @@ class ToolbarLayoutTest {
         )
         assertEquals(
             listOf(
-                ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER, ToolbarItem.SHAPE,
-                ToolbarItem.PAN, ToolbarItem.LASSO, ToolbarItem.UNDO, ToolbarItem.REDO,
+                ToolbarItem.LASSO, ToolbarItem.PEN, ToolbarItem.ERASER, ToolbarItem.SHAPE,
+                ToolbarItem.PAN, ToolbarItem.UNDO, ToolbarItem.REDO,
             ),
             d.sections[1].visibleEntries.map { it.item },
         )
@@ -150,8 +150,11 @@ class ToolbarLayoutTest {
     }
 
     @Test fun hiddenFlagSurvivesRaw() {
-        val hidden = ToolbarLayout.DEFAULT.toggleVisible(1, 0)
-        assertFalse(hidden.sections[1].entries[0].visible)
+        // Select is intentionally hidden in the first-run default; toggle the visible Lasso
+        // entry off and ensure its hidden state survives persistence.
+        val lassoIndex = ToolbarLayout.DEFAULT.sections[1].entries.indexOfFirst { it.item == ToolbarItem.LASSO }
+        val hidden = ToolbarLayout.DEFAULT.toggleVisible(1, lassoIndex)
+        assertFalse(hidden.sections[1].entries[lassoIndex].visible)
         assertEquals(hidden, ToolbarLayout.fromRaw(hidden.toRaw()))
     }
 
