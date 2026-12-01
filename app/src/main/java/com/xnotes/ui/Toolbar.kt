@@ -382,7 +382,8 @@ private fun ToolbarItemView(
                     color = androidx.compose.ui.graphics.Color(0xFF202020),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp),
+                    // Keep the live page number precisely centered over the page icon.
+                modifier = Modifier.align(Alignment.Center),
                 )
             }
 
