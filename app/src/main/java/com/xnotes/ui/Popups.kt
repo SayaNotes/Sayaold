@@ -1,5 +1,9 @@
 package com.xnotes.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -255,6 +259,14 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
         modifier = Modifier.clip(RoundedCornerShape(26.dp)),
         frameless = true,
     ) {
+        AnimatedVisibility(
+            visible = true,
+            enter = fadeIn(tween(135, easing = FastOutSlowInEasing)) +
+                scaleIn(
+                    initialScale = 0.96f,
+                    animationSpec = spring(dampingRatio = 0.84f, stiffness = 520f),
+                ),
+        ) {
         Column(
             Modifier.widthIn(max = 760.dp).fillMaxWidth()
                 .shadow(14.dp, RoundedCornerShape(18.dp))
@@ -525,6 +537,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                     if (glow) SliderRow(stringResource(R.string.caption_glow_intensity), glowIntensity, 0f..100f, darkText = true, onChangeFinished = { emit() }) { glowIntensity = it; emit(preview = true) }
                 }
             }
+        }
         }
     }
 }
