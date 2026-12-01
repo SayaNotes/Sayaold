@@ -230,7 +230,7 @@ fun Toolbar(
                         section.visibleEntries.forEach { entry ->
                             if (entry.item == ToolbarItem.PAGE_NAV) {
                                 Box(Modifier.graphicsLayer(scaleX = 0.90f, scaleY = 0.90f)) {
-                                    ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page), image = bitmapPainterResource(R.drawable.add_new_page, preserveColor = true)) { editor.addPage() }
+                                    ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page), image = bitmapPainterResource(R.drawable.toolbar_add_page, preserveColor = true)) { editor.addPage() }
                                 }
                             }
                             if (index == sections.lastIndex) {
@@ -334,7 +334,7 @@ private fun ToolbarItemView(
         ToolbarItem.HOME -> ToolbarIcon(
             XnotesIcons.home,
             stringResource(R.string.toolbar_home),
-            image = bitmapPainterResource(R.drawable.home_button, preserveColor = true),
+            image = bitmapPainterResource(R.drawable.toolbar_home, preserveColor = true),
         ) { onOpenBackstage() }
         // A name has no room down a side rail.
         ToolbarItem.TITLE -> if (!LocalBar.current.vertical) Tooltip(stringResource(R.string.rename_note)) {
@@ -355,7 +355,7 @@ private fun ToolbarItemView(
                     stringResource(R.string.side_panel),
                     active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight,
                     shortcut = Keys.SIDEBAR,
-                    image = bitmapPainterResource(R.drawable.sidebar, preserveColor = true),
+                    image = bitmapPainterResource(R.drawable.toolbar_sidebar, preserveColor = true),
                 ) {
                     if (editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight) {
                         editor.sidebarVisible = false
@@ -398,18 +398,18 @@ private fun ToolbarItemView(
                 XnotesIcons.penToText,
                 "Handwriting to text",
                 active = editor.liveHandwritingToTextEnabled,
-                image = bitmapPainterResource(R.drawable.handwriting_to_text_button, preserveColor = true),
+                image = bitmapPainterResource(R.drawable.toolbar_handwriting_to_text, preserveColor = true),
             ) { editor.toggleLiveHandwritingToText() }
 
-        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.undo, preserveColor = true)) { editor.undo() }
-        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.redo, preserveColor = true)) { editor.redo() }
+        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.toolbar_undo, preserveColor = true)) { editor.undo() }
+        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.toolbar_redo, preserveColor = true)) { editor.redo() }
 
         ToolbarItem.PAGE_NAV -> {
             ToolbarIcon(
                 XnotesIcons.prev,
                 stringResource(R.string.previous_page),
                 shortcut = Keys.PREV_PAGE,
-                image = bitmapPainterResource(R.drawable.previous_page_button, preserveColor = true),
+                image = bitmapPainterResource(R.drawable.toolbar_previous_page, preserveColor = true),
             ) { editor.prevPage() }
             Box {
                 Tooltip(stringResource(R.string.side_panel)) {
@@ -432,7 +432,7 @@ private fun ToolbarItemView(
                     )
                 }
             }
-            ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE, image = bitmapPainterResource(R.drawable.next_page_button, preserveColor = true)) { editor.nextPage() }
+            ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE, image = bitmapPainterResource(R.drawable.toolbar_next_page, preserveColor = true)) { editor.nextPage() }
         }
         ToolbarItem.SEARCH -> {
             val open = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.SEARCH
@@ -520,7 +520,7 @@ private fun ToolButton(
             ToolbarIcon(
                 icon = displayIcon,
                 contentDescription = stringResource(R.string.tool_lasso),
-                image = bitmapPainterResource(R.drawable.lasso_tool, preserveColor = true),
+                image = bitmapPainterResource(R.drawable.toolbar_lasso, preserveColor = true),
                 active = selectionActive,
                 iconTint = androidx.compose.ui.graphics.Color(0xFF252525),
                 glideKey = Tool.LASSO,
@@ -565,15 +565,15 @@ private fun ToolButton(
     val highlighterToolbarNib = ImageVector.vectorResource(R.drawable.ic_toolbar_highlighter_up)
     val speedToolbarNib = ImageVector.vectorResource(R.drawable.ic_toolbar_speed_nib)
     val customToolbarArtwork = when (displayTool) {
-        Tool.PEN -> R.drawable.marker_pen_toolbar_icon
-        Tool.CALLIGRAPHY -> R.drawable.calligraphy_pen_toolbar_icon
-        Tool.SPEED -> R.drawable.speed_pen_toolbar_icon
-        Tool.TAPER -> R.drawable.taper_pen_toolbar_icon
-        Tool.LASER -> R.drawable.laser_toolbar_icon
-        Tool.STAMP -> R.drawable.stamp_pen_toolbar_icon
-        Tool.HIGHLIGHTER -> R.drawable.highlighter_toolbar_icon
-        Tool.ERASER -> R.drawable.eraser_button
-        Tool.PAN -> R.drawable.pan_button
+        Tool.PEN -> R.drawable.toolbar_marker_pen
+        Tool.CALLIGRAPHY -> R.drawable.toolbar_calligraphy_pen
+        Tool.SPEED -> R.drawable.toolbar_speed_pen
+        Tool.TAPER -> R.drawable.toolbar_taper_pen
+        Tool.LASER -> R.drawable.toolbar_laser
+        Tool.STAMP -> R.drawable.toolbar_stamp_pen
+        Tool.HIGHLIGHTER -> R.drawable.toolbar_highlighter
+        Tool.ERASER -> R.drawable.toolbar_eraser
+        Tool.PAN -> R.drawable.toolbar_pan
         else -> 0
     }
     val toolbarNib: ImageVector? = if (customToolbarArtwork != 0) null else when (displayTool) {
@@ -1053,7 +1053,7 @@ private fun Rule() {
 private fun PageCounter(current: Int, count: Int, modifier: Modifier) {
     if (!LocalBar.current.vertical) {
         Box(modifier.size(LocalBar.current.button), contentAlignment = Alignment.Center) {
-            bitmapPainterResource(R.drawable.sidebar, preserveColor = true)?.let { overviewPainter ->
+            bitmapPainterResource(R.drawable.toolbar_sidebar, preserveColor = true)?.let { overviewPainter ->
                 Image(
                     overviewPainter,
                     contentDescription = "Page overview",
