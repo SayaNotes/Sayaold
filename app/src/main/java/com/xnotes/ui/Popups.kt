@@ -103,6 +103,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -2623,6 +2629,36 @@ private fun Modifier.scaleDownToFit() = layout { measurable, constraints ->
  * where a shadow alone vanishes. Shadows material3's composable for every same-package
  * caller that doesn't import material's directly.
  */
+/**
+ * Popup positioning for the custom floating tool panels. Material3 DropdownMenu measures its
+ * content with intrinsic width; that crashes when a panel contains SubcomposeLayout-backed
+ * components (for example HorizontalPager). A plain Popup measures the content normally.
+ */
+private class ToolPanelPopupPositionProvider(
+    private val offset: IntOffset,
+) : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize,
+    ): IntOffset {
+        val margin = 8
+        val horizontalOffset = if (layoutDirection == LayoutDirection.Ltr) offset.x else -offset.x
+        var x = anchorBounds.left + horizontalOffset
+        x = x.coerceIn(margin, (windowSize.width - popupContentSize.width - margin).coerceAtLeast(margin))
+
+        var y = anchorBounds.bottom + offset.y
+        if (y + popupContentSize.height > windowSize.height - margin &&
+            anchorBounds.top - popupContentSize.height - offset.y >= margin
+        ) {
+            y = anchorBounds.top - popupContentSize.height - offset.y
+        }
+        y = y.coerceIn(margin, (windowSize.height - popupContentSize.height - margin).coerceAtLeast(margin))
+        return IntOffset(x, y)
+    }
+}
+
 @Composable
 internal fun DropdownMenu(
     expanded: Boolean,
@@ -2633,27 +2669,58 @@ internal fun DropdownMenu(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val palette = LocalPalette.current
-    // An armed eyedropper hides the whole stack so the screen is free to touch; it comes back after the pick.
-    // Floating tool panels draw their own rounded glass surface. Keep Material's popup host
-    // completely transparent and elevation-free so its rectangular menu frame cannot show around it.
-    androidx.compose.material3.DropdownMenu(
-        expanded = expanded && Eyedropper.target == null,
-        onDismissRequest = onDismissRequest,
-        modifier = modifier,
-        offset = LocalMenuOffset.current,
-        properties = if (frameless) PopupProperties(
-            focusable = false,
-            dismissOnBackPress = true,
-            dismissOnClickOutside = true,
-        ) else properties,
-        shape = if (frameless) RoundedCornerShape(26.dp) else MaterialTheme.shapes.extraSmall,
-        containerColor = if (frameless) Color.Transparent else palette.menuBg.toComposeColor(),
-        tonalElevation = if (frameless) 0.dp else 3.dp,
-        shadowElevation = if (frameless) 0.dp else 6.dp,
-        border = if (frameless) null else BorderStroke(1.dp, palette.border.toComposeColor()),
-    ) {
-        // A menu or tip opened from inside this one hangs off its own row, not beside the rail.
-        CompositionLocalProvider(LocalMenuOffset provides DpOffset.Zero, LocalTipSide provides TipSide.BELOW) { content() }
+    val menuOffset = LocalMenuOffset.current
+    val density = LocalDensity.current
+
+    if (frameless) {
+        // Tool panels must not pass through Material3 DropdownMenu's intrinsic-width
+        // measurement: it is incompatible with SubcomposeLayout descendants and caused
+        // an immediate app crash when opening the panels.
+        val positionProvider = remember(menuOffset, density) {
+            ToolPanelPopupPositionProvider(
+                IntOffset(
+                    with(density) { menuOffset.x.roundToPx() },
+                    with(density) { menuOffset.y.roundToPx() },
+                ),
+            )
+        }
+        if (expanded && Eyedropper.target == null) {
+            Popup(
+                popupPositionProvider = positionProvider,
+                onDismissRequest = onDismissRequest,
+                properties = PopupProperties(
+                    focusable = false,
+                    dismissOnBackPress = true,
+                    dismissOnClickOutside = true,
+                ),
+            ) {
+                Column(modifier = modifier) {
+                    // Nested menus/tips opened by a panel should be positioned from their own anchor.
+                    CompositionLocalProvider(
+                        LocalMenuOffset provides DpOffset.Zero,
+                        LocalTipSide provides TipSide.BELOW,
+                    ) { content() }
+                }
+            }
+        }
+    } else {
+        androidx.compose.material3.DropdownMenu(
+            expanded = expanded && Eyedropper.target == null,
+            onDismissRequest = onDismissRequest,
+            modifier = modifier,
+            offset = menuOffset,
+            properties = properties,
+            shape = MaterialTheme.shapes.extraSmall,
+            containerColor = palette.menuBg.toComposeColor(),
+            tonalElevation = 3.dp,
+            shadowElevation = 6.dp,
+            border = BorderStroke(1.dp, palette.border.toComposeColor()),
+        ) {
+            CompositionLocalProvider(
+                LocalMenuOffset provides DpOffset.Zero,
+                LocalTipSide provides TipSide.BELOW,
+            ) { content() }
+        }
     }
 }
 
