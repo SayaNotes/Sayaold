@@ -228,10 +228,11 @@ class ShapeItem(
     }
 
     /**
-     * Temporary interior-angle readouts for a live preview or selected closed polygon.
-     * The editor draws these as overlay feedback while drawing or editing a selection; they
-     * are never document content and disappear when the shape is deselected.
+     * Interior-angle readouts for previews, selected shapes, or shapes with [showAngles] enabled.
      */
+    fun canShowAngleMeasurements(): Boolean =
+        shape.isClosed && shape.pointEditable && !shape.isEndpointShape && localGeometry().corners.size >= 3
+
     fun paintAngleMeasurements(r: Renderer) {
         // Only vertex-editable closed outlines have meaningful corners. Smooth ellipses,
         // glyph fills and imported colour fills are intentionally excluded.
