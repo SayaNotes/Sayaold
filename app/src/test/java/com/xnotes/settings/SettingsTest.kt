@@ -20,7 +20,7 @@ class SettingsTest {
         val original = Settings(swatches = mapOf(SwatchRole.PEN to pen, SwatchRole.SHAPE to shape))
         val restored = Settings.fromJson(original.toJson())
         assertEquals(14, restored.swatchesFor(SwatchRole.PEN).size)
-        assertEquals(13, restored.swatchesFor(SwatchRole.SHAPE).size)
+        assertEquals(14, restored.swatchesFor(SwatchRole.SHAPE).size)
         assertEquals(pen, restored.swatchesFor(SwatchRole.PEN))
         assertEquals(shape, restored.swatchesFor(SwatchRole.SHAPE))
     }
