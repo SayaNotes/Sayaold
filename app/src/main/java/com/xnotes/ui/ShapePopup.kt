@@ -130,7 +130,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         if (config.shapePage != safePage) emit(config.copy(shapePage = safePage))
     }
 
-    val paletteColors = editor.swatches(SwatchRole.SHAPE).take(13)
+    val paletteColors = editor.swatches(SwatchRole.SHAPE).take(14)
     val ink = editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex) ?: Rgba(0, 0, 0)
     val activeShapeColor = if (config.fill) config.fillColor ?: ink else ink
     val selected = ShapePresets.byKey(config.preset)
