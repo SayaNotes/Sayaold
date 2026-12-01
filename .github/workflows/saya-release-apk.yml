@@ -1,0 +1,114 @@
+name: Saya Release APK
+
+# Manual only. This workflow never builds automatically on pushes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: saya-release-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build signed, optimized Release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out Saya
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 ndk;27.0.12077973 cmake;3.22.1'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare private release signing files
+        env:
+          SAYA_KEYSTORE_BASE64: ${{ secrets.SAYA_KEYSTORE_BASE64 }}
+          SAYA_KEYSTORE_PASSWORD: ${{ secrets.SAYA_KEYSTORE_PASSWORD }}
+          SAYA_KEY_ALIAS: ${{ secrets.SAYA_KEY_ALIAS }}
+          SAYA_KEY_PASSWORD: ${{ secrets.SAYA_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SAYA_KEYSTORE_BASE64"
+          test -n "$SAYA_KEYSTORE_PASSWORD"
+          test -n "$SAYA_KEY_ALIAS"
+          test -n "$SAYA_KEY_PASSWORD"
+
+          KEYSTORE_PATH="$RUNNER_TEMP/saya-release.jks"
+          printf '%s' "$SAYA_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          def escape_property(value):
+              result = []
+              for index, char in enumerate(value):
+                  code = ord(char)
+                  if char == "\\\\":
+                      result.append("\\\\\\\\")
+                  elif char == "\\n":
+                      result.append("\\\\n")
+                  elif char == "\\r":
+                      result.append("\\\\r")
+                  elif char == "\\t":
+                      result.append("\\\\t")
+                  elif char in " :=#!":
+                      result.append("\\\\" + char)
+                  elif code < 0x20 or code > 0x7e:
+                      if code <= 0xffff:
+                          result.append("\\\\u%04x" % code)
+                      else:
+                          code -= 0x10000
+                          high = 0xd800 + (code >> 10)
+                          low = 0xdc00 + (code & 0x3ff)
+                          result.append("\\\\u%04x\\\\u%04x" % (high, low))
+                  else:
+                      result.append(char)
+              return "".join(result)
+
+          values = {
+              "storeFile": os.environ["KEYSTORE_PATH"],
+              "storePassword": os.environ["SAYA_KEYSTORE_PASSWORD"],
+              "keyAlias": os.environ["SAYA_KEY_ALIAS"],
+              "keyPassword": os.environ["SAYA_KEY_PASSWORD"],
+          }
+          Path("keystore.properties").write_text(
+              "".join(f"{key}={escape_property(value)}\\n" for key, value in values.items()),
+              encoding="ascii",
+          )
+          PY
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/saya-release.jks
+
+      - name: Run unit tests
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest
+
+      - name: Build optimized signed Release APK
+        run: ./gradlew --no-daemon --stacktrace :app:assembleRelease
+
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Saya-release-${{ github.run_number }}
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 30
