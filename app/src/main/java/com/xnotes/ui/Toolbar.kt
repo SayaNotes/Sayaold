@@ -1023,7 +1023,7 @@ internal fun ToolbarIcon(
                             tint = nibColor.copy(alpha = 0.62f),
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
-                                .size(width = overlayWidth, height = overlayWidth * (352f / 256f)),
+                                .size(overlayWidth),
                         )
                     }
                 } else if (toolbarNib != null) {
