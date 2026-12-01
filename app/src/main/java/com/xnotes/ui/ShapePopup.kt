@@ -123,6 +123,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     var visibleShapePage by remember(shapes) { mutableStateOf(initialShapePage) }
     val page = visibleShapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
     val shapePagerState = rememberPagerState(initialPage = page) { shapePages.size.coerceAtLeast(1) }
+    val currentShapeConfig by rememberUpdatedState(config)
 
     LaunchedEffect(config.shapePage, shapePages.size) {
         val target = config.shapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
@@ -133,7 +134,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         snapshotFlow { shapePagerState.settledPage }.collect { settled ->
             val safePage = settled.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
             visibleShapePage = safePage
-            if (config.shapePage != safePage) emit(config.copy(shapePage = safePage))
+            if (currentShapeConfig.shapePage != safePage) emit(currentShapeConfig.copy(shapePage = safePage))
         }
     }
 
@@ -257,7 +258,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                 selected = editor.hostShapeRecognitionEnabled,
                                                 iconSize = 34.dp,
                                                 note3Style = true,
-                                                modifier = Modifier.fillMaxWidth().height(46.dp),
+                                                modifier = Modifier.fillMaxWidth().height(50.dp),
                                             ) {
                                                 val enable = !editor.hostShapeRecognitionEnabled
                                                 editor.setBucketFillArmed(false)
@@ -266,15 +267,15 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             }
                                         }
                                         shapePages[swipePage].take(4).forEach { preset ->
-                                            Box(Modifier.weight(1f).height(46.dp), contentAlignment = Alignment.Center) {
+                                            Box(Modifier.weight(1f).height(50.dp), contentAlignment = Alignment.Center) {
                                                 KindChip(
                                                     ShapeIcons.of(preset),
                                                     chipLabel(preset),
                                                     selected = preset.key == config.preset,
                                                     latex = chipLatex(preset),
-                                                    iconSize = 30.dp,
+                                                    iconSize = 34.dp,
                                                     note3Style = true,
-                                                    modifier = Modifier.fillMaxWidth().height(42.dp),
+                                                    modifier = Modifier.fillMaxWidth().height(46.dp),
                                                 ) {
                                                     editor.updateShapeRecognitionEnabled(false)
                                                     editor.setBucketFillArmed(false)
@@ -283,7 +284,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             }
                                         }
                                         repeat((4 - shapePages[swipePage].take(4).size).coerceAtLeast(0)) {
-                                            Spacer(Modifier.weight(1f).height(46.dp))
+                                            Spacer(Modifier.weight(1f).height(50.dp))
                                         }
                                     }
                                     val remainingShapeTiles = shapePages[swipePage].drop(4)
@@ -296,7 +297,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                         ) {
                                             gridRow.forEach { preset ->
                                                 Box(
-                                                    modifier = Modifier.weight(1f).height(46.dp),
+                                                    modifier = Modifier.weight(1f).height(50.dp),
                                                     contentAlignment = Alignment.Center,
                                                 ) {
                                                     KindChip(
@@ -304,9 +305,9 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                         chipLabel(preset),
                                                         selected = preset.key == config.preset,
                                                         latex = chipLatex(preset),
-                                                        iconSize = 30.dp,
+                                                        iconSize = 34.dp,
                                                         note3Style = true,
-                                                        modifier = Modifier.fillMaxWidth().height(42.dp),
+                                                        modifier = Modifier.fillMaxWidth().height(46.dp),
                                                     ) {
                                                         editor.updateShapeRecognitionEnabled(false)
                                                         editor.setBucketFillArmed(false)
@@ -316,21 +317,21 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             }
                                             if (rowIndex == 1) {
                                                 repeat((4 - gridRow.size).coerceAtLeast(0)) {
-                                                    Spacer(Modifier.weight(1f).height(46.dp))
+                                                    Spacer(Modifier.weight(1f).height(50.dp))
                                                 }
-                                                Box(Modifier.weight(1f).height(46.dp), contentAlignment = Alignment.Center) {
+                                                Box(Modifier.weight(1f).height(50.dp), contentAlignment = Alignment.Center) {
                                                     KindChip(
                                                         Icons.Default.FormatColorFill,
                                                         "Bucket fill",
                                                         selected = editor.hostBucketFillArmed,
-                                                        iconSize = 30.dp,
+                                                        iconSize = 34.dp,
                                                         note3Style = true,
-                                                        modifier = Modifier.fillMaxWidth().height(42.dp),
+                                                        modifier = Modifier.fillMaxWidth().height(46.dp),
                                                     ) { editor.setBucketFillArmed(!editor.hostBucketFillArmed) }
                                                 }
                                             } else {
                                                 repeat((5 - gridRow.size).coerceAtLeast(0)) {
-                                                    Spacer(Modifier.weight(1f).height(46.dp))
+                                                    Spacer(Modifier.weight(1f).height(50.dp))
                                                 }
                                             }
                                         }
