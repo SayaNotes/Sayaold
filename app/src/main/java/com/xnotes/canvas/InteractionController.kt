@@ -4334,6 +4334,8 @@ class InteractionController(
 
     fun selectionRadiusEnabled(): Boolean = centerRadiusShape()?.showRadius == true
 
+    fun canShowAnglesSelection(): Boolean = centerRadiusShape()?.canShowAngleMeasurements() == true
+
     fun selectionAnglesEnabled(): Boolean = centerRadiusShape()?.showAngles == true
 
     /** Toggle persistent measurement guides without adding a separate undo step. */
