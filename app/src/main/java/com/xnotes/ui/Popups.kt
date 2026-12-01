@@ -261,10 +261,10 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     ) {
         AnimatedVisibility(
             visible = true,
-            enter = fadeIn(tween(135, easing = FastOutSlowInEasing)) +
+            enter = fadeIn(tween(75, easing = FastOutSlowInEasing)) +
                 scaleIn(
-                    initialScale = 0.96f,
-                    animationSpec = spring(dampingRatio = 0.84f, stiffness = 520f),
+                    initialScale = 0.985f,
+                    animationSpec = spring(dampingRatio = 0.92f, stiffness = 850f),
                 ),
         ) {
         Column(
