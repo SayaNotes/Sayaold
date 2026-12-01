@@ -166,7 +166,20 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text("Shape Recognizer", color = Color.White, fontSize = 17.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text(
+                        selected?.let { chipLabel(it) } ?: if (config.connector != null) "Connector" else "Choose a shape",
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                    )
+                    Text(
+                        "Shape Recognizer",
+                        color = Color(0xFFBDBDBD),
+                        fontSize = 10.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                    )
+                }
                 Text(
                     "×",
                     color = Color.White,
@@ -497,22 +510,6 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         )
                     }
                 }
-            }
-
-            Canvas(Modifier.fillMaxWidth().height(18.dp)) {
-                val left = 36.dp.toPx()
-                val tip = 58.dp.toPx()
-                val right = 80.dp.toPx()
-                val depth = size.height
-                val pointer = Path().apply {
-                    moveTo(left, 0f)
-                    lineTo(tip, depth)
-                    lineTo(right, 0f)
-                    close()
-                }
-                drawPath(pointer, Color(0xFFFAFAFA))
-                drawLine(Color(0xFFB8B8B8), Offset(left, 0f), Offset(tip, depth), 1.dp.toPx())
-                drawLine(Color(0xFFB8B8B8), Offset(tip, depth), Offset(right, 0f), 1.dp.toPx())
             }
 
         }
