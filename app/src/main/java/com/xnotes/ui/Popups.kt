@@ -697,7 +697,8 @@ private fun decodeToolbarArtwork(
     } else {
         // Note 3 toolbar artwork was supplied as opaque white-background images. Convert the
         // white paper to transparency and retain the black antialiased artwork, so it sits cleanly
-        // on the toolbar's warm-grey surface instead of showing a white tile.        val isNote3ToolbarArtwork = resId in setOf(
+        // on the toolbar's warm-grey surface instead of showing a white tile.
+        val isNote3ToolbarArtwork = resId in setOf(
             R.drawable.note3_add_page,
             R.drawable.note3_handwriting_to_text,
             R.drawable.note3_page_next,
