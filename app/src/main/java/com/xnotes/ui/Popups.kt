@@ -697,8 +697,7 @@ private fun decodeToolbarArtwork(
     } else {
         // Note 3 toolbar artwork was supplied as opaque white-background images. Convert the
         // white paper to transparency and retain the black antialiased artwork, so it sits cleanly
-        // on the toolbar's warm-grey surface instead of showing a white tile.
-        val isNote3ToolbarArtwork = resId in setOf(
+        // on the toolbar's warm-grey surface instead of showing a white tile.        val isNote3ToolbarArtwork = resId in setOf(
             R.drawable.note3_add_page,
             R.drawable.note3_handwriting_to_text,
             R.drawable.note3_page_next,
@@ -1397,8 +1396,7 @@ fun StylesPopup(editor: Editor, onImportTemplate: () -> Unit = {}, onDismiss: ()
                 entries = choices,
                 selected = style.template,
                 pageMm = editor.currentPageMm,
-                drawing = ::drawing,
-                onSelect = { pick(it) },
+                drawing = ::drawing,                onSelect = { pick(it) },
                 onImport = onImportTemplate,
                 onRemove = { editor.removeTemplate(it) },
                 onKeep = { editor.keepNoteTemplate(it) },
@@ -1796,7 +1794,8 @@ fun ViewMenuPopup(editor: Editor, onDismiss: () -> Unit) {
     fun setSepia(v: Int) = apply(overrides.copy(sepia = v))
     fun setMultiply(v: Rgba) = apply(overrides.copy(multiply = v))
     fun setScreen(v: Rgba) = apply(overrides.copy(screen = v))
-    fun setKeepImages(v: Boolean) = apply(overrides.copy(keepImages = v))    fun setRotation(v: Int) = apply(overrides.copy(rotation = v))
+    fun setKeepImages(v: Boolean) = apply(overrides.copy(keepImages = v))
+    fun setRotation(v: Int) = apply(overrides.copy(rotation = v))
     fun setScrollbar(v: Boolean) = apply(overrides.copy(scrollbar = v))
 
     DropdownMenu(expanded = true, onDismissRequest = onDismiss) {
@@ -2097,8 +2096,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 // Keep the outline behind the surface so it cannot paint a pale line over the header.
                 .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFFFAFAFA))
-                .padding(bottom = 12.dp),
+                .background(Color(0xFFFAFAFA))                .padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
