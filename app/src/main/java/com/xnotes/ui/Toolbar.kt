@@ -852,6 +852,7 @@ private fun HighQualityToolbarArtwork(
     resourceId: Int,
     fallback: androidx.compose.ui.graphics.painter.Painter?,
     contentDescription: String,
+    size: androidx.compose.ui.unit.Dp,
 ) {
     val context = LocalContext.current
     val bitmap by produceState<ImageBitmap?>(null, resourceId) {
@@ -859,24 +860,32 @@ private fun HighQualityToolbarArtwork(
             BitmapFactory.decodeResource(
                 context.resources,
                 resourceId,
-                BitmapFactory.Options().apply { inScaled = false },
+                BitmapFactory.Options().apply {
+                    // Keep the supplied PNG's exact pixel dimensions. Compose performs the
+                    // final down/up-sampling at the toolbar's intended icon size.
+                    inScaled = false
+                    inPreferredConfig = android.graphics.Bitmap.Config.ARGB_8888
+                },
             )?.asImageBitmap()
         }
     }
+    // Do not stretch the artwork across the whole raised key. Its original aspect ratio is
+    // fitted inside the same icon-sized footprint as the other toolbar glyphs; this avoids
+    // enlarging small source pixels and keeps all five supplied icons visually crisp.
     if (bitmap != null) {
         Image(
             bitmap = bitmap!!,
             contentDescription = contentDescription,
             contentScale = ContentScale.Fit,
             filterQuality = FilterQuality.High,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.size(size),
         )
     } else if (fallback != null) {
         Image(
             painter = fallback,
             contentDescription = contentDescription,
             contentScale = ContentScale.Fit,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.size(size),
         )
     }
 }
@@ -1039,7 +1048,7 @@ internal fun ToolbarIcon(
                         modifier = Modifier.size(bar.icon * 1.38f),
                     )
                 } else if (bitmapResourceId != null && glideKey == null) {
-                    HighQualityToolbarArtwork(bitmapResourceId, image, contentDescription)
+                    HighQualityToolbarArtwork(bitmapResourceId, image, contentDescription, imageSize ?: (bar.icon * iconScale))
                 } else if (image != null && glideKey == null) {
                     // Supplied toolbar PNGs are complete icon artwork, not pen-panel crops.
                     // Fit the entire bitmap inside the key so rounded corners and lower edges
