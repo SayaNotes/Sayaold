@@ -155,6 +155,9 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     var tool by mutableStateOf(Tool.TAPER)
         private set
 
+    /** Bucket fill remains selected until another shape/tool is chosen. */
+    private var bucketFillMode by mutableStateOf(false)
+
     /** Last selected lasso mode; switching to another tool must not reset it. */
     var lastLassoTool by mutableStateOf(Tool.SELECT)
         private set
@@ -1390,8 +1393,6 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
 
         override val measurer: TextMeasurer get() = textMeasurer
     })
-
-    private var bucketFillMode by mutableStateOf(false)
 
     override val bucketFillArmed: Boolean get() = bucketFillMode
     override val hostBucketFillArmed: Boolean get() = bucketFillMode
