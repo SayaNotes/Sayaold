@@ -1060,13 +1060,12 @@ internal fun ToolbarIcon(
                     HighQualityToolbarArtwork(bitmapResourceId, image, contentDescription, imageSize ?: (bar.icon * iconScale))
                 } else if (image != null) {
                     // Every supplied toolbar PNG is complete artwork. Preserve its original
-                    // aspect ratio, show every edge, and use high-quality filtering at the
-                    // same icon footprint instead of cropping or stretching individual tools.
+                    // aspect ratio and show every edge inside the shared icon footprint.
+                    // Painter-based Compose Image has no filterQuality parameter.
                     Image(
                         painter = image,
                         contentDescription = contentDescription,
                         contentScale = ContentScale.Fit,
-                        filterQuality = FilterQuality.High,
                         modifier = Modifier.size(imageSize ?: (bar.icon * iconScale)),
                     )
                 } else if (image == null && glideKey !in setOf<Any>(
