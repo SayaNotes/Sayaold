@@ -165,28 +165,20 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         Brush.verticalGradient(listOf(Color(0xFF3A3A3A), Color(0xFF050505))),
                         RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
                     )
-                    .padding(horizontal = 14.dp, vertical = 7.dp),
+                    .padding(horizontal = 11.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Text(
-                        selected?.let { chipLabel(it) } ?: if (config.connector != null) "Connector" else "Choose a shape",
-                        color = Color.White,
-                        fontSize = 16.sp,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                    )
-                    Text(
-                        "Shape Recognizer",
-                        color = Color(0xFFBDBDBD),
-                        fontSize = 10.sp,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
-                    )
-                }
+                Text(
+                    selected?.let { chipLabel(it) } ?: if (config.connector != null) "Connector" else "Choose a shape",
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                )
                 Text(
                     "×",
                     color = Color.White,
-                    fontSize = 22.sp,
+                    fontSize = 20.sp,
                     modifier = Modifier.clip(CircleShape).clickable { onDismiss() }
                         .padding(horizontal = 5.dp),
                 )
