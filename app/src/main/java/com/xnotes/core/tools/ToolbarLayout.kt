@@ -231,8 +231,8 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
                         ToolbarEntry(
                             it,
                             it in setOf(
-                                ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER,
-                                ToolbarItem.SHAPE, ToolbarItem.PAN, ToolbarItem.LASSO, ToolbarItem.UNDO, ToolbarItem.REDO,
+                                ToolbarItem.LASSO, ToolbarItem.PEN, ToolbarItem.ERASER,
+                                ToolbarItem.SHAPE, ToolbarItem.PAN, ToolbarItem.UNDO, ToolbarItem.REDO,
                             ),
                         )
                     },
