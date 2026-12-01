@@ -358,6 +358,7 @@ class CanvasCodec(private val imageCodec: ImageCodec, private val textMeasurer: 
             // A spline's points are not the line its stand-in draws, so they are always written.
             s.path?.takeIf { s.isFree && (own || s.shape == ShapeKind.SPLINE || !FreePath.isVertexList(it)) }?.let { j.name("path").value(FreePath.toSvg(it)) }
         }
+        if (s.showAngles) j.name("show_angles").value(true)
         if (s.n != s.shape.defaultN) j.name("n").value(s.n)
         if (s.headStart != s.shape.defaultHeadStart) j.name("head_start").value(s.headStart.id)
         if (s.headEnd != s.shape.defaultHeadEnd) j.name("head_end").value(s.headEnd.id)
@@ -856,6 +857,7 @@ class CanvasCodec(private val imageCodec: ImageCodec, private val textMeasurer: 
                 "orientation" -> s.orientation = intOr(p, 0)
                 "angle" -> s.angle = doubleOr(p, 0.0)
                 "shape" -> s.shape = stringOr(p, "")
+                "show_angles" -> s.showAngles = boolOr(p, false)
                 "geom" -> s.geom = stringOrNull(p)
                 "flip_geom" -> s.flipGeom = stringOrNull(p)
                 "flip" -> s.flip = stringOrNull(p)
@@ -987,6 +989,7 @@ class CanvasCodec(private val imageCodec: ImageCodec, private val textMeasurer: 
         }
         if (!shape.isFree && !shape.shape.isEndpointShape) shape.flip = Flip.fromId(s.flip)
         if (s.n > 0) shape.n = s.n
+        shape.showAngles = s.showAngles
         s.adj?.let { shape.adj = it }
         s.headStart?.let { shape.headStart = Head.fromId(it) }
         s.headEnd?.let { shape.headEnd = Head.fromId(it) }
