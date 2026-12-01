@@ -216,7 +216,6 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                 onValueChangeFinished = {
                                     emit(config.copy(strokeWidth = strokeWidthPreview.toDouble()))
                                 },
-                                showSizePreview = true,
                             ) {
                                 strokeWidthPreview = it
                                 emit(config.copy(strokeWidth = it.toDouble()), preview = true)
