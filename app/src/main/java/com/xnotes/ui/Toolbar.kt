@@ -1175,7 +1175,7 @@ private fun PageCounter(current: Int, count: Int, modifier: Modifier) {
                     overviewPainter,
                     contentDescription = "Page overview",
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.size(LocalBar.current.icon * 1.12f),
                 )
             }
             Text(
