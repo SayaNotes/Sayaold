@@ -8477,9 +8477,13 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
     override fun selectionRadiusEnabled() = controller.selectionRadiusEnabled()
 
+    override fun selectionAnglesEnabled() = controller.selectionAnglesEnabled()
+
     override fun toggleSelectionCenter() = controller.toggleSelectionCenter()
 
     override fun toggleSelectionRadius() = controller.toggleSelectionRadius()
+
+    override fun toggleSelectionAngles() = controller.toggleSelectionAngles()
 
     override fun selectionCount() = ShapeCount.of(controller.countedShape())
 
