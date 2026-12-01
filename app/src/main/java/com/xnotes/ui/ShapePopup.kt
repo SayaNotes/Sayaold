@@ -4,8 +4,8 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -147,9 +147,13 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     ) {
         AnimatedVisibility(
             visible = true,
-            enter = fadeIn(tween(80, easing = FastOutSlowInEasing)) +
-                scaleIn(initialScale = 0.985f, animationSpec = tween(100, easing = FastOutSlowInEasing)) +
-                slideInVertically(initialOffsetY = { it / 32 }, animationSpec = tween(95, easing = FastOutSlowInEasing)),
+            // Match the pen panel's quiet, spring-settled entrance. No vertical slide:
+            // the panel appears in place, with a soft fade and a restrained scale settle.
+            enter = fadeIn(tween(135, easing = FastOutSlowInEasing)) +
+                scaleIn(
+                    initialScale = 0.96f,
+                    animationSpec = spring(dampingRatio = 0.84f, stiffness = 520f),
+                ),
         ) {
         Column(
             Modifier.widthIn(max = 500.dp).fillMaxWidth()
