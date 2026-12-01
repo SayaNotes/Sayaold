@@ -290,6 +290,9 @@ private fun ToolbarSectionSurface(
             Modifier
                 .then(if (compact && attachedToBottom && navigationInset > 0.dp) Modifier.offset(y = -navigationInset) else Modifier)
                 .height(bar.thickness)
+                // Keep this complete island above neighbouring toolbar surfaces. Selected
+                // keys lift beyond the tray; the tray must never paint over their upper edge.
+                .zIndex(1f)
                 .shadow(5.dp, island, clip = false)
                 .background(
                     Brush.verticalGradient(
