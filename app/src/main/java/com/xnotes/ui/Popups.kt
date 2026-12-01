@@ -25,6 +25,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -597,8 +598,7 @@ private fun cropNote3PenArtwork(source: Bitmap): Bitmap {
  * Decode toolbar artwork through Android's bitmap decoder rather than painterResource.
  * The latter assumes a BitmapDrawable for raster resources; these nodpi PNG/WebP assets can
  * resolve to another drawable implementation on some Android versions and crash popup composition.
- * A missing decorative asset simply leaves the control's native fallback visible.
- */
+ * A missing decorative asset simply leaves the control's native fallback visible. */
 private data class ToolbarArtworkKey(val resourceId: Int, val cropToArtResourceId: Int?, val preserveColor: Boolean)
 
 private object ToolbarArtworkCache {
@@ -917,7 +917,7 @@ internal fun DesignedSizeSlider(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .height(maxWidth * (828f / 4096f)),
+            .aspectRatio(4096f / 828f),
     ) {
         val artworkWidth = maxWidth
         val artworkHeight = maxHeight
@@ -1197,8 +1197,7 @@ fun StampConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     ) {
                         Text(preset, fontSize = 20.sp)
                     }
-                }
-            }
+                }            }
             OutlinedTextField(
                 value = glyph,
                 onValueChange = { glyph = normalizeStampGlyph(it); emit() },
@@ -1797,8 +1796,7 @@ fun ViewMenuPopup(editor: Editor, onDismiss: () -> Unit) {
     fun setSepia(v: Int) = apply(overrides.copy(sepia = v))
     fun setMultiply(v: Rgba) = apply(overrides.copy(multiply = v))
     fun setScreen(v: Rgba) = apply(overrides.copy(screen = v))
-    fun setKeepImages(v: Boolean) = apply(overrides.copy(keepImages = v))
-    fun setRotation(v: Int) = apply(overrides.copy(rotation = v))
+    fun setKeepImages(v: Boolean) = apply(overrides.copy(keepImages = v))    fun setRotation(v: Int) = apply(overrides.copy(rotation = v))
     fun setScrollbar(v: Boolean) = apply(overrides.copy(scrollbar = v))
 
     DropdownMenu(expanded = true, onDismissRequest = onDismiss) {
@@ -2397,8 +2395,7 @@ fun MarkupToolPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         Column(Modifier.width(250.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
             PopupTitle(stringResource(R.string.tool_markup))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                MarkupMode.entries.forEach { m ->
-                    KindChip(markupIcon(m), stringResource(m.labelRes), selected = mode == m) { mode = m; emit() }
+                MarkupMode.entries.forEach { m ->                    KindChip(markupIcon(m), stringResource(m.labelRes), selected = mode == m) { mode = m; emit() }
                 }
             }
             if (mode == MarkupMode.HIGHLIGHT) {
