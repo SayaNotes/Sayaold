@@ -341,9 +341,8 @@ private fun ToolbarItemView(
         ToolbarItem.WAYPOINTS, ToolbarItem.MINIMAP -> Unit
 
         ToolbarItem.HOME -> ToolbarIcon(
-            XnotesIcons.home,
+            Icons.Outlined.Home,
             stringResource(R.string.toolbar_home),
-            image = bitmapPainterResource(R.drawable.toolbar_home, preserveColor = true),
         ) { onOpenBackstage() }
         // A name has no room down a side rail.
         ToolbarItem.TITLE -> if (!LocalBar.current.vertical) Tooltip(stringResource(R.string.rename_note)) {
@@ -410,8 +409,8 @@ private fun ToolbarItemView(
                 image = bitmapPainterResource(R.drawable.toolbar_handwriting_to_text, preserveColor = true),
             ) { editor.toggleLiveHandwritingToText() }
 
-        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.toolbar_undo, preserveColor = true)) { editor.undo() }
-        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.toolbar_redo, preserveColor = true)) { editor.redo() }
+        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO) { editor.undo() }
+        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO) { editor.redo() }
 
         ToolbarItem.PAGE_NAV -> {
             ToolbarIcon(
