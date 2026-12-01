@@ -273,7 +273,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                 XnotesIcons.shapeRecognize,
                                                 "Recognize",
                                                 selected = editor.hostShapeRecognitionEnabled,
-                                                iconSize = 25.dp,
+                                                iconSize = 30.dp,
                                                 note3Style = true,
                                                 modifier = Modifier.fillMaxWidth().height(42.dp),
                                             ) {
@@ -289,7 +289,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                     chipLabel(preset),
                                                     selected = preset.key == config.preset,
                                                     latex = chipLatex(preset),
-                                                    iconSize = 25.dp,
+                                                    iconSize = 30.dp,
                                                     note3Style = true,
                                                     modifier = Modifier.fillMaxWidth().height(42.dp),
                                                 ) {
@@ -320,7 +320,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                         chipLabel(preset),
                                                         selected = preset.key == config.preset,
                                                         latex = chipLatex(preset),
-                                                        iconSize = 25.dp,
+                                                        iconSize = 30.dp,
                                                         note3Style = true,
                                                         modifier = Modifier.fillMaxWidth().height(42.dp),
                                                     ) {
@@ -467,22 +467,22 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
 
             if (advancedExpanded) {
                 Box(Modifier.fillMaxWidth().height(1.dp).background(LocalPalette.current.border.toComposeColor()))
-                ToggleRow("Dashed line", config.dashed, lightText = true) { emit(config.copy(dashed = it)) }
-                ToggleRow("Snap to Align", config.snapToAlign, lightText = true) { emit(config.copy(snapToAlign = it)) }
+                ToggleRow("Dashed line", config.dashed, darkText = true) { emit(config.copy(dashed = it)) }
+                ToggleRow("Snap to Align", config.snapToAlign, darkText = true) { emit(config.copy(snapToAlign = it)) }
                 Text(
                     "Aligns edges, centres, matching dimensions and grid lines while drawing, moving or resizing shapes.",
                     color = Color(0xFF55585B),
                     fontSize = 10.sp,
                 )
                 if (canFill) {
-                    ToggleRow("Fill shape", config.fill, lightText = true) { emit(config.copy(fill = it)) }
+                    ToggleRow("Fill shape", config.fill, darkText = true) { emit(config.copy(fill = it)) }
                     if (config.fill) {
-                        SliderRow("Fill opacity", (config.fillAlpha * 100.0).toFloat(), 0f..100f, onChangeFinished = { emit(config) }, lightText = true) {
+                        SliderRow("Fill opacity", (config.fillAlpha * 100.0).toFloat(), 0f..100f, onChangeFinished = { emit(config) }, darkText = true) {
                             emit(config.copy(fillAlpha = (it / 100.0).coerceIn(0.0, 1.0)), preview = true)
                         }
                     }
                 }
-                ToggleRow("Bucket fill", editor.hostBucketFillArmed, lightText = true) { editor.setBucketFillArmed(it) }
+                ToggleRow("Bucket fill", editor.hostBucketFillArmed, darkText = true) { editor.setBucketFillArmed(it) }
                 Text("Rotation snapping", color = Color(0xFF292929), fontSize = 12.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(15, 45, 90).forEach { degrees ->
