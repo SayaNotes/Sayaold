@@ -36,6 +36,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FormatColorFill
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.DropdownMenuItem
@@ -505,6 +506,7 @@ private fun ToolButton(
     } else tool
     val displayIcon = when {
         tool == Tool.SHAPE -> when {
+            editor.hostBucketFillArmed -> Icons.Default.FormatColorFill
             editor.hostShapeRecognitionEnabled -> XnotesIcons.shapeRecognize
             editor.hostShapeConfig.connector != null -> ShapeIcons.connector(editor.hostShapeConfig.connector!!)
             else -> ShapeIcons.toolbar(editor.hostShapeConfig.chip, editor.hostShapeConfig.fill)
@@ -615,7 +617,7 @@ private fun ToolButton(
             val imageSize = if (toolbarPenArtwork != 0 && image != null) LocalBar.current.icon * 1.48f else null
             ToolbarIcon(
                 displayIcon,
-                stringResource(displayTool.labelRes),
+                if (tool == Tool.SHAPE && editor.hostBucketFillArmed) "Bucket fill" else stringResource(displayTool.labelRes),
                 active = armed,
                 glideKey = displayTool,
                 hint = if ((armed || editor.tool == tool) && configurable) stringResource(R.string.tip_tap_for_settings) else null,
