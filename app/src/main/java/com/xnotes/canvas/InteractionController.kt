@@ -659,7 +659,7 @@ class InteractionController(
                     state.paintItem(sel.item, r)
                     // Keep angle guides visible while a polygon is selected, including during
                     // move/resize/vertex editing; they remain transient overlay feedback.
-                    (sel.item as? ShapeItem)?.paintAngleMeasurements(r)
+                    (sel.item as? ShapeItem)?.takeUnless { it.showAngles }?.paintAngleMeasurements(r)
                 }
             }
         }
@@ -4334,7 +4334,9 @@ class InteractionController(
 
     fun selectionRadiusEnabled(): Boolean = centerRadiusShape()?.showRadius == true
 
-    /** Toggle either transient guide without changing document content or adding an undo step. */
+    fun selectionAnglesEnabled(): Boolean = centerRadiusShape()?.showAngles == true
+
+    /** Toggle persistent measurement guides without adding a separate undo step. */
     fun toggleSelectionCenter() {
         val shape = centerRadiusShape() ?: return
         shape.showCenter = !shape.showCenter
@@ -4345,6 +4347,13 @@ class InteractionController(
     fun toggleSelectionRadius() {
         val shape = centerRadiusShape() ?: return
         shape.showRadius = !shape.showRadius
+        onContentChanged()
+        requestRender()
+    }
+
+    fun toggleSelectionAngles() {
+        val shape = centerRadiusShape() ?: return
+        shape.showAngles = !shape.showAngles
         onContentChanged()
         requestRender()
     }
@@ -5957,7 +5966,7 @@ class InteractionController(
                     state.paintItem(sel.item, r)
                     // Draw angle readouts in the normal selected-item overlay as well as the
                     // under-text overlay, so a simple tap selection and live resize both show them.
-                    (sel.item as? ShapeItem)?.paintAngleMeasurements(r)
+                    (sel.item as? ShapeItem)?.takeUnless { it.showAngles }?.paintAngleMeasurements(r)
                 }
             }
 
