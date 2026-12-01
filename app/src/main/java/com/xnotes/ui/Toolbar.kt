@@ -229,10 +229,9 @@ fun Toolbar(
             ) {
                 sections.forEachIndexed { index, section ->
                     if (index > 0) {
-                        // Keep the gaps between islands transparent and touch-through.
-                        // No pointer-input modifier here: an empty Compose spacer must not
-                        // become the initial hit target. Let the canvas AndroidView receive
-                        // a stroke that begins in either gap.
+                        // Keep the gaps full-width and visually empty, with no pointer-input
+                        // modifier, so the canvas can receive a stroke that begins there.
+                        Spacer(Modifier.weight(1f).fillMaxHeight())
                     }
                     ToolbarSectionSurface(
                         editor = editor,
