@@ -422,25 +422,29 @@ private fun ToolbarItemView(
                 image = bitmapPainterResource(R.drawable.toolbar_previous_page, preserveColor = true),
             ) { editor.prevPage() }
             Box {
-                Tooltip(stringResource(R.string.side_panel)) {
-                    PageCounter(
-                        editor.pageIndex + 1,
-                        editor.pageCount,
-                        Modifier
-                            .clip(MaterialTheme.shapes.extraSmall)
-                            .clickable {
-                                val rightPagesOpen = editor.sidebarVisible &&
-                                    editor.sidePanelTab == SidePanelTab.PAGES && editor.sidebarOnRight
-                                if (rightPagesOpen) {
-                                    editor.sidebarVisible = false
-                                } else {
-                                    editor.sidebarOnRight = true
-                                    editor.sidePanelTab = SidePanelTab.PAGES
-                                    editor.sidebarVisible = true
-                                }
-                            },
-                    )
+                ToolbarIcon(
+                    XnotesIcons.thumbnails,
+                    stringResource(R.string.side_panel),
+                    active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && editor.sidebarOnRight,
+                    image = bitmapPainterResource(R.drawable.toolbar_sidebar, preserveColor = true),
+                ) {
+                    val rightPagesOpen = editor.sidebarVisible &&
+                        editor.sidePanelTab == SidePanelTab.PAGES && editor.sidebarOnRight
+                    if (rightPagesOpen) {
+                        editor.sidebarVisible = false
+                    } else {
+                        editor.sidebarOnRight = true
+                        editor.sidePanelTab = SidePanelTab.PAGES
+                        editor.sidebarVisible = true
+                    }
                 }
+                Text(
+                    (editor.pageIndex + 1).toString(),
+                    color = androidx.compose.ui.graphics.Color(0xFF202020),
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp),
+                )
             }
             ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE, image = bitmapPainterResource(R.drawable.toolbar_next_page, preserveColor = true)) { editor.nextPage() }
         }
@@ -958,6 +962,17 @@ internal fun ToolbarIcon(
                         contentScale = ContentScale.Fit,
                         colorFilter = ColorFilter.tint(nibColor, BlendMode.SrcIn),
                         modifier = Modifier.size(bar.icon * 1.38f),
+                    )
+                } else if (image != null && glideKey == null) {
+                    // Supplied toolbar PNGs are complete icon artwork, not pen-panel crops.
+                    // Fit the entire bitmap inside the key so rounded corners and lower edges
+                    // remain visible, especially on the taller page-navigation controls.
+                    Image(
+                        painter = image,
+                        contentDescription = contentDescription,
+                        contentScale = ContentScale.Fit,
+                        filterQuality = imageFilterQuality,
+                        modifier = Modifier.fillMaxSize(),
                     )
                 } else if (image == null && glideKey !in setOf<Any>(
                     Tool.PEN, Tool.CALLIGRAPHY, Tool.SPEED, Tool.TAPER, Tool.LASER,
