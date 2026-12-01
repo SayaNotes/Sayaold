@@ -857,7 +857,7 @@ internal fun ToolbarIcon(
                 .graphicsLayer {
                     scaleX = press * selectedScale
                     scaleY = press * selectedScale
-                    translationY = (if (toolbarIslands) 0f else -10.dp.toPx() * selectedLift) + if (pressed) 1.2f else 0f
+                    translationY = (-10.dp.toPx() * selectedLift) + if (pressed) 1.2f else 0f
                 }
                 .then(
                 if (onLongClick == null) {
