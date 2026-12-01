@@ -66,7 +66,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.input.pointer.pointerInteropFilter
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.BlendMode
@@ -226,12 +230,12 @@ fun Toolbar(
                 sections.forEachIndexed { index, section ->
                     if (index > 0) {
                         // Keep the gaps between islands transparent and touch-through.
-                        Spacer(
-                            Modifier.weight(1f).fillMaxHeight()
-                                .pointerInteropFilter { false },
-                        )
+                        // No pointer-input modifier here: an empty Compose spacer must not
+                        // become the initial hit target. Let the canvas AndroidView receive
+                        // a stroke that begins in either gap.
                     }
                     ToolbarSectionSurface(
+                        editor = editor,
                         edgeSection = index == 0 || index == sections.lastIndex,
                         compact = true,
                     ) {
@@ -268,11 +272,37 @@ fun Toolbar(
 }
 
 /**
+ * A tap here, or any pen stroke, lets the side panel's page selection go; a finger that scrolls or
+ * pinches keeps it. Watched on the way in and never consumed, so whatever is under it still acts.
+ */
+internal fun Modifier.endsPageSelection(editor: Editor): Modifier = pointerInput(editor) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        if (!editor.inPageSelectionMode) return@awaitEachGesture
+        if (down.type == PointerType.Stylus || down.type == PointerType.Eraser) {
+            editor.clearPageSelection()
+            return@awaitEachGesture
+        }
+        while (true) {
+            val e = awaitPointerEvent(PointerEventPass.Initial)
+            if (e.changes.any { it.id != down.id && it.pressed }) return@awaitEachGesture
+            val c = e.changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+            if ((c.position - down.position).getDistance() > viewConfiguration.touchSlop) return@awaitEachGesture
+            if (!c.pressed) {
+                editor.clearPageSelection()
+                return@awaitEachGesture
+            }
+        }
+    }
+}
+
+/**
  * One of the three independent Note 3-style toolbar islands. The artwork stays on the
  * controls themselves; this is only the softly raised, warm-white tray behind each group.
  */
 @Composable
 private fun ToolbarSectionSurface(
+    editor: Editor,
     edgeSection: Boolean,
     compact: Boolean = false,
     content: @Composable () -> Unit,
@@ -314,7 +344,10 @@ private fun ToolbarSectionSurface(
                     androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
                     island,
                 )
-                .padding(horizontal = 3.dp),
+                .padding(horizontal = 3.dp)
+                // Observe page-selection exit only on the real toolbar islands. Keeping this
+                // listener off the full-width toolbar container leaves both gaps open to ink.
+                .endsPageSelection(editor),
             // Keep all keys seated on the bottom baseline; none float above the tray.
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(0.dp),
