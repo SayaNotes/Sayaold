@@ -235,7 +235,14 @@ fun Toolbar(
                                 }
                             }
                             if (index == sections.lastIndex) {
-                                Box(Modifier.offset(y = -8.dp).graphicsLayer(scaleX = 0.90f, scaleY = 0.90f)) { Item(entry.item) }
+                                // PAGE_NAV (and other grouped items) emits multiple controls.
+                                // A Box stacks those siblings on top of each other, hiding the
+                                // previous button and page-overview counter beneath the next key.
+                                // A Row gives each control its own width and keeps the whole
+                                // navigation cluster inside the right-hand white island.
+                                Row(Modifier.offset(y = -8.dp).graphicsLayer(scaleX = 0.90f, scaleY = 0.90f)) {
+                                    Item(entry.item)
+                                }
                             } else Item(entry.item)
                         }
                     }
