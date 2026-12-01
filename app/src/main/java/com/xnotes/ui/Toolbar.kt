@@ -237,7 +237,7 @@ fun Toolbar(
                     ) {
                         section.visibleEntries.forEach { entry ->
                             if (entry.item == ToolbarItem.PAGE_NAV) {
-                                ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page), image = bitmapPainterResource(R.drawable.toolbar_add_page, preserveColor = true)) { editor.addPage() }
+                                ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page), image = bitmapPainterResource(R.drawable.toolbar_add_page, preserveColor = true), iconScale = 1.28f) { editor.addPage() }
                             }
                             if (index == sections.lastIndex) {
                                 // Keep every control at the same full button size and on the
@@ -385,6 +385,7 @@ private fun ToolbarItemView(
             XnotesIcons.home,
             stringResource(R.string.toolbar_home),
             image = bitmapPainterResource(R.drawable.toolbar_home, preserveColor = true),
+            iconScale = 1.28f,
         ) { onOpenBackstage() }
         // A name has no room down a side rail.
         ToolbarItem.TITLE -> if (!LocalBar.current.vertical) Tooltip(stringResource(R.string.rename_note)) {
@@ -406,6 +407,7 @@ private fun ToolbarItemView(
                     active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight,
                     shortcut = Keys.SIDEBAR,
                     image = bitmapPainterResource(R.drawable.toolbar_sidebar, preserveColor = true),
+                    iconScale = 1.28f,
                 ) {
                     if (editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight) {
                         editor.sidebarVisible = false
@@ -452,8 +454,8 @@ private fun ToolbarItemView(
                 image = bitmapPainterResource(R.drawable.toolbar_handwriting_to_text, preserveColor = true),
             ) { editor.toggleLiveHandwritingToText() }
 
-        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.toolbar_undo, preserveColor = true)) { editor.undo() }
-        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.toolbar_redo, preserveColor = true)) { editor.redo() }
+        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.toolbar_undo, preserveColor = true), iconScale = 1.28f) { editor.undo() }
+        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.toolbar_redo, preserveColor = true), iconScale = 1.28f) { editor.redo() }
 
         ToolbarItem.PAGE_NAV -> {
             ToolbarIcon(
@@ -461,6 +463,7 @@ private fun ToolbarItemView(
                 stringResource(R.string.previous_page),
                 shortcut = Keys.PREV_PAGE,
                 image = bitmapPainterResource(R.drawable.toolbar_previous_page, preserveColor = true),
+                iconScale = 1.28f,
             ) { editor.prevPage() }
             Box {
                 ToolbarIcon(
@@ -468,6 +471,7 @@ private fun ToolbarItemView(
                     stringResource(R.string.side_panel),
                     active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && editor.sidebarOnRight,
                     image = bitmapPainterResource(R.drawable.toolbar_sidebar, preserveColor = true),
+                    iconScale = 1.28f,
                 ) {
                     val rightPagesOpen = editor.sidebarVisible &&
                         editor.sidePanelTab == SidePanelTab.PAGES && editor.sidebarOnRight
@@ -487,7 +491,7 @@ private fun ToolbarItemView(
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp),
                 )
             }
-            ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE, image = bitmapPainterResource(R.drawable.toolbar_next_page, preserveColor = true)) { editor.nextPage() }
+            ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE, image = bitmapPainterResource(R.drawable.toolbar_next_page, preserveColor = true), iconScale = 1.28f) { editor.nextPage() }
         }
         ToolbarItem.SEARCH -> {
             val open = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.SEARCH
