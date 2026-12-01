@@ -216,18 +216,6 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                 emit(config.copy(strokeWidth = it.toDouble()), preview = true)
                             }
                         }
-                        val widthFraction = ((strokeWidthPreview - 1f) / 19f).coerceIn(0f, 1f)
-                        val previewDotSize = (4f + widthFraction * 26f).dp
-                        Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-                            bitmapPainterResource(R.drawable.circular_size_preview)?.let {
-                                Image(it, null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
-                            }
-                            Box(
-                                Modifier.size(previewDotSize)
-                                    .clip(CircleShape)
-                                    .background(activeShapeColor.toComposeColor()),
-                            )
-                        }
                     }
 
                     Column(
