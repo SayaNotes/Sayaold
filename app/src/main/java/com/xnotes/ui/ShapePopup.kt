@@ -291,6 +291,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                 modifier = Modifier.fillMaxWidth().height(42.dp),
                                             ) {
                                                 val enable = !editor.hostShapeRecognitionEnabled
+                                                editor.setBucketFillArmed(false)
                                                 editor.updateShapeRecognitionEnabled(enable)
                                                 if (enable) editor.activatePenForShapeRecognition()
                                             }
@@ -307,6 +308,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                     modifier = Modifier.fillMaxWidth().height(42.dp),
                                                 ) {
                                                     editor.updateShapeRecognitionEnabled(false)
+                                                    editor.setBucketFillArmed(false)
                                                     emit(config.choose(preset).copy(dashed = preset.key in setOf("dotted_rubber_band", "dotted_line")))
                                                 }
                                             }
@@ -338,6 +340,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                         modifier = Modifier.fillMaxWidth().height(42.dp),
                                                     ) {
                                                         editor.updateShapeRecognitionEnabled(false)
+                                                        editor.setBucketFillArmed(false)
                                                         emit(config.choose(preset).copy(dashed = preset.key in setOf("dotted_rubber_band", "dotted_line")))
                                                     }
                                                 }
