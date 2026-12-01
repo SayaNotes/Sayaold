@@ -208,7 +208,12 @@ internal fun ToolbarFrame(
             }
         } else {
             Row(
-                (if (separateSections) Modifier.fillMaxWidth().height(bar.thickness) else stretch.height(bar.thickness)).then(surface),
+                (if (separateSections) {
+                    // Reserve the 10dp selected-key lift above the trays inside the toolbar's
+                    // measured bounds. This prevents an ancestor/layout edge from cutting the
+                    // raised icon while the trays remain at their original bottom baseline.
+                    Modifier.fillMaxWidth().height(bar.thickness + 10.dp)
+                } else stretch.height(bar.thickness)).then(surface),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
