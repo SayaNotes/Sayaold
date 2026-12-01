@@ -219,8 +219,8 @@ data class ToolbarLayout(val sections: List<ToolbarSection>) {
                 ToolbarSection(
                     listOf(
                         // Match the supplied Note 3 toolbar order exactly.
-                        ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER, ToolbarItem.SHAPE,
-                        ToolbarItem.PAN, ToolbarItem.LASSO, ToolbarItem.UNDO, ToolbarItem.REDO,
+                        ToolbarItem.LASSO, ToolbarItem.SELECT, ToolbarItem.PEN, ToolbarItem.ERASER,
+                        ToolbarItem.SHAPE, ToolbarItem.PAN, ToolbarItem.UNDO, ToolbarItem.REDO,
                         ToolbarItem.HANDWRITING_TEXT,
                         ToolbarItem.SPEED, ToolbarItem.TAPER, ToolbarItem.LASER, ToolbarItem.STAMP, ToolbarItem.HIGHLIGHTER,
                         ToolbarItem.WAND, ToolbarItem.TAPE, ToolbarItem.DASHED, ToolbarItem.CALLIGRAPHY,
