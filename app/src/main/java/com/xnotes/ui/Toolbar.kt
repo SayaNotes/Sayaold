@@ -580,7 +580,8 @@ private fun ToolButton(
             ToolbarIcon(
                 icon = displayIcon,
                 contentDescription = stringResource(R.string.tool_lasso),
-
+                image = bitmapPainterResource(R.drawable.toolbar_lasso, preserveColor = true),
+                iconScale = 1.28f,
                 active = selectionActive,
                 iconTint = androidx.compose.ui.graphics.Color(0xFF252525),
                 glideKey = Tool.LASSO,
