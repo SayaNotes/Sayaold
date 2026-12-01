@@ -108,7 +108,7 @@ fun InfiniteToolbar(
                     ToolbarItem.HOME -> ToolbarIcon(
                         XnotesIcons.home,
                         stringResource(R.string.toolbar_home),
-                        image = bitmapPainterResource(R.drawable.home_button, preserveColor = true),
+                        image = bitmapPainterResource(R.drawable.toolbar_home, preserveColor = true),
                     ) { onOpenBackstage() }
                     // A name has no room down a side rail.
                     ToolbarItem.TITLE -> if (!LocalBar.current.vertical) Label(if (editor.document.displayName == null && editor.document.path == null) stringResource(R.string.untitled) else editor.title, Modifier.padding(end = 4.dp))
@@ -127,16 +127,16 @@ fun InfiniteToolbar(
                                 // Match the supplied toolbar reference: the toolbar shows the
                                 // compact tool glyphs, not the full pen illustrations used in settings.
                                 val customToolbarArtwork = when (displayTool) {
-                                    Tool.PEN -> R.drawable.marker_pen_toolbar_icon
-                                    Tool.CALLIGRAPHY -> R.drawable.calligraphy_pen_toolbar_icon
+                                    Tool.PEN -> R.drawable.toolbar_marker_pen
+                                    Tool.CALLIGRAPHY -> R.drawable.toolbar_calligraphy_pen
                                     Tool.SPEED -> R.drawable.speed_pen_toolbar_icon
-                                    Tool.TAPER -> R.drawable.taper_pen_toolbar_icon
-                                    Tool.LASER -> R.drawable.laser_toolbar_icon
-                                    Tool.STAMP -> R.drawable.stamp_pen_toolbar_icon
-                                    Tool.HIGHLIGHTER -> R.drawable.highlighter_toolbar_icon
-                                    Tool.ERASER -> R.drawable.eraser_button
-                                    Tool.PAN -> R.drawable.pan_button
-                                    Tool.SELECT -> R.drawable.lasso_tool
+                                    Tool.TAPER -> R.drawable.toolbar_taper_pen
+                                    Tool.LASER -> R.drawable.toolbar_laser
+                                    Tool.STAMP -> R.drawable.toolbar_stamp_pen
+                                    Tool.HIGHLIGHTER -> R.drawable.toolbar_highlighter
+                                    Tool.ERASER -> R.drawable.toolbar_eraser
+                                    Tool.PAN -> R.drawable.toolbar_pan
+                                    Tool.SELECT -> R.drawable.toolbar_lasso
                                     else -> 0
                                 }
                                 val toolbarNib = if (customToolbarArtwork != 0) null else when (displayTool) {
@@ -231,9 +231,9 @@ fun InfiniteToolbar(
                         }
 
                     ToolbarItem.UNDO ->
-                        ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.undo, preserveColor = true)) { editor.undo() }
+                        ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.toolbar_undo, preserveColor = true)) { editor.undo() }
                     ToolbarItem.REDO ->
-                        ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.redo, preserveColor = true)) { editor.redo() }
+                        ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.toolbar_redo, preserveColor = true)) { editor.redo() }
 
                     // Where the paged bar keeps its page, styles and view menus. Waypoints take the
                     // place of pagination: on an unbounded canvas, a saved view is what a page
