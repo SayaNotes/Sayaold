@@ -2024,18 +2024,11 @@ internal fun Modifier.premiumPanelHeader(shape: Shape = RoundedCornerShape(topSt
         .background(
             Brush.verticalGradient(
                 listOf(
-                    Color(0xF522252A),
-                    Color(0xF20D0F12),
-                    Color(0xF7050607),
+                    Color(0xFF17191C),
+                    Color(0xFF090A0C),
+                    Color(0xFF000000),
                 ),
             ),
-        )
-        .border(
-            1.dp,
-            Brush.verticalGradient(
-                listOf(Color.White.copy(alpha = 0.20f), Color.White.copy(alpha = 0.055f)),
-            ),
-            shape,
         )
 
 @Composable
@@ -2105,7 +2098,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFFFAFAFA))
                 .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp).padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
@@ -2208,7 +2201,7 @@ fun SelectConfigPopup(
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFFFAFAFA))
                 .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp).padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
