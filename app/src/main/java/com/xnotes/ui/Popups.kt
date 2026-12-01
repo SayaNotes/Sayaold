@@ -1232,6 +1232,7 @@ fun StampConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 valueRange = 8f..160f,
                 onValueChange = { spacing = it; emit(preview = true) },
                 onValueChangeFinished = { emit() },
+                showSizePreview = true,
             )
         }
     }
