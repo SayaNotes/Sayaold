@@ -283,7 +283,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
-                    .premiumPanelHeader(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+                    .premiumPanelHeader(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
                     .padding(horizontal = 14.dp, vertical = 7.dp),
             ) {
                 Text(if (tool == Tool.PEN) "Marker" else stringResource(tool.labelRes), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
@@ -2100,11 +2100,11 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFFFAFAFA))
                 .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
-                .padding(horizontal = 16.dp).padding(bottom = 12.dp),
+                .padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
-                Modifier.fillMaxWidth().premiumPanelHeader(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)).padding(horizontal = 12.dp, vertical = 7.dp),
+                Modifier.fillMaxWidth().premiumPanelHeader(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)).padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -2113,7 +2113,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp))
             }
             Row(
-                Modifier.fillMaxWidth(),
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(18.dp),
                 verticalAlignment = Alignment.Top,
             ) {
@@ -2168,7 +2168,9 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     ToggleRow(stringResource(R.string.caption_scale), scale, darkText = true) { scale = it; emit() }
                     // Re-arm the previous pen/highlighter once an erase lifts, so a quick fix doesn't strand
                     // you in the eraser.
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                     ToggleRow(stringResource(R.string.caption_switch_back), switchBack, darkText = true) { switchBack = it; emit() }
+                }
                     if (editor.hostHasPdf) ToggleRow(stringResource(R.string.caption_erase_markups), markups, darkText = true) { markups = it; emit() }
                     // A pen scribbled over ink erases it without picking up the eraser.
                     ToggleRow(stringResource(R.string.caption_scribble_erase), scribble, darkText = true) { scribble = it; emit() }
@@ -2203,11 +2205,11 @@ fun SelectConfigPopup(
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFFFAFAFA))
                 .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
-                .padding(horizontal = 16.dp).padding(bottom = 12.dp),
+                .padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
-                Modifier.fillMaxWidth().premiumPanelHeader(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+                Modifier.fillMaxWidth().premiumPanelHeader(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
                     .padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -2217,7 +2219,7 @@ fun SelectConfigPopup(
                     modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp))
             }
             Row(
-                Modifier.fillMaxWidth(),
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 WhitePanelModeChip("Rectangular", tool == Tool.SELECT) {
@@ -2229,7 +2231,9 @@ fun SelectConfigPopup(
                     onDismiss()
                 }
             }
-            ToggleRow(stringResource(R.string.caption_select_whole_items), whole, darkText = true) { whole = it; emit() }
+            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                ToggleRow(stringResource(R.string.caption_select_whole_items), whole, darkText = true) { whole = it; emit() }
+            }
             // Re-arm the previous pen/highlighter once a selection action (move, resize, delete,
             // cut, copy, duplicate) finishes, so a quick edit doesn't strand you in select.
             if (tool == Tool.SELECT) {
