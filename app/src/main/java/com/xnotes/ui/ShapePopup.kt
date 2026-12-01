@@ -517,7 +517,15 @@ private fun ShapePager(config: ShapeConfig, hidden: Set<String>, order: List<Str
     ChipPager(pages.size, initial, { pageLabel(pages[it]) }, rows, { onPage(all.indexOf(pages[it].key)) }) { page ->
         for (row in pages[page].presets.chunked(columns)) {
             Row(horizontalArrangement = Arrangement.spacedBy(GAP.dp)) {
-                for (p in row) KindChip(ShapeIcons.of(p), chipLabel(p), selected = p.key == config.preset, latex = chipLatex(p)) { onPick(p) }
+                for (p in row) KindChip(
+                    ShapeIcons.of(p),
+                    chipLabel(p),
+                    selected = p.key == config.preset,
+                    latex = chipLatex(p),
+                    iconSize = 24.dp,
+                    horizontalPadding = 6.dp,
+                    verticalPadding = 6.dp,
+                ) { onPick(p) }
             }
         }
     }
