@@ -113,6 +113,9 @@ class ShapeItem(
     /** Persistent centre-to-outline radius line visibility, stored with this shape. */
     var showRadius: Boolean = false
 
+    /** Persistently display interior-angle measurements after the shape is deselected. */
+    var showAngles: Boolean = false
+
     /** Where along an open shape's line its label sits, as a share of the line's length. */
     var labelAt: Double = 0.5
 
@@ -221,6 +224,7 @@ class ShapeItem(
         paintBody(r)
         paintLabel(r)
         paintCenterRadiusMeasurements(r)
+        if (showAngles) paintAngleMeasurements(r)
     }
 
     /**
