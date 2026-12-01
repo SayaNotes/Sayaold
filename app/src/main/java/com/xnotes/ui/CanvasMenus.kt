@@ -197,6 +197,7 @@ interface SelectionMenuHost : SwatchHost {
     fun selectionCanShowCenterRadius(): Boolean
     fun selectionCenterEnabled(): Boolean
     fun selectionRadiusEnabled(): Boolean
+    fun selectionCanShowAngles(): Boolean
     fun selectionAnglesEnabled(): Boolean
     fun toggleSelectionCenter()
     fun toggleSelectionRadius()
@@ -408,6 +409,8 @@ fun SelectionMenu(
                             text = { Text(if (host.selectionRadiusEnabled()) "Hide radius" else "Show radius") },
                             onClick = { overflowOpen = false; host.toggleSelectionRadius() },
                         )
+                    }
+                    if (host.selectionCanShowAngles()) {
                         DropdownMenuItem(
                             text = { Text(if (host.selectionAnglesEnabled()) "Hide angles" else "Show angles") },
                             onClick = { overflowOpen = false; host.toggleSelectionAngles() },
