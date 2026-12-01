@@ -691,6 +691,9 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     var tool by mutableStateOf(Tool.DEFAULT)
         private set
 
+    /** Bucket fill remains selected until another shape/tool is chosen. */
+    private var bucketFillMode by mutableStateOf(false)
+
     /** Last selected regular pen style; other tools must not reset it to the toolbar default. */
     var lastPenTool by mutableStateOf(Tool.DEFAULT)
         private set
@@ -7342,8 +7345,6 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
         override val measurer: TextMeasurer get() = textMeasurer
     })
-
-    private var bucketFillMode by mutableStateOf(false)
 
     override val bucketFillArmed: Boolean get() = bucketFillMode
     override val hostBucketFillArmed: Boolean get() = bucketFillMode
