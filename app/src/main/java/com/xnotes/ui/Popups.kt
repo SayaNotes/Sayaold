@@ -924,7 +924,11 @@ internal fun DesignedSizeSlider(
             contentAlignment = Alignment.CenterStart,
         ) {
             if (artwork != null) {
-                Image(artwork.track, null, modifier = Modifier.fillMaxWidth().height(13.dp))
+                Image(
+                    artwork.track,
+                    null,
+                    modifier = Modifier.fillMaxWidth().height(13.dp).clip(RoundedCornerShape(8.dp)),
+                )
             } else {
                 Box(
                     Modifier.fillMaxWidth().height(8.dp)
@@ -932,6 +936,12 @@ internal fun DesignedSizeSlider(
                         .background(Color(0xFFE0E0E0)),
                 )
             }
+            Box(
+                Modifier.width((14.dp + (maxWidth - 28.dp).coerceAtLeast(0.dp) * fraction).coerceIn(0.dp, maxWidth))
+                    .height(13.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color.Black),
+            )
             Slider(
                 value = value,
                 onValueChange = onValueChange,
@@ -949,7 +959,7 @@ internal fun DesignedSizeSlider(
                 ),
             )
             Box(
-                Modifier.offset(x = (maxWidth - 28.dp).coerceAtLeast(0.dp) * fraction)
+                Modifier.offset(x = 14.dp + (maxWidth - 28.dp).coerceAtLeast(0.dp) * fraction)
                     .size(28.dp)
                     .shadow(3.dp, CircleShape)
                     .clip(CircleShape)
