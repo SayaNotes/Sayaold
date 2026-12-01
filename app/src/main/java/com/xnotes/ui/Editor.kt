@@ -7240,6 +7240,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     fun exitReader() = setGlobalReaderModeEnabled(false)
 
     fun selectTool(t: Tool) {
+        if (t != Tool.SHAPE) bucketFillMode = false
         if (shapeRecognitionEnabled && t != lastWritingTool) updateShapeRecognitionEnabled(false)
         if (t.isPenPanelStyle) lastPenTool = t
         if (t.isWritingPen) lastWritingTool = t
@@ -7354,7 +7355,6 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     override fun bucketFillAt(window: Offset) {
         if (!bucketFillMode) return
         val color = hostToolbarColors.getOrNull(hostActiveColorIndex) ?: Rgba(0, 0, 0)
-        bucketFillMode = false
         colorDropper.begin(color, window)
         colorDropper.end(window)
     }
