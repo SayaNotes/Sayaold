@@ -109,6 +109,7 @@ fun InfiniteToolbar(
                         XnotesIcons.home,
                         stringResource(R.string.toolbar_home),
                         image = bitmapPainterResource(R.drawable.toolbar_home, preserveColor = true),
+                        imageFilterQuality = androidx.compose.ui.graphics.FilterQuality.High,
                     ) { onOpenBackstage() }
                     // A name has no room down a side rail.
                     ToolbarItem.TITLE -> if (!LocalBar.current.vertical) Label(if (editor.document.displayName == null && editor.document.path == null) stringResource(R.string.untitled) else editor.title, Modifier.padding(end = 4.dp))
@@ -231,9 +232,9 @@ fun InfiniteToolbar(
                         }
 
                     ToolbarItem.UNDO ->
-                        ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.toolbar_undo, preserveColor = true)) { editor.undo() }
+                        ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.toolbar_undo, preserveColor = true), imageFilterQuality = androidx.compose.ui.graphics.FilterQuality.High) { editor.undo() }
                     ToolbarItem.REDO ->
-                        ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.toolbar_redo, preserveColor = true)) { editor.redo() }
+                        ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.toolbar_redo, preserveColor = true), imageFilterQuality = androidx.compose.ui.graphics.FilterQuality.High) { editor.redo() }
 
                     // Where the paged bar keeps its page, styles and view menus. Waypoints take the
                     // place of pagination: on an unbounded canvas, a saved view is what a page
