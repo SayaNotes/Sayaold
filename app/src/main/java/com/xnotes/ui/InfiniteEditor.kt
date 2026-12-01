@@ -155,8 +155,9 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     var tool by mutableStateOf(Tool.TAPER)
         private set
 
-    /** Bucket fill remains selected until another shape/tool is chosen. */
+    /** One-shot bucket fill temporarily replaces the tool that was active before Shape. */
     private var bucketFillMode by mutableStateOf(false)
+    private var bucketReturnTool: Tool? = null
 
     /** Last selected lasso mode; switching to another tool must not reset it. */
     var lastLassoTool by mutableStateOf(Tool.SELECT)
@@ -452,7 +453,10 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     fun armTool(next: Tool) {
         // Keep bucket mode only while Shape remains the armed tool. A real tool change
         // must release the full-canvas bucket gesture overlay immediately.
-        if (tool != next || next != Tool.SHAPE) bucketFillMode = false
+        if (tool != next || next != Tool.SHAPE) {
+            bucketFillMode = false
+            bucketReturnTool = null
+        }
         if (shapeRecognitionEnabled && next != lastWritingTool) updateShapeRecognitionEnabled(false)
         if (next.isPenPanelStyle) lastPenTool = next
         if (next.isWritingPen) lastWritingTool = next
@@ -1400,7 +1404,10 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     override val hostBucketFillArmed: Boolean get() = bucketFillMode && tool == Tool.SHAPE
 
     override fun setBucketFillArmed(armed: Boolean) {
-        bucketFillMode = armed && tool == Tool.SHAPE
+        val enable = armed && tool == Tool.SHAPE
+        if (enable) bucketReturnTool = previousTool
+        else bucketReturnTool = null
+        bucketFillMode = enable
     }
 
     override fun bucketFillAt(window: Offset) {
@@ -1408,10 +1415,16 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
         val color = hostToolbarColors.getOrNull(hostActiveColorIndex) ?: Rgba(0, 0, 0)
         colorDropper.begin(color, window)
         colorDropper.end(window)
+        // Bucket Fill is a one-shot action: restore the tool that was active before Shape.
+        val returnTool = bucketReturnTool
+        bucketFillMode = false
+        bucketReturnTool = null
+        returnTool?.let(::armTool)
     }
 
     override fun cancelBucketFill() {
         bucketFillMode = false
+        bucketReturnTool = null
     }
 
     override val colorDrag: ColorDrag? get() = colorDropper.drag
