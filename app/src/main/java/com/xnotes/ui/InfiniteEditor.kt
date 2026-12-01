@@ -998,6 +998,8 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
 
     override fun selectionRadiusEnabled(): Boolean = centerRadiusShape()?.showRadius == true
 
+    override fun selectionCanShowAngles(): Boolean = centerRadiusShape()?.canShowAngleMeasurements() == true
+
     override fun selectionAnglesEnabled(): Boolean = centerRadiusShape()?.showAngles == true
 
     override fun toggleSelectionCenter() {
