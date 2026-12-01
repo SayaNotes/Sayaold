@@ -941,12 +941,17 @@ internal fun ToolbarIcon(
         Box(
             Modifier
                 .size(bar.button)
-                .zIndex(if (active) 2f else 0f)
                 .graphicsLayer {
                     scaleX = press * selectedScale
                     scaleY = press * selectedScale
                     translationY = (-10.dp.toPx() * selectedLift) + if (pressed) 1.2f else 0f
+                    // Keep the lifted key and its complete icon above the neighbouring
+                    // toolbar tray/key layers while the selected-tool animation runs.
+                    clip = false
                 }
+                // Apply z-order after the lift layer so the selected artwork is the
+                // foremost toolbar element; the tray must not cross its nib edge.
+                .zIndex(if (active) 20f else 0f)
                 .then(
                 if (onLongClick == null) {
                     Modifier.clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
