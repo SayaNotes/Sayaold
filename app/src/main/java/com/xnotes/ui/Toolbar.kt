@@ -71,6 +71,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.BitmapPainter
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
@@ -272,6 +274,11 @@ private fun ToolbarSectionSurface(
     content: @Composable () -> Unit,
 ) {
     val bar = LocalBar.current
+    // Keep the supplied PNG artwork intact, but resample its bitmap with high-quality
+    // filtering when it is reduced to the small toolbar key. This avoids jagged/broken pixels.
+    val renderedImage = remember(image, imageFilterQuality) {
+        (image as? BitmapPainter)?.let { BitmapPainter(it.image, filterQuality = imageFilterQuality) } ?: image
+    }
     val attachedToBottom = LocalToolbarLook.current.position == ToolbarPosition.BOTTOM
     val density = LocalDensity.current
     val navigationInset = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }
@@ -347,6 +354,7 @@ private fun ToolbarItemView(
             XnotesIcons.home,
             stringResource(R.string.toolbar_home),
             image = bitmapPainterResource(R.drawable.toolbar_home, preserveColor = true),
+            imageFilterQuality = FilterQuality.High,
         ) { onOpenBackstage() }
         // A name has no room down a side rail.
         ToolbarItem.TITLE -> if (!LocalBar.current.vertical) Tooltip(stringResource(R.string.rename_note)) {
@@ -414,8 +422,8 @@ private fun ToolbarItemView(
                 image = bitmapPainterResource(R.drawable.toolbar_handwriting_to_text, preserveColor = true),
             ) { editor.toggleLiveHandwritingToText() }
 
-        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.toolbar_undo, preserveColor = true)) { editor.undo() }
-        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.toolbar_redo, preserveColor = true)) { editor.redo() }
+        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.toolbar_undo, preserveColor = true), imageFilterQuality = FilterQuality.High) { editor.undo() }
+        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.toolbar_redo, preserveColor = true), imageFilterQuality = FilterQuality.High) { editor.redo() }
 
         ToolbarItem.PAGE_NAV -> {
             ToolbarIcon(
@@ -423,6 +431,7 @@ private fun ToolbarItemView(
                 stringResource(R.string.previous_page),
                 shortcut = Keys.PREV_PAGE,
                 image = bitmapPainterResource(R.drawable.toolbar_previous_page, preserveColor = true),
+                imageFilterQuality = FilterQuality.High,
             ) { editor.prevPage() }
             Box {
                 ToolbarIcon(
@@ -449,7 +458,7 @@ private fun ToolbarItemView(
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp),
                 )
             }
-            ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE, image = bitmapPainterResource(R.drawable.toolbar_next_page, preserveColor = true)) { editor.nextPage() }
+            ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE, image = bitmapPainterResource(R.drawable.toolbar_next_page, preserveColor = true), imageFilterQuality = FilterQuality.High) { editor.nextPage() }
         }
         ToolbarItem.SEARCH -> {
             val open = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.SEARCH
@@ -828,6 +837,7 @@ internal fun ToolbarIcon(
     iconTint: androidx.compose.ui.graphics.Color? = null,
     iconScale: Float = 1.12f,
     imageSize: androidx.compose.ui.unit.Dp? = null,
+    imageFilterQuality: FilterQuality = FilterQuality.Medium,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
@@ -970,7 +980,7 @@ internal fun ToolbarIcon(
                     // Fit the entire bitmap inside the key so rounded corners and lower edges
                     // remain visible, especially on the taller page-navigation controls.
                     Image(
-                        painter = image,
+                        painter = renderedImage ?: image,
                         contentDescription = contentDescription,
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.fillMaxSize(),
