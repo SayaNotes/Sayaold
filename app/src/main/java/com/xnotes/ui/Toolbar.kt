@@ -567,7 +567,7 @@ private fun ToolButton(
     val customToolbarArtwork = when (displayTool) {
         Tool.PEN -> R.drawable.toolbar_marker_pen
         Tool.CALLIGRAPHY -> R.drawable.toolbar_calligraphy_pen
-        Tool.SPEED -> R.drawable.toolbar_speed_pen
+        Tool.SPEED -> R.drawable.speed_pen_toolbar_icon
         Tool.TAPER -> R.drawable.toolbar_taper_pen
         Tool.LASER -> R.drawable.toolbar_laser
         Tool.STAMP -> R.drawable.toolbar_stamp_pen
