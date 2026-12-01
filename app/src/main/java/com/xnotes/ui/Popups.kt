@@ -2641,6 +2641,8 @@ internal fun KindChip(
     selected: Boolean,
     latex: String? = null,
     iconSize: Dp = 20.dp,
+    horizontalPadding: Dp? = null,
+    verticalPadding: Dp? = null,
     note3Style: Boolean = false,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
@@ -2665,7 +2667,10 @@ internal fun KindChip(
                 .border(chipBorderWidth, chipBorder, chipShape)
                 .clickable(onClick = onClick)
                 // A LaTeX chip trades side padding for width so it stays as wide as an icon chip.
-                .padding(horizontal = if (latex == null) if (note3Style) 6.dp else 8.dp else 1.dp, vertical = if (note3Style) 5.dp else 8.dp),
+                .padding(
+                    horizontal = if (latex == null) horizontalPadding ?: if (note3Style) 6.dp else 8.dp else 1.dp,
+                    vertical = verticalPadding ?: if (note3Style) 5.dp else 8.dp,
+                ),
         ) {
             if (latex == null) {
                 Icon(icon, contentDescription = label, tint = if (note3Style && label == "Recognize") Color(0xFF17212A) else if (note3Style) Color.Unspecified else tint, modifier = Modifier.size(iconSize))
