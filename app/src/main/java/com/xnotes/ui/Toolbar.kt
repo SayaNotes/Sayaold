@@ -381,7 +381,11 @@ private fun ToolbarItemView(
         // Canvas-only items; a stored paged layout can never hold one, so nothing is drawn.
         ToolbarItem.WAYPOINTS, ToolbarItem.MINIMAP -> Unit
 
-        ToolbarItem.HOME -> ToolbarIcon(XnotesIcons.home, stringResource(R.string.toolbar_home)) { onOpenBackstage() }
+        ToolbarItem.HOME -> ToolbarIcon(
+            XnotesIcons.home,
+            stringResource(R.string.toolbar_home),
+            image = bitmapPainterResource(R.drawable.toolbar_home, preserveColor = true),
+        ) { onOpenBackstage() }
         // A name has no room down a side rail.
         ToolbarItem.TITLE -> if (!LocalBar.current.vertical) Tooltip(stringResource(R.string.rename_note)) {
             Label(
@@ -445,18 +449,18 @@ private fun ToolbarItemView(
                 XnotesIcons.penToText,
                 "Handwriting to text",
                 active = editor.liveHandwritingToTextEnabled,
-
+                image = bitmapPainterResource(R.drawable.toolbar_handwriting_to_text, preserveColor = true),
             ) { editor.toggleLiveHandwritingToText() }
 
-        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO) { editor.undo() }
-        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO) { editor.redo() }
+        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.toolbar_undo, preserveColor = true)) { editor.undo() }
+        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.toolbar_redo, preserveColor = true)) { editor.redo() }
 
         ToolbarItem.PAGE_NAV -> {
             ToolbarIcon(
                 XnotesIcons.prev,
                 stringResource(R.string.previous_page),
                 shortcut = Keys.PREV_PAGE,
-
+                image = bitmapPainterResource(R.drawable.toolbar_previous_page, preserveColor = true),
             ) { editor.prevPage() }
             Box {
                 ToolbarIcon(
@@ -483,7 +487,7 @@ private fun ToolbarItemView(
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp),
                 )
             }
-            ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE) { editor.nextPage() }
+            ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE, image = bitmapPainterResource(R.drawable.toolbar_next_page, preserveColor = true)) { editor.nextPage() }
         }
         ToolbarItem.SEARCH -> {
             val open = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.SEARCH
@@ -664,7 +668,7 @@ private fun ToolButton(
                 toolbarPenArtwork != 0 -> bitmapPainterResource(toolbarPenArtwork)
                 else -> null
             }
-            val imageSize = if (toolbarPenArtwork != 0 && image != null) LocalBar.current.icon * 1.48f else null
+            val imageSize = if (toolbarPenArtwork != 0 && image != null) LocalBar.current.icon * 1.12f else null
             ToolbarIcon(
                 displayIcon,
                 if (tool == Tool.SHAPE && editor.hostBucketFillArmed) "Bucket fill" else stringResource(displayTool.labelRes),
@@ -678,11 +682,7 @@ private fun ToolButton(
                 nibColor = nibColor,
                 toolbarNib = toolbarNib,
                 stampGlyph = stampGlyph,
-                iconScale = when (tool) {
-                    Tool.SELECT -> 1.30f
-                    Tool.PAN, Tool.ERASER, Tool.SHAPE, Tool.LASSO -> 1.28f
-                    else -> 1.12f
-                },
+                iconScale = 1.12f,
                 iconTint = when {
                     // Auto Shape's line icon is defined with a white source stroke; recolour
                     // only its toolbar instance to match the black shape glyphs.
@@ -967,7 +967,7 @@ internal fun ToolbarIcon(
                 Modifier
                     // Every control gets its own softly bevelled square key. The active
                     // key grows slightly and rises clear of the shared bottom tray.
-                    .size(if (active) bar.button - 1.dp else bar.button - 3.dp)
+                    .size(bar.button - 2.dp)
                     .shadow(if (active) 9.dp else 3.dp, keyShape, clip = false)
                     .background(
                         Brush.verticalGradient(
@@ -1016,7 +1016,7 @@ internal fun ToolbarIcon(
                             alignment = Alignment.TopCenter,
                             modifier = imageSize?.let { Modifier.size(it) } ?: Modifier.fillMaxSize(),
                         )
-                        val overlayWidth = imageSize ?: (bar.icon * 1.48f)
+                        val overlayWidth = imageSize ?: (bar.icon * 1.12f)
                         Icon(
                             toolbarNib,
                             contentDescription = null,
@@ -1033,7 +1033,7 @@ internal fun ToolbarIcon(
                         toolbarNib,
                         contentDescription = contentDescription,
                         tint = nibColor,
-                        modifier = Modifier.size(bar.icon * 1.48f),
+                        modifier = Modifier.size(bar.icon * 1.12f),
                     )
                 } else if (image == null && nibMask != null) {
                     // Optional masked-nib fallback for pen artwork that does not have a dedicated bitmap.
@@ -1042,7 +1042,7 @@ internal fun ToolbarIcon(
                         contentDescription = contentDescription,
                         contentScale = ContentScale.Fit,
                         colorFilter = ColorFilter.tint(nibColor, BlendMode.SrcIn),
-                        modifier = Modifier.size(bar.icon * 1.38f),
+                        modifier = Modifier.size(bar.icon * 1.12f),
                     )
                 } else if (bitmapResourceId != null && glideKey == null) {
                     HighQualityToolbarArtwork(bitmapResourceId, image, contentDescription, imageSize ?: (bar.icon * iconScale))
@@ -1054,7 +1054,7 @@ internal fun ToolbarIcon(
                         painter = image,
                         contentDescription = contentDescription,
                         contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.size(imageSize ?: (bar.icon * iconScale)),
                     )
                 } else if (image == null && glideKey !in setOf<Any>(
                     Tool.PEN, Tool.CALLIGRAPHY, Tool.SPEED, Tool.TAPER, Tool.LASER,
