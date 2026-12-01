@@ -775,6 +775,7 @@ class CanvasCodec(private val imageCodec: ImageCodec, private val textMeasurer: 
         var orientation = 0
         var angle = 0.0
         var shape: String? = null
+        var showAngles = false
         var geom: String? = null
         var flipGeom: String? = null
         var flip: String? = null
