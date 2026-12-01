@@ -968,49 +968,7 @@ private fun decodeToolbarArtwork(
         }
     }
 
-    if (resId == R.drawable.taper_nib_mask) {
-        // Normalize the monochrome source mask to a white alpha silhouette before tinting.
-        val width = source.width
-        val height = source.height
-        val pixels = IntArray(width * height)
-        source.getPixels(pixels, 0, width, 0, 0, width, height)
-        var borderAlpha = 0L
-        var borderLuminance = 0L
-        var borderCount = 0L
-        for (y in 0 until height) for (x in 0 until width) {
-            if (x != 0 && y != 0 && x != width - 1 && y != height - 1) continue
-            val pixel = pixels[y * width + x]
-            borderAlpha += AndroidColor.alpha(pixel)
-            borderLuminance += (
-                AndroidColor.red(pixel) * 0.299 +
-                    AndroidColor.green(pixel) * 0.587 +
-                    AndroidColor.blue(pixel) * 0.114
-                ).toLong()
-            borderCount++
-        }
-        val transparentBackground = borderCount > 0 && borderAlpha / borderCount < 250L
-        val lightBackground = borderCount > 0 && borderLuminance / borderCount >= 128L
-        val normalized = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        for (i in pixels.indices) {
-            val pixel = pixels[i]
-            val alpha = if (transparentBackground) {
-                AndroidColor.alpha(pixel)
-            } else {
-                val luminance = (
-                    AndroidColor.red(pixel) * 0.299 +
-                        AndroidColor.green(pixel) * 0.587 +
-                        AndroidColor.blue(pixel) * 0.114
-                    ).toInt().coerceIn(0, 255)
-                if (lightBackground) 255 - luminance else luminance
-            }
-            pixels[i] = AndroidColor.argb(alpha, 255, 255, 255)
-        }
-        normalized.setPixels(pixels, 0, width, 0, 0, width, height)
-        source.recycle()
-        normalized.asImageBitmap()
-    } else {
-        source.asImageBitmap()
-    }
+    source.asImageBitmap()
 }.getOrNull()
 
 /** The supplied metallic size control, with its thumb kept live and draggable. */
