@@ -2,6 +2,7 @@ package com.xnotes.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -2694,12 +2695,23 @@ internal fun DropdownMenu(
                     dismissOnClickOutside = true,
                 ),
             ) {
-                Column(modifier = modifier) {
-                    // Nested menus/tips opened by a panel should be positioned from their own anchor.
-                    CompositionLocalProvider(
-                        LocalMenuOffset provides DpOffset.Zero,
-                        LocalTipSide provides TipSide.BELOW,
-                    ) { content() }
+                // A shared, quick entrance gives every floating tool panel the same polished
+                // feel without delaying its first frame or changing the panel's measured size.
+                AnimatedVisibility(
+                    visible = true,
+                    enter = fadeIn(tween(105, easing = FastOutSlowInEasing)) +
+                        scaleIn(
+                            initialScale = 0.94f,
+                            animationSpec = spring(dampingRatio = 0.86f, stiffness = 900f),
+                        ),
+                ) {
+                    Column(modifier = modifier) {
+                        // Nested menus/tips opened by a panel should be positioned from their own anchor.
+                        CompositionLocalProvider(
+                            LocalMenuOffset provides DpOffset.Zero,
+                            LocalTipSide provides TipSide.BELOW,
+                        ) { content() }
+                    }
                 }
             }
         }
