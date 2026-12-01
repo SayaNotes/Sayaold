@@ -122,15 +122,19 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     val initialShapePage = config.shapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
     var visibleShapePage by remember(shapes) { mutableStateOf(initialShapePage) }
     val page = visibleShapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
+    val shapePagerState = rememberPagerState(initialPage = page) { shapePages.size.coerceAtLeast(1) }
 
     LaunchedEffect(config.shapePage, shapePages.size) {
-        visibleShapePage = config.shapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
+        val target = config.shapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
+        visibleShapePage = target
+        if (shapePagerState.currentPage != target) shapePagerState.animateScrollToPage(target)
     }
-
-    fun changeShapePage(next: Int) {
-        val safePage = next.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
-        visibleShapePage = safePage
-        if (config.shapePage != safePage) emit(config.copy(shapePage = safePage))
+    LaunchedEffect(shapePagerState, shapePages.size) {
+        snapshotFlow { shapePagerState.settledPage }.collect { settled ->
+            val safePage = settled.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
+            visibleShapePage = safePage
+            if (config.shapePage != safePage) emit(config.copy(shapePage = safePage))
+        }
     }
 
     val paletteColors = editor.swatches(SwatchRole.SHAPE).take(14)
@@ -156,7 +160,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 ),
         ) {
         Column(
-            Modifier.widthIn(max = 500.dp).fillMaxWidth()
+            Modifier.widthIn(max = 540.dp).fillMaxWidth()
                 .shadow(14.dp, RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFFFAFAFA))
@@ -191,7 +195,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             // Match the Note 3 panel proportions: the 5 × 3 shape grid is on the
             // left and the 3 × 5 colour rail is on the right.
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.Top,
             ) {
@@ -225,31 +229,20 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             .clip(RoundedCornerShape(20.dp))
                             .background(Brush.verticalGradient(listOf(Color(0xFFE1E2E3), Color(0xFFFFFFFF))))
                             .border(1.dp, Color(0xFFB5B7B9), RoundedCornerShape(20.dp))
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
                         if (shapePages.isNotEmpty()) {
                             // Compose one 5 × 3 grid at a time. Avoids nested pager measurement
                             // inside Material's dropdown popup, a known source of layout crashes.
                             // Horizontal swipes switch the lightweight page state.
-                            var horizontalDrag by remember { mutableStateOf(0f) }
-                            Box(
-                                Modifier.fillMaxWidth().height(150.dp).pointerInput(page, shapePages.size) {
-                                    detectHorizontalDragGestures(
-                                        onDragEnd = {
-                                            if (horizontalDrag < -48f) changeShapePage(page + 1)
-                                            else if (horizontalDrag > 48f) changeShapePage(page - 1)
-                                            horizontalDrag = 0f
-                                        },
-                                        onHorizontalDrag = { change, amount ->
-                                            change.consume()
-                                            horizontalDrag += amount
-                                        },
-                                    )
-                                },
-                            ) {
+                            HorizontalPager(
+                                state = shapePagerState,
+                                modifier = Modifier.fillMaxWidth().height(162.dp),
+                                beyondViewportPageCount = 1,
+                            ) { swipePage ->
                                 Column(
-                                    modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter),
+                                    modifier = Modifier.fillMaxWidth(),
                                     verticalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
                                     Row(
@@ -257,14 +250,14 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                         horizontalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterHorizontally),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Box(Modifier.weight(1f).height(46.dp), contentAlignment = Alignment.Center) {
+                                        Box(Modifier.weight(1f).height(50.dp), contentAlignment = Alignment.Center) {
                                             KindChip(
                                                 XnotesIcons.shapeRecognize,
                                                 "Recognize",
                                                 selected = editor.hostShapeRecognitionEnabled,
-                                                iconSize = 30.dp,
+                                                iconSize = 34.dp,
                                                 note3Style = true,
-                                                modifier = Modifier.fillMaxWidth().height(42.dp),
+                                                modifier = Modifier.fillMaxWidth().height(46.dp),
                                             ) {
                                                 val enable = !editor.hostShapeRecognitionEnabled
                                                 editor.setBucketFillArmed(false)
@@ -272,7 +265,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                 if (enable) editor.activatePenForShapeRecognition()
                                             }
                                         }
-                                        shapePages[page].take(4).forEach { preset ->
+                                        shapePages[swipePage].take(4).forEach { preset ->
                                             Box(Modifier.weight(1f).height(46.dp), contentAlignment = Alignment.Center) {
                                                 KindChip(
                                                     ShapeIcons.of(preset),
@@ -289,11 +282,11 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                 }
                                             }
                                         }
-                                        repeat((4 - shapePages[page].take(4).size).coerceAtLeast(0)) {
+                                        repeat((4 - shapePages[swipePage].take(4).size).coerceAtLeast(0)) {
                                             Spacer(Modifier.weight(1f).height(46.dp))
                                         }
                                     }
-                                    val remainingShapeTiles = shapePages[page].drop(4)
+                                    val remainingShapeTiles = shapePages[swipePage].drop(4)
                                     for (rowIndex in 0..1) {
                                         val gridRow = remainingShapeTiles.drop(rowIndex * 5).take(5)
                                         Row(
@@ -351,7 +344,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 }
 
                 Column(
-                    Modifier.width(140.dp).height(228.dp)
+                    Modifier.width(148.dp).height(240.dp)
                         .clip(RoundedCornerShape(17.dp))
                         .background(Brush.verticalGradient(listOf(Color(0xFF050505), Color(0xFF303030))))
                         .border(1.dp, Color(0xFF101010), RoundedCornerShape(17.dp))
