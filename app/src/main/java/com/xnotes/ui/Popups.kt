@@ -1,0 +1,2849 @@
+package com.xnotes.ui
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
+
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.hrm.latex.renderer.Latex
+import com.hrm.latex.renderer.model.LatexConfig
+import com.hrm.latex.renderer.model.LatexTheme
+import com.xnotes.core.shapes.ShapePreset
+import com.xnotes.core.shapes.ShapePresets
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Colorize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color as AndroidColor
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.PopupProperties
+import com.xnotes.R
+import com.xnotes.canvas.PdfColorFilter
+import com.xnotes.canvas.ViewOverrides
+import com.xnotes.canvas.ViewSettings
+import com.xnotes.canvas.ViewingMode
+import com.xnotes.core.model.FunctionSpec
+import com.xnotes.core.model.Orientation
+import com.xnotes.core.model.PageEdge
+import com.xnotes.core.model.PageMargins
+import com.xnotes.core.model.PageSize
+import com.xnotes.core.model.PageSizeChoice
+import com.xnotes.core.model.PagePattern
+import com.xnotes.core.model.PageTemplates
+import com.xnotes.core.model.PageStyle
+import com.xnotes.core.model.TapeMode
+import com.xnotes.core.model.TapePattern
+import com.xnotes.core.model.Rgba
+import com.xnotes.core.model.TemplateMemory
+import com.xnotes.core.model.TemplateSettings
+import com.xnotes.core.pal.FontFace
+import com.xnotes.core.tools.EraseMode
+import com.xnotes.core.tools.MarkupMode
+import com.xnotes.core.tools.ShapeConfig
+import com.xnotes.core.shapes.ShapeKind
+import com.xnotes.core.tools.Tool
+import com.xnotes.core.tools.ToolConfig
+import com.xnotes.core.tools.normalizeStampGlyph
+import com.xnotes.core.tools.ToolConversions
+import com.xnotes.platform.FontCatalog
+import com.xnotes.platform.TemplateLibrary
+import com.xnotes.settings.Preferences
+import com.xnotes.settings.SwatchRole
+import com.xnotes.ui.icons.XnotesIcons
+import com.xnotes.ui.theme.LocalPalette
+import com.xnotes.ui.theme.toComposeColor
+import kotlin.math.roundToInt
+
+/**
+ * Stroke-tool configuration popup (spec 10 §3): PRESSURE / SENSITIVITY, then the
+ * tool's signature control: MULTIPLIER (calligraphy) or TIP WIDTH PERCENTAGE (taper pen),
+ * then WIDTH, and a NEON toggle (with INTENSITY) on
+ * any stroke tool but the highlighter.
+ */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
+@Composable
+fun ToolConfigPopup(
+    editor: ToolPopupHost,
+    tool: Tool,
+    onSelectTool: (Tool) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var selectedTool by remember(editor) { mutableStateOf(tool) }
+    // Keep the popup composition mounted while switching pen styles. The content's small
+    // per-tool state is keyed below, so switching styles updates controls without tearing down
+    // and rebuilding the entire glass popup.
+    ToolConfigPopupContent(
+        editor = editor,
+        tool = selectedTool,
+        onSelectTool = { next ->
+            selectedTool = next
+            onSelectTool(next)
+        },
+        onDismiss = onDismiss,
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
+@Composable
+private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTool: (Tool) -> Unit, onDismiss: () -> Unit) {
+    val base = remember(tool) { editor.toolConfig(tool) }
+    var pressure by remember(tool) { mutableStateOf(base.pressureEnabled) }
+    var stabilization by remember(tool) { mutableStateOf(base.stabilization.toFloat()) }
+    var stabilizationCrossover by remember(tool) { mutableStateOf(ToolConversions.dpPerSToCrossover(base.stabilizationCrossover).toFloat()) }
+    var speedThinning by remember(tool) { mutableStateOf(ToolConversions.strengthToSpeed(base.speedStrength).toFloat()) }
+    var sensitivity by remember(tool) { mutableStateOf(ToolConversions.minFactorToSensitivity(base.pressureMinFactor).toFloat()) }
+    var multiplier by remember(tool) { mutableStateOf(ToolConversions.directionStrengthToMultiplier(base.directionStrength).toFloat()) }
+    var taperTip by remember(tool) { mutableStateOf((base.taperMinFactor * 100).toFloat()) }
+    var width by remember(tool) { mutableStateOf(base.baseWidth.toFloat()) }
+    var stampGlyph by remember(tool) { mutableStateOf(base.stampGlyph) }
+    var stampSpacing by remember(tool) { mutableStateOf(base.stampSpacing.toFloat()) }
+    var laserDuration by remember(tool) {
+        mutableStateOf(base.laserDurationMs.takeIf { it in setOf(3000L, 5000L, 15000L) }?.toFloat() ?: 5000f)
+    }
+    var glow by remember(tool) { mutableStateOf(base.neon) }
+    var glowIntensity by remember(tool) { mutableStateOf(ToolConversions.neonStrengthToIntensity(base.neonStrength).toFloat()) }
+    var dashLen by remember(tool) { mutableStateOf(base.dashLength.toFloat()) }
+    var gapLen by remember(tool) { mutableStateOf(base.dashGap.toFloat()) }
+    var straight by remember(tool) { mutableStateOf(base.straightLine) }
+    var scale by remember(tool) { mutableStateOf(base.scale) }
+    var intensity by remember(tool) { mutableStateOf(ToolConversions.highlighterAlphaToIntensity(base.highlighterAlpha).toFloat()) }
+    var inverse by remember(tool) { mutableStateOf(base.highlighterInverse) }
+    var colorOverride by remember(tool) { mutableStateOf(base.colorOverride) }
+    var editingPaletteColor by remember(tool) { mutableStateOf<Int?>(null) }
+    var colorPickerOpen by remember(tool) { mutableStateOf(false) }
+    var advancedExpanded by remember(tool) { mutableStateOf(false) }
+
+    fun emit(preview: Boolean = false) {
+        val m = ToolConversions.sensitivityToMinFactor(sensitivity.toDouble())
+        val ds = if (tool == Tool.CALLIGRAPHY) ToolConversions.multiplierToDirectionStrength(multiplier.toDouble()) else 0.0
+        val tmf = if (tool == Tool.TAPER) taperTip.toDouble() / 100.0 else base.taperMinFactor
+        val ha = if (tool == Tool.HIGHLIGHTER) ToolConversions.intensityToHighlighterAlpha(intensity.toDouble()) else base.highlighterAlpha
+        val nextConfig = base.copy(
+                baseWidth = width.toDouble(),
+                stampSize = if (tool == Tool.STAMP) width.toDouble() else base.stampSize,
+                pressureEnabled = pressure,
+                pressureMinFactor = m,
+                stabilization = stabilization.toDouble(),
+                stabilizationCrossover = ToolConversions.crossoverToDpPerS(stabilizationCrossover.toDouble()),
+                speedStrength = if (tool == Tool.SPEED) ToolConversions.speedToStrength(speedThinning.toDouble()) else base.speedStrength,
+                directionStrength = ds,
+                taperMinFactor = tmf,
+                neon = glow,
+                neonStrength = ToolConversions.intensityToNeonStrength(glowIntensity.toDouble()),
+                dashLength = dashLen.toDouble(),
+                dashGap = gapLen.toDouble(),
+                straightLine = straight,
+                scale = scale,
+                highlighterAlpha = ha,
+                highlighterInverse = inverse,
+                colorOverride = if (tool == Tool.LASER) Rgba(255, 0, 0, 255) else colorOverride,
+                stampGlyph = if (tool == Tool.STAMP) normalizeStampGlyph(stampGlyph) else base.stampGlyph,
+                stampSpacing = if (tool == Tool.STAMP) stampSpacing.toDouble() else base.stampSpacing,
+                laserDurationMs = if (tool == Tool.LASER) laserDuration.toLong() else base.laserDurationMs,
+            )
+        if (preview) editor.previewToolConfig(tool, nextConfig) else editor.updateToolConfig(tool, nextConfig)
+    }
+
+    fun emitStabilization(preview: Boolean = false) {
+        // Stabilization belongs to this pen's Advanced Settings; changing one pen must not
+        // silently overwrite the Normal, Calligraphy, Taper or other tool configurations.
+        val current = editor.toolConfig(tool)
+        val nextConfig = current.copy(
+            stabilization = stabilization.toDouble().coerceIn(0.0, 100.0),
+            stabilizationCrossover = ToolConversions.crossoverToDpPerS(stabilizationCrossover.toDouble()),
+        )
+        if (preview) editor.previewToolConfig(tool, nextConfig) else editor.updateToolConfig(tool, nextConfig)
+    }
+
+    // The pen panel has its own Note 3 colour rail; toolbar glyphs are not reused here.
+    val paletteColors = editor.swatches(SwatchRole.PEN).take(14)
+    val effectivePenColor = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
+    val penWidthRange = ToolConversions.widthRange(tool).let { it.start.toFloat()..it.endInclusive.toFloat() }
+
+    DropdownMenu(
+        expanded = true,
+        onDismissRequest = onDismiss,
+        modifier = Modifier.clip(RoundedCornerShape(26.dp)),
+        frameless = true,
+    ) {
+        AnimatedVisibility(
+            visible = true,
+            enter = EnterTransition.None,
+        ) {
+        Column(
+            Modifier.widthIn(max = 760.dp).fillMaxWidth()
+                .shadow(14.dp, RoundedCornerShape(18.dp))
+                // Keep the outline behind the surface so it cannot paint a pale line over the header.
+                .border(1.dp, Color(0xFFBEBEBE), RoundedCornerShape(22.dp))
+                .clip(RoundedCornerShape(22.dp))
+                .background(Color(0xFFFAFAFA)),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth()
+                    .premiumPanelHeader(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
+                    .padding(horizontal = 14.dp, vertical = 7.dp),
+            ) {
+                Text(if (tool == Tool.PEN) "Marker" else stringResource(tool.labelRes), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                Text("×", color = Color.White, fontSize = 22.sp,
+                    modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp))
+            }
+
+            // The reference is a two-column panel: slider and seven pen styles on the
+            // left, with one full-height colour rail on the right.
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 30.dp, vertical = 9.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Box(Modifier.weight(1f)) {
+                            DesignedSizeSlider(
+                                value = width,
+                                valueRange = penWidthRange,
+                                onValueChange = { width = it; emit(preview = true) },
+                                onValueChangeFinished = { emit() },
+                                showSizePreview = true,
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.Bottom,
+                    ) {
+                        Row(
+                            modifier = Modifier.weight(1f)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(Color.White)
+                                .border(1.dp, Color(0xFFD7D7D7), RoundedCornerShape(16.dp))
+                                .padding(start = 6.dp, end = 6.dp, top = 7.dp, bottom = 0.dp)
+                                .height(140.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.Bottom,
+                        ) {
+                            // Prestigio Note 3 order: ball pen, marker, highlighter,
+                            // calligraphy, speed pen, stamp pen.
+                            val penTools = listOf(Tool.PEN, Tool.TAPER, Tool.HIGHLIGHTER, Tool.CALLIGRAPHY, Tool.LASER, Tool.STAMP, Tool.SPEED)
+                            penTools.forEach { candidate ->
+                                ToolModeButton(
+                                    candidate,
+                                    selected = candidate == tool,
+                                    modifier = Modifier.weight(1f),
+                                    nibColor = (if (candidate == tool) effectivePenColor else editor.toolConfig(candidate).colorOverride)
+                                        ?.toComposeColor()
+                                        ?: (editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor() ?: Color.Black),
+                                ) { onSelectTool(candidate) }
+                            }
+                        }
+                    }
+                }
+
+                Column(
+                    modifier = Modifier.width(140.dp).height(228.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(Color.Black)
+                        .border(1.dp, Color.Black, RoundedCornerShape(9.dp))
+                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    FlowRow(
+                        maxItemsInEachRow = 3,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        paletteColors.forEachIndexed { paletteIndex, swatch ->
+                            val swatchColor = swatch.toComposeColor()
+                            val selected = effectivePenColor == swatch
+                            Box(
+                                Modifier.size(40.dp).clip(RoundedCornerShape(7.dp))
+                                    .background(swatchColor)
+                                    .then(
+                                        if (selected) Modifier
+                                            .border(1.dp, Color.Black, RoundedCornerShape(6.dp))
+                                            .border(2.5.dp, Color.White, RoundedCornerShape(6.dp))
+                                        else Modifier.border(1.dp, Color(0xFF111111), RoundedCornerShape(6.dp)),
+                                    )
+                                    .combinedClickable(
+                                        onClick = { colorOverride = swatch; emit() },
+                                        onLongClick = { colorPickerOpen = false; editingPaletteColor = paletteIndex },
+                                    ),
+                            ) {}
+                        }
+                        // Fourteen Note 3 swatches fill the grid; the eyedropper occupies the final cell at bottom-right.
+                        val remainder = paletteColors.size % 3
+                        val spacerCells = if (remainder == 0) 2 else 2 - remainder
+                        repeat(spacerCells.coerceAtLeast(0)) { Spacer(Modifier.size(40.dp)) }
+                        Box(
+                            Modifier.size(40.dp).clip(RoundedCornerShape(7.dp))
+                                .background(Color(0xFF111111))
+                                .border(1.dp, Color(0xFF080808), RoundedCornerShape(7.dp))
+                                .clickable { editingPaletteColor = null; colorPickerOpen = true },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Default.Colorize,
+                                contentDescription = "Choose custom colour",
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+
+                    }
+                    if (colorPickerOpen) {
+                        ColorPickerPopup(
+                            initial = effectivePenColor ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex) ?: Rgba(0, 0, 0),
+                            recents = editor.hostRecentColors,
+                            onDismiss = { colorPickerOpen = false },
+                            onPick = { picked ->
+                                colorOverride = picked
+                                emit()
+                                colorPickerOpen = false
+                            },
+                        )
+                    }
+                    editingPaletteColor?.let { paletteIndex ->
+                        val seed = paletteColors.getOrNull(paletteIndex)
+                        if (seed != null) ColorPickerPopup(
+                            initial = seed,
+                            recents = editor.hostRecentColors,
+                            onDismiss = { editingPaletteColor = null },
+                            onPick = { picked ->
+                                editor.setSwatch(SwatchRole.PEN, paletteIndex, picked)
+                                if (colorOverride == seed) {
+                                    colorOverride = picked
+                                    emit()
+                                }
+                                editingPaletteColor = null
+                            },
+                        )
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 30.dp).clip(RoundedCornerShape(8.dp))
+                    .clickable { advancedExpanded = !advancedExpanded }
+                    .padding(vertical = 5.dp, horizontal = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text("Advanced settings", color = Color(0xFF202020), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                Text(if (advancedExpanded) "⌃" else "⌄", color = Color(0xFF505050), fontSize = 16.sp)
+            }
+
+            if (advancedExpanded) {
+                HorizontalDivider(color = LocalPalette.current.border.toComposeColor())
+                if (tool != Tool.LASER) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StyleCaption(stringResource(R.string.caption_colour), dark = true)
+                    ModeChip(stringResource(R.string.default_choice), colorOverride == null) { colorOverride = null; emit() }
+                    ColorPickerDot(
+                        colorOverride,
+                        custom = colorOverride != null,
+                        onPick = { colorOverride = it; emit() },
+                        dismissOnPick = false,
+                    ) { d, p ->
+                        ColorPickerPopup(
+                            initial = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex),
+                            recents = editor.hostRecentColors,
+                            onDismiss = d,
+                            onPick = p,
+                        )
+                    }
+                }
+
+                val hasPressure = tool == Tool.PEN || tool == Tool.CALLIGRAPHY || tool == Tool.SPEED || tool == Tool.TAPER
+                val hasStabilization = tool in setOf(Tool.PEN, Tool.CALLIGRAPHY, Tool.HIGHLIGHTER, Tool.SPEED, Tool.TAPER, Tool.DASHED)
+                if (hasPressure) {
+                    ToggleRow(stringResource(R.string.caption_pressure), pressure, darkText = true) { pressure = it; emit() }
+                    SliderRow(stringResource(R.string.caption_sensitivity), sensitivity, 0f..100f, enabled = pressure, darkText = true, onChangeFinished = { emit() }) { sensitivity = it; emit(preview = true) }
+                }
+                if (hasStabilization) {
+                    ToggleRow("Stabilization", stabilization > 0f, darkText = true) {
+                        stabilization = if (it) 50f else 0f
+                        emitStabilization()
+                    }
+                    if (stabilization > 0f) {
+                        SliderRow("Strength", stabilization, 0f..100f, darkText = true, onChangeFinished = { emitStabilization() }) { stabilization = it; emitStabilization(preview = true) }
+                        SliderRow("Crossover", stabilizationCrossover, 0f..100f, darkText = true, onChangeFinished = { emitStabilization() }) { stabilizationCrossover = it; emitStabilization(preview = true) }
+                    }
+                }
+                if (tool == Tool.STAMP) {
+                    StyleCaption(stringResource(R.string.stamp_choose), dark = true)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("⭐", "✨", "❤️", "✓", "✔", "★", "🌸", "🔥", "⚡", "•", "♥", "✦").forEach { glyph ->
+                            ModeChip(glyph, stampGlyph == glyph) { stampGlyph = glyph; emit() }
+                        }
+                    }
+                    OutlinedTextField(value = stampGlyph, onValueChange = { stampGlyph = normalizeStampGlyph(it); emit() },
+                        label = { Text(stringResource(R.string.stamp_custom)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    SliderRow(stringResource(R.string.stamp_spacing), stampSpacing, 8f..160f, darkText = true, onChangeFinished = { emit() }) { stampSpacing = it; emit(preview = true) }
+                }
+                if (tool == Tool.CALLIGRAPHY) SliderRow(stringResource(R.string.caption_multiplier), multiplier, 1f..5f, darkText = true, onChangeFinished = { emit() }) { multiplier = it; emit(preview = true) }
+                if (tool == Tool.SPEED) SliderRow("Thinning", speedThinning, 0f..100f, darkText = true, onChangeFinished = { emit() }) { speedThinning = it; emit(preview = true) }
+                if (tool == Tool.TAPER) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        StyleCaption(stringResource(R.string.caption_tip_width), dark = true)
+                        Text(taperTip.toInt().toString(), color = Color(0xFF202020), fontSize = 11.sp)
+                    }
+                    DesignedSizeSlider(taperTip, 0f..100f, onValueChangeFinished = { emit() }, showSizePreview = true) { taperTip = it; emit(preview = true) }
+                }
+                if (tool == Tool.LASER) {
+                    StyleCaption("Visible duration", dark = true)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        listOf(3000L, 5000L, 15000L).forEach { milliseconds ->
+                            ModeChip(
+                                "${milliseconds / 1000L} sec",
+                                selected = laserDuration.toLong() == milliseconds,
+                            ) {
+                                laserDuration = milliseconds.toFloat()
+                                emit()
+                            }
+                        }
+                    }
+                }
+                if (tool != Tool.LASER) ToggleRow(stringResource(R.string.caption_scale), scale, darkText = true) { scale = it; emit() }
+                if (tool == Tool.DASHED) {
+                    SliderRow(stringResource(R.string.caption_dash), dashLen, 2f..40f, darkText = true, onChangeFinished = { emit() }) { dashLen = it; emit(preview = true) }
+                    SliderRow(stringResource(R.string.caption_gap), gapLen, 2f..40f, darkText = true, onChangeFinished = { emit() }) { gapLen = it; emit(preview = true) }
+                }
+                if (tool == Tool.HIGHLIGHTER) {
+                    SliderRow(stringResource(R.string.caption_intensity), intensity, 10f..100f, darkText = true, onChangeFinished = { emit() }) { intensity = it; emit(preview = true) }
+                    ToggleRow(stringResource(R.string.caption_straight_line), straight, darkText = true) { straight = it; emit() }
+                    ToggleRow(stringResource(R.string.caption_inverse), inverse, darkText = true) { inverse = it; emit() }
+                }
+                if (tool.isStroke && tool != Tool.HIGHLIGHTER && tool != Tool.DASHED && tool != Tool.LASER) {
+                    ToggleRow(stringResource(R.string.caption_neon), glow, darkText = true) { glow = it; emit() }
+                    if (glow) SliderRow(stringResource(R.string.caption_glow_intensity), glowIntensity, 0f..100f, darkText = true, onChangeFinished = { emit() }) { glowIntensity = it; emit(preview = true) }
+                }
+            }
+        }
+        }
+    }
+}
+
+
+/**
+ * Crop the white square source tiles to the actual pen-art bounds, preserving the original
+ * wood, lacquer, brush hair and silver body details. The crop ends at the last visible artwork
+ * row so all six pen illustrations share one true bottom baseline.
+ */
+/**
+ * Crop the supplied pen artwork to its visible bounds.
+ */
+private fun cropNote3PenArtwork(source: Bitmap): Bitmap {
+    val width = source.width
+    val height = source.height
+    val pixels = IntArray(width * height)
+    source.getPixels(pixels, 0, width, 0, 0, width, height)
+
+    // The supplied illustrations sit on a white square tile. Find the actual pen body
+    // (dark outlines, lacquer, brush hair and coloured wood) and crop away the tile edges.
+    // White/silver body areas remain inside this crop, while every pen shares the same
+    // bottom alignment because the crop ends at the last visible artwork row.
+    var left = width
+    var top = height
+    var right = -1
+    var bottom = -1
+    for (y in 0 until height) for (x in 0 until width) {
+        val pixel = pixels[y * width + x]
+        if (AndroidColor.alpha(pixel) < 8) continue
+        val red = AndroidColor.red(pixel)
+        val green = AndroidColor.green(pixel)
+        val blue = AndroidColor.blue(pixel)
+        val luminance = (red * 0.299 + green * 0.587 + blue * 0.114).toInt()
+        val chroma = maxOf(red, green, blue) - minOf(red, green, blue)
+        if (luminance < 145 || chroma > 45) {
+            left = minOf(left, x)
+            top = minOf(top, y)
+            right = maxOf(right, x)
+            bottom = maxOf(bottom, y)
+        }
+    }
+    if (right < left || bottom < top) return source
+
+    val marginX = ((right - left + 1) * 0.10f).toInt().coerceAtLeast(8)
+    val marginTop = (height * 0.025f).toInt()
+    val cropLeft = (left - marginX).coerceAtLeast(0)
+    val cropRight = (right + marginX + 1).coerceAtMost(width)
+    val cropTop = (top - marginTop).coerceAtLeast(0)
+    // No bottom margin: all six nibs finish on the same visible baseline in the panel.
+    val cropBottom = (bottom + 1).coerceAtMost(height)
+    val cropped = Bitmap.createBitmap(
+        source,
+        cropLeft,
+        cropTop,
+        cropRight - cropLeft,
+        cropBottom - cropTop,
+    )
+    if (cropped !== source) source.recycle()
+    return cropped
+}
+
+/**
+ * Decode toolbar artwork through Android's bitmap decoder rather than painterResource.
+ * The latter assumes a BitmapDrawable for raster resources; these nodpi PNG/WebP assets can
+ * resolve to another drawable implementation on some Android versions and crash popup composition.
+ * A missing decorative asset simply leaves the control's native fallback visible. */
+private data class ToolbarArtworkKey(val resourceId: Int, val cropToArtResourceId: Int?, val preserveColor: Boolean)
+
+private object ToolbarArtworkCache {
+    private val bitmaps = object : android.util.LruCache<ToolbarArtworkKey, ImageBitmap>(24 * 1024 * 1024) {
+        override fun sizeOf(key: ToolbarArtworkKey, value: ImageBitmap): Int =
+            (value.width.toLong() * value.height * 4L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+    }
+
+    fun get(key: ToolbarArtworkKey): ImageBitmap? = bitmaps.get(key)
+
+    fun put(key: ToolbarArtworkKey, bitmap: ImageBitmap) {
+        bitmaps.put(key, bitmap)
+    }
+}
+
+/**
+ * Decode selector artwork away from the UI thread. Opening the pen panel can request several
+ * full-size PNG/WebP assets and masks at once; decoding and scanning their alpha bounds during
+ * composition made the first panel frame compete with touch handling. Keep the decoded ImageBitmaps
+ * in a small process-wide LRU so subsequent panel openings are immediate.
+ */
+@Composable
+internal fun bitmapPainterResource(resId: Int, cropToArtRes: Int? = null, preserveColor: Boolean = false): BitmapPainter? {
+    val context = LocalContext.current.applicationContext
+    val key = remember(resId, cropToArtRes, preserveColor) { ToolbarArtworkKey(resId, cropToArtRes, preserveColor) }
+    val cached = remember(key) { ToolbarArtworkCache.get(key) }
+    val image by androidx.compose.runtime.produceState<ImageBitmap?>(
+        initialValue = cached,
+        context,
+        key,
+    ) {
+        if (value == null) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                ToolbarArtworkCache.get(key) ?: decodeToolbarArtwork(context, resId, cropToArtRes, preserveColor)?.also {
+                    ToolbarArtworkCache.put(key, it)
+                }
+            }
+        }
+    }
+    return image?.let { remember(it) { BitmapPainter(it) } }
+}
+
+private fun decodeToolbarArtwork(
+    context: android.content.Context,
+    resId: Int,
+    cropToArtRes: Int?,
+    preserveColor: Boolean,
+): ImageBitmap? = runCatching {
+    var decoded = BitmapFactory.decodeResource(context.resources, resId)
+    if (decoded == null) {
+        // Vector masks are rasterized at their intrinsic aspect ratio, off the UI thread.
+        val drawable = context.getDrawable(resId) ?: return@runCatching null
+        val intrinsicWidth = drawable.intrinsicWidth.coerceAtLeast(1)
+        val intrinsicHeight = drawable.intrinsicHeight.coerceAtLeast(1)
+        val rasterScale = minOf(1f, 368f / maxOf(intrinsicWidth, intrinsicHeight).toFloat())
+        val width = (intrinsicWidth * rasterScale).toInt().coerceAtLeast(1)
+        val height = (intrinsicHeight * rasterScale).toInt().coerceAtLeast(1)
+        decoded = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        drawable.setBounds(0, 0, width, height)
+        drawable.draw(android.graphics.Canvas(decoded))
+    }
+    var source = decoded ?: return@runCatching null
+
+    if (cropToArtRes != null) {
+        // Crop the mask to the artwork's visible alpha bounds in the mask's own pixel grid.
+        val art = BitmapFactory.decodeResource(context.resources, cropToArtRes)
+            ?: return@runCatching null
+        val artWidth = art.width
+        val artHeight = art.height
+        val artPixels = IntArray(artWidth * artHeight)
+        art.getPixels(artPixels, 0, artWidth, 0, 0, artWidth, artHeight)
+        var left = artWidth
+        var top = artHeight
+        var right = -1
+        var bottom = -1
+        for (y in 0 until artHeight) for (x in 0 until artWidth) {
+            if (AndroidColor.alpha(artPixels[y * artWidth + x]) > 8) {
+                left = minOf(left, x)
+                top = minOf(top, y)
+                right = maxOf(right, x)
+                bottom = maxOf(bottom, y)
+            }
+        }
+        art.recycle()
+        if (right >= left && bottom >= top) {
+            val maskLeft = (left.toDouble() * source.width / artWidth).toInt().coerceIn(0, source.width - 1)
+            val maskTop = (top.toDouble() * source.height / artHeight).toInt().coerceIn(0, source.height - 1)
+            val maskRight = ((right + 1).toDouble() * source.width / artWidth).toInt()
+                .coerceIn(maskLeft + 1, source.width)
+            val maskBottom = ((bottom + 1).toDouble() * source.height / artHeight).toInt()
+                .coerceIn(maskTop + 1, source.height)
+            val cropped = Bitmap.createBitmap(source, maskLeft, maskTop, maskRight - maskLeft, maskBottom - maskTop)
+            if (cropped !== source) source.recycle()
+            source = cropped
+        }
+    } else {
+        // Note 3 toolbar artwork was supplied as opaque white-background images. Convert the
+        // white paper to transparency and retain the black antialiased artwork, so it sits cleanly
+        // on the toolbar's warm-grey surface instead of showing a white tile.
+        val isNote3ToolbarArtwork = resId in setOf(
+            R.drawable.note3_add_page,
+            R.drawable.note3_handwriting_to_text,
+            R.drawable.note3_page_next,
+            R.drawable.note3_page_overview,
+            R.drawable.note3_page_previous,
+            R.drawable.note3_redo,
+            R.drawable.note3_undo,
+            R.drawable.note3_pen_pencil,
+            R.drawable.note3_pen_calligraphy,
+            R.drawable.note3_pen_marker,
+            R.drawable.note3_pen_highlighter,
+            R.drawable.note3_pen_speed,
+            R.drawable.note3_pen_stamp,
+            // The legacy laser nib is the one remaining bitmap pen glyph in the toolbar.
+            R.drawable.pen_tool_laser,
+        )
+        val isNote3PenPanelArt = resId in setOf(
+            R.drawable.note3_pen_pencil,
+            R.drawable.note3_pen_marker,
+            R.drawable.note3_pen_highlighter,
+            R.drawable.note3_pen_calligraphy,
+            R.drawable.note3_pen_speed,
+            R.drawable.note3_pen_stamp,
+        )
+        if (preserveColor && isNote3PenPanelArt) {
+            source = cropNote3PenArtwork(source)
+        } else if (isNote3ToolbarArtwork) {
+            val width = source.width
+            val height = source.height
+            val pixels = IntArray(width * height)
+            source.getPixels(pixels, 0, width, 0, 0, width, height)
+            var left = width
+            var top = height
+            var right = -1
+            var bottom = -1
+            for (i in pixels.indices) {
+                val pixel = pixels[i]
+                val luminance = (
+                    AndroidColor.red(pixel) * 0.299 +
+                        AndroidColor.green(pixel) * 0.587 +
+                        AndroidColor.blue(pixel) * 0.114
+                    ).toInt().coerceIn(0, 255)
+                val chroma = maxOf(
+                    AndroidColor.red(pixel),
+                    AndroidColor.green(pixel),
+                    AndroidColor.blue(pixel),
+                ) - minOf(
+                    AndroidColor.red(pixel),
+                    AndroidColor.green(pixel),
+                    AndroidColor.blue(pixel),
+                )
+                val alpha = AndroidColor.alpha(pixel) * (
+                    if (preserveColor && chroma > 24) {
+                        255 - minOf(AndroidColor.red(pixel), AndroidColor.green(pixel), AndroidColor.blue(pixel))
+                    } else {
+                        255 - luminance
+                    }
+                ) / 255
+                // Preserve the original Note 3 icon pigments while removing its white
+                // paper background. Black/grey artwork remains opaque; coloured details
+                // (such as the blue page/pen accents) retain their actual hue.
+                pixels[i] = if (preserveColor) {
+                    AndroidColor.argb(
+                        alpha,
+                        AndroidColor.red(pixel),
+                        AndroidColor.green(pixel),
+                        AndroidColor.blue(pixel),
+                    )
+                } else {
+                    AndroidColor.argb(alpha, 0, 0, 0)
+                }
+                if (alpha > 8) {
+                    val x = i % width
+                    val y = i / width
+                    left = minOf(left, x)
+                    top = minOf(top, y)
+                    right = maxOf(right, x)
+                    bottom = maxOf(bottom, y)
+                }
+            }
+            val transparent = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            transparent.setPixels(pixels, 0, width, 0, 0, width, height)
+            source.recycle()
+            source = if (right >= left && bottom >= top) {
+                Bitmap.createBitmap(transparent, left, top, right - left + 1, bottom - top + 1).also {
+                    if (it !== transparent) transparent.recycle()
+                }
+            } else {
+                transparent
+            }
+        }
+
+        val isPenToolArtwork = resId in setOf(
+            R.drawable.pen_tool_first_custom,
+            R.drawable.pen_tool_pen,
+            R.drawable.pen_tool_speed,
+            R.drawable.pen_tool_calligraphy,
+            R.drawable.pen_tool_highlighter,
+            R.drawable.pen_tool_taper,
+            R.drawable.pen_tool_laser,
+            R.drawable.pen_tool_stamp,
+        )
+        if (isPenToolArtwork) {
+            val width = source.width
+            val height = source.height
+            val pixels = IntArray(width * height)
+            source.getPixels(pixels, 0, width, 0, 0, width, height)
+            var left = width
+            var top = height
+            var right = -1
+            var bottom = -1
+            for (y in 0 until height) for (x in 0 until width) {
+                if (AndroidColor.alpha(pixels[y * width + x]) > 8) {
+                    left = minOf(left, x)
+                    top = minOf(top, y)
+                    right = maxOf(right, x)
+                    bottom = maxOf(bottom, y)
+                }
+            }
+            if (right >= left && bottom >= top) {
+                val cropped = Bitmap.createBitmap(source, left, top, right - left + 1, bottom - top + 1)
+                if (cropped !== source) source.recycle()
+                source = cropped
+            }
+        }
+    }
+
+    if (resId == R.drawable.taper_nib_mask) {
+        // Normalize the monochrome source mask to a white alpha silhouette before tinting.
+        val width = source.width
+        val height = source.height
+        val pixels = IntArray(width * height)
+        source.getPixels(pixels, 0, width, 0, 0, width, height)
+        var borderAlpha = 0L
+        var borderLuminance = 0L
+        var borderCount = 0L
+        for (y in 0 until height) for (x in 0 until width) {
+            if (x != 0 && y != 0 && x != width - 1 && y != height - 1) continue
+            val pixel = pixels[y * width + x]
+            borderAlpha += AndroidColor.alpha(pixel)
+            borderLuminance += (
+                AndroidColor.red(pixel) * 0.299 +
+                    AndroidColor.green(pixel) * 0.587 +
+                    AndroidColor.blue(pixel) * 0.114
+                ).toLong()
+            borderCount++
+        }
+        val transparentBackground = borderCount > 0 && borderAlpha / borderCount < 250L
+        val lightBackground = borderCount > 0 && borderLuminance / borderCount >= 128L
+        val normalized = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        for (i in pixels.indices) {
+            val pixel = pixels[i]
+            val alpha = if (transparentBackground) {
+                AndroidColor.alpha(pixel)
+            } else {
+                val luminance = (
+                    AndroidColor.red(pixel) * 0.299 +
+                        AndroidColor.green(pixel) * 0.587 +
+                        AndroidColor.blue(pixel) * 0.114
+                    ).toInt().coerceIn(0, 255)
+                if (lightBackground) 255 - luminance else luminance
+            }
+            pixels[i] = AndroidColor.argb(alpha, 255, 255, 255)
+        }
+        normalized.setPixels(pixels, 0, width, 0, 0, width, height)
+        source.recycle()
+        normalized.asImageBitmap()
+    } else {
+        source.asImageBitmap()
+    }
+}.getOrNull()
+
+@Composable
+private fun rememberSizeControlArtwork(): ImageBitmap? {
+    val context = LocalContext.current.applicationContext
+    val artwork by produceState<ImageBitmap?>(null, context) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                BitmapFactory.decodeResource(context.resources, R.drawable.size_control)
+                    ?.asImageBitmap()
+            }.getOrNull()
+        }
+    }
+    return artwork
+}
+
+/** Shared size control. The supplied artwork is rendered whole, at its original aspect ratio. */
+@Composable
+internal fun DesignedSizeSlider(
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    enabled: Boolean = true,
+    onValueChangeFinished: (() -> Unit)? = null,
+    steps: Int = 0,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+    showSizePreview: Boolean = false,
+    onValueChange: (Float) -> Unit,
+) {
+    if (!showSizePreview) {
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            onValueChangeFinished = onValueChangeFinished,
+            valueRange = valueRange,
+            steps = steps,
+            enabled = enabled,
+            modifier = modifier,
+        )
+        return
+    }
+
+    val artwork = rememberSizeControlArtwork()
+    val span = valueRange.endInclusive - valueRange.start
+    val fraction = if (span > 0f) ((value - valueRange.start) / span).coerceIn(0f, 1f) else 0f
+
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            .aspectRatio(4096f / 828f),
+    ) {
+        val artworkWidth = maxWidth
+        val artworkHeight = maxHeight
+        if (artwork != null) {
+            Image(
+                bitmap = artwork,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.FillBounds,
+            )
+        }
+
+        // Cover only the sample thumb printed in the source image, restoring the rail beneath it.
+        Box(
+            Modifier.offset(x = artworkWidth * 0.085f, y = artworkHeight * 0.515f)
+                .width(artworkWidth * 0.066f)
+                .height(artworkHeight * 0.065f)
+                .clip(RoundedCornerShape(50))
+                .background(Color(0xFFE9E9E9))
+                .border(1.dp, Color(0xFF171717), RoundedCornerShape(50)),
+        )
+
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            onValueChangeFinished = onValueChangeFinished,
+            valueRange = valueRange,
+            steps = steps,
+            enabled = enabled,
+            modifier = Modifier
+                .offset(x = artworkWidth * 0.025f)
+                .width(artworkWidth * 0.80f)
+                .height(artworkHeight),
+            colors = SliderDefaults.colors(
+                thumbColor = Color.Transparent,
+                activeTrackColor = Color.Transparent,
+                inactiveTrackColor = Color.Transparent,
+                activeTickColor = Color.Transparent,
+                inactiveTickColor = Color.Transparent,
+            ),
+        )
+
+        // Live metallic thumb follows the actual slider value.
+        Box(
+            Modifier.offset(
+                x = artworkWidth * (0.117f + 0.70f * fraction) - 17.dp,
+                y = artworkHeight * 0.55f - 17.dp,
+            )
+                .size(34.dp)
+                .shadow(2.dp, CircleShape)
+                .clip(CircleShape)
+                .background(Brush.radialGradient(listOf(Color.White, Color(0xFFE5E5E5), Color(0xFF9B9B9B))))
+                .border(1.dp, Color(0xFF777777), CircleShape),
+        )
+
+        // Keep the preview ring from the original artwork and update only its centre dot.
+        Box(
+            Modifier.offset(
+                x = artworkWidth * 0.908f - 29.dp,
+                y = artworkHeight * 0.555f - 29.dp,
+            )
+                .size(58.dp)
+                .clip(CircleShape)
+                .background(Color.Transparent),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(17.dp).clip(CircleShape).background(Color(0xFFF8F8F8)))
+            Box(
+                Modifier.size((4f + fraction * 22f).dp)
+                    .clip(CircleShape)
+                    .background(if (enabled) Color.Black else Color.DarkGray),
+            )
+        }
+    }
+}
+
+/**
+ * Dedicated laser preset. The visual style is intentionally fixed: fully opaque red,
+ * maximum neon bloom, and the taper profile. Width and visible duration are configurable.
+ */
+@Composable
+fun LaserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
+    val base = remember(editor) { editor.toolConfig(Tool.LASER) }
+    var width by remember { mutableStateOf(base.baseWidth.toFloat().coerceIn(1f, 20f)) }
+    var duration by remember { mutableStateOf(base.laserDurationMs.takeIf { it in setOf(3000L, 5000L, 15000L) }?.toFloat() ?: 5000f) }
+    var advancedExpanded by remember { mutableStateOf(false) }
+    val laserRed = Rgba(255, 0, 0, 255)
+
+    fun emit(preview: Boolean = false) {
+        val next = base.copy(
+            baseWidth = width.toDouble(),
+            laserDurationMs = duration.toLong(),
+            rgba = laserRed,
+            colorOverride = laserRed,
+            pressureEnabled = true,
+            pressureMinFactor = 0.45,
+            directionStrength = 0.0,
+            speedStrength = 0.0,
+            taperEnabled = true,
+            taperMinFactor = 0.50,
+            neon = true,
+            neonStrength = 1.0,
+            highlighterAlpha = 1.0,
+        )
+        if (preview) editor.previewToolConfig(Tool.LASER, next) else editor.updateToolConfig(Tool.LASER, next)
+    }
+
+    DropdownMenu(
+        expanded = true,
+        onDismissRequest = onDismiss,
+        modifier = Modifier.clip(RoundedCornerShape(22.dp)),
+        frameless = true,
+    ) {
+        Column(
+            Modifier.width(250.dp)
+                .liquidGlassSurface(
+                    RoundedCornerShape(22.dp),
+                    LocalPalette.current.panel.toComposeColor(),
+                    elevation = 14.dp,
+                )
+                .padding(horizontal = 16.dp, vertical = 13.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(Color(0xFFFF0000)))
+                    PopupTitle("Laser Pen")
+                }
+                Text(
+                    "×",
+                    color = LocalPalette.current.text.toComposeColor(),
+                    fontSize = 20.sp,
+                    modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp),
+                )
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                StyleCaption(stringResource(R.string.laser_width))
+                Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
+            }
+            DesignedSizeSlider(width, 1f..20f, onValueChangeFinished = { emit() }, showSizePreview = true) { width = it; emit(preview = true) }
+            Row(
+                Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { advancedExpanded = !advancedExpanded }
+                    .padding(vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                StyleCaption("Advanced settings")
+                Text(
+                    if (advancedExpanded) "⌃" else "⌄",
+                    color = LocalPalette.current.textDim.toComposeColor(),
+                    fontSize = 16.sp,
+                )
+            }
+            if (advancedExpanded) {
+                StyleCaption("Visible duration")
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    listOf(3000L, 5000L, 15000L).forEach { milliseconds ->
+                        val selected = duration.toLong() == milliseconds
+                        Box(
+                            Modifier.weight(1f)
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(if (selected) LocalPalette.current.selectionBackground.toComposeColor() else Color.Transparent)
+                                .border(
+                                    1.dp,
+                                    if (selected) LocalPalette.current.accent.toComposeColor() else LocalPalette.current.border.toComposeColor(),
+                                    RoundedCornerShape(9.dp),
+                                )
+                                .clickable {
+                                    duration = milliseconds.toFloat()
+                                    emit()
+                                }
+                                .padding(vertical = 9.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                "${milliseconds / 1000L} sec",
+                                color = LocalPalette.current.text.toComposeColor(),
+                                fontSize = 12.sp,
+                                fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Normal,
+                            )
+                        }
+                    }
+                }
+            }
+            Text(
+                "Red • Neon Glow • 100% opacity • Taper • fades after the selected duration",
+                color = LocalPalette.current.textDim.toComposeColor(),
+                fontSize = 11.sp,
+            )
+        }
+    }
+}
+
+/**
+ * Stamp Pen setup: the selected emoji/symbol is repeated down the gesture path. The preview,
+ * size and spacing controls mirror the original Stamp Pen panel.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun StampConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
+    val base = remember(editor) { editor.toolConfig(Tool.STAMP) }
+    var glyph by remember { mutableStateOf(base.stampGlyph) }
+    var size by remember { mutableStateOf(base.stampSize.toFloat().coerceIn(8f, 96f)) }
+    var spacing by remember { mutableStateOf(base.stampSpacing.toFloat().coerceIn(8f, 160f)) }
+    val presets = listOf("⭐", "✨", "❤️", "✓", "✔", "★", "🌸", "🔥", "⚡", "•", "♥", "✦")
+
+    fun emit(preview: Boolean = false) {
+        val clean = normalizeStampGlyph(glyph)
+        val next = base.copy(
+            baseWidth = size.toDouble(),
+            pressureEnabled = false,
+            pressureMinFactor = 1.0,
+            directionStrength = 0.0,
+            stampGlyph = clean,
+            stampSize = size.toDouble(),
+            stampSpacing = spacing.toDouble(),
+        )
+        if (preview) editor.previewToolConfig(Tool.STAMP, next) else editor.updateToolConfig(Tool.STAMP, next)
+    }
+
+    DropdownMenu(
+        expanded = true,
+        onDismissRequest = onDismiss,
+        modifier = Modifier.clip(RoundedCornerShape(22.dp)),
+        frameless = true,
+    ) {
+        Column(
+            Modifier.width(380.dp)
+                .liquidGlassSurface(
+                    RoundedCornerShape(22.dp),
+                    LocalPalette.current.panel.toComposeColor(),
+                    elevation = 14.dp,
+                )
+                .padding(horizontal = 16.dp, vertical = 13.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                PopupTitle(stringResource(R.string.tool_stamp))
+                Text(
+                    "×",
+                    color = LocalPalette.current.text.toComposeColor(),
+                    fontSize = 20.sp,
+                    modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp),
+                )
+            }
+            StyleCaption(stringResource(R.string.stamp_choose))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                presets.forEach { preset ->
+                    val selected = glyph == preset
+                    Box(
+                        Modifier.size(28.dp).clip(RoundedCornerShape(5.dp))
+                            .background(if (selected) LocalPalette.current.accent.toComposeColor().copy(alpha = 0.22f) else LocalPalette.current.surface.toComposeColor())
+                            .border(1.dp, if (selected) LocalPalette.current.accent.toComposeColor() else LocalPalette.current.border.toComposeColor(), RoundedCornerShape(5.dp))
+                            .clickable { glyph = preset; emit() },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(preset, fontSize = 20.sp)
+                    }
+                }            }
+            OutlinedTextField(
+                value = glyph,
+                onValueChange = { glyph = normalizeStampGlyph(it); emit() },
+                label = { Text(stringResource(R.string.stamp_custom)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy((spacing - size).coerceAtLeast(4f).dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                repeat(3) { Text(glyph.ifBlank { "⭐" }, fontSize = size.sp) }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                StyleCaption(stringResource(R.string.stamp_size))
+                Box(
+                    Modifier.clip(RoundedCornerShape(6.dp))
+                        .background(LocalPalette.current.surface.toComposeColor())
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                ) {
+                    Text(size.toInt().toString(), color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
+                }
+            }
+            DesignedSizeSlider(size, 8f..96f, onValueChangeFinished = { emit() }, showSizePreview = true) { size = it; emit(preview = true) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                StyleCaption(stringResource(R.string.stamp_spacing))
+                Box(
+                    Modifier.clip(RoundedCornerShape(6.dp))
+                        .background(LocalPalette.current.surface.toComposeColor())
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                ) {
+                    Text(spacing.toInt().toString(), color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
+                }
+            }
+            DesignedSizeSlider(
+                value = spacing,
+                valueRange = 8f..160f,
+                onValueChange = { spacing = it; emit(preview = true) },
+                onValueChangeFinished = { emit() },
+                showSizePreview = true,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ToolModeButton(
+    tool: Tool,
+    selected: Boolean,
+    nibColor: Color = Color.Black,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val palette = LocalPalette.current
+    val label = stringResource(tool.labelRes)
+    // Dedicated Note 3 pen-selector artwork, not the compact toolbar glyphs.
+    val art = when (tool) {
+        Tool.PEN -> R.drawable.pen_tool_first_custom
+        Tool.TAPER -> R.drawable.pen_tool_taper
+        Tool.HIGHLIGHTER -> R.drawable.pen_tool_highlighter
+        Tool.CALLIGRAPHY -> R.drawable.pen_tool_calligraphy
+        Tool.LASER -> R.drawable.pen_tool_laser
+        Tool.SPEED -> R.drawable.pen_tool_speed
+        Tool.STAMP -> R.drawable.pen_tool_stamp
+        else -> 0
+    }
+    val artPainter = if (art != 0) bitmapPainterResource(art) else null
+    Column(
+        modifier = modifier
+            // Fill the tray's available height so every tool rests on the same bottom line.
+            .fillMaxHeight()
+            .shadow(if (selected) 8.dp else 0.dp, RoundedCornerShape(9.dp))
+            .clip(RoundedCornerShape(9.dp))
+            .background(if (selected) Color(0xFFE8E0D2) else Color.Transparent)
+            .border(1.dp, if (selected) palette.accent.toComposeColor() else Color.Transparent, RoundedCornerShape(9.dp))
+            .clickable(onClick = onClick)
+            .padding(start = 2.dp, end = 2.dp, top = 5.dp, bottom = 0.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            // Every pen illustration uses the same fixed visual viewport. Keeping the
+            // viewport independent of the selected tool prevents one style from shifting
+            // the others or appearing to sit on a different baseline.
+            Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(8.dp)),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            if (artPainter != null) {
+                Image(
+                    artPainter,
+                    contentDescription = label,
+                    // All seven pen illustrations share one fitted viewport and baseline.
+                    contentScale = ContentScale.Fit,
+                    alignment = Alignment.BottomCenter,
+                    modifier = Modifier.fillMaxWidth()
+                        .height(124.dp)
+                        .align(Alignment.BottomCenter),
+                )
+            }
+        }
+    }
+}/**
+ * Page-styles popup (spec 10): two tabs, "All Pages" (the document-wide override) and "Current
+ * Page", each editing the paper colour and the template. Controls are tri-state: "Default"
+ * leaves the field unset so it inherits the level below (page, document, then the global
+ * page-colour preference or a built-in default). The All Pages template has no "Default", since
+ * nothing sits below it but None. Customize opens the shown template on a page of its own, with
+ * its colours and parameters, which belong to that template alone; while the popup is open each
+ * level keeps them for every template it showed ([TemplateMemory]), so trying another loses
+ * nothing. Like [ToolConfigPopup], the popup holds the edited style locally and pushes each
+ * change to the [Editor] (which persists, but never undoes). The All Pages tab also offers making
+ * its style the default stamped onto new notes, plus a Reset back to all-Default, which forgets
+ * that memory too. Below both tabs sits the note's new page size, which neither tab nor Reset
+ * touches.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun StylesPopup(editor: Editor, onImportTemplate: () -> Unit = {}, onDismiss: () -> Unit) {
+    var tab by remember { mutableStateOf(0) } // 0 = All Pages, 1 = Current Page
+    var customizing by remember { mutableStateOf(false) }
+    var docStyle by remember { mutableStateOf(editor.documentStyle) }
+    var pageStyle by remember { mutableStateOf(editor.currentPageStyle) }
+    val style = if (tab == 0) docStyle else pageStyle
+    // "Default for new notes" shows once the All Pages style differs from the saved new-note
+    // default, and stays for the rest of the popup session (so it doesn't vanish when checked).
+    // An all-Default style hides it regardless (e.g. after Reset): there is nothing to save.
+    var showNewNoteRow by remember { mutableStateOf(editor.documentStyle != editor.newNoteStyle) }
+    // What each level had for the templates it showed during this visit.
+    val memory = remember { TemplateMemory() }
+    // Both levels are read back: a template picked for All Pages also changes the pages following it.
+    fun synced() {
+        docStyle = editor.documentStyle
+        pageStyle = editor.currentPageStyle
+        if (docStyle != editor.newNoteStyle) showNewNoteRow = true
+    }
+    fun apply(next: PageStyle) {
+        if (tab == 0) editor.setDocumentStyle(next) else editor.setCurrentPageStyle(next)
+        synced()
+    }
+    fun pick(key: String?) {
+        if (tab == 0) editor.setDocumentTemplate(key ?: PageTemplates.NONE, memory) else editor.setCurrentPageTemplate(key, memory)
+        synced()
+    }
+
+    // What this level shows with no template of its own: the document's, on the page tab.
+    val inherited = if (tab == 0) PageTemplates.NONE else docStyle.template ?: PageTemplates.NONE
+    val shownKey = style.template ?: inherited
+    val shown = if (shownKey == PageTemplates.NONE) null else editor.templateFor(shownKey)
+    // The level below whose settings show through, when it shows the same template.
+    val lower = docStyle.takeIf { tab == 1 && (it.template ?: PageTemplates.NONE) == shownKey }
+    val look = TemplateLook.of(style, lower, LocalPalette.current.paper, below = if (tab == 1) docStyle else null)
+    // A strip tile draws its template as this tab shows it, as last set during this visit, or as it comes.
+    fun drawing(e: TemplateLibrary.Entry): TemplateDrawing {
+        val kept = if (tab == 0) memory.recall(null, e.key) else editor.currentPage?.let { memory.recall(it, e.key) }
+        return TemplateDrawing.inStrip(e, style, shownKey, kept, docStyle.takeIf { tab == 1 }, look.paper, editor.documentDpi)
+    }
+
+    DropdownMenu(expanded = true, onDismissRequest = onDismiss) {
+        if (customizing && shown != null) {
+            TemplateCustomizer(editor, shown, shownKey, tab, style, lower, look, ::apply) { customizing = false }
+        } else Column(Modifier.width(286.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
+            PopupTitle(stringResource(R.string.title_styles))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ModeChip(stringResource(R.string.all_pages), tab == 0) { tab = 0 }
+                ModeChip(stringResource(R.string.current_page), tab == 1) { tab = 1 }
+            }
+
+            Spacer(Modifier.size(12.dp))
+            StyleCaption(stringResource(R.string.caption_page_colour))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                ModeChip(stringResource(R.string.default_choice), style.pageColor == null) { apply(style.copy(pageColor = null)) }
+                SwatchCircles(editor, SwatchRole.PAPER, style.pageColor) { apply(style.copy(pageColor = it)) }
+            }
+
+            Spacer(Modifier.size(12.dp))
+            StyleCaption(stringResource(R.string.caption_template))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                // With nothing below All Pages, an unset template there already means None.
+                if (tab == 1) ModeChip(stringResource(R.string.default_choice), style.template == null) { pick(null) }
+                val none = style.template == PageTemplates.NONE || (tab == 0 && style.template == null)
+                ModeChip(stringResource(R.string.none), none) { pick(PageTemplates.NONE) }
+            }
+            Spacer(Modifier.size(6.dp))
+            val libraryVersion = TemplateLibraryUi.version
+            // On the cover, its own tab lists cover designs instead of page templates.
+            val coverPage = tab == 1 && editor.currentPageIsCover
+            val choices = remember(libraryVersion, tab, coverPage) {
+                editor.templateChoices(if (coverPage) com.xnotes.core.template.TemplateKind.COVER else com.xnotes.core.template.TemplateKind.PAGE)
+            }
+            TemplateStrip(
+                entries = choices,
+                selected = style.template,
+                pageMm = editor.currentPageMm,
+                drawing = ::drawing,                onSelect = { pick(it) },
+                onImport = onImportTemplate,
+                onRemove = { editor.removeTemplate(it) },
+                onKeep = { editor.keepNoteTemplate(it) },
+            )
+            if (shown != null) {
+                Spacer(Modifier.size(6.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        shown.name,
+                        color = LocalPalette.current.text.toComposeColor(),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(end = 8.dp),
+                    )
+                    ModeChip(stringResource(R.string.customize), false) { customizing = true }
+                }
+            }
+
+            if (tab == 0) {
+                Spacer(Modifier.size(8.dp))
+                if (showNewNoteRow && !docStyle.isEmpty) {
+                    // The checkbox's 48dp touch frame insets the drawn box; pull the row back to align it.
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().offset(x = (-14).dp)) {
+                        Checkbox(
+                            checked = !editor.newNoteStyle.isEmpty && docStyle == editor.newNoteStyle,
+                            onCheckedChange = { on ->
+                                editor.saveNewNoteStyle(if (on) docStyle else PageStyle())
+                            },
+                        )
+                        Text(
+                            stringResource(R.string.default_for_new_notes),
+                            color = LocalPalette.current.text.toComposeColor(),
+                            fontSize = 12.sp,
+                        )
+                    }
+                    Spacer(Modifier.size(4.dp))
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    ModeChip(stringResource(R.string.reset), false) {
+                        editor.resetDocumentStyle(memory)
+                        synced()
+                    }
+                }
+            }
+
+            HorizontalDivider(Modifier.padding(vertical = 12.dp), color = LocalPalette.current.border.toComposeColor())
+            NewPageSizeControls(editor)
+        }
+    }
+}
+
+/** The size of pages added to the note: the page before's, a named size turned either way, or Custom's sides. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NewPageSizeControls(editor: Editor) {
+    var choice by remember { mutableStateOf(editor.newPageSize) }
+    fun apply(next: PageSizeChoice?) {
+        choice = next
+        editor.setNewPageSize(next)
+    }
+
+    StyleCaption(stringResource(R.string.caption_new_page_size))
+    Spacer(Modifier.size(6.dp))
+    // A first pick starts from the Preferences size, so Custom opens on the sides typed there.
+    SizeDropdown(choice?.size, stringResource(R.string.same_as_previous)) { size ->
+        apply(size?.let { (choice ?: editor.preferences.defaultPageChoice).copy(size = it) })
+    }
+    val c = choice
+    if (c != null) {
+        Spacer(Modifier.size(8.dp))
+        if (c.size == PageSize.CUSTOM) {
+            // The fields keep the callback they were built with, so it reads the choice as it is now.
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SideField(stringResource(R.string.width_mm), c.customWidthMm, Modifier.weight(1f)) { mm ->
+                    choice?.let { apply(it.copy(customWidthMm = mm)) }
+                }
+                SideField(stringResource(R.string.height_mm), c.customHeightMm, Modifier.weight(1f)) { mm ->
+                    choice?.let { apply(it.copy(customHeightMm = mm)) }
+                }
+            }
+        } else {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ModeChip(stringResource(R.string.orientation_portrait), c.orientation == Orientation.PORTRAIT) {
+                    apply(c.copy(orientation = Orientation.PORTRAIT))
+                }
+                ModeChip(stringResource(R.string.orientation_landscape), c.orientation == Orientation.LANDSCAPE) {
+                    apply(c.copy(orientation = Orientation.LANDSCAPE))
+                }
+            }
+        }
+    }
+}
+
+/** One side of a custom page in millimetres; only a value inside the settable range reaches [onChange]. */
+@Composable
+internal fun SideField(label: String, mm: Double, modifier: Modifier, onChange: (Double) -> Unit) {
+    Column(modifier) {
+        StyleCaption(label)
+        Spacer(Modifier.size(4.dp))
+        FieldFrame(Modifier.fillMaxWidth()) {
+            NativeField(
+                value = formatMm(mm),
+                onText = { raw -> parseMm(raw)?.let(onChange) },
+                modifier = Modifier.weight(1f),
+                decimal = true,
+                maxLen = 7,
+                endAlign = true,
+            )
+        }
+    }
+}
+
+/**
+ * The Styles popup's second page: [t] (keyed [key]) on a style level ([tab] as in [StylesPopup]),
+ * with a live preview, its pattern and accent colours, and every parameter it declares. Reset
+ * clears just these, keeping the level's template and paper colour.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TemplateCustomizer(
+    editor: Editor,
+    t: com.xnotes.core.template.Template,
+    key: String,
+    tab: Int,
+    style: PageStyle,
+    lower: PageStyle?,
+    look: TemplateLook,
+    apply: (PageStyle) -> Unit,
+    onBack: () -> Unit,
+) {
+    val palette = LocalPalette.current
+    val dpi = editor.documentDpi
+    Column(Modifier.width(286.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
+        Text(
+            stringResource(R.string.back_customize),
+            color = palette.accent.toComposeColor(),
+            fontWeight = FontWeight.Medium,
+            fontSize = 12.sp,
+            modifier = Modifier.clip(MaterialTheme.shapes.extraSmall).clickable(onClick = onBack).padding(vertical = 4.dp),
+        )
+        Text(
+            t.name,
+            color = palette.text.toComposeColor(),
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        StyleCaption(stringResource(if (tab == 0) R.string.all_pages else R.string.current_page))
+        t.description?.let {
+            Spacer(Modifier.size(4.dp))
+            Text(it, color = palette.textDim.toComposeColor(), fontSize = 12.sp)
+        }
+
+        Spacer(Modifier.size(12.dp))
+        val drawn = TemplateDrawing.of(t, style.settings, lower?.settings, look.paper, dpi)
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            TemplatePreview(t, key, editor.currentPageMm, drawn.look.ink, drawn.look.accent, drawn.look.paper, drawn.values, 112.dp)
+        }
+
+        if (t.usesInk) {
+            Spacer(Modifier.size(12.dp))
+            StyleCaption(stringResource(R.string.caption_pattern_colour))
+            Spacer(Modifier.size(4.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                ModeChip(stringResource(R.string.default_choice), style.patternColor == null) { apply(style.copy(patternColor = null)) }
+                // Circles hold the hue at full strength; OPACITY sets the alpha, so a pick keeps it.
+                SwatchCircles(editor, SwatchRole.LINES, style.patternColor?.copy(a = 255)) {
+                    apply(style.copy(patternColor = it.copy(a = look.ink.a)))
+                }
+            }
+            Spacer(Modifier.size(12.dp))
+            val opacityPct = look.ink.a * 100f / 255f
+            StyleCaption(stringResource(R.string.caption_opacity_percent, opacityPct.roundToInt()))
+            DesignedSizeSlider(
+                value = opacityPct,
+                valueRange = 0f..100f,
+                onValueChange = { pct ->
+                    apply(style.copy(patternColor = look.ink.copy(a = (pct / 100f * 255f).roundToInt().coerceIn(0, 255))))
+                },
+            )
+        }
+        if (t.usesAccent) {
+            Spacer(Modifier.size(4.dp))
+            StyleCaption(stringResource(R.string.caption_accent_colour))
+            Spacer(Modifier.size(4.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                ModeChip(stringResource(R.string.default_choice), style.accentColor == null) { apply(style.copy(accentColor = null)) }
+                SwatchCircles(editor, SwatchRole.ACCENT, style.accentColor?.copy(a = 255)) {
+                    apply(style.copy(accentColor = it.copy(a = look.accent.a)))
+                }
+            }
+        }
+
+        TemplateParamControls(t, style, lower, dpi, editor, apply = apply)
+
+        Spacer(Modifier.size(12.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            ModeChip(stringResource(R.string.reset), false) {
+                apply(style.withSettings(TemplateSettings()))
+            }
+        }
+    }
+}
+
+/**
+ * Page-margins popup: two tabs — "All Pages" (the document-wide override) and "Current Page" — and
+ * within each, one tab per edge with a slider for how much paper to add there, as a percentage of
+ * the page's own width (left/right) or height (top/bottom). The extra space is ordinary page: it
+ * takes the paper colour and the ruling, and nothing on the page moves when it grows. Like
+ * [StylesPopup] the popup holds the edited value locally and pushes each change to the [Editor]
+ * (which persists, but never undoes); "Default" clears an edge so it inherits the level below.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun MarginsPopup(editor: Editor, onDismiss: () -> Unit) {
+    var tab by remember { mutableStateOf(0) } // 0 = All Pages, 1 = Current Page
+    var edge by remember { mutableStateOf(PageEdge.LEFT) }
+    var docMargins by remember { mutableStateOf(editor.documentMargins) }
+    var pageMargins by remember { mutableStateOf(editor.currentPageMargins) }
+    val margins = if (tab == 0) docMargins else pageMargins
+    fun apply(next: PageMargins) {
+        if (tab == 0) {
+            docMargins = next; editor.setDocumentMargins(next)
+        } else {
+            pageMargins = next; editor.setCurrentPageMargins(next)
+        }
+    }
+
+    val own = margins.edge(edge)
+    // An unset edge inherits: the current page falls back to the document, the document to none.
+    val inherited = if (tab == 1) docMargins.edge(edge) else null
+    val percent = ((own ?: inherited ?: 0.0) * 100).toFloat().coerceIn(0f, 100f)
+
+    DropdownMenu(expanded = true, onDismissRequest = onDismiss) {
+        Column(Modifier.width(286.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
+            PopupTitle(stringResource(R.string.title_margins))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ModeChip(stringResource(R.string.all_pages), tab == 0) { tab = 0 }
+                ModeChip(stringResource(R.string.current_page), tab == 1) { tab = 1 }
+            }
+
+            Spacer(Modifier.size(12.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                PageEdge.entries.forEach { e ->
+                    ModeChip(stringResource(e.labelRes), edge == e) { edge = e }
+                }
+            }
+
+            Spacer(Modifier.size(12.dp))
+            StyleCaption(stringResource(R.string.caption_value_percent, stringResource(edge.labelRes), percent.roundToInt()) + if (own == null) stringResource(R.string.default_suffix) else "")
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ModeChip(stringResource(R.string.default_choice), own == null) { apply(margins.withEdge(edge, null)) }
+                DesignedSizeSlider(
+                    value = percent,
+                    valueRange = 0f..100f,
+                    onValueChange = { apply(margins.withEdge(edge, it.toDouble() / 100.0)) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            Spacer(Modifier.size(8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                ModeChip(stringResource(R.string.reset), false) { apply(PageMargins()) }
+            }
+        }
+    }
+}
+
+/**
+ * Controls for [t]'s parameters on a page-style level: the spacing parameter on the classic
+ * spacing slider (content px), the others as sliders or colour pickers, each with a Default chip
+ * that falls back to [lower] (the level below, when its values apply) and then the template.
+ * [captionGap] spaces a colour row's caption from its circles, as the host's own rows do.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun TemplateParamControls(
+    t: com.xnotes.core.template.Template,
+    style: PageStyle,
+    lower: PageStyle?,
+    dpi: Int,
+    store: SwatchStore,
+    captionGap: Dp = 0.dp,
+    apply: (PageStyle) -> Unit,
+) {
+    val k = dpi / 25.4
+    t.spacingParam?.let { sp ->
+        Spacer(Modifier.size(12.dp))
+        val lo = ((sp.min ?: (sp.default / 4)) * k).toFloat()
+        val hi = ((sp.max ?: (sp.default * 4)) * k).toFloat().coerceAtLeast(lo + 1f)
+        val spacing = style.spacing ?: lower?.spacing ?: (sp.default * k)
+        // In mm under the template's own name for it, like every other length.
+        val label = sp.label ?: stringResource(R.string.caption_spacing)
+        StyleCaption("$label  ${"%.1f mm".format(spacing / k)}" + if (style.spacing == null) stringResource(R.string.default_suffix) else "")
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ModeChip(stringResource(R.string.default_choice), style.spacing == null) { apply(style.copy(spacing = null)) }
+            DesignedSizeSlider(
+                value = spacing.toFloat().coerceIn(lo, hi),
+                valueRange = lo..hi,
+                onValueChange = { apply(style.copy(spacing = it.toDouble())) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+    for (p in t.params) {
+        if (p === t.spacingParam) continue
+        Spacer(Modifier.size(12.dp))
+        val label = p.label ?: p.name.replaceFirstChar { it.uppercase() }
+        if (p.type == com.xnotes.core.template.ParamType.COLOR) {
+            val own = style.colors?.get(p.name)
+            StyleCaption(label)
+            Spacer(Modifier.size(captionGap))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                ModeChip(stringResource(R.string.default_choice), own == null) {
+                    apply(style.copy(colors = style.colors?.minus(p.name)?.takeIf { it.isNotEmpty() }))
+                }
+                SwatchCircles(store, SwatchRole.TEMPLATE, own) {
+                    apply(style.copy(colors = (style.colors ?: emptyMap()) + (p.name to it)))
+                }
+            }
+            continue
+        }
+        val own = style.params?.get(p.name)
+        val value = p.clamp(own ?: lower?.params?.get(p.name) ?: p.default)
+        val lo = p.min ?: if (p.default > 0) p.default / 4 else p.default - 10
+        val hi = (p.max ?: if (p.default > 0) p.default * 4 else p.default + 10).coerceAtLeast(lo + 1e-6)
+        val shown = when (p.type) {
+            com.xnotes.core.template.ParamType.LENGTH -> "%.1f mm".format(value)
+            com.xnotes.core.template.ParamType.INTEGER -> value.roundToInt().toString()
+            else -> "%.2f".format(value).trimEnd('0').trimEnd('.', ',')
+        }
+        StyleCaption("$label  $shown" + if (own == null) stringResource(R.string.default_suffix) else "")
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ModeChip(stringResource(R.string.default_choice), own == null) {
+                apply(style.copy(params = style.params?.minus(p.name)?.takeIf { it.isNotEmpty() }))
+            }
+            val integer = p.type == com.xnotes.core.template.ParamType.INTEGER
+            DesignedSizeSlider(
+                value = value.toFloat().coerceIn(lo.toFloat(), hi.toFloat()),
+                onValueChange = { v -> apply(style.copy(params = (style.params ?: emptyMap()) + (p.name to p.clamp(v.toDouble())))) },
+                valueRange = lo.toFloat()..hi.toFloat(),
+                steps = if (integer) ((hi - lo).roundToInt() - 1).coerceIn(0, 200) else 0,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+internal fun StyleCaption(text: String, dark: Boolean = false, light: Boolean = false) {
+    Text(
+        text,
+        color = when {
+            dark -> Color(0xFF202020)
+            light -> Color(0xFFE6EBF0)
+            else -> LocalPalette.current.textDim.toComposeColor()
+        },
+        fontSize = 12.sp,
+    )
+}
+
+/**
+ * The toolbar's View menu: one set of controls always showing the open note's effective
+ * (resolved) view settings; a change writes that field's per-note override — stored
+ * app-side like zoom/scroll, never in the file itself. Like [StylesPopup], the current
+ * values can be saved as the global defaults every note without overrides follows
+ * ("Default for all notes"), and Reset drops the note's overrides back onto them.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ViewMenuPopup(editor: Editor, onDismiss: () -> Unit) {
+    val defaults = editor.viewDefaults
+    val overrides = editor.viewOverrides
+    val vs = editor.viewSettings
+    // Same session-sticky rule as the styles popup's "Default for new notes" row.
+    var showDefaultRow by remember { mutableStateOf(editor.viewSettings != editor.viewDefaults) }
+    // Unchecking "Default for all notes" goes back to the defaults this popup opened with.
+    val openedDefaults = remember { editor.viewDefaults }
+
+    fun apply(new: ViewOverrides) {
+        editor.updateViewOverrides(new)
+        if (editor.viewSettings != editor.viewDefaults) showDefaultRow = true
+    }
+    fun setMode(v: ViewingMode) = apply(overrides.copy(mode = v))
+    fun setVerticalScroll(v: Boolean) = apply(overrides.copy(verticalScroll = v))
+    fun setFreeMovement(v: Boolean) = apply(overrides.copy(freeMovement = v))
+    fun setContrast(v: Int) = apply(overrides.copy(contrast = v))
+    fun setInvert(v: Int) = apply(overrides.copy(invert = v))
+    fun setBrightness(v: Int) = apply(overrides.copy(brightness = v))
+    fun setSepia(v: Int) = apply(overrides.copy(sepia = v))
+    fun setMultiply(v: Rgba) = apply(overrides.copy(multiply = v))
+    fun setScreen(v: Rgba) = apply(overrides.copy(screen = v))
+    fun setKeepImages(v: Boolean) = apply(overrides.copy(keepImages = v))
+    fun setRotation(v: Int) = apply(overrides.copy(rotation = v))
+    fun setScrollbar(v: Boolean) = apply(overrides.copy(scrollbar = v))
+
+    DropdownMenu(expanded = true, onDismissRequest = onDismiss) {
+        Column(Modifier.width(300.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
+            PopupTitle(stringResource(R.string.title_view))
+            StyleCaption(stringResource(R.string.caption_viewing_mode))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ModeChip(stringResource(R.string.view_single), vs.mode == ViewingMode.SINGLE) { setMode(ViewingMode.SINGLE) }
+                ModeChip(stringResource(R.string.view_double), vs.mode == ViewingMode.DOUBLE) { setMode(ViewingMode.DOUBLE) }
+                ModeChip(stringResource(R.string.view_cover), vs.mode == ViewingMode.COVER) { setMode(ViewingMode.COVER) }
+            }
+
+            Spacer(Modifier.size(10.dp))
+            ToggleRow(stringResource(R.string.caption_vertical_scrolling), vs.verticalScroll) { setVerticalScroll(it) }
+            if (!vs.verticalScroll) {
+                ToggleRow(stringResource(R.string.caption_free_movement), vs.freeMovement) { setFreeMovement(it) }
+            }
+
+            Spacer(Modifier.size(10.dp))
+            StyleCaption(stringResource(R.string.caption_pdf_filters))
+            FilterSpinRow(stringResource(R.string.filter_contrast), vs.contrast, 0, 200) { setContrast(it) }
+            FilterSpinRow(stringResource(R.string.filter_invert), vs.invert, 0, 100) { setInvert(it) }
+            FilterSpinRow(stringResource(R.string.filter_brightness), vs.brightness, 0, 200) { setBrightness(it) }
+            FilterSpinRow(stringResource(R.string.filter_sepia), vs.sepia, 0, 200) { setSepia(it) }
+            FilterColorRow(stringResource(R.string.filter_multiply), vs.multiply, PdfColorFilter.MULTIPLY_OFF) { setMultiply(it) }
+            FilterColorRow(stringResource(R.string.filter_screen), vs.screen, PdfColorFilter.SCREEN_OFF) { setScreen(it) }
+            ToggleRow(stringResource(R.string.caption_keep_images), vs.keepImages) { setKeepImages(it) }
+
+            Spacer(Modifier.size(10.dp))
+            StyleCaption(stringResource(R.string.caption_rotate_degrees, vs.rotation))
+            DesignedSizeSlider(
+                value = vs.rotation.toFloat(),
+                onValueChange = { setRotation((it / 90f).roundToInt() * 90) },
+                valueRange = 0f..270f,
+                steps = 2,
+            )
+
+            ToggleRow(stringResource(R.string.caption_scrollbar), vs.scrollbar) { setScrollbar(it) }
+
+            Spacer(Modifier.size(8.dp))
+            if (showDefaultRow && overrides != ViewOverrides()) {
+                // The checkbox's 48dp touch frame insets the drawn box; pull the row back to align it.
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().offset(x = (-14).dp)) {
+                    Checkbox(
+                        checked = vs == defaults,
+                        onCheckedChange = { on ->
+                            editor.updateViewDefaults(if (on) vs else openedDefaults.takeIf { it != vs } ?: ViewSettings())
+                        },
+                    )
+                    Text(
+                        stringResource(R.string.default_for_all_notes),
+                        color = LocalPalette.current.text.toComposeColor(),
+                        fontSize = 12.sp,
+                    )
+                }
+                Spacer(Modifier.size(4.dp))
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                ModeChip(stringResource(R.string.reset), false) { apply(ViewOverrides()) }
+            }
+        }
+    }
+}
+
+/** A labelled percentage spinfield (minus / value / plus, stepping by 5) for the PDF filters. */
+@Composable
+private fun FilterSpinRow(label: String, value: Int, min: Int, max: Int, onChange: (Int) -> Unit) {
+    val palette = LocalPalette.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = palette.textDim.toComposeColor(), fontSize = 13.sp, modifier = Modifier.width(84.dp))
+        Box(Modifier.size(34.dp).clickable { onChange((value - 5).coerceIn(min, max)) }, contentAlignment = Alignment.Center) {
+            Text("−", color = palette.text.toComposeColor(), fontSize = 18.sp)
+        }
+        Text(
+            "$value%",
+            color = palette.text.toComposeColor(),
+            fontSize = 13.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.width(46.dp),
+        )
+        Box(Modifier.size(34.dp).clickable { onChange((value + 5).coerceIn(min, max)) }, contentAlignment = Alignment.Center) {
+            Text("+", color = palette.text.toComposeColor(), fontSize = 18.sp)
+        }
+    }
+}
+
+/**
+ * A labelled colour row for the two blend filters: the shared picker dot plus an Off chip that
+ * writes the blend's identity colour (white for multiply, black for screen), so "no filter" and
+ * "blend with the no-op colour" are the same state and the row needs no separate enable flag.
+ */
+@Composable
+private fun FilterColorRow(label: String, value: Rgba, off: Rgba, onChange: (Rgba) -> Unit) {
+    val palette = LocalPalette.current
+    val on = value != off
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = palette.textDim.toComposeColor(), fontSize = 13.sp, modifier = Modifier.width(84.dp))
+        ColorPickerDot(
+            current = value,
+            custom = on,
+            onPick = onChange,
+            dismissOnPick = false,
+        ) { d, p -> PageColorGridPopup(value, d, p) }
+        Spacer(Modifier.size(8.dp))
+        ModeChip(stringResource(R.string.off), !on) { onChange(off) }
+    }
+}
+
+/** Page-nav popup: type a page number (1-based) and jump to it; Done/GO both commit. */
+@Composable
+fun PageJumpPopup(editor: Editor, onDismiss: () -> Unit) {
+    var text by remember { mutableStateOf("${editor.pageIndex + 1}") }
+    fun go() {
+        val n = text.toIntOrNull() ?: return
+        editor.goToPage(n - 1)
+        onDismiss()
+    }
+    DropdownMenu(expanded = true, onDismissRequest = onDismiss) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
+            PopupTitle(stringResource(R.string.title_go_to_page))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FieldFrame(Modifier.width(72.dp)) {
+                    NativeField(
+                        value = text,
+                        onText = { text = it },
+                        modifier = Modifier.weight(1f),
+                        numeric = true,
+                        maxLen = 5,
+                        endAlign = true,
+                        autoFocus = true,
+                        onDone = { go() },
+                    )
+                }
+                Text(
+                    "/ ${editor.pageCount}",
+                    color = LocalPalette.current.textDim.toComposeColor(),
+                    fontSize = 13.sp,
+                )
+                ModeChip(stringResource(R.string.go), selected = true) { go() }
+            }
+        }
+    }
+}
+
+/** Zoom menu: optional MIN/MAX zoom limits. While a limit is on, every zoom path (pinch,
+ *  buttons, keyboard, fit) clamps to it; its spin field greys out when the toggle is off. */
+@Composable
+fun ZoomMenuPopup(editor: Editor, onDismiss: () -> Unit) {
+    val base = remember { editor.preferences }
+    var minOn by remember { mutableStateOf(base.minZoomEnabled) }
+    var minPct by remember { mutableStateOf(base.minZoomPercent) }
+    var maxOn by remember { mutableStateOf(base.maxZoomEnabled) }
+    var maxPct by remember { mutableStateOf(base.maxZoomPercent) }
+
+    fun emit() = editor.applyPreferences(
+        editor.preferences.copy(
+            minZoomEnabled = minOn, minZoomPercent = minPct,
+            maxZoomEnabled = maxOn, maxZoomPercent = maxPct,
+        ),
+    )
+
+    DropdownMenu(expanded = true, onDismissRequest = onDismiss) {
+        Column(Modifier.width(280.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
+            PopupTitle(stringResource(R.string.title_zoom))
+            ZoomLimitRow(
+                stringResource(R.string.caption_min_zoom), minOn, minPct,
+                onToggle = {
+                    minOn = it
+                    if (minOn && maxOn && minPct > maxPct) minPct = maxPct
+                    emit()
+                },
+                onValue = {
+                    minPct = it.coerceIn(Preferences.ZOOM_LIMIT_MIN_PCT, Preferences.ZOOM_LIMIT_MAX_PCT)
+                        .coerceAtMost(if (maxOn) maxPct else Preferences.ZOOM_LIMIT_MAX_PCT)
+                    emit()
+                },
+            )
+            ZoomLimitRow(
+                stringResource(R.string.caption_max_zoom), maxOn, maxPct,
+                onToggle = {
+                    maxOn = it
+                    if (maxOn && minOn && maxPct < minPct) maxPct = minPct
+                    emit()
+                },
+                onValue = {
+                    maxPct = it.coerceIn(Preferences.ZOOM_LIMIT_MIN_PCT, Preferences.ZOOM_LIMIT_MAX_PCT)
+                        .coerceAtLeast(if (minOn) minPct else Preferences.ZOOM_LIMIT_MIN_PCT)
+                    emit()
+                },
+            )
+        }
+    }
+}
+
+/** One zoom-limit row: label, a percent spinfield (stepping by 10, greyed while off), a toggle. */
+@Composable
+private fun ZoomLimitRow(label: String, enabled: Boolean, value: Int, onToggle: (Boolean) -> Unit, onValue: (Int) -> Unit) {
+    val palette = LocalPalette.current
+    val color = (if (enabled) palette.text else palette.textDim).toComposeColor()
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = color, fontSize = 12.sp, modifier = Modifier.width(76.dp))
+        Box(Modifier.size(34.dp).clickable(enabled = enabled) { onValue(value - 10) }, contentAlignment = Alignment.Center) {
+            Text("−", color = color, fontSize = 18.sp)
+        }
+        Text(
+            "$value%",
+            color = color,
+            fontSize = 13.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.width(52.dp),
+        )
+        Box(Modifier.size(34.dp).clickable(enabled = enabled) { onValue(value + 10) }, contentAlignment = Alignment.Center) {
+            Text("+", color = color, fontSize = 18.sp)
+        }
+        Spacer(Modifier.weight(1f))
+        Switch(checked = enabled, onCheckedChange = onToggle)
+    }
+}
+
+
+/** Shared subtle OLED liquid-glass treatment for the title strip of tool panels. */
+internal fun Modifier.premiumPanelHeader(shape: Shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)): Modifier =
+    this.clip(shape)
+        .background(
+            Brush.verticalGradient(
+                listOf(
+                    Color(0xFF17191C),
+                    Color(0xFF090A0C),
+                    Color(0xFF000000),
+                ),
+            ),
+        )
+
+@Composable
+private fun WhitePanelModeChip(
+    label: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(9.dp)
+    Box(
+        modifier
+            .shadow(2.dp, shape)
+            .clip(shape)
+            .background(if (selected) Color(0xFFEAF5FF) else Color.White)
+            .border(
+                if (selected) 2.dp else 1.dp,
+                if (selected) Color(0xFF168FE5) else Color(0xFFD1D3D5),
+                shape,
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label,
+            color = Color(0xFF202020),
+            fontWeight = FontWeight.Medium,
+            fontSize = 12.sp,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** Eraser configuration popup: a STROKE/AREA mode picker and a SIZE slider (the eraser radius). */
+@Composable
+fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
+    val base = remember { editor.toolConfig(Tool.ERASER) }
+    var eraseMode by remember { mutableStateOf(base.eraseMode) }
+    var size by remember { mutableStateOf(base.baseWidth.toFloat()) }
+    var switchBack by remember { mutableStateOf(base.switchBackAfterErase) }
+    var scale by remember { mutableStateOf(base.scale) }
+    var markups by remember { mutableStateOf(base.eraseMarkups) }
+    var scribble by remember { mutableStateOf(base.scribbleErase) }
+
+    fun emit(preview: Boolean = false) {
+        val next = base.copy(
+            baseWidth = size.toDouble(),
+            eraseMode = eraseMode,
+            switchBackAfterErase = switchBack,
+            scale = scale,
+            eraseMarkups = markups,
+            scribbleErase = scribble,
+        )
+        if (preview) editor.previewToolConfig(Tool.ERASER, next) else editor.updateToolConfig(Tool.ERASER, next)
+    }
+
+    DropdownMenu(
+        expanded = true,
+        onDismissRequest = onDismiss,
+        modifier = Modifier.clip(RoundedCornerShape(26.dp)),
+        frameless = true,
+    ) {
+        Column(
+            Modifier.widthIn(min = 410.dp, max = 560.dp)
+                .shadow(14.dp, RoundedCornerShape(18.dp))
+                // Keep the outline behind the surface so it cannot paint a pale line over the header.
+                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color(0xFFFAFAFA))                .padding(bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth().premiumPanelHeader(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)).padding(horizontal = 12.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(stringResource(R.string.title_eraser), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                Text("×", color = Color.White, fontSize = 20.sp,
+                    modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp))
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(18.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Column(Modifier.weight(1.15f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                            WhitePanelModeChip("Pixel Eraser", selected = eraseMode == EraseMode.AREA, modifier = Modifier.fillMaxWidth().height(38.dp)) { eraseMode = EraseMode.AREA; emit() }
+                        }
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                            WhitePanelModeChip("Stroke Eraser", selected = eraseMode == EraseMode.STROKE, modifier = Modifier.fillMaxWidth().height(38.dp)) { eraseMode = EraseMode.STROKE; emit() }
+                        }
+                    }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                            WhitePanelModeChip("Lasso Eraser", selected = eraseMode == EraseMode.LASSO, modifier = Modifier.fillMaxWidth().height(38.dp)) { eraseMode = EraseMode.LASSO; emit() }
+                        }
+                        Box(
+                            Modifier.weight(1f).height(38.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(10.dp))
+                                .clickable { editor.clearWholePage() }
+                                .padding(horizontal = 6.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                "Clear whole page",
+                                color = Color(0xFF202020),
+                                fontSize = 10.sp,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                    val r = ToolConversions.widthRange(Tool.ERASER)
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            StyleCaption(stringResource(R.string.caption_size), dark = true)
+                            Text("%.1f".format(size), color = Color(0xFF202020), fontSize = 11.sp)
+                        }
+                        DesignedSizeSlider(size, r.start.toFloat()..r.endInclusive.toFloat(), onValueChangeFinished = { emit() }, showSizePreview = true) { size = it; emit(preview = true) }
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    // SCALE off: the eraser holds a constant on-screen size whatever zoom you are at.
+                    ToggleRow(stringResource(R.string.caption_scale), scale, darkText = true) { scale = it; emit() }
+                    // Re-arm the previous pen/highlighter once an erase lifts, so a quick fix doesn't strand
+                    // you in the eraser.
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                    ToggleRow(stringResource(R.string.caption_switch_back), switchBack, darkText = true) { switchBack = it; emit() }
+                }
+                    if (editor.hostHasPdf) ToggleRow(stringResource(R.string.caption_erase_markups), markups, darkText = true) { markups = it; emit() }
+                    // A pen scribbled over ink erases it without picking up the eraser.
+                    ToggleRow(stringResource(R.string.caption_scribble_erase), scribble, darkText = true) { scribble = it; emit() }
+                }
+            }
+        }
+    }
+}
+
+/** Select/lasso configuration popup: whether a selection needs items fully inside it, plus the select tool's SWITCH BACK. */
+@Composable
+fun SelectConfigPopup(
+    editor: ToolPopupHost,
+    tool: Tool = Tool.SELECT,
+    onSelectTool: (Tool) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val base = remember(tool) { editor.toolConfig(tool) }
+    var switchBack by remember { mutableStateOf(base.switchBackAfterSelect) }
+    var whole by remember { mutableStateOf(base.selectWholeItems) }
+
+    fun emit() = editor.updateToolConfig(tool, base.copy(switchBackAfterSelect = switchBack, selectWholeItems = whole))
+
+    DropdownMenu(
+        expanded = true,
+        onDismissRequest = onDismiss,
+        modifier = Modifier.clip(RoundedCornerShape(26.dp)),
+        frameless = true,
+    ) {
+        Column(
+            Modifier.widthIn(min = 320.dp, max = 410.dp)
+                // Keep the outline behind the surface so it cannot paint a pale line over the header.
+                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color(0xFFFAFAFA))
+                .padding(bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth().premiumPanelHeader(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(stringResource(if (tool == Tool.LASSO) R.string.tool_lasso else R.string.title_select), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                Text("×", color = Color.White, fontSize = 20.sp,
+                    modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp))
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                WhitePanelModeChip("Rectangular", tool == Tool.SELECT) {
+                    if (tool != Tool.SELECT) onSelectTool(Tool.SELECT)
+                    onDismiss()
+                }
+                WhitePanelModeChip("Free hand lasso", tool == Tool.LASSO) {
+                    if (tool != Tool.LASSO) onSelectTool(Tool.LASSO)
+                    onDismiss()
+                }
+            }
+            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                ToggleRow(stringResource(R.string.caption_select_whole_items), whole, darkText = true) { whole = it; emit() }
+            }
+            // Re-arm the previous pen/highlighter once a selection action (move, resize, delete,
+            // cut, copy, duplicate) finishes, so a quick edit doesn't strand you in select.
+            if (tool == Tool.SELECT) {
+                ToggleRow(stringResource(R.string.caption_switch_back), switchBack, darkText = true) { switchBack = it; emit() }
+            }
+        }
+    }
+}
+
+/**
+ * Table-tool configuration popup: the line colour, column/row counts and line thickness for the next table.
+ * The table itself is drawn on the page by dragging, like the shape tool; these are just its
+ * defaults. An existing table's columns/rows are edited in table edit mode, its width via the
+ * selection's Change-style slider.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TableConfigPopup(editor: Editor, onDismiss: () -> Unit) {
+    var cols by remember { mutableStateOf(editor.tableToolCols) }
+    var rows by remember { mutableStateOf(editor.tableToolRows) }
+    var width by remember { mutableStateOf(editor.tableToolWidth.toFloat()) }
+    var color by remember { mutableStateOf(editor.tableToolColor) }
+    DropdownMenu(expanded = true, onDismissRequest = onDismiss) {
+        Column(Modifier.width(250.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
+            PopupTitle(stringResource(R.string.title_table))
+            StyleCaption(stringResource(R.string.caption_colour))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ModeChip(stringResource(R.string.default_choice), color == null) { color = null; editor.tableToolColor = null }
+                ColorPickerDot(
+                    color,
+                    custom = color != null,
+                    onPick = { color = it; editor.tableToolColor = it },
+                    dismissOnPick = false,
+                ) { d, p ->
+                    ColorPickerPopup(
+                        initial = color ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex),
+                        recents = editor.hostRecentColors,
+                        onDismiss = d,
+                        onPick = p,
+                    )
+                }
+            }
+            Spacer(Modifier.size(12.dp))
+            TableStepperRow(stringResource(R.string.caption_columns), cols, 1, 20) { cols = it; editor.tableToolCols = it }
+            TableStepperRow(stringResource(R.string.caption_rows), rows, 1, 20) { rows = it; editor.tableToolRows = it }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                StyleCaption(stringResource(R.string.caption_width))
+                Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
+            }
+            DesignedSizeSlider(width, 1f..12f, showSizePreview = true) { width = it; editor.tableToolWidth = it.toDouble() }
+        }
+    }
+}
+
+/**
+ * Tape popup: what a drag lays (a straight strip, a rectangle or a freehand band), its colour and
+ * pattern, the width of a strip or band, and Reveal all / Cover all for every tape in the note or
+ * canvas. Like the pens, tape follows the toolbar's ink colour unless a colour is picked here.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
+    val base = remember { editor.toolConfig(Tool.TAPE) }
+    var mode by remember { mutableStateOf(base.tapeMode) }
+    var pattern by remember { mutableStateOf(base.tapePattern) }
+    var width by remember { mutableStateOf(base.baseWidth.toFloat()) }
+    var scale by remember { mutableStateOf(base.scale) }
+    var colorOverride by remember { mutableStateOf(base.colorOverride) }
+
+    fun emit(preview: Boolean = false) {
+        val next = base.copy(tapeMode = mode, tapePattern = pattern, baseWidth = width.toDouble(), scale = scale, colorOverride = colorOverride)
+        if (preview) editor.previewToolConfig(Tool.TAPE, next) else editor.updateToolConfig(Tool.TAPE, next)
+    }
+
+    DropdownMenu(
+        expanded = true,
+        onDismissRequest = onDismiss,
+        modifier = Modifier.clip(RoundedCornerShape(26.dp)),
+        frameless = true,
+    ) {
+        Column(
+            Modifier.widthIn(min = 340.dp, max = 440.dp)
+                .liquidGlassSurface(
+                    RoundedCornerShape(26.dp),
+                    LocalPalette.current.panel.toComposeColor().copy(alpha = if (LocalPalette.current.isDark) 0.66f else 0.72f),
+                    edge = LocalPalette.current.border.toComposeColor().copy(alpha = 0.86f),
+                    elevation = 14.dp,
+                )
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                PopupTitle(stringResource(R.string.tool_tape))
+                Text("×", color = LocalPalette.current.text.toComposeColor(), fontSize = 20.sp,
+                    modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp))
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (m in TapeMode.entries) ModeChip(stringResource(m.labelRes), selected = mode == m) { mode = m; emit() }
+            }
+            Spacer(Modifier.size(8.dp))
+            StyleCaption(stringResource(R.string.caption_colour))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ModeChip(stringResource(R.string.default_choice), colorOverride == null) { colorOverride = null; emit() }
+                ColorPickerDot(
+                    colorOverride,
+                    custom = colorOverride != null,
+                    onPick = { colorOverride = it; emit() },
+                    dismissOnPick = false,
+                ) { d, p ->
+                    ColorPickerPopup(
+                        initial = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex),
+                        recents = editor.hostRecentColors,
+                        onDismiss = d,
+                        onPick = p,
+                    )
+                }
+            }
+            Spacer(Modifier.size(8.dp))
+            StyleCaption(stringResource(R.string.caption_pattern))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (p in TapePattern.entries) ModeChip(stringResource(p.labelRes), selected = pattern == p) { pattern = p; emit() }
+            }
+            // A rectangle is as tall as it is dragged, so only a strip and a band take a width.
+            if (mode != TapeMode.RECTANGLE) {
+                Spacer(Modifier.size(4.dp))
+                val range = ToolConversions.widthRange(Tool.TAPE)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    StyleCaption(stringResource(R.string.caption_width))
+                    Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
+                }
+                DesignedSizeSlider(width, range.start.toFloat()..range.endInclusive.toFloat(), onValueChangeFinished = { emit() }, showSizePreview = true) { width = it; emit(preview = true) }
+                ToggleRow(stringResource(R.string.caption_scale), scale, lightText = true) { scale = it; emit() }
+            }
+            Spacer(Modifier.size(8.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ModeChip(stringResource(R.string.tape_reveal_all), selected = false) { editor.setAllTapePeeled(true) }
+                ModeChip(stringResource(R.string.tape_cover_all), selected = false) { editor.setAllTapePeeled(false) }
+            }
+        }
+    }
+}
+
+/**
+ * Text markup tool popup: what a drag over PDF text does (select it, or one of the four marks) and,
+ * in Highlight mode, how deep it goes. A mark takes the toolbar's active ink colour.
+ */
+@Composable
+fun MarkupToolPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
+    val base = remember { editor.toolConfig(Tool.MARKUP) }
+    var mode by remember { mutableStateOf(base.markupMode) }
+    var intensity by remember { mutableStateOf((base.markupIntensity * 100).toFloat()) }
+
+    fun emit() = editor.updateToolConfig(Tool.MARKUP, base.copy(markupMode = mode, markupIntensity = intensity / 100.0))
+
+    DropdownMenu(expanded = true, onDismissRequest = onDismiss) {
+        Column(Modifier.width(250.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
+            PopupTitle(stringResource(R.string.tool_markup))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                MarkupMode.entries.forEach { m ->                    KindChip(markupIcon(m), stringResource(m.labelRes), selected = mode == m) { mode = m; emit() }
+                }
+            }
+            if (mode == MarkupMode.HIGHLIGHT) {
+                val min = (ToolConfig.MARKUP_INTENSITY_MIN * 100).toFloat()
+                SliderRow(stringResource(R.string.caption_intensity), intensity, min..100f) { intensity = it; emit() }
+            }
+        }
+    }
+}
+
+/** A −/value/+ integer stepper row, used by [TableConfigPopup]. */
+@Composable
+private fun TableStepperRow(label: String, value: Int, min: Int, max: Int, onChange: (Int) -> Unit) {
+    val palette = LocalPalette.current
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+        Text(
+            "$label  $value",
+            color = palette.text.toComposeColor(),
+            fontFamily = FontFamily.Monospace,
+            fontSize = 12.sp,
+            modifier = Modifier.weight(1f),
+        )
+        TableStepButton("−") { onChange((value - 1).coerceAtLeast(min)) }
+        Spacer(Modifier.size(8.dp))
+        TableStepButton("+") { onChange((value + 1).coerceAtMost(max)) }
+    }
+}
+
+@Composable
+private fun TableStepButton(label: String, onClick: () -> Unit) {
+    val palette = LocalPalette.current
+    Box(
+        Modifier.size(32.dp).clip(MaterialTheme.shapes.extraSmall).background(palette.surface.toComposeColor()).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Text(label, color = palette.text.toComposeColor(), fontSize = 16.sp) }
+}
+
+private fun markupIcon(mode: MarkupMode): ImageVector = when (mode) {
+    MarkupMode.SELECT -> XnotesIcons.textSelect
+    MarkupMode.HIGHLIGHT -> XnotesIcons.highlight
+    MarkupMode.UNDERLINE -> XnotesIcons.underline
+    MarkupMode.STRIKEOUT -> XnotesIcons.strikethrough
+    MarkupMode.SQUIGGLY -> XnotesIcons.squiggly
+}
+
+/** Colour switcher (spec 10 §4): the toolbar swatch picker — opens the shared [ColorPickerPopup]
+ *  and writes the chosen colour back to swatch [index]. Picks apply live; the final colour is
+ *  remembered into recents when the popup closes. */
+@Composable
+fun ColorSwitcherPopup(host: ToolPopupHost, index: Int, onDismiss: () -> Unit) {
+    ColorPickerPopup(
+        initial = host.hostToolbarColors.getOrNull(index),
+        recents = host.hostRecentColors,
+        onDismiss = { host.rememberSwatchColor(index); onDismiss() },
+        onPick = { host.setSwatchColor(index, it) },
+    )
+}
+
+@Composable
+internal fun PopupTitle(text: String) {
+    Text(
+        text,
+        color = LocalPalette.current.accent.toComposeColor(),
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.sp,
+        modifier = Modifier.padding(vertical = 4.dp),
+    )
+}
+
+@Composable
+internal fun ToggleRow(
+    label: String,
+    checked: Boolean,
+    darkText: Boolean = false,
+    lightText: Boolean = false,
+    onChange: (Boolean) -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.widthIn(min = 220.dp).fillMaxWidth()) {
+        Text(
+            label,
+            color = when {
+                darkText -> Color(0xFF202020)
+                lightText -> Color(0xFFE6EBF0)
+                LocalPalette.current.isDark -> LocalPalette.current.text.toComposeColor()
+                else -> Color(0xFF202020)
+            },
+            fontSize = 12.sp,
+        )
+        Switch(
+            checked = checked,
+            onCheckedChange = onChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Color(0xFFF5F7F9),
+                uncheckedThumbColor = Color(0xFFF5F7F9),
+                checkedTrackColor = Color(0xFF303840),
+                uncheckedTrackColor = Color(0xFFB8BEC5),
+                checkedBorderColor = Color(0xFF303840),
+                uncheckedBorderColor = Color(0xFF9299A1),
+            ),
+        )
+    }
+}
+
+@Composable
+internal fun SliderRow(
+    label: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    enabled: Boolean = true,
+    onChangeFinished: (() -> Unit)? = null,
+    darkText: Boolean = false,
+    lightText: Boolean = false,
+    onChange: (Float) -> Unit,
+) {
+    Column {
+        Text(
+            "$label  ${"%.0f".format(value)}",
+            color = when {
+                darkText -> if (enabled) Color(0xFF202020) else Color(0xFF777777)
+                lightText -> if (enabled) Color(0xFFE6EBF0) else Color(0xFF8D98A3)
+                LocalPalette.current.isDark -> (if (enabled) LocalPalette.current.text else LocalPalette.current.textDim).toComposeColor()
+                else -> if (enabled) Color(0xFF202020) else Color(0xFF777777)
+            },
+            fontSize = 12.sp,
+        )
+        DesignedSizeSlider(
+            value = value,
+            valueRange = range,
+            onValueChange = onChange,
+            enabled = enabled,
+            onValueChangeFinished = onChangeFinished,
+        )
+    }
+}
+
+/** A chip's LaTeX: what a function chip plots, null for every other chip. */
+internal fun chipLatex(p: ShapePreset): String? =
+    if (!p.key.startsWith(ShapePresets.FUNCTION_PREFIX)) null
+    else when (val expr = p.key.removePrefix(ShapePresets.FUNCTION_PREFIX)) {
+        "x^(1/2)" -> "\\sqrt{x}"
+        "ln(x)", "sin(x)", "cos(x)", "tan(x)", "cot(x)", "arcsin(x)", "arccos(x)", "arctan(x)" -> "\\" + expr.removeSuffix("(x)") + " x"
+        else -> expr
+    }
+
+/** How a function chip names what it plots. */
+internal fun functionLabel(expr: String): String = when (expr) {
+    "x^2" -> "x\u00B2"
+    "x^3" -> "x\u00B3"
+    "x^(1/2)" -> "\u221Ax"
+    "ln(x)" -> "ln x"
+    "e^x" -> "e\u02E3"
+    "sin(x)" -> "sin x"
+    "cos(x)" -> "cos x"
+    "tan(x)" -> "tan x"
+    "cot(x)" -> "cot x"
+    "arcsin(x)" -> "arcsin x"
+    "arccos(x)" -> "arccos x"
+    "arctan(x)" -> "arctan x"
+    else -> expr
+}
+
+
+@Composable
+internal fun KindChip(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    latex: String? = null,
+    iconSize: Dp = 20.dp,
+    horizontalPadding: Dp? = null,
+    verticalPadding: Dp? = null,
+    note3Style: Boolean = false,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val palette = LocalPalette.current
+    // Note 3 shape glyphs are intentionally multi-tone (pale blue fill + dark outline).
+    // Color.Unspecified below preserves those per-path colours instead of flattening them to gray.
+    val tint = if (selected) Color(0xFF1677B8) else palette.text.toComposeColor()
+    val chipShape: Shape = if (note3Style) RoundedCornerShape(9.dp) else MaterialTheme.shapes.extraSmall
+    val chipBackground = if (note3Style) Color(0xFFFDFDFD)
+        else if (selected) Color(0xFFE8E0D2) else palette.surface.toComposeColor()
+    val chipBorder = if (note3Style) {
+        if (selected) Color(0xFF168FE5) else Color(0xFFD1D3D5)
+    } else if (selected) palette.accent.toComposeColor() else palette.border.toComposeColor()
+    val chipBorderWidth = if (note3Style && selected) 2.dp else 1.dp
+    Tooltip(label) {
+        Box(
+            modifier
+                .shadow(if (note3Style) 3.dp else 0.dp, chipShape)
+                .clip(chipShape)
+                .background(chipBackground)
+                .border(chipBorderWidth, chipBorder, chipShape)
+                .clickable(onClick = onClick)
+                // A LaTeX chip trades side padding for width so it stays as wide as an icon chip.
+                .padding(
+                    horizontal = if (latex == null) horizontalPadding ?: if (note3Style) 6.dp else 8.dp else 1.dp,
+                    vertical = verticalPadding ?: if (note3Style) 5.dp else 8.dp,
+                ),
+        ) {
+            if (latex == null) {
+                Icon(icon, contentDescription = label, tint = if (note3Style && label == "Recognize") Color(0xFF17212A) else if (note3Style) Color.Unspecified else tint, modifier = Modifier.size(iconSize))
+            } else {
+                Box(Modifier.size(34.dp, 20.dp).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+                    Latex(
+                        latex,
+                        Modifier.scaleDownToFit(),
+                        LatexConfig(fontSize = 13.sp, theme = LatexTheme.light(if (note3Style) Color(0xFF111111) else tint, Color.Transparent)),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Measures the content at its natural size and shrinks it, centred, until it fits the space given. */
+private fun Modifier.scaleDownToFit() = layout { measurable, constraints ->
+    val p = measurable.measure(Constraints())
+    val s = minOf(1f, constraints.maxWidth.toFloat() / p.width.coerceAtLeast(1), constraints.maxHeight.toFloat() / p.height.coerceAtLeast(1))
+    layout(constraints.maxWidth, constraints.maxHeight) {
+        p.placeWithLayer((constraints.maxWidth - p.width) / 2, (constraints.maxHeight - p.height) / 2) { scaleX = s; scaleY = s }
+    }
+}
+
+/**
+ * The app's dropdown menu: material's, pinned to the palette menu surface and given a
+ * hairline border so it reads against same-tone surfaces (the backstage, OLED black)
+ * where a shadow alone vanishes. Shadows material3's composable for every same-package
+ * caller that doesn't import material's directly.
+ */
+/**
+ * Popup positioning for the custom floating tool panels. Material3 DropdownMenu measures its
+ * content with intrinsic width; that crashes when a panel contains SubcomposeLayout-backed
+ * components (for example HorizontalPager). A plain Popup measures the content normally.
+ */
+private class ToolPanelPopupPositionProvider(
+    private val offset: IntOffset,
+) : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize,
+    ): IntOffset {
+        val margin = 8
+        val horizontalOffset = if (layoutDirection == LayoutDirection.Ltr) offset.x else -offset.x
+        var x = anchorBounds.left + horizontalOffset
+        x = x.coerceIn(margin, (windowSize.width - popupContentSize.width - margin).coerceAtLeast(margin))
+
+        var y = anchorBounds.bottom + offset.y
+        if (y + popupContentSize.height > windowSize.height - margin &&
+            anchorBounds.top - popupContentSize.height - offset.y >= margin
+        ) {
+            y = anchorBounds.top - popupContentSize.height - offset.y
+        }
+        y = y.coerceIn(margin, (windowSize.height - popupContentSize.height - margin).coerceAtLeast(margin))
+        return IntOffset(x, y)
+    }
+}
+
+@Composable
+internal fun DropdownMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    properties: PopupProperties = PopupProperties(focusable = true),
+    frameless: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val palette = LocalPalette.current
+    val menuOffset = LocalMenuOffset.current
+    val density = LocalDensity.current
+
+    if (frameless) {
+        // Tool panels must not pass through Material3 DropdownMenu's intrinsic-width
+        // measurement: it is incompatible with SubcomposeLayout descendants and caused
+        // an immediate app crash when opening the panels.
+        val positionProvider = remember(menuOffset, density) {
+            ToolPanelPopupPositionProvider(
+                IntOffset(
+                    with(density) { menuOffset.x.roundToPx() },
+                    with(density) { menuOffset.y.roundToPx() },
+                ),
+            )
+        }
+        if (expanded && Eyedropper.target == null) {
+            Popup(
+                popupPositionProvider = positionProvider,
+                onDismissRequest = onDismissRequest,
+                properties = PopupProperties(
+                    focusable = false,
+                    dismissOnBackPress = true,
+                    dismissOnClickOutside = true,
+                ),
+            ) {
+                // One shared premium entrance for every floating tool panel: a restrained
+                // fade, a short upward settle from the toolbar, and a gentle scale-in.
+                // The spring is quick and overdamped enough to feel fluid without bouncing.
+                val panelVisibility = remember { MutableTransitionState(false).apply { targetState = true } }
+                AnimatedVisibility(
+                    visibleState = panelVisibility,
+                    enter = fadeIn(tween(155, easing = FastOutSlowInEasing)) +
+                        slideInVertically(
+                            initialOffsetY = { height -> (height * 0.025f).toInt().coerceAtLeast(2) },
+                            animationSpec = tween(195, easing = FastOutSlowInEasing),
+                        ) +
+                        scaleIn(
+                            initialScale = 0.965f,
+                            animationSpec = spring(dampingRatio = 0.92f, stiffness = 620f),
+                        ),
+                ) {
+                    Column(modifier = modifier) {
+                        // Nested menus/tips opened by a panel should be positioned from their own anchor.
+                        CompositionLocalProvider(
+                            LocalMenuOffset provides DpOffset.Zero,
+                            LocalTipSide provides TipSide.BELOW,
+                        ) { content() }
+                    }
+                }
+            }
+        }
+    } else {
+        androidx.compose.material3.DropdownMenu(
+            expanded = expanded && Eyedropper.target == null,
+            onDismissRequest = onDismissRequest,
+            modifier = modifier,
+            offset = menuOffset,
+            properties = properties,
+            shape = MaterialTheme.shapes.extraSmall,
+            containerColor = palette.menuBg.toComposeColor(),
+            tonalElevation = 3.dp,
+            shadowElevation = 6.dp,
+            border = BorderStroke(1.dp, palette.border.toComposeColor()),
+        ) {
+            CompositionLocalProvider(
+                LocalMenuOffset provides DpOffset.Zero,
+                LocalTipSide provides TipSide.BELOW,
+            ) { content() }
+        }
+    }
+}
+
+/**
+ * The app's dialog: material's, pinned to the palette menu surface and given the same hairline
+ * border and 14dp corners the hand-rolled progress dialogs use, so a dialog reads against
+ * same-tone surfaces (the backstage, OLED black) and matches the menus. Shadows material3's
+ * composable for every same-package caller that doesn't import material's directly.
+ */
+@Composable
+internal fun AlertDialog(
+    onDismissRequest: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    dismissButton: (@Composable () -> Unit)? = null,
+    title: (@Composable () -> Unit)? = null,
+    text: (@Composable () -> Unit)? = null,
+    shape: Shape = MaterialTheme.shapes.large,
+    containerColor: Color = LocalPalette.current.menuBg.toComposeColor(),
+) {
+    // Hidden, not dismissed, while an eyedropper armed from inside it picks off the screen.
+    if (Eyedropper.target != null) return
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismissRequest,
+        confirmButton = confirmButton,
+        modifier = modifier.border(1.dp, LocalPalette.current.border.toComposeColor(), shape),
+        dismissButton = dismissButton,
+        title = title,
+        text = text,
+        shape = shape,
+        containerColor = containerColor,
+    )
+}
+
+/** A text-label chip for a segmented picker (e.g. the eraser's STROKE/AREA modes). */
+/** A menu row for one of several choices; the current one wears the selection container. */
+@Composable
+internal fun ChoiceMenuItem(
+    selected: Boolean,
+    onClick: () -> Unit,
+    trailingIcon: (@Composable (Color) -> Unit)? = null,
+    text: @Composable (Color) -> Unit,
+) {
+    val palette = LocalPalette.current
+    val fg = (if (selected) palette.selectionForeground else palette.text).toComposeColor()
+    DropdownMenuItem(
+        text = { text(fg) },
+        onClick = onClick,
+        trailingIcon = trailingIcon?.let { icon -> { icon(fg) } },
+        modifier = if (selected) Modifier.background(palette.selectionBackground.toComposeColor()) else Modifier,
+    )
+}
+
+@Composable
+internal fun ModeChip(
+    label: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    note3Style: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val palette = LocalPalette.current
+    val shape = if (note3Style) RoundedCornerShape(9.dp) else MaterialTheme.shapes.extraSmall
+    val fill = if (note3Style) {
+        if (selected) Color(0xFF17496B).copy(alpha = 0.92f) else Color(0xFF17212A)
+    } else if (selected) palette.selectionBackground.toComposeColor() else palette.surface.toComposeColor()
+    val edge = if (note3Style) {
+        if (selected) Color(0xFF72C5FF) else Color(0xFF355E78)
+    } else if (selected) palette.accent.toComposeColor() else palette.border.toComposeColor()
+    Box(
+        modifier
+            .clip(shape)
+            .background(fill)
+            .border(if (note3Style && selected) 1.6.dp else 1.dp, edge, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+    ) {
+        Text(
+            label,
+            color = if (note3Style) Color(0xFFD8F0FF) else if (selected) Color(0xFF202020) else palette.text.toComposeColor(),
+            fontWeight = FontWeight.Medium,
+            fontSize = 12.sp,
+        )
+    }
+}
+
+/**
+ * The items of a font dropdown, shared by the flow format bar, the text tool
+ * config popup and the text box style bar. Each entry previews in its own
+ * family; [monoOnly] restricts the list to monospace families. A null pick
+ * (offered when [withDefault]) means "inherit the document default".
+ */
+@Composable
+fun FontMenuItems(
+    current: FontFace?,
+    monoOnly: Boolean = false,
+    withDefault: Boolean = false,
+    onPick: (FontFace?) -> Unit,
+) {
+    val palette = LocalPalette.current
+    if (withDefault) {
+        ChoiceMenuItem(current == null, onClick = { onPick(null) }) { fg ->
+            Text(stringResource(R.string.default_choice), color = fg, fontSize = 14.sp)
+        }
+    }
+    for (choice in FontCatalog.choices()) {
+        if (monoOnly && !choice.mono) continue
+        ChoiceMenuItem(choice.face == current, onClick = { onPick(choice.face) }) { fg ->
+            Text(fontLabel(choice.face), color = fg, style = TextStyle(fontFamily = choice.face.toComposeFamily(), fontSize = 14.sp))
+        }
+    }
+}
