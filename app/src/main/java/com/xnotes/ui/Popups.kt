@@ -274,9 +274,10 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
         Column(
             Modifier.widthIn(max = 760.dp).fillMaxWidth()
                 .shadow(14.dp, RoundedCornerShape(18.dp))
+                // Keep the outline behind the surface so it cannot paint a pale line over the header.
+                .border(1.dp, Color(0xFFBEBEBE), RoundedCornerShape(22.dp))
                 .clip(RoundedCornerShape(22.dp))
-                .background(Color(0xFFFAFAFA))
-                .border(1.dp, Color(0xFFBEBEBE), RoundedCornerShape(22.dp)),
+                .background(Color(0xFFFAFAFA)),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
@@ -2097,9 +2098,10 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         Column(
             Modifier.widthIn(min = 410.dp, max = 560.dp)
                 .shadow(14.dp, RoundedCornerShape(18.dp))
+                // Keep the outline behind the surface so it cannot paint a pale line over the header.
+                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFFFAFAFA))
-                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
                 .padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -2202,9 +2204,10 @@ fun SelectConfigPopup(
     ) {
         Column(
             Modifier.widthIn(min = 320.dp, max = 410.dp)
+                // Keep the outline behind the surface so it cannot paint a pale line over the header.
+                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFFFAFAFA))
-                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
                 .padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {

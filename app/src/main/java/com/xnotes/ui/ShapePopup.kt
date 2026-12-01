@@ -163,9 +163,10 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         Column(
             Modifier.widthIn(max = 540.dp).fillMaxWidth()
                 .shadow(14.dp, RoundedCornerShape(18.dp))
+                // Keep the outline behind the surface so it cannot paint a pale line over the header.
+                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFFFAFAFA))
-                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp)),
+                .background(Color(0xFFFAFAFA)),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
