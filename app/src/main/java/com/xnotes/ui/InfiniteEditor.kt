@@ -450,7 +450,9 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     private var toolBeforeSelect: Tool? = null
 
     fun armTool(next: Tool) {
-        if (next != Tool.SHAPE) bucketFillMode = false
+        // Keep bucket mode only while Shape remains the armed tool. A real tool change
+        // must release the full-canvas bucket gesture overlay immediately.
+        if (tool != next || next != Tool.SHAPE) bucketFillMode = false
         if (shapeRecognitionEnabled && next != lastWritingTool) updateShapeRecognitionEnabled(false)
         if (next.isPenPanelStyle) lastPenTool = next
         if (next.isWritingPen) lastWritingTool = next
