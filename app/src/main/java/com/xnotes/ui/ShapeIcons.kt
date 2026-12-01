@@ -43,6 +43,7 @@ object ShapeIcons {
         // actual connector/line behaviour so the otherwise-empty-looking tiles are recognisable.
         "rubber_band" -> cache.getOrPut("preset/rubber_band") { lineGlyph("rubber-band", dashed = false) }
         "dotted_rubber_band" -> cache.getOrPut("preset/dotted_rubber_band") { lineGlyph("dotted-rubber-band", dashed = true) }
+        "dotted_line" -> cache.getOrPut("preset/dotted_line") { lineGlyph("dotted-line", dashed = true, straight = true) }
         else -> if (preset.iconPath == null) of(preset.kind, preset.n, preset.adj)
         else cache.getOrPut("preset/${preset.key}") { glyph(preset.kind, preset.n, preset.adj, preset.iconPath) }
     }
@@ -52,15 +53,24 @@ object ShapeIcons {
      * ordinary shapes remain hollow; only an explicitly filled shape is rendered solid.
      */
     fun toolbar(preset: ShapePreset, filled: Boolean): ImageVector =
-        if (preset.key == "rubber_band" || preset.key == "dotted_rubber_band") of(preset)
+        if (preset.key == "rubber_band" || preset.key == "dotted_rubber_band" || preset.key == "dotted_line") of(preset)
         else cache.getOrPut("toolbar/${preset.key}/$filled") {
             if (preset.iconPath == null) glyph(preset.kind, preset.n, preset.adj, null, filled)
             else glyph(preset.kind, preset.n, preset.adj, preset.iconPath, filled)
         }
 
-    private fun lineGlyph(name: String, dashed: Boolean): ImageVector {
+    private fun lineGlyph(name: String, dashed: Boolean, straight: Boolean = false): ImageVector {
         val path = PathBuilder().apply {
-            if (dashed) {
+            if (dashed && straight) {
+                // A separate straight diagonal made from short, evenly spaced marks.
+                // This keeps Dotted line visually distinct from the solid Line segment.
+                for (i in 0..7) {
+                    val x = 5f + i * 5.3f
+                    val y = 43f - i * 5.3f
+                    moveTo(x, y)
+                    lineTo(x + 1.8f, y - 1.8f)
+                }
+            } else if (dashed) {
                 // Dashes follow the same three-point zig-zag as the solid rubber band.
                 moveTo(5f, 38f); lineTo(8f, 31f)
                 moveTo(10f, 26f); lineTo(13f, 19f)
