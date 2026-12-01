@@ -149,10 +149,10 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             visible = true,
             // Match the pen panel's quiet, spring-settled entrance. No vertical slide:
             // the panel appears in place, with a soft fade and a restrained scale settle.
-            enter = fadeIn(tween(135, easing = FastOutSlowInEasing)) +
+            enter = fadeIn(tween(75, easing = FastOutSlowInEasing)) +
                 scaleIn(
-                    initialScale = 0.96f,
-                    animationSpec = spring(dampingRatio = 0.84f, stiffness = 520f),
+                    initialScale = 0.985f,
+                    animationSpec = spring(dampingRatio = 0.92f, stiffness = 850f),
                 ),
         ) {
         Column(
