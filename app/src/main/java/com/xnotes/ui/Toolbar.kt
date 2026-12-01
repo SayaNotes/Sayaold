@@ -1099,7 +1099,8 @@ private fun PageCounter(current: Int, count: Int, modifier: Modifier) {
                 color = androidx.compose.ui.graphics.Color(0xFF202020),
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp),
+                // Center the live page number over the sidebar preview artwork.
+                modifier = Modifier.align(Alignment.Center),
             )
         }
         return
