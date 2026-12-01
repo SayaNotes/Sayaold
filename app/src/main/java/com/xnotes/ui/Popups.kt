@@ -2679,7 +2679,11 @@ internal fun KindChip(
                 Icon(icon, contentDescription = label, tint = if (note3Style && label == "Recognize") Color(0xFF17212A) else if (note3Style) Color.Unspecified else tint, modifier = Modifier.size(iconSize))
             } else {
                 Box(Modifier.size(34.dp, 20.dp).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
-                    Latex(latex, Modifier.scaleDownToFit(), LatexConfig(fontSize = 13.sp, theme = LatexTheme.light(tint, Color.Transparent)))
+                    Latex(
+                        latex,
+                        Modifier.scaleDownToFit(),
+                        LatexConfig(fontSize = 13.sp, theme = LatexTheme.light(if (note3Style) Color(0xFF111111) else tint, Color.Transparent)),
+                    )
                 }
             }
         }
