@@ -171,7 +171,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             Row(
                 Modifier.fillMaxWidth()
                     .background(
-                        Brush.verticalGradient(listOf(Color(0xFF3A3A3A), Color(0xFF050505))),
+                        Brush.verticalGradient(listOf(Color(0xFF17191C), Color(0xFF000000))),
                         RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
                     )
                     .padding(horizontal = 11.dp, vertical = 3.dp),
