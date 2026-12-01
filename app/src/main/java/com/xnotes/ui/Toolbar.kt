@@ -320,7 +320,11 @@ private fun ToolbarSectionSurface(
     CompositionLocalProvider(LocalBar provides islandBar, LocalToolbarIslands provides true) {
         Row(
             Modifier
-                .then(if (compact && attachedToBottom && navigationInset > 0.dp) Modifier.offset(y = -navigationInset) else Modifier)
+                .then(
+                    if (compact && attachedToBottom) Modifier.offset(y = 10.dp - navigationInset)
+                    else if (compact && navigationInset > 0.dp) Modifier.offset(y = -navigationInset)
+                    else Modifier,
+                )
                 .height(bar.thickness)
                 // Keep this complete island above neighbouring toolbar surfaces. Selected
                 // keys lift beyond the tray; the tray must never paint over their upper edge.
