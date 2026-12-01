@@ -2697,14 +2697,14 @@ internal fun DropdownMenu(
                 val panelVisibility = remember { MutableTransitionState(false).apply { targetState = true } }
                 AnimatedVisibility(
                     visibleState = panelVisibility,
-                    enter = fadeIn(tween(135, easing = FastOutSlowInEasing)) +
+                    enter = fadeIn(tween(155, easing = FastOutSlowInEasing)) +
                         slideInVertically(
-                            initialOffsetY = { height -> (height * 0.035f).toInt().coerceAtLeast(3) },
-                            animationSpec = tween(175, easing = FastOutSlowInEasing),
+                            initialOffsetY = { height -> (height * 0.025f).toInt().coerceAtLeast(2) },
+                            animationSpec = tween(195, easing = FastOutSlowInEasing),
                         ) +
                         scaleIn(
-                            initialScale = 0.975f,
-                            animationSpec = spring(dampingRatio = 0.9f, stiffness = 720f),
+                            initialScale = 0.965f,
+                            animationSpec = spring(dampingRatio = 0.92f, stiffness = 620f),
                         ),
                 ) {
                     Column(modifier = modifier) {
