@@ -83,7 +83,7 @@ fun InfiniteToolbar(
             Tool.SHAPE to XnotesIcons.shape,
             // Both rectangular and freehand modes share the rectangular-select arrow glyph.
             Tool.SELECT to XnotesIcons.select,
-            Tool.LASSO to XnotesIcons.select,
+            Tool.LASSO to XnotesIcons.lasso,
             Tool.TAPE to XnotesIcons.tape,
         )
     }
@@ -138,7 +138,7 @@ fun InfiniteToolbar(
                                     Tool.HIGHLIGHTER -> R.drawable.toolbar_highlighter
                                     Tool.ERASER -> R.drawable.toolbar_eraser
                                     Tool.PAN -> R.drawable.toolbar_pan
-                                    Tool.SELECT -> R.drawable.toolbar_lasso
+                                    Tool.SELECT, Tool.LASSO -> R.drawable.toolbar_lasso
                                     else -> 0
                                 }
                                 val toolbarNib = if (customToolbarArtwork != 0) null else when (displayTool) {
@@ -177,6 +177,8 @@ fun InfiniteToolbar(
                                     nibColor = nibColor,
                                     toolbarNib = toolbarNib,
                                     stampGlyph = stampGlyph,
+                                    // Match the paged toolbar's supplied PNG size and preserve its full bounds.
+                                    iconScale = 1.28f,
                                 ) {
                                     when {
                                         tool == Tool.ERASER && editor.tool == tool -> eraserOpen = true
