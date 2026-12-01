@@ -222,21 +222,9 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         }
                         val widthFraction = ((strokeWidthPreview - 1f) / 19f).coerceIn(0f, 1f)
                         val previewDotSize = (4f + widthFraction * 26f).dp
-                        Box(
-                            Modifier.size(44.dp).clip(CircleShape)
-                                .border(1.dp, Color(0xFFBFC3C7), CircleShape),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Canvas(Modifier.size(44.dp).clip(CircleShape)) {
-                                val cell = size.width / 8f
-                                for (y in 0 until 8) for (x in 0 until 8) {
-                                    drawRect(
-                                        color = if ((x + y) % 2 == 0) Color(0xFFFDFDFD) else Color(0xFFE2E3E4),
-                                        topLeft = Offset(x * cell, y * cell),
-                                        size = Size(cell, cell),
-                                    )
-                                }
-                                drawCircle(Color.Black, radius = 4.dp.toPx())
+                        Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                            bitmapPainterResource(R.drawable.circular_size_preview)?.let {
+                                Image(it, null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
                             }
                             Box(
                                 Modifier.size(previewDotSize)
