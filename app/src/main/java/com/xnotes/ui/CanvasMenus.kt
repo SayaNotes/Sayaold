@@ -197,8 +197,10 @@ interface SelectionMenuHost : SwatchHost {
     fun selectionCanShowCenterRadius(): Boolean
     fun selectionCenterEnabled(): Boolean
     fun selectionRadiusEnabled(): Boolean
+    fun selectionAnglesEnabled(): Boolean
     fun toggleSelectionCenter()
     fun toggleSelectionRadius()
+    fun toggleSelectionAngles()
 
     /** A lone selected star's points or polygon's sides and the counts it can take; null otherwise. */
     fun selectionCount(): ShapeCount?
@@ -405,6 +407,10 @@ fun SelectionMenu(
                         DropdownMenuItem(
                             text = { Text(if (host.selectionRadiusEnabled()) "Hide radius" else "Show radius") },
                             onClick = { overflowOpen = false; host.toggleSelectionRadius() },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(if (host.selectionAnglesEnabled()) "Hide angles" else "Show angles") },
+                            onClick = { overflowOpen = false; host.toggleSelectionAngles() },
                         )
                     }
                     if (host.canLabelSelection()) {
