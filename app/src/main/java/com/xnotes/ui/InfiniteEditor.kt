@@ -998,6 +998,8 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
 
     override fun selectionRadiusEnabled(): Boolean = centerRadiusShape()?.showRadius == true
 
+    override fun selectionAnglesEnabled(): Boolean = centerRadiusShape()?.showAngles == true
+
     override fun toggleSelectionCenter() {
         val shape = centerRadiusShape() ?: return
         shape.showCenter = !shape.showCenter
@@ -1008,6 +1010,13 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     override fun toggleSelectionRadius() {
         val shape = centerRadiusShape() ?: return
         shape.showRadius = !shape.showRadius
+        markDirty()
+        publishOverlay()
+    }
+
+    override fun toggleSelectionAngles() {
+        val shape = centerRadiusShape() ?: return
+        shape.showAngles = !shape.showAngles
         markDirty()
         publishOverlay()
     }
