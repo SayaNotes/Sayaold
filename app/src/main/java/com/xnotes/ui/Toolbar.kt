@@ -76,7 +76,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
@@ -104,8 +103,6 @@ import com.xnotes.platform.ImageDecoder
 import com.xnotes.ui.icons.XnotesIcons
 import com.xnotes.ui.theme.LocalPalette
 import com.xnotes.ui.theme.toComposeColor
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import android.graphics.BitmapFactory
 import kotlin.math.PI
 import kotlin.math.abs
@@ -850,8 +847,6 @@ private const val GLIDE_MAX_MS = 180
  * bar's tools and its selection is the bar's gliding circle; otherwise [active] fades in a circle
  * of its own.
  */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
 @Composable
 private fun HighQualityToolbarArtwork(
     resourceId: Int,
@@ -886,6 +881,9 @@ private fun HighQualityToolbarArtwork(
     }
 }
 
+/** A toolbar button with tooltip and selection feedback. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
 internal fun ToolbarIcon(
     icon: ImageVector,
     contentDescription: String,
