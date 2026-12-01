@@ -2,6 +2,7 @@ package com.xnotes.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -154,11 +155,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             visible = true,
             // Match the pen panel's quiet, spring-settled entrance. No vertical slide:
             // the panel appears in place, with a soft fade and a restrained scale settle.
-            enter = fadeIn(tween(75, easing = FastOutSlowInEasing)) +
-                scaleIn(
-                    initialScale = 0.985f,
-                    animationSpec = spring(dampingRatio = 0.92f, stiffness = 850f),
-                ),
+            enter = EnterTransition.None,
         ) {
         Column(
             Modifier.widthIn(max = 540.dp).fillMaxWidth()

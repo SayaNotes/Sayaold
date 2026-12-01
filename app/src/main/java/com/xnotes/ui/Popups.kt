@@ -1,6 +1,8 @@
 package com.xnotes.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.core.spring
@@ -265,11 +267,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     ) {
         AnimatedVisibility(
             visible = true,
-            enter = fadeIn(tween(75, easing = FastOutSlowInEasing)) +
-                scaleIn(
-                    initialScale = 0.985f,
-                    animationSpec = spring(dampingRatio = 0.92f, stiffness = 850f),
-                ),
+            enter = EnterTransition.None,
         ) {
         Column(
             Modifier.widthIn(max = 760.dp).fillMaxWidth()
@@ -2696,14 +2694,19 @@ internal fun DropdownMenu(
                     dismissOnClickOutside = true,
                 ),
             ) {
-                // A shared, quick entrance gives every floating tool panel the same polished
-                // feel without delaying its first frame or changing the panel's measured size.
+                // One shared premium entrance for every floating tool panel: a restrained
+                // fade, a short upward settle from the toolbar, and a gentle scale-in.
+                // The spring is quick and overdamped enough to feel fluid without bouncing.
                 AnimatedVisibility(
                     visible = true,
-                    enter = fadeIn(tween(105, easing = FastOutSlowInEasing)) +
+                    enter = fadeIn(tween(135, easing = FastOutSlowInEasing)) +
+                        slideInVertically(
+                            initialOffsetY = { height -> (height * 0.035f).toInt().coerceAtLeast(3) },
+                            animationSpec = tween(175, easing = FastOutSlowInEasing),
+                        ) +
                         scaleIn(
-                            initialScale = 0.94f,
-                            animationSpec = spring(dampingRatio = 0.86f, stiffness = 900f),
+                            initialScale = 0.975f,
+                            animationSpec = spring(dampingRatio = 0.9f, stiffness = 720f),
                         ),
                 ) {
                     Column(modifier = modifier) {
