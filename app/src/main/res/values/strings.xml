@@ -1240,5 +1240,4 @@
     <string name="toolbar_size_regular">Regular</string>
     <string name="toolbar_size_comfortable">Comfortable</string>
     <string name="pref_disable_front_buffering">Disable front-buffer rendering</string>
-    <string name="pref_front_buffering_help">Front-buffer rendering can reduce ink latency. Some screens may show ink flicker or tracking delay; turn this off if you experience these issues to use regular canvas rendering.</string>
 </resources>
