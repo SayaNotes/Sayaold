@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: saya-release-apk-\${{ github.ref }}
+  group: saya-release-apk-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -37,11 +37,11 @@ jobs:
 
       - name: Prepare private release signing files
         env:
-          SAYA_KEYSTORE_BASE64: \${{ secrets.SAYA_KEYSTORE_BASE64 }}
-          SAYA_KEYSTORE_PASSWORD: \${{ secrets.SAYA_KEYSTORE_PASSWORD }}
-          SAYA_KEY_ALIAS: \${{ secrets.SAYA_KEY_ALIAS }}
-          SAYA_KEY_PASSWORD: \${{ secrets.SAYA_KEY_PASSWORD }}
-          KEYSTORE_PATH: \${{ runner.temp }}/saya-release.jks
+          SAYA_KEYSTORE_BASE64: ${{ secrets.SAYA_KEYSTORE_BASE64 }}
+          SAYA_KEYSTORE_PASSWORD: ${{ secrets.SAYA_KEYSTORE_PASSWORD }}
+          SAYA_KEY_ALIAS: ${{ secrets.SAYA_KEY_ALIAS }}
+          SAYA_KEY_PASSWORD: ${{ secrets.SAYA_KEY_PASSWORD }}
+          KEYSTORE_PATH: ${{ runner.temp }}/saya-release.jks
         shell: bash
         run: |
           set -euo pipefail
@@ -106,7 +106,7 @@ jobs:
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Saya-release-\${{ github.run_number }}
+          name: Saya-release-${{ github.run_number }}
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
