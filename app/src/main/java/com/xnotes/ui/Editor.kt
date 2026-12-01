@@ -7243,7 +7243,9 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     fun exitReader() = setGlobalReaderModeEnabled(false)
 
     fun selectTool(t: Tool) {
-        if (t != Tool.SHAPE) bucketFillMode = false
+        // Keep bucket mode only while Shape remains the armed tool. A real tool change
+        // must release the full-canvas bucket gesture overlay immediately.
+        if (t != tool || t != Tool.SHAPE) bucketFillMode = false
         if (shapeRecognitionEnabled && t != lastWritingTool) updateShapeRecognitionEnabled(false)
         if (t.isPenPanelStyle) lastPenTool = t
         if (t.isWritingPen) lastWritingTool = t
