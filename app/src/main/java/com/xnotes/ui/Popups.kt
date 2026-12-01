@@ -882,11 +882,11 @@ private fun rememberSizeControlArtwork(): SizeControlArtwork? {
             runCatching {
                 val source = BitmapFactory.decodeResource(context.resources, R.drawable.size_control)
                     ?: return@runCatching null
-                // Crops are taken directly from the supplied 4096x662 artwork. The track crop
-                // avoids the source's sample thumb so the supplied thumb can move with the slider.
-                val track = Bitmap.createBitmap(source, 600, 270, 2800, 120).asImageBitmap()
-                val knob = Bitmap.createBitmap(source, 325, 195, 270, 270).asImageBitmap()
-                val preview = Bitmap.createBitmap(source, 3480, 50, 540, 540).asImageBitmap()
+                // Crops are taken directly from the replacement 4096x828 artwork.
+                // The track crop starts beyond the sample thumb so the live thumb moves freely.
+                val track = Bitmap.createBitmap(source, 620, 410, 2790, 110).asImageBitmap()
+                val knob = Bitmap.createBitmap(source, 350, 300, 270, 270).asImageBitmap()
+                val preview = Bitmap.createBitmap(source, 3450, 150, 575, 575).asImageBitmap()
                 source.recycle()
                 SizeControlArtwork(track, knob, preview)
             }.getOrNull()
