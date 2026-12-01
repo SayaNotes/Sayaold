@@ -1396,15 +1396,15 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
         override val measurer: TextMeasurer get() = textMeasurer
     })
 
-    override val bucketFillArmed: Boolean get() = bucketFillMode
-    override val hostBucketFillArmed: Boolean get() = bucketFillMode
+    override val bucketFillArmed: Boolean get() = bucketFillMode && tool == Tool.SHAPE
+    override val hostBucketFillArmed: Boolean get() = bucketFillMode && tool == Tool.SHAPE
 
     override fun setBucketFillArmed(armed: Boolean) {
-        bucketFillMode = armed
+        bucketFillMode = armed && tool == Tool.SHAPE
     }
 
     override fun bucketFillAt(window: Offset) {
-        if (!bucketFillMode) return
+        if (!bucketFillMode || tool != Tool.SHAPE) return
         val color = hostToolbarColors.getOrNull(hostActiveColorIndex) ?: Rgba(0, 0, 0)
         colorDropper.begin(color, window)
         colorDropper.end(window)
