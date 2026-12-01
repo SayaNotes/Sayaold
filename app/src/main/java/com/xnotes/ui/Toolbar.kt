@@ -405,7 +405,7 @@ private fun ToolbarItemView(
                     stringResource(R.string.side_panel),
                     active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight,
                     shortcut = Keys.SIDEBAR,
-
+                    image = bitmapPainterResource(R.drawable.toolbar_sidebar, preserveColor = true),
                 ) {
                     if (editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight) {
                         editor.sidebarVisible = false
@@ -467,7 +467,7 @@ private fun ToolbarItemView(
                     XnotesIcons.thumbnails,
                     stringResource(R.string.side_panel),
                     active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && editor.sidebarOnRight,
-
+                    image = bitmapPainterResource(R.drawable.toolbar_sidebar, preserveColor = true),
                 ) {
                     val rightPagesOpen = editor.sidebarVisible &&
                         editor.sidePanelTab == SidePanelTab.PAGES && editor.sidebarOnRight
@@ -630,6 +630,7 @@ private fun ToolButton(
         Tool.HIGHLIGHTER -> R.drawable.toolbar_highlighter
         Tool.ERASER -> R.drawable.toolbar_eraser
         Tool.PAN -> R.drawable.toolbar_pan
+        Tool.SELECT, Tool.LASSO -> R.drawable.toolbar_lasso
         else -> 0
     }
     val toolbarNib: ImageVector? = if (customToolbarArtwork != 0) null else when (displayTool) {
@@ -1046,8 +1047,10 @@ internal fun ToolbarIcon(
                     )
                 } else if (bitmapResourceId != null && glideKey == null) {
                     HighQualityToolbarArtwork(bitmapResourceId, image, contentDescription, imageSize ?: (bar.icon * iconScale))
-                } else if (image != null && glideKey == null) {
+                } else if (image != null && (glideKey == null || glideKey == Tool.SELECT || glideKey == Tool.LASSO)) {
                     // Supplied toolbar PNGs are complete icon artwork, not pen-panel crops.
+                    // Select and Lasso use the same supplied complete button image; fit it
+                    // whole inside the shared icon footprint just like the fixed toolbar keys.
                     // Fit the entire bitmap inside the key so rounded corners and lower edges
                     // remain visible, especially on the taller page-navigation controls.
                     Image(
