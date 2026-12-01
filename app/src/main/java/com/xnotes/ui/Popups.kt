@@ -1,11 +1,8 @@
 package com.xnotes.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
-import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -26,7 +23,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -269,22 +265,25 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     ) {
         AnimatedVisibility(
             visible = true,
-            enter = EnterTransition.None,
+            enter = fadeIn(tween(75, easing = FastOutSlowInEasing)) +
+                scaleIn(
+                    initialScale = 0.985f,
+                    animationSpec = spring(dampingRatio = 0.92f, stiffness = 850f),
+                ),
         ) {
         Column(
             Modifier.widthIn(max = 760.dp).fillMaxWidth()
                 .shadow(14.dp, RoundedCornerShape(18.dp))
-                // Keep the outline behind the surface so it cannot paint a pale line over the header.
-                .border(1.dp, Color(0xFFBEBEBE), RoundedCornerShape(22.dp))
                 .clip(RoundedCornerShape(22.dp))
-                .background(Color(0xFFFAFAFA)),
+                .background(Color(0xFFFAFAFA))
+                .border(1.dp, Color(0xFFBEBEBE), RoundedCornerShape(22.dp)),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
-                    .premiumPanelHeader(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
+                    .premiumPanelHeader(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
                     .padding(horizontal = 14.dp, vertical = 7.dp),
             ) {
                 Text(if (tool == Tool.PEN) "Marker" else stringResource(tool.labelRes), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Medium)
@@ -599,7 +598,8 @@ private fun cropNote3PenArtwork(source: Bitmap): Bitmap {
  * Decode toolbar artwork through Android's bitmap decoder rather than painterResource.
  * The latter assumes a BitmapDrawable for raster resources; these nodpi PNG/WebP assets can
  * resolve to another drawable implementation on some Android versions and crash popup composition.
- * A missing decorative asset simply leaves the control's native fallback visible. */
+ * A missing decorative asset simply leaves the control's native fallback visible.
+ */
 private data class ToolbarArtworkKey(val resourceId: Int, val cropToArtResourceId: Int?, val preserveColor: Boolean)
 
 private object ToolbarArtworkCache {
@@ -872,21 +872,27 @@ private fun decodeToolbarArtwork(
     }
 }.getOrNull()
 
+private data class SizeControlArtwork(val track: ImageBitmap, val preview: ImageBitmap)
+
 @Composable
-private fun rememberSizeControlArtwork(): ImageBitmap? {
+private fun rememberSizeControlArtwork(): SizeControlArtwork? {
     val context = LocalContext.current.applicationContext
-    val artwork by produceState<ImageBitmap?>(null, context) {
+    val artwork by produceState<SizeControlArtwork?>(null, context) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             runCatching {
-                BitmapFactory.decodeResource(context.resources, R.drawable.size_control)
-                    ?.asImageBitmap()
+                val source = BitmapFactory.decodeResource(context.resources, R.drawable.size_control)
+                    ?: return@runCatching null
+                val track = Bitmap.createBitmap(source, 500, 145, 1000, 150).asImageBitmap()
+                val preview = Bitmap.createBitmap(source, 1590, 0, 550, 450).asImageBitmap()
+                source.recycle()
+                SizeControlArtwork(track, preview)
             }.getOrNull()
         }
     }
     return artwork
 }
 
-/** Shared size control. The supplied artwork is rendered whole, at its original aspect ratio. */
+/** Shared slider; size controls use the supplied combined slider and live circular preview. */
 @Composable
 internal fun DesignedSizeSlider(
     value: Float,
@@ -914,77 +920,69 @@ internal fun DesignedSizeSlider(
     val artwork = rememberSizeControlArtwork()
     val span = valueRange.endInclusive - valueRange.start
     val fraction = if (span > 0f) ((value - valueRange.start) / span).coerceIn(0f, 1f) else 0f
-
-    BoxWithConstraints(
-        modifier = modifier
-            .fillMaxWidth()
-            .aspectRatio(4096f / 828f),
+    Row(
+        modifier = modifier.height(58.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        val artworkWidth = maxWidth
-        val artworkHeight = maxHeight
-        if (artwork != null) {
-            Image(
-                bitmap = artwork,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.FillBounds,
+        BoxWithConstraints(
+            modifier = Modifier.weight(1f).height(42.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            if (artwork != null) {
+                Image(
+                    artwork.track,
+                    null,
+                    modifier = Modifier.fillMaxWidth().height(13.dp).clip(RoundedCornerShape(8.dp)),
+                )
+            } else {
+                Box(
+                    Modifier.fillMaxWidth().height(8.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color(0xFFE0E0E0)),
+                )
+            }
+            Box(
+                Modifier.width((14.dp + (maxWidth - 28.dp).coerceAtLeast(0.dp) * fraction).coerceIn(0.dp, maxWidth))
+                    .height(13.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color.Black),
+            )
+            Slider(
+                value = value,
+                onValueChange = onValueChange,
+                onValueChangeFinished = onValueChangeFinished,
+                valueRange = valueRange,
+                steps = steps,
+                enabled = enabled,
+                modifier = Modifier.fillMaxWidth(),
+                colors = SliderDefaults.colors(
+                    thumbColor = Color.Transparent,
+                    activeTrackColor = Color.Transparent,
+                    inactiveTrackColor = Color.Transparent,
+                    activeTickColor = Color.Transparent,
+                    inactiveTickColor = Color.Transparent,
+                ),
+            )
+            Box(
+                Modifier.offset(x = 14.dp + (maxWidth - 28.dp).coerceAtLeast(0.dp) * fraction)
+                    .size(28.dp)
+                    .shadow(3.dp, CircleShape)
+                    .clip(CircleShape)
+                    .background(Brush.radialGradient(listOf(Color.White, Color(0xFFC7C7C7), Color(0xFF8D8D8D))))
+                    .border(1.dp, Color(0xFFB5B5B5), CircleShape),
             )
         }
-
-        // Cover only the sample thumb printed in the source image, restoring the rail beneath it.
-        Box(
-            Modifier.offset(x = artworkWidth * 0.085f, y = artworkHeight * 0.515f)
-                .width(artworkWidth * 0.066f)
-                .height(artworkHeight * 0.065f)
-                .clip(RoundedCornerShape(50))
-                .background(Color(0xFFE9E9E9))
-                .border(1.dp, Color(0xFF171717), RoundedCornerShape(50)),
-        )
-
-        Slider(
-            value = value,
-            onValueChange = onValueChange,
-            onValueChangeFinished = onValueChangeFinished,
-            valueRange = valueRange,
-            steps = steps,
-            enabled = enabled,
-            modifier = Modifier
-                .offset(x = artworkWidth * 0.025f)
-                .width(artworkWidth * 0.80f)
-                .height(artworkHeight),
-            colors = SliderDefaults.colors(
-                thumbColor = Color.Transparent,
-                activeTrackColor = Color.Transparent,
-                inactiveTrackColor = Color.Transparent,
-                activeTickColor = Color.Transparent,
-                inactiveTickColor = Color.Transparent,
-            ),
-        )
-
-        // Live metallic thumb follows the actual slider value.
-        Box(
-            Modifier.offset(
-                x = artworkWidth * (0.117f + 0.70f * fraction) - 17.dp,
-                y = artworkHeight * 0.55f - 17.dp,
-            )
-                .size(34.dp)
-                .shadow(2.dp, CircleShape)
-                .clip(CircleShape)
-                .background(Brush.radialGradient(listOf(Color.White, Color(0xFFE5E5E5), Color(0xFF9B9B9B))))
-                .border(1.dp, Color(0xFF777777), CircleShape),
-        )
-
-        // Keep the preview ring from the original artwork and update only its centre dot.
-        Box(
-            Modifier.offset(
-                x = artworkWidth * 0.908f - 29.dp,
-                y = artworkHeight * 0.555f - 29.dp,
-            )
-                .size(58.dp)
-                .clip(CircleShape)
-                .background(Color.Transparent),
-            contentAlignment = Alignment.Center,
-        ) {
+        Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
+            if (artwork != null) {
+                Image(artwork.preview, null, modifier = Modifier.fillMaxSize())
+            } else {
+                Box(
+                    Modifier.fillMaxSize().clip(CircleShape)
+                        .background(Color(0xFFF1F1F1))
+                        .border(1.dp, Color(0xFFD0D0D0), CircleShape),
+                )
+            }
             Box(Modifier.size(17.dp).clip(CircleShape).background(Color(0xFFF8F8F8)))
             Box(
                 Modifier.size((4f + fraction * 22f).dp)
@@ -1198,7 +1196,8 @@ fun StampConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     ) {
                         Text(preset, fontSize = 20.sp)
                     }
-                }            }
+                }
+            }
             OutlinedTextField(
                 value = glyph,
                 onValueChange = { glyph = normalizeStampGlyph(it); emit() },
@@ -1398,7 +1397,8 @@ fun StylesPopup(editor: Editor, onImportTemplate: () -> Unit = {}, onDismiss: ()
                 entries = choices,
                 selected = style.template,
                 pageMm = editor.currentPageMm,
-                drawing = ::drawing,                onSelect = { pick(it) },
+                drawing = ::drawing,
+                onSelect = { pick(it) },
                 onImport = onImportTemplate,
                 onRemove = { editor.removeTemplate(it) },
                 onKeep = { editor.keepNoteTemplate(it) },
@@ -2024,11 +2024,18 @@ internal fun Modifier.premiumPanelHeader(shape: Shape = RoundedCornerShape(topSt
         .background(
             Brush.verticalGradient(
                 listOf(
-                    Color(0xFF17191C),
-                    Color(0xFF090A0C),
-                    Color(0xFF000000),
+                    Color(0xF522252A),
+                    Color(0xF20D0F12),
+                    Color(0xF7050607),
                 ),
             ),
+        )
+        .border(
+            1.dp,
+            Brush.verticalGradient(
+                listOf(Color.White.copy(alpha = 0.20f), Color.White.copy(alpha = 0.055f)),
+            ),
+            shape,
         )
 
 @Composable
@@ -2095,14 +2102,14 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         Column(
             Modifier.widthIn(min = 410.dp, max = 560.dp)
                 .shadow(14.dp, RoundedCornerShape(18.dp))
-                // Keep the outline behind the surface so it cannot paint a pale line over the header.
-                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFFFAFAFA))                .padding(bottom = 12.dp),
+                .background(Color(0xFFFAFAFA))
+                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
-                Modifier.fillMaxWidth().premiumPanelHeader(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)).padding(horizontal = 12.dp, vertical = 7.dp),
+                Modifier.fillMaxWidth().premiumPanelHeader(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)).padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -2111,7 +2118,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp))
             }
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(18.dp),
                 verticalAlignment = Alignment.Top,
             ) {
@@ -2166,9 +2173,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     ToggleRow(stringResource(R.string.caption_scale), scale, darkText = true) { scale = it; emit() }
                     // Re-arm the previous pen/highlighter once an erase lifts, so a quick fix doesn't strand
                     // you in the eraser.
-                    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                     ToggleRow(stringResource(R.string.caption_switch_back), switchBack, darkText = true) { switchBack = it; emit() }
-                }
                     if (editor.hostHasPdf) ToggleRow(stringResource(R.string.caption_erase_markups), markups, darkText = true) { markups = it; emit() }
                     // A pen scribbled over ink erases it without picking up the eraser.
                     ToggleRow(stringResource(R.string.caption_scribble_erase), scribble, darkText = true) { scribble = it; emit() }
@@ -2200,15 +2205,14 @@ fun SelectConfigPopup(
     ) {
         Column(
             Modifier.widthIn(min = 320.dp, max = 410.dp)
-                // Keep the outline behind the surface so it cannot paint a pale line over the header.
-                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFFFAFAFA))
-                .padding(bottom = 12.dp),
+                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
-                Modifier.fillMaxWidth().premiumPanelHeader(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                Modifier.fillMaxWidth().premiumPanelHeader(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
                     .padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -2218,7 +2222,7 @@ fun SelectConfigPopup(
                     modifier = Modifier.clip(CircleShape).clickable { onDismiss() }.padding(horizontal = 5.dp))
             }
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 WhitePanelModeChip("Rectangular", tool == Tool.SELECT) {
@@ -2230,9 +2234,7 @@ fun SelectConfigPopup(
                     onDismiss()
                 }
             }
-            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                ToggleRow(stringResource(R.string.caption_select_whole_items), whole, darkText = true) { whole = it; emit() }
-            }
+            ToggleRow(stringResource(R.string.caption_select_whole_items), whole, darkText = true) { whole = it; emit() }
             // Re-arm the previous pen/highlighter once a selection action (move, resize, delete,
             // cut, copy, duplicate) finishes, so a quick edit doesn't strand you in select.
             if (tool == Tool.SELECT) {
@@ -2395,7 +2397,8 @@ fun MarkupToolPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         Column(Modifier.width(250.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
             PopupTitle(stringResource(R.string.tool_markup))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                MarkupMode.entries.forEach { m ->                    KindChip(markupIcon(m), stringResource(m.labelRes), selected = mode == m) { mode = m; emit() }
+                MarkupMode.entries.forEach { m ->
+                    KindChip(markupIcon(m), stringResource(m.labelRes), selected = mode == m) { mode = m; emit() }
                 }
             }
             if (mode == MarkupMode.HIGHLIGHT) {
@@ -2691,29 +2694,12 @@ internal fun DropdownMenu(
                     dismissOnClickOutside = true,
                 ),
             ) {
-                // One shared premium entrance for every floating tool panel: a restrained
-                // fade, a short upward settle from the toolbar, and a gentle scale-in.
-                // The spring is quick and overdamped enough to feel fluid without bouncing.
-                val panelVisibility = remember { MutableTransitionState(false).apply { targetState = true } }
-                AnimatedVisibility(
-                    visibleState = panelVisibility,
-                    enter = fadeIn(tween(155, easing = FastOutSlowInEasing)) +
-                        slideInVertically(
-                            initialOffsetY = { height -> (height * 0.025f).toInt().coerceAtLeast(2) },
-                            animationSpec = tween(195, easing = FastOutSlowInEasing),
-                        ) +
-                        scaleIn(
-                            initialScale = 0.965f,
-                            animationSpec = spring(dampingRatio = 0.92f, stiffness = 620f),
-                        ),
-                ) {
-                    Column(modifier = modifier) {
-                        // Nested menus/tips opened by a panel should be positioned from their own anchor.
-                        CompositionLocalProvider(
-                            LocalMenuOffset provides DpOffset.Zero,
-                            LocalTipSide provides TipSide.BELOW,
-                        ) { content() }
-                    }
+                Column(modifier = modifier) {
+                    // Nested menus/tips opened by a panel should be positioned from their own anchor.
+                    CompositionLocalProvider(
+                        LocalMenuOffset provides DpOffset.Zero,
+                        LocalTipSide provides TipSide.BELOW,
+                    ) { content() }
                 }
             }
         }

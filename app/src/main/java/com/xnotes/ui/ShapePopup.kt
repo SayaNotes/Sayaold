@@ -2,7 +2,6 @@ package com.xnotes.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -155,22 +154,25 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             visible = true,
             // Match the pen panel's quiet, spring-settled entrance. No vertical slide:
             // the panel appears in place, with a soft fade and a restrained scale settle.
-            enter = EnterTransition.None,
+            enter = fadeIn(tween(75, easing = FastOutSlowInEasing)) +
+                scaleIn(
+                    initialScale = 0.985f,
+                    animationSpec = spring(dampingRatio = 0.92f, stiffness = 850f),
+                ),
         ) {
         Column(
             Modifier.widthIn(max = 540.dp).fillMaxWidth()
                 .shadow(14.dp, RoundedCornerShape(18.dp))
-                // Keep the outline behind the surface so it cannot paint a pale line over the header.
-                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFFFAFAFA)),
+                .background(Color(0xFFFAFAFA))
+                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp)),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
                 Modifier.fillMaxWidth()
                     .background(
-                        Brush.verticalGradient(listOf(Color(0xFF17191C), Color(0xFF000000))),
-                        RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp),
+                        Brush.verticalGradient(listOf(Color(0xFF3A3A3A), Color(0xFF050505))),
+                        RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
                     )
                     .padding(horizontal = 11.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,

@@ -237,7 +237,7 @@ fun Toolbar(
                     ) {
                         section.visibleEntries.forEach { entry ->
                             if (entry.item == ToolbarItem.PAGE_NAV) {
-                                ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page), image = bitmapPainterResource(R.drawable.toolbar_add_page, preserveColor = true), iconScale = 1.28f) { editor.addPage() }
+                                ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page), image = bitmapPainterResource(R.drawable.toolbar_add_page, preserveColor = true)) { editor.addPage() }
                             }
                             if (index == sections.lastIndex) {
                                 // Keep every control at the same full button size and on the
@@ -385,7 +385,7 @@ private fun ToolbarItemView(
             XnotesIcons.home,
             stringResource(R.string.toolbar_home),
             image = bitmapPainterResource(R.drawable.toolbar_home, preserveColor = true),
-            iconScale = 1.28f,
+            bitmapResourceId = R.drawable.toolbar_home,
         ) { onOpenBackstage() }
         // A name has no room down a side rail.
         ToolbarItem.TITLE -> if (!LocalBar.current.vertical) Tooltip(stringResource(R.string.rename_note)) {
@@ -407,7 +407,6 @@ private fun ToolbarItemView(
                     active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight,
                     shortcut = Keys.SIDEBAR,
                     image = bitmapPainterResource(R.drawable.toolbar_sidebar, preserveColor = true),
-                    iconScale = 1.28f,
                 ) {
                     if (editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight) {
                         editor.sidebarVisible = false
@@ -454,8 +453,8 @@ private fun ToolbarItemView(
                 image = bitmapPainterResource(R.drawable.toolbar_handwriting_to_text, preserveColor = true),
             ) { editor.toggleLiveHandwritingToText() }
 
-        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.toolbar_undo, preserveColor = true), iconScale = 1.28f) { editor.undo() }
-        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.toolbar_redo, preserveColor = true), iconScale = 1.28f) { editor.redo() }
+        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.toolbar_undo, preserveColor = true), bitmapResourceId = R.drawable.toolbar_undo) { editor.undo() }
+        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.toolbar_redo, preserveColor = true), bitmapResourceId = R.drawable.toolbar_redo) { editor.redo() }
 
         ToolbarItem.PAGE_NAV -> {
             ToolbarIcon(
@@ -463,7 +462,7 @@ private fun ToolbarItemView(
                 stringResource(R.string.previous_page),
                 shortcut = Keys.PREV_PAGE,
                 image = bitmapPainterResource(R.drawable.toolbar_previous_page, preserveColor = true),
-                iconScale = 1.28f,
+                bitmapResourceId = R.drawable.toolbar_previous_page,
             ) { editor.prevPage() }
             Box {
                 ToolbarIcon(
@@ -471,7 +470,6 @@ private fun ToolbarItemView(
                     stringResource(R.string.side_panel),
                     active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && editor.sidebarOnRight,
                     image = bitmapPainterResource(R.drawable.toolbar_sidebar, preserveColor = true),
-                    iconScale = 1.28f,
                 ) {
                     val rightPagesOpen = editor.sidebarVisible &&
                         editor.sidePanelTab == SidePanelTab.PAGES && editor.sidebarOnRight
@@ -491,7 +489,7 @@ private fun ToolbarItemView(
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp),
                 )
             }
-            ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE, image = bitmapPainterResource(R.drawable.toolbar_next_page, preserveColor = true), iconScale = 1.28f) { editor.nextPage() }
+            ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE, image = bitmapPainterResource(R.drawable.toolbar_next_page, preserveColor = true), bitmapResourceId = R.drawable.toolbar_next_page) { editor.nextPage() }
         }
         ToolbarItem.SEARCH -> {
             val open = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.SEARCH
@@ -581,7 +579,6 @@ private fun ToolButton(
                 icon = displayIcon,
                 contentDescription = stringResource(R.string.tool_lasso),
                 image = bitmapPainterResource(R.drawable.toolbar_lasso, preserveColor = true),
-                iconScale = 1.28f,
                 active = selectionActive,
                 iconTint = androidx.compose.ui.graphics.Color(0xFF252525),
                 glideKey = Tool.LASSO,
@@ -635,7 +632,6 @@ private fun ToolButton(
         Tool.HIGHLIGHTER -> R.drawable.toolbar_highlighter
         Tool.ERASER -> R.drawable.toolbar_eraser
         Tool.PAN -> R.drawable.toolbar_pan
-        Tool.SELECT, Tool.LASSO -> R.drawable.toolbar_lasso
         else -> 0
     }
     val toolbarNib: ImageVector? = if (customToolbarArtwork != 0) null else when (displayTool) {
@@ -674,7 +670,7 @@ private fun ToolButton(
                 toolbarPenArtwork != 0 -> bitmapPainterResource(toolbarPenArtwork)
                 else -> null
             }
-            val imageSize = if (toolbarPenArtwork != 0 && image != null) LocalBar.current.icon * 1.28f else null
+            val imageSize = if (toolbarPenArtwork != 0 && image != null) LocalBar.current.icon * 1.48f else null
             ToolbarIcon(
                 displayIcon,
                 if (tool == Tool.SHAPE && editor.hostBucketFillArmed) "Bucket fill" else stringResource(displayTool.labelRes),
@@ -688,8 +684,11 @@ private fun ToolButton(
                 nibColor = nibColor,
                 toolbarNib = toolbarNib,
                 stampGlyph = stampGlyph,
-                // Keep every supplied toolbar PNG in the same full-size icon footprint.
-                iconScale = 1.28f,
+                iconScale = when (tool) {
+                    Tool.SELECT -> 1.30f
+                    Tool.PAN, Tool.ERASER, Tool.SHAPE, Tool.LASSO -> 1.28f
+                    else -> 1.12f
+                },
                 iconTint = when {
                     // Auto Shape's line icon is defined with a white source stroke; recolour
                     // only its toolbar instance to match the black shape glyphs.
@@ -911,7 +910,7 @@ internal fun ToolbarIcon(
     toolbarNib: ImageVector? = null,
     stampGlyph: String? = null,
     iconTint: androidx.compose.ui.graphics.Color? = null,
-    iconScale: Float = 1.28f,
+    iconScale: Float = 1.12f,
     imageSize: androidx.compose.ui.unit.Dp? = null,
     bitmapResourceId: Int? = null,
     onLongClick: (() -> Unit)? = null,
@@ -947,17 +946,12 @@ internal fun ToolbarIcon(
         Box(
             Modifier
                 .size(bar.button)
+                .zIndex(if (active) 2f else 0f)
                 .graphicsLayer {
                     scaleX = press * selectedScale
                     scaleY = press * selectedScale
                     translationY = (-10.dp.toPx() * selectedLift) + if (pressed) 1.2f else 0f
-                    // Keep the lifted key and its complete icon above the neighbouring
-                    // toolbar tray/key layers while the selected-tool animation runs.
-                    clip = false
                 }
-                // Apply z-order after the lift layer so the selected artwork is the
-                // foremost toolbar element; the tray must not cross its nib edge.
-                .zIndex(if (active) 20f else 0f)
                 .then(
                 if (onLongClick == null) {
                     Modifier.clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
@@ -979,7 +973,7 @@ internal fun ToolbarIcon(
                 Modifier
                     // Every control gets its own softly bevelled square key. The active
                     // key grows slightly and rises clear of the shared bottom tray.
-                    .size(bar.button - 2.dp)
+                    .size(if (active) bar.button - 1.dp else bar.button - 3.dp)
                     .shadow(if (active) 9.dp else 3.dp, keyShape, clip = false)
                     .background(
                         Brush.verticalGradient(
@@ -1028,14 +1022,14 @@ internal fun ToolbarIcon(
                             alignment = Alignment.TopCenter,
                             modifier = imageSize?.let { Modifier.size(it) } ?: Modifier.fillMaxSize(),
                         )
-                        val overlayWidth = imageSize ?: (bar.icon * iconScale)
+                        val overlayWidth = imageSize ?: (bar.icon * 1.48f)
                         Icon(
                             toolbarNib,
                             contentDescription = null,
                             tint = nibColor.copy(alpha = 0.62f),
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
-                                .size(overlayWidth),
+                                .size(width = overlayWidth, height = overlayWidth * (352f / 256f)),
                         )
                     }
                 } else if (toolbarNib != null) {
@@ -1045,7 +1039,7 @@ internal fun ToolbarIcon(
                         toolbarNib,
                         contentDescription = contentDescription,
                         tint = nibColor,
-                        modifier = Modifier.size(bar.icon * iconScale),
+                        modifier = Modifier.size(bar.icon * 1.48f),
                     )
                 } else if (image == null && nibMask != null) {
                     // Optional masked-nib fallback for pen artwork that does not have a dedicated bitmap.
@@ -1054,19 +1048,19 @@ internal fun ToolbarIcon(
                         contentDescription = contentDescription,
                         contentScale = ContentScale.Fit,
                         colorFilter = ColorFilter.tint(nibColor, BlendMode.SrcIn),
-                        modifier = Modifier.size(bar.icon * iconScale),
+                        modifier = Modifier.size(bar.icon * 1.38f),
                     )
                 } else if (bitmapResourceId != null && glideKey == null) {
                     HighQualityToolbarArtwork(bitmapResourceId, image, contentDescription, imageSize ?: (bar.icon * iconScale))
-                } else if (image != null) {
-                    // Every supplied toolbar PNG is complete artwork. Preserve its original
-                    // aspect ratio and show every edge inside the shared icon footprint.
-                    // Painter-based Compose Image has no filterQuality parameter.
+                } else if (image != null && glideKey == null) {
+                    // Supplied toolbar PNGs are complete icon artwork, not pen-panel crops.
+                    // Fit the entire bitmap inside the key so rounded corners and lower edges
+                    // remain visible, especially on the taller page-navigation controls.
                     Image(
                         painter = image,
                         contentDescription = contentDescription,
                         contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(imageSize ?: (bar.icon * iconScale)),
+                        modifier = Modifier.fillMaxSize(),
                     )
                 } else if (image == null && glideKey !in setOf<Any>(
                     Tool.PEN, Tool.CALLIGRAPHY, Tool.SPEED, Tool.TAPER, Tool.LASER,
@@ -1184,7 +1178,7 @@ private fun PageCounter(current: Int, count: Int, modifier: Modifier) {
                     overviewPainter,
                     contentDescription = "Page overview",
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(LocalBar.current.icon * 1.28f),
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
             Text(
