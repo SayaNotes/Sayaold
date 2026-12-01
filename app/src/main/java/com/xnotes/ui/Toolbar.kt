@@ -1058,12 +1058,10 @@ internal fun ToolbarIcon(
                     )
                 } else if (bitmapResourceId != null && glideKey == null) {
                     HighQualityToolbarArtwork(bitmapResourceId, image, contentDescription, imageSize ?: (bar.icon * iconScale))
-                } else if (image != null && (glideKey == null || glideKey == Tool.SELECT || glideKey == Tool.LASSO)) {
-                    // Supplied toolbar PNGs are complete icon artwork, not pen-panel crops.
-                    // Select and Lasso use the same supplied complete button image; fit it
-                    // whole inside the shared icon footprint just like the fixed toolbar keys.
-                    // Fit the entire bitmap inside the key so rounded corners and lower edges
-                    // remain visible, especially on the taller page-navigation controls.
+                } else if (image != null) {
+                    // Every supplied toolbar PNG is complete artwork. Preserve its original
+                    // aspect ratio, show every edge, and use high-quality filtering at the
+                    // same icon footprint instead of cropping or stretching individual tools.
                     Image(
                         painter = image,
                         contentDescription = contentDescription,
