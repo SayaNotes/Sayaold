@@ -872,30 +872,21 @@ private fun decodeToolbarArtwork(
     }
 }.getOrNull()
 
-private data class SizeControlArtwork(val track: ImageBitmap, val knob: ImageBitmap, val preview: ImageBitmap)
-
 @Composable
-private fun rememberSizeControlArtwork(): SizeControlArtwork? {
+private fun rememberSizeControlArtwork(): ImageBitmap? {
     val context = LocalContext.current.applicationContext
-    val artwork by produceState<SizeControlArtwork?>(null, context) {
+    val artwork by produceState<ImageBitmap?>(null, context) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             runCatching {
-                val source = BitmapFactory.decodeResource(context.resources, R.drawable.size_control)
-                    ?: return@runCatching null
-                // Crops are taken directly from the replacement 4096x828 artwork.
-                // The track crop starts beyond the sample thumb so the live thumb moves freely.
-                val track = Bitmap.createBitmap(source, 620, 410, 2790, 110).asImageBitmap()
-                val knob = Bitmap.createBitmap(source, 350, 300, 270, 270).asImageBitmap()
-                val preview = Bitmap.createBitmap(source, 3450, 150, 575, 575).asImageBitmap()
-                source.recycle()
-                SizeControlArtwork(track, knob, preview)
+                BitmapFactory.decodeResource(context.resources, R.drawable.size_control)
+                    ?.asImageBitmap()
             }.getOrNull()
         }
     }
     return artwork
 }
 
-/** Shared value slider; size controls use the supplied track, thumb and live circular preview. */
+/** Shared size control. The supplied artwork is rendered whole, at its original aspect ratio. */
 @Composable
 internal fun DesignedSizeSlider(
     value: Float,
@@ -923,80 +914,77 @@ internal fun DesignedSizeSlider(
     val artwork = rememberSizeControlArtwork()
     val span = valueRange.endInclusive - valueRange.start
     val fraction = if (span > 0f) ((value - valueRange.start) / span).coerceIn(0f, 1f) else 0f
-    Row(
-        modifier = modifier.height(58.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(maxWidth * (828f / 4096f)),
     ) {
-        BoxWithConstraints(
-            modifier = Modifier.weight(1f).height(42.dp),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            if (artwork != null) {
-                Image(
-                    artwork.track,
-                    null,
-                    modifier = Modifier.fillMaxWidth().height(13.dp).clip(RoundedCornerShape(8.dp)),
-                    contentScale = ContentScale.FillBounds,
-                )
-            } else {
-                Box(
-                    Modifier.fillMaxWidth().height(8.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFFE0E0E0)),
-                )
-            }
-            Box(
-                Modifier.width((18.dp + (maxWidth - 36.dp).coerceAtLeast(0.dp) * fraction).coerceIn(0.dp, maxWidth))
-                    .height(13.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color.Black),
+        val artworkWidth = maxWidth
+        val artworkHeight = maxHeight
+        if (artwork != null) {
+            Image(
+                bitmap = artwork,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.FillBounds,
             )
-            Slider(
-                value = value,
-                onValueChange = onValueChange,
-                onValueChangeFinished = onValueChangeFinished,
-                valueRange = valueRange,
-                steps = steps,
-                enabled = enabled,
-                modifier = Modifier.fillMaxWidth(),
-                colors = SliderDefaults.colors(
-                    thumbColor = Color.Transparent,
-                    activeTrackColor = Color.Transparent,
-                    inactiveTrackColor = Color.Transparent,
-                    activeTickColor = Color.Transparent,
-                    inactiveTickColor = Color.Transparent,
-                ),
-            )
-            if (artwork != null) {
-                Image(
-                    artwork.knob,
-                    null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.offset(x = 18.dp + (maxWidth - 36.dp).coerceAtLeast(0.dp) * fraction)
-                        .size(36.dp),
-                )
-            } else {
-                Box(
-                    Modifier.offset(x = 18.dp + (maxWidth - 36.dp).coerceAtLeast(0.dp) * fraction)
-                        .size(28.dp)
-                        .shadow(3.dp, CircleShape)
-                        .clip(CircleShape)
-                        .background(Brush.radialGradient(listOf(Color.White, Color(0xFFC7C7C7), Color(0xFF8D8D8D))))
-                        .border(1.dp, Color(0xFFB5B5B5), CircleShape),
-                )
-            }
         }
-        Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
-            if (artwork != null) {
-                Image(artwork.preview, null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-            } else {
-                Box(
-                    Modifier.fillMaxSize().clip(CircleShape)
-                        .background(Color(0xFFF1F1F1))
-                        .border(1.dp, Color(0xFFD0D0D0), CircleShape),
-                )
-            }
+
+        // Cover only the sample thumb printed in the source image, restoring the rail beneath it.
+        Box(
+            Modifier.offset(x = artworkWidth * 0.085f, y = artworkHeight * 0.515f)
+                .width(artworkWidth * 0.066f)
+                .height(artworkHeight * 0.065f)
+                .clip(RoundedCornerShape(50))
+                .background(Color(0xFFE9E9E9))
+                .border(1.dp, Color(0xFF171717), RoundedCornerShape(50)),
+        )
+
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            onValueChangeFinished = onValueChangeFinished,
+            valueRange = valueRange,
+            steps = steps,
+            enabled = enabled,
+            modifier = Modifier
+                .offset(x = artworkWidth * 0.025f)
+                .width(artworkWidth * 0.80f)
+                .height(artworkHeight),
+            colors = SliderDefaults.colors(
+                thumbColor = Color.Transparent,
+                activeTrackColor = Color.Transparent,
+                inactiveTrackColor = Color.Transparent,
+                activeTickColor = Color.Transparent,
+                inactiveTickColor = Color.Transparent,
+            ),
+        )
+
+        // Live metallic thumb follows the actual slider value.
+        Box(
+            Modifier.offset(
+                x = artworkWidth * (0.117f + 0.70f * fraction) - 17.dp,
+                y = artworkHeight * 0.55f - 17.dp,
+            )
+                .size(34.dp)
+                .shadow(2.dp, CircleShape)
+                .clip(CircleShape)
+                .background(Brush.radialGradient(listOf(Color.White, Color(0xFFE5E5E5), Color(0xFF9B9B9B))))
+                .border(1.dp, Color(0xFF777777), CircleShape),
+        )
+
+        // Keep the preview ring from the original artwork and update only its centre dot.
+        Box(
+            Modifier.offset(
+                x = artworkWidth * 0.908f - 29.dp,
+                y = artworkHeight * 0.555f - 29.dp,
+            )
+                .size(58.dp)
+                .clip(CircleShape)
+                .background(Color.Transparent),
+            contentAlignment = Alignment.Center,
+        ) {
             Box(Modifier.size(17.dp).clip(CircleShape).background(Color(0xFFF8F8F8)))
             Box(
                 Modifier.size((4f + fraction * 22f).dp)
@@ -1006,6 +994,7 @@ internal fun DesignedSizeSlider(
         }
     }
 }
+
 /**
  * Dedicated laser preset. The visual style is intentionally fixed: fully opaque red,
  * maximum neon bloom, and the taper profile. Width and visible duration are configurable.
