@@ -5,6 +5,7 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -2693,8 +2694,9 @@ internal fun DropdownMenu(
                 // One shared premium entrance for every floating tool panel: a restrained
                 // fade, a short upward settle from the toolbar, and a gentle scale-in.
                 // The spring is quick and overdamped enough to feel fluid without bouncing.
+                val panelVisibility = remember { MutableTransitionState(false).apply { targetState = true } }
                 AnimatedVisibility(
-                    visible = true,
+                    visibleState = panelVisibility,
                     enter = fadeIn(tween(135, easing = FastOutSlowInEasing)) +
                         slideInVertically(
                             initialOffsetY = { height -> (height * 0.035f).toInt().coerceAtLeast(3) },
