@@ -234,7 +234,7 @@ fun Toolbar(
                                 }
                             }
                             if (index == sections.lastIndex) {
-                                Box(Modifier.graphicsLayer(scaleX = 0.90f, scaleY = 0.90f)) { Item(entry.item) }
+                                Box(Modifier.offset(y = -8.dp).graphicsLayer(scaleX = 0.90f, scaleY = 0.90f)) { Item(entry.item) }
                             } else Item(entry.item)
                         }
                     }
@@ -279,7 +279,7 @@ private fun ToolbarSectionSurface(
     }
     Row(
         Modifier
-            .then(if (compact && attachedToBottom) Modifier.offset(y = -(navigationInset + 8.dp)) else Modifier)
+            .then(if (compact && attachedToBottom && navigationInset > 0.dp) Modifier.offset(y = -navigationInset) else Modifier)
             .then(if (edgeSection) Modifier else Modifier.padding(horizontal = 4.dp))
             .height(bar.thickness)
             .shadow(5.dp, island, clip = false)
