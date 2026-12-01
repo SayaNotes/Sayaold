@@ -634,6 +634,10 @@ private fun ToolButton(
                     else -> 1.12f
                 },
                 iconTint = when {
+                    // Auto Shape's line icon is defined with a white source stroke; recolour
+                    // only its toolbar instance to match the black shape glyphs.
+                    tool == Tool.SHAPE && editor.hostShapeRecognitionEnabled ->
+                        androidx.compose.ui.graphics.Color(0xFF17191C)
                     // These artwork assets contain their own graphite, silver and gold
                     // colours; preserve them rather than applying one flat tint.
                     tool == Tool.SELECT || tool == Tool.ERASER || tool == Tool.LASSO ||
