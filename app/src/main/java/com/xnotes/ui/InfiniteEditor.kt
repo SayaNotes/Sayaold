@@ -447,6 +447,7 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     private var toolBeforeSelect: Tool? = null
 
     fun armTool(next: Tool) {
+        if (next != Tool.SHAPE) bucketFillMode = false
         if (shapeRecognitionEnabled && next != lastWritingTool) updateShapeRecognitionEnabled(false)
         if (next.isPenPanelStyle) lastPenTool = next
         if (next.isWritingPen) lastWritingTool = next
@@ -1402,7 +1403,6 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     override fun bucketFillAt(window: Offset) {
         if (!bucketFillMode) return
         val color = hostToolbarColors.getOrNull(hostActiveColorIndex) ?: Rgba(0, 0, 0)
-        bucketFillMode = false
         colorDropper.begin(color, window)
         colorDropper.end(window)
     }
