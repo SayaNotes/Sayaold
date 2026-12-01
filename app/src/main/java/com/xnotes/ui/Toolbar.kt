@@ -322,7 +322,6 @@ private fun ToolbarSectionSurface(
             Modifier
                 .then(
                     if (compact && attachedToBottom) Modifier.offset(y = 10.dp - navigationInset)
-                    else if (compact && navigationInset > 0.dp) Modifier.offset(y = -navigationInset)
                     else Modifier,
                 )
                 .height(bar.thickness)
