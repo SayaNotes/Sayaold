@@ -278,20 +278,6 @@ private fun ToolbarSectionSurface(
     content: @Composable () -> Unit,
 ) {
     val bar = LocalBar.current
-    // Decode the exact supplied PNG pixels without Android density rescaling. Draw them
-    // with high-quality sampling at toolbar size so detailed artwork stays clean and intact.
-    val context = LocalContext.current
-    val decodedToolbarBitmap by produceState<ImageBitmap?>(null, bitmapResourceId) {
-        value = bitmapResourceId?.let { resourceId ->
-            withContext(Dispatchers.IO) {
-                BitmapFactory.decodeResource(
-                    context.resources,
-                    resourceId,
-                    BitmapFactory.Options().apply { inScaled = false },
-                )?.asImageBitmap()
-            }
-        }
-    }
     val attachedToBottom = LocalToolbarLook.current.position == ToolbarPosition.BOTTOM
     val density = LocalDensity.current
     val navigationInset = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }
@@ -834,6 +820,40 @@ private const val GLIDE_MAX_MS = 180
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
+@Composable
+private fun HighQualityToolbarArtwork(
+    resourceId: Int,
+    fallback: androidx.compose.ui.graphics.painter.Painter?,
+    contentDescription: String,
+) {
+    val context = LocalContext.current
+    val bitmap by produceState<ImageBitmap?>(null, resourceId) {
+        value = withContext(Dispatchers.IO) {
+            BitmapFactory.decodeResource(
+                context.resources,
+                resourceId,
+                BitmapFactory.Options().apply { inScaled = false },
+            )?.asImageBitmap()
+        }
+    }
+    if (bitmap != null) {
+        Image(
+            bitmap = bitmap!!,
+            contentDescription = contentDescription,
+            contentScale = ContentScale.Fit,
+            filterQuality = FilterQuality.High,
+            modifier = Modifier.fillMaxSize(),
+        )
+    } else if (fallback != null) {
+        Image(
+            painter = fallback,
+            contentDescription = contentDescription,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+}
+
 internal fun ToolbarIcon(
     icon: ImageVector,
     contentDescription: String,
@@ -989,25 +1009,7 @@ internal fun ToolbarIcon(
                         modifier = Modifier.size(bar.icon * 1.38f),
                     )
                 } else if (bitmapResourceId != null && glideKey == null) {
-                    // Keep the original PNG artwork; only improve the bitmap sampling used
-                    // to scale it down into the toolbar key.
-                    val bitmap = decodedToolbarBitmap
-                    if (bitmap != null) {
-                        Image(
-                            bitmap = bitmap,
-                            contentDescription = contentDescription,
-                            contentScale = ContentScale.Fit,
-                            filterQuality = FilterQuality.High,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    } else if (image != null) {
-                        Image(
-                            painter = image,
-                            contentDescription = contentDescription,
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
+                    HighQualityToolbarArtwork(bitmapResourceId, image, contentDescription)
                 } else if (image != null && glideKey == null) {
                     // Supplied toolbar PNGs are complete icon artwork, not pen-panel crops.
                     // Fit the entire bitmap inside the key so rounded corners and lower edges
