@@ -688,7 +688,8 @@ private fun ToolButton(
                 nibColor = nibColor,
                 toolbarNib = toolbarNib,
                 stampGlyph = stampGlyph,
-                iconScale = 1.12f,
+                // Keep every supplied toolbar PNG in the same full-size icon footprint.
+                iconScale = 1.28f,
                 iconTint = when {
                     // Auto Shape's line icon is defined with a white source stroke; recolour
                     // only its toolbar instance to match the black shape glyphs.
@@ -1067,6 +1068,7 @@ internal fun ToolbarIcon(
                         painter = image,
                         contentDescription = contentDescription,
                         contentScale = ContentScale.Fit,
+                        filterQuality = FilterQuality.High,
                         modifier = Modifier.size(imageSize ?: (bar.icon * iconScale)),
                     )
                 } else if (image == null && glideKey !in setOf<Any>(
