@@ -249,9 +249,6 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     val paletteColors = editor.swatches(SwatchRole.PEN).take(14)
     val effectivePenColor = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
     val penWidthRange = ToolConversions.widthRange(tool).let { it.start.toFloat()..it.endInclusive.toFloat() }
-    val widthFraction = ((width - penWidthRange.start) /
-        (penWidthRange.endInclusive - penWidthRange.start).coerceAtLeast(0.001f)).coerceIn(0f, 1f)
-    val previewDotSize = (4f + widthFraction * 26f).dp
 
     DropdownMenu(
         expanded = true,
@@ -309,17 +306,6 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                                 valueRange = penWidthRange,
                                 onValueChange = { width = it; emit(preview = true) },
                                 onValueChangeFinished = { emit() },
-                            )
-                        }
-                        // The preview maps the entire slider range to a visible sample size.
-                        Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-                            bitmapPainterResource(R.drawable.circular_size_preview)?.let {
-                                Image(it, null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
-                            }
-                            Box(
-                                Modifier.size(previewDotSize)
-                                    .clip(CircleShape)
-                                    .background(effectivePenColor?.toComposeColor() ?: Color.Black),
                             )
                         }
                     }
@@ -549,143 +535,8 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
  * row so all six pen illustrations share one true bottom baseline.
  */
 /**
- * Strip the opaque near-white canvas from the metallic size slider assets.
- * A border-seeded flood fill removes only background connected to the outside, preserving
- * the silver gradients and bright specular highlights enclosed by the track and thumb.
+ * Crop the supplied pen artwork to its visible bounds.
  */
-/**
- * Split the new high-resolution Note 3-style slider reference into its draggable
- * metallic thumb and continuous track. All DesignedSizeSlider instances share these
- * two resource IDs, so the updated artwork is applied consistently across every panel.
- */
-private fun enhancedSliderArtwork(context: android.content.Context, isThumb: Boolean): Bitmap? = runCatching {
-    val reference = BitmapFactory.decodeResource(context.resources, R.drawable.size_slider)
-        ?: return@runCatching null
-    val width = reference.width
-    val height = reference.height
-    val part = if (isThumb) {
-        val left = (width * 0.142f).toInt().coerceIn(0, width - 1)
-        val right = (width * 0.222f).toInt().coerceIn(left + 1, width)
-        val top = (height * 0.32f).toInt().coerceIn(0, height - 1)
-        val bottom = (height * 0.56f).toInt().coerceIn(top + 1, height)
-        Bitmap.createBitmap(reference, left, top, right - left, bottom - top)
-    } else {
-        val top = (height * 0.36f).toInt().coerceIn(0, height - 1)
-        val bottom = (height * 0.53f).toInt().coerceIn(top + 1, height)
-        Bitmap.createBitmap(reference, 0, top, width, bottom - top).let { track ->
-            repairSliderTrackGap(track, 0.142f, 0.222f)
-        }
-    }
-    reference.recycle()
-    removeSliderArtworkBackground(part)
-}.getOrNull()
-
-@Composable
-private fun sliderArtworkPainter(isThumb: Boolean): BitmapPainter? {
-    val context = LocalContext.current.applicationContext
-    val image by androidx.compose.runtime.produceState<ImageBitmap?>(null, context, isThumb) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            enhancedSliderArtwork(context, isThumb)?.asImageBitmap()
-        }
-    }
-    return image?.let { remember(it) { BitmapPainter(it) } }
-}
-
-private fun repairSliderTrackGap(source: Bitmap, leftFraction: Float, rightFraction: Float): Bitmap {
-    val width = source.width
-    val height = source.height
-    val pixels = IntArray(width * height)
-    source.getPixels(pixels, 0, width, 0, 0, width, height)
-    val left = (width * leftFraction).toInt().coerceIn(1, width - 2)
-    val right = (width * rightFraction).toInt().coerceIn(left + 1, width - 1)
-    for (y in 0 until height) {
-        val a = pixels[y * width + left - 1]
-        val b = pixels[y * width + right + 1]
-        val span = (right - left + 2).toFloat()
-        for (x in left..right) {
-            val t = (x - left + 1) / span
-            fun channel(shift: Int): Int {
-                val av = (a ushr shift) and 0xFF
-                val bv = (b ushr shift) and 0xFF
-                return (av + (bv - av) * t).toInt().coerceIn(0, 255)
-            }
-            pixels[y * width + x] = AndroidColor.argb(
-                channel(24), channel(16), channel(8), channel(0),
-            )
-        }
-    }
-    val repaired = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-    repaired.setPixels(pixels, 0, width, 0, 0, width, height)
-    source.recycle()
-    return repaired
-}
-
-private fun removeSliderArtworkBackground(source: Bitmap): Bitmap {
-    val width = source.width
-    val height = source.height
-    val pixels = IntArray(width * height)
-    source.getPixels(pixels, 0, width, 0, 0, width, height)
-    val visited = BooleanArray(pixels.size)
-    val queue = java.util.ArrayDeque<Int>()
-
-    fun isPaper(index: Int): Boolean {
-        val pixel = pixels[index]
-        if (AndroidColor.alpha(pixel) < 8) return false
-        val red = AndroidColor.red(pixel)
-        val green = AndroidColor.green(pixel)
-        val blue = AndroidColor.blue(pixel)
-        return minOf(red, green, blue) >= 238 &&
-            maxOf(red, green, blue) - minOf(red, green, blue) <= 22
-    }
-
-    fun seed(index: Int) {
-        if (!visited[index] && isPaper(index)) {
-            visited[index] = true
-            queue.addLast(index)
-        }
-    }
-
-    for (x in 0 until width) {
-        seed(x)
-        seed((height - 1) * width + x)
-    }
-    for (y in 0 until height) {
-        seed(y * width)
-        seed(y * width + width - 1)
-    }
-
-    while (queue.isNotEmpty()) {
-        val index = queue.removeFirst()
-        val x = index % width
-        val y = index / width
-        pixels[index] = AndroidColor.TRANSPARENT
-        if (x > 0) seed(index - 1)
-        if (x + 1 < width) seed(index + 1)
-        if (y > 0) seed(index - width)
-        if (y + 1 < height) seed(index + width)
-    }
-
-    var left = width
-    var top = height
-    var right = -1
-    var bottom = -1
-    for (i in pixels.indices) {
-        if (AndroidColor.alpha(pixels[i]) <= 8) continue
-        left = minOf(left, i % width)
-        top = minOf(top, i / width)
-        right = maxOf(right, i % width)
-        bottom = maxOf(bottom, i / width)
-    }
-    if (right < left || bottom < top) return source
-
-    val cleaned = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-    cleaned.setPixels(pixels, 0, width, 0, 0, width, height)
-    val cropped = Bitmap.createBitmap(cleaned, left, top, right - left + 1, bottom - top + 1)
-    if (cropped !== cleaned) cleaned.recycle()
-    if (cropped !== source) source.recycle()
-    return cropped
-}
-
 private fun cropNote3PenArtwork(source: Bitmap): Bitmap {
     val width = source.width
     val height = source.height
@@ -1013,7 +864,7 @@ private fun decodeToolbarArtwork(
     }
 }.getOrNull()
 
-/** The supplied metallic size control, with its thumb kept live and draggable. */
+/** Shared native slider used by tool and document settings. */
 @Composable
 internal fun DesignedSizeSlider(
     value: Float,
@@ -1024,60 +875,15 @@ internal fun DesignedSizeSlider(
     modifier: Modifier = Modifier.fillMaxWidth(),
     onValueChange: (Float) -> Unit,
 ) {
-    // Keep the artwork and the touch/semantics layer in one control. The native Slider remains
-    // responsible for pointer tracking, keyboard/accessibility semantics and continuous updates;
-    // its own thumb and track are transparent so every caller gets this exact shared design.
-    val span = valueRange.endInclusive - valueRange.start
-    val fraction = if (span > 0f) {
-        ((value - valueRange.start) / span).coerceIn(0f, 1f)
-    } else 0f
-    val trackPainter = sliderArtworkPainter(isThumb = false)
-    val thumbPainter = sliderArtworkPainter(isThumb = true)
-    val density = LocalDensity.current
-    var measuredWidth by remember { mutableStateOf(0.dp) }
-    Box(
-        modifier.height(36.dp)
-            .onSizeChanged { measuredWidth = with(density) { it.width.toDp() } }
-            .graphicsLayer { alpha = if (enabled) 1f else 0.42f },
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        // A neutral base keeps the short section behind the moving metallic thumb
-        // continuous; the enhanced artwork supplies the visible silver track and outline.
-        Box(
-            Modifier.fillMaxWidth().height(8.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFFD8DCE0)),
-        )
-        trackPainter?.let {
-            Image(it, null, contentScale = ContentScale.FillBounds,
-                modifier = Modifier.fillMaxWidth().height(8.dp))
-        }
-        thumbPainter?.let {
-            Image(
-                it,
-                null,
-                modifier = Modifier.graphicsLayer {
-                    translationX = with(density) { (measuredWidth - 30.dp).coerceAtLeast(0.dp).toPx() * fraction }
-                }.size(30.dp),
-            )
-        }
-        Slider(
-            value = value,
-            onValueChange = onValueChange,
-            onValueChangeFinished = onValueChangeFinished,
-            valueRange = valueRange,
-            steps = steps,
-            enabled = enabled,
-            modifier = Modifier.fillMaxWidth(),
-            colors = SliderDefaults.colors(
-                thumbColor = Color.Transparent,
-                activeTrackColor = Color.Transparent,
-                inactiveTrackColor = Color.Transparent,
-                activeTickColor = Color.Transparent,
-                inactiveTickColor = Color.Transparent,
-            ),
-        )
-    }
+    Slider(
+        value = value,
+        onValueChange = onValueChange,
+        onValueChangeFinished = onValueChangeFinished,
+        valueRange = valueRange,
+        steps = steps,
+        enabled = enabled,
+        modifier = modifier,
+    )
 }
 
 /**
