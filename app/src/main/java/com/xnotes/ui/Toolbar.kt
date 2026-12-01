@@ -674,7 +674,7 @@ private fun ToolButton(
                 toolbarPenArtwork != 0 -> bitmapPainterResource(toolbarPenArtwork)
                 else -> null
             }
-            val imageSize = if (toolbarPenArtwork != 0 && image != null) LocalBar.current.icon * 1.12f else null
+            val imageSize = if (toolbarPenArtwork != 0 && image != null) LocalBar.current.icon * 1.28f else null
             ToolbarIcon(
                 displayIcon,
                 if (tool == Tool.SHAPE && editor.hostBucketFillArmed) "Bucket fill" else stringResource(displayTool.labelRes),
@@ -911,7 +911,7 @@ internal fun ToolbarIcon(
     toolbarNib: ImageVector? = null,
     stampGlyph: String? = null,
     iconTint: androidx.compose.ui.graphics.Color? = null,
-    iconScale: Float = 1.12f,
+    iconScale: Float = 1.28f,
     imageSize: androidx.compose.ui.unit.Dp? = null,
     bitmapResourceId: Int? = null,
     onLongClick: (() -> Unit)? = null,
@@ -1028,7 +1028,7 @@ internal fun ToolbarIcon(
                             alignment = Alignment.TopCenter,
                             modifier = imageSize?.let { Modifier.size(it) } ?: Modifier.fillMaxSize(),
                         )
-                        val overlayWidth = imageSize ?: (bar.icon * 1.12f)
+                        val overlayWidth = imageSize ?: (bar.icon * iconScale)
                         Icon(
                             toolbarNib,
                             contentDescription = null,
@@ -1045,7 +1045,7 @@ internal fun ToolbarIcon(
                         toolbarNib,
                         contentDescription = contentDescription,
                         tint = nibColor,
-                        modifier = Modifier.size(bar.icon * 1.12f),
+                        modifier = Modifier.size(bar.icon * iconScale),
                     )
                 } else if (image == null && nibMask != null) {
                     // Optional masked-nib fallback for pen artwork that does not have a dedicated bitmap.
@@ -1054,7 +1054,7 @@ internal fun ToolbarIcon(
                         contentDescription = contentDescription,
                         contentScale = ContentScale.Fit,
                         colorFilter = ColorFilter.tint(nibColor, BlendMode.SrcIn),
-                        modifier = Modifier.size(bar.icon * 1.12f),
+                        modifier = Modifier.size(bar.icon * iconScale),
                     )
                 } else if (bitmapResourceId != null && glideKey == null) {
                     HighQualityToolbarArtwork(bitmapResourceId, image, contentDescription, imageSize ?: (bar.icon * iconScale))
