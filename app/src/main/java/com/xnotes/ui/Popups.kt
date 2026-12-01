@@ -300,12 +300,10 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                             )
                         }
                         // The preview maps the entire slider range to a visible sample size.
-                        Box(
-                            Modifier.size(44.dp).clip(CircleShape)
-                                .background(Color.White)
-                                .border(1.dp, Color(0xFFBFC3C7), CircleShape),
-                            contentAlignment = Alignment.Center,
-                        ) {
+                        Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                            bitmapPainterResource(R.drawable.circular_size_preview)?.let {
+                                Image(it, null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                            }
                             Box(
                                 Modifier.size(previewDotSize)
                                     .clip(CircleShape)
@@ -547,28 +545,21 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
  * metallic thumb and continuous track. All DesignedSizeSlider instances share these
  * two resource IDs, so the updated artwork is applied consistently across every panel.
  */
-private fun enhancedSliderArtwork(context: android.content.Context, resId: Int): Bitmap? = runCatching {
+private fun enhancedSliderArtwork(context: android.content.Context, isThumb: Boolean): Bitmap? = runCatching {
     val reference = BitmapFactory.decodeResource(context.resources, R.drawable.size_slider)
         ?: return@runCatching null
     val width = reference.width
     val height = reference.height
-    val part = if (resId == R.drawable.pen_size_thumb) {
-        // The knob sits at roughly 14.3–22.1% of the supplied canvas.
-        // The previous 18.5–29.5% crop cut off its left edge and included empty space,
-        // making the thumb look clipped and badly proportioned.
+    val part = if (isThumb) {
         val left = (width * 0.142f).toInt().coerceIn(0, width - 1)
         val right = (width * 0.222f).toInt().coerceIn(left + 1, width)
         val top = (height * 0.32f).toInt().coerceIn(0, height - 1)
         val bottom = (height * 0.56f).toInt().coerceIn(top + 1, height)
         Bitmap.createBitmap(reference, left, top, right - left, bottom - top)
     } else {
-        // Keep the crop close to the actual rail. The old 29–71% vertical crop
-        // included a large amount of blank canvas and made the rail look too thin after scaling.
         val top = (height * 0.36f).toInt().coerceIn(0, height - 1)
         val bottom = (height * 0.53f).toInt().coerceIn(top + 1, height)
         Bitmap.createBitmap(reference, 0, top, width, bottom - top).let { track ->
-            // Remove only the original thumb's footprint so the live thumb can travel
-            // across a continuous rail without leaving a pale/black rectangular patch.
             repairSliderTrackGap(track, 0.142f, 0.222f)
         }
     }
@@ -576,6 +567,16 @@ private fun enhancedSliderArtwork(context: android.content.Context, resId: Int):
     removeSliderArtworkBackground(part)
 }.getOrNull()
 
+@Composable
+private fun sliderArtworkPainter(isThumb: Boolean): BitmapPainter? {
+    val context = LocalContext.current.applicationContext
+    val image by androidx.compose.runtime.produceState<ImageBitmap?>(null, context, isThumb) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            enhancedSliderArtwork(context, isThumb)?.asImageBitmap()
+        }
+    }
+    return image?.let { remember(it) { BitmapPainter(it) } }
+}
 
 private fun repairSliderTrackGap(source: Bitmap, leftFraction: Float, rightFraction: Float): Bitmap {
     val width = source.width
@@ -823,15 +824,6 @@ private fun decodeToolbarArtwork(
             source = cropped
         }
     } else {
-        if (resId == R.drawable.pen_size_track || resId == R.drawable.pen_size_thumb) {
-            val enhanced = enhancedSliderArtwork(context, resId)
-            if (enhanced != null) {
-                source.recycle()
-                source = enhanced
-            } else {
-                source = removeSliderArtworkBackground(source)
-            }
-        }
         // Note 3 toolbar artwork was supplied as opaque white-background images. Convert the
         // white paper to transparency and retain the black antialiased artwork, so it sits cleanly
         // on the toolbar's warm-grey surface instead of showing a white tile.
@@ -1026,8 +1018,8 @@ internal fun DesignedSizeSlider(
     val fraction = if (span > 0f) {
         ((value - valueRange.start) / span).coerceIn(0f, 1f)
     } else 0f
-    val trackPainter = bitmapPainterResource(R.drawable.pen_size_track)
-    val thumbPainter = bitmapPainterResource(R.drawable.pen_size_thumb)
+    val trackPainter = sliderArtworkPainter(isThumb = false)
+    val thumbPainter = sliderArtworkPainter(isThumb = true)
     val density = LocalDensity.current
     var measuredWidth by remember { mutableStateOf(0.dp) }
     Box(
