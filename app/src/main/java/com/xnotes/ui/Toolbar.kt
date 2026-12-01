@@ -344,7 +344,6 @@ private fun ToolbarItemView(
             XnotesIcons.home,
             stringResource(R.string.toolbar_home),
             image = bitmapPainterResource(R.drawable.toolbar_home, preserveColor = true),
-            imageFilterQuality = androidx.compose.ui.graphics.FilterQuality.Low,
         ) { onOpenBackstage() }
         // A name has no room down a side rail.
         ToolbarItem.TITLE -> if (!LocalBar.current.vertical) Tooltip(stringResource(R.string.rename_note)) {
@@ -411,8 +410,8 @@ private fun ToolbarItemView(
                 image = bitmapPainterResource(R.drawable.toolbar_handwriting_to_text, preserveColor = true),
             ) { editor.toggleLiveHandwritingToText() }
 
-        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.toolbar_undo, preserveColor = true), imageFilterQuality = androidx.compose.ui.graphics.FilterQuality.Low) { editor.undo() }
-        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.toolbar_redo, preserveColor = true), imageFilterQuality = androidx.compose.ui.graphics.FilterQuality.Low) { editor.redo() }
+        ToolbarItem.UNDO -> ToolbarIcon(XnotesIcons.undo, stringResource(R.string.undo), enabled = editor.canUndo, shortcut = Keys.UNDO, image = bitmapPainterResource(R.drawable.toolbar_undo, preserveColor = true)) { editor.undo() }
+        ToolbarItem.REDO -> ToolbarIcon(XnotesIcons.redo, stringResource(R.string.redo), enabled = editor.canRedo, shortcut = Keys.REDO, image = bitmapPainterResource(R.drawable.toolbar_redo, preserveColor = true)) { editor.redo() }
 
         ToolbarItem.PAGE_NAV -> {
             ToolbarIcon(
@@ -825,7 +824,6 @@ internal fun ToolbarIcon(
     iconTint: androidx.compose.ui.graphics.Color? = null,
     iconScale: Float = 1.12f,
     imageSize: androidx.compose.ui.unit.Dp? = null,
-    imageFilterQuality: androidx.compose.ui.graphics.FilterQuality = androidx.compose.ui.graphics.FilterQuality.Medium,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
@@ -971,7 +969,6 @@ internal fun ToolbarIcon(
                         painter = image,
                         contentDescription = contentDescription,
                         contentScale = ContentScale.Fit,
-                        filterQuality = imageFilterQuality,
                         modifier = Modifier.fillMaxSize(),
                     )
                 } else if (image == null && glideKey !in setOf<Any>(
@@ -1000,7 +997,6 @@ internal fun ToolbarIcon(
                                 // Crop aggressively instead of fitting the entire pen-panel graphic.
                                 contentScale = ContentScale.Crop,
                                 alignment = Alignment.TopCenter,
-                                filterQuality = imageFilterQuality,
                                 modifier = imageSize?.let { Modifier.size(it) } ?: Modifier.fillMaxSize(),
                             )
                         }
