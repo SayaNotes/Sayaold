@@ -155,7 +155,7 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     var tool by mutableStateOf(Tool.TAPER)
         private set
 
-    /** Bucket fill remains selected until another shape/tool is chosen. */
+    /** Bucket fill is a one-shot action; the selected shape preset remains unchanged. */
     private var bucketFillMode by mutableStateOf(false)
 
     /** Last selected lasso mode; switching to another tool must not reset it. */
@@ -1518,6 +1518,9 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
         }
         command.redo()
         history.push(command)
+        // A successful bucket operation is one-shot. Disarm it only after a real fill/recolour
+        // was applied, leaving the previously selected shape preset ready for the next gesture.
+        bucketFillMode = false
         markDirty()
         refresh()
         publishOverlay()
