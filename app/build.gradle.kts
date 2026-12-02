@@ -49,6 +49,8 @@ android {
             // The tree-sitter parser tables gzip ~6x: compressed packaging keeps the
             // APK at ~12MB instead of ~30MB, at the cost of extract-on-install.
             useLegacyPackaging = true
+            // ONNX Runtime is downloaded on first maths-OCR use; keep its large native core out of the APK.
+            excludes.add("**/libonnxruntime.so")
         }
     }
 
