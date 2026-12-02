@@ -252,12 +252,11 @@ fun Toolbar(
             trailing = onClosePane?.let { { ClosePaneButton(it) } },
             separateSections = true,
             onStylusEvent = onStylusEvent,
+            modifier = if (attachedToBottom && navigationInset > 0.dp) Modifier.offset(y = -navigationInset) else Modifier,
         ) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    // Align the visible islands and their hit bounds with the physical bottom edge.
-                    .then(if (attachedToBottom && navigationInset > 0.dp) Modifier.offset(y = -navigationInset) else Modifier)
                     .onGloballyPositioned { toolbarCoordinates[0] = it.parentLayoutCoordinates ?: it },
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.Bottom,
