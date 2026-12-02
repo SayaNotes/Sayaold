@@ -798,8 +798,20 @@ internal fun DesignedSizeSlider(
                     val targetDot = 4.dp.toPx() + (inferredDiameter * 0.42f - 4.dp.toPx()) * fraction
                     val dotSize = targetDot.roundToInt().coerceIn(1, maskSize)
                     val dot = dotMeasurables[0].measure(Constraints.fixed(dotSize, dotSize))
-                    layout(dotConstraints.maxWidth, dotConstraints.maxHeight) {
-                        dot.place((dotConstraints.maxWidth - dotSize) / 2, (dotConstraints.maxHeight - dotSize) / 2)
+                    // Intrinsic measurement can supply an unbounded maximum width or
+                    // height. Never pass Constraints.Infinity to layout(), which would
+                    // overflow Compose's packed Size representation when a popup opens.
+                    val layoutWidth = dotConstraints.maxWidth
+                        .takeUnless { it == Constraints.Infinity }
+                        ?: dotConstraints.minWidth.coerceAtLeast(1)
+                    val layoutHeight = dotConstraints.maxHeight
+                        .takeUnless { it == Constraints.Infinity }
+                        ?: dotConstraints.minHeight.coerceAtLeast(1)
+                    layout(layoutWidth, layoutHeight) {
+                        dot.place(
+                            (layoutWidth - dotSize).coerceAtLeast(0) / 2,
+                            (layoutHeight - dotSize).coerceAtLeast(0) / 2,
+                        )
                     }
                 }
             }
