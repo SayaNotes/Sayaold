@@ -270,8 +270,16 @@ fun Toolbar(
 @Composable
 private fun CanvasStylusGap(editor: Editor, modifier: Modifier = Modifier) {
     val forwarding = remember(editor) { booleanArrayOf(false) }
+    val attachedToBottom = LocalToolbarLook.current.position == ToolbarPosition.BOTTOM
+    val navigationInset = with(LocalDensity.current) {
+        WindowInsets.navigationBars.getBottom(this).toDp()
+    }
+    val hitTarget = modifier.then(
+        if (attachedToBottom && navigationInset > 0.dp) Modifier.offset(y = -navigationInset)
+        else Modifier
+    )
     Spacer(
-        modifier.pointerInteropFilter { event ->
+        hitTarget.pointerInteropFilter { event ->
             if (!forwarding[0] &&
                 event.actionMasked == android.view.MotionEvent.ACTION_DOWN &&
                 event.getToolType(event.actionIndex) in setOf(
