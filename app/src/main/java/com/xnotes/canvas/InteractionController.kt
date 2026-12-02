@@ -5055,6 +5055,45 @@ class InteractionController(
     /** The styles the selection's drawn items carry, for the restyle popup to open on. */
     fun selectionStyles(): List<DrawStyle> = selection.mapNotNull { DrawStyle.of(it.item) }
 
+    /** First selected ordinary pen stroke and its saved style. */
+    fun selectionPenLook(): com.xnotes.core.history.PenLook? =
+        selection.firstNotNullOfOrNull { selected ->
+            (selected.item as? Stroke)?.takeIf { it.tool.isWritingPen }?.let {
+                com.xnotes.core.history.PenLook(it.tool, it.config)
+            }
+        }
+
+    private var penRestyleBaseline: Map<Stroke, com.xnotes.core.history.PenLook>? = null
+
+    /** Change selected ink between pen nib families; preview drags settle as one undo step. */
+    fun restyleSelectionPens(
+        preview: Boolean = false,
+        change: (com.xnotes.core.history.PenLook) -> com.xnotes.core.history.PenLook,
+    ) {
+        val baseline = penRestyleBaseline ?: selection.mapNotNull { selected ->
+            (selected.item as? Stroke)?.takeIf { !it.locked && it.tool.isWritingPen }
+                ?.let { it to com.xnotes.core.history.PenLook(it.tool, it.config) }
+        }.toMap()
+        if (baseline.isEmpty()) return
+        for ((stroke, before) in baseline) {
+            val next = change(com.xnotes.core.history.PenLook(stroke.tool, stroke.config))
+            stroke.tool = next.tool
+            stroke.config = next.config
+            stroke.invalidate()
+        }
+        penRestyleBaseline = if (preview) baseline else null
+        if (!preview) {
+            val entries = baseline.mapNotNull { (stroke, before) ->
+                val after = com.xnotes.core.history.PenLook(stroke.tool, stroke.config)
+                after.takeIf { it != before }?.let { com.xnotes.core.history.RestylePens.Entry(stroke, before, it) }
+            }
+            if (entries.isNotEmpty()) history.push(com.xnotes.core.history.RestylePens(entries))
+        }
+        state.document.dirty = true
+        onContentChanged()
+        requestRender()
+    }
+
     /** The fills of the selected shapes that have one. */
     fun selectionFills(): List<Rgba> = selection.mapNotNull { (it.item as? ShapeItem)?.fillRgba }
 
