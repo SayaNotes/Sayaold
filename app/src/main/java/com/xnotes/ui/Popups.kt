@@ -723,108 +723,121 @@ internal fun DesignedSizeSlider(
     val span = valueRange.endInclusive - valueRange.start
     val fraction = if (span > 0f) ((value - valueRange.start) / span).coerceIn(0f, 1f) else 0f
 
-    // Keep the original PNG's exact proportions and avoid BoxWithConstraints inside
-    // DropdownMenu's intrinsic measurement path.
-    var artworkWidth by remember { mutableStateOf(0.dp) }
-    val density = LocalDensity.current
-    val artworkHeight = artworkWidth * (828f / 4096f)
-    val railStart = artworkWidth * 0.03f
-    val railEnd = artworkWidth * 0.82f
-    val thumbCenterX = railStart + (railEnd - railStart) * fraction
-    val thumbSize = artworkWidth * 0.095f
-    val railHeight = artworkHeight * 0.13f
-    val railTop = artworkHeight * 0.485f
-    val previewDiameter = (artworkWidth * 0.132f).coerceIn(38.dp, 64.dp)
-    val previewCenterMask = (previewDiameter * 0.30f).coerceIn(12.dp, 20.dp)
-    // Map the full slider range to the full available preview-dot range. The previous
-    // fixed 24 dp ceiling hit the circular preview's cap too early, so 70–100% looked identical.
-    val previewDot = 4.dp + (previewDiameter * 0.42f - 4.dp) * fraction
-
-    Box(
-        modifier = modifier.fillMaxWidth()
-            .aspectRatio(4096f / 828f)
-            .onSizeChanged { size -> artworkWidth = with(density) { size.width.toDp() } },
-    ) {
-        if (artwork != null) {
-            Image(
-                bitmap = artwork.track,
-                contentDescription = "Original artwork size slider with live circular size preview",
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Fit,
-            )
-        }
-
-        if (artworkWidth > 0.dp) {
-            // Transparent interaction/semantics layer only. Its endpoints now match the
-            // actual visible rail, from the far-left cap to the far-right cap.
-            Slider(
-                value = value,
-                onValueChange = onValueChange,
-                onValueChangeFinished = onValueChangeFinished,
-                valueRange = valueRange,
-                steps = steps,
-                enabled = enabled,
-                modifier = Modifier
-                    .offset(x = railStart - 16.dp, y = artworkHeight * 0.55f - 24.dp)
-                    .width((railEnd - railStart) + 32.dp)
-                    .height(48.dp),
-                colors = SliderDefaults.colors(
-                    thumbColor = Color.Transparent,
-                    activeTrackColor = Color.Transparent,
-                    inactiveTrackColor = Color.Transparent,
-                    activeTickColor = Color.Transparent,
-                    inactiveTickColor = Color.Transparent,
-                    disabledThumbColor = Color.Transparent,
-                    disabledActiveTrackColor = Color.Transparent,
-                    disabledInactiveTrackColor = Color.Transparent,
-                ),
-            )
-
-            // Stretch only the pure dark section of the original PNG rail. The source strip stops
-            // before the thumb begins, preventing any silver thumb pixels from stretching into the fill.
-            if (artwork != null && fraction > 0f) {
-                Image(
-                    bitmap = artwork.activeRail,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .offset(x = railStart, y = railTop)
-                        .width((thumbCenterX - railStart + thumbSize * 0.5f).coerceAtLeast(1.dp))
-                        .height(railHeight)
-                        .clip(RoundedCornerShape(percent = 50)),
-                    contentScale = ContentScale.FillBounds,
+    // Measure the PNG, interaction layer and preview together. This avoids the
+    // extra onSizeChanged state update that previously delayed the overlays by a frame.
+    Layout(
+        modifier = modifier.fillMaxWidth().aspectRatio(4096f / 828f),
+        content = {
+            Box {
+                if (artwork != null) {
+                    Image(
+                        bitmap = artwork.track,
+                        contentDescription = "Original artwork size slider with live circular size preview",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit,
+                    )
+                }
+            }
+            Box {
+                Slider(
+                    value = value,
+                    onValueChange = onValueChange,
+                    onValueChangeFinished = onValueChangeFinished,
+                    valueRange = valueRange,
+                    steps = steps,
+                    enabled = enabled,
+                    modifier = Modifier.fillMaxSize(),
+                    colors = SliderDefaults.colors(
+                        thumbColor = Color.Transparent,
+                        activeTrackColor = Color.Transparent,
+                        inactiveTrackColor = Color.Transparent,
+                        activeTickColor = Color.Transparent,
+                        inactiveTickColor = Color.Transparent,
+                        disabledThumbColor = Color.Transparent,
+                        disabledActiveTrackColor = Color.Transparent,
+                        disabledInactiveTrackColor = Color.Transparent,
+                    ),
                 )
             }
-
-            // This is a crop of the original PNG thumb—not a Compose-drawn substitute.
-            if (artwork != null) {
-                Image(
-                    bitmap = artwork.thumb,
-                    contentDescription = "Slider handle",
-                    modifier = Modifier
-                        .offset(x = thumbCenterX - thumbSize / 2f, y = artworkHeight * 0.55f - thumbSize / 2f)
-                        .size(thumbSize),
-                    contentScale = ContentScale.Fit,
-                )
+            Box {
+                if (artwork != null && fraction > 0f) {
+                    Image(
+                        bitmap = artwork.activeRail,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(percent = 50)),
+                        contentScale = ContentScale.FillBounds,
+                    )
+                }
             }
-
-            // Keep the reference's circular checkerboard preview and update only its
-            // central size dot as the slider moves.
+            Box {
+                if (artwork != null) {
+                    Image(
+                        bitmap = artwork.thumb,
+                        contentDescription = "Slider handle",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit,
+                    )
+                }
+            }
             Box(
-                Modifier.offset(
-                    x = artworkWidth * 0.908f - previewCenterMask / 2f,
-                    y = artworkHeight * 0.555f - previewCenterMask / 2f,
-                )
-                    .size(previewCenterMask)
-                    .clip(CircleShape)
-                    .background(Color(0xFFF0F0F0)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    Modifier.size(previewDot)
-                        .clip(CircleShape)
-                        .background(if (enabled) Color.Black else Color.DarkGray),
+                Modifier.fillMaxSize().clip(CircleShape).background(Color(0xFFF0F0F0)),
+            )
+            Box(
+                Modifier.fillMaxSize().clip(CircleShape)
+                    .background(if (enabled) Color.Black else Color.DarkGray),
+            )
+        },
+    ) { measurables, constraints ->
+        val widthPx = (if (constraints.maxWidth != Constraints.Infinity) constraints.maxWidth else constraints.minWidth).coerceAtLeast(1)
+        val heightPx = constraints.constrainHeight((widthPx * (828f / 4096f)).roundToInt().coerceAtLeast(1))
+        val width = widthPx.toFloat()
+        val artworkHeight = heightPx.toFloat()
+        val railStart = width * 0.03f
+        val railEnd = width * 0.82f
+        val thumbCenterX = railStart + (railEnd - railStart) * fraction
+        val thumbSize = width * 0.095f
+        val railTop = artworkHeight * 0.485f
+        val railHeight = artworkHeight * 0.13f
+        val previewDiameter = (width * 0.132f).coerceIn(38.dp.toPx(), 64.dp.toPx())
+        val previewCenterMask = (previewDiameter * 0.30f).coerceIn(12.dp.toPx(), 20.dp.toPx())
+        val previewDot = 4.dp.toPx() + (previewDiameter * 0.42f - 4.dp.toPx()) * fraction
+        val sliderHeight = 48.dp.roundToPx()
+        val sliderWidth = (railEnd - railStart + 32.dp.toPx()).roundToInt().coerceAtLeast(1)
+        val activeWidth = (thumbCenterX - railStart + thumbSize * 0.5f).roundToInt().coerceAtLeast(1)
+        val thumbSizePx = thumbSize.roundToInt().coerceAtLeast(1)
+        val maskPx = previewCenterMask.roundToInt().coerceAtLeast(1)
+        val dotPx = previewDot.roundToInt().coerceAtLeast(1)
+
+        val track = measurables[0].measure(Constraints.fixed(widthPx, heightPx))
+        val slider = measurables[1].measure(Constraints.fixed(sliderWidth, sliderHeight))
+        val activeRail = measurables[2].measure(Constraints.fixed(activeWidth, railHeight.roundToInt().coerceAtLeast(1)))
+        val thumb = measurables[3].measure(Constraints.fixed(thumbSizePx, thumbSizePx))
+        val previewMask = measurables[4].measure(Constraints.fixed(maskPx, maskPx))
+        val previewDotPlaceable = measurables[5].measure(Constraints.fixed(dotPx, dotPx))
+
+        layout(widthPx, heightPx) {
+            track.place(0, 0)
+            slider.place(
+                (railStart - 16.dp.toPx()).roundToInt(),
+                (artworkHeight * 0.55f - 24.dp.toPx()).roundToInt(),
+            )
+            if (artwork != null && fraction > 0f) {
+                activeRail.place(railStart.roundToInt(), railTop.roundToInt())
+            }
+            if (artwork != null) {
+                thumb.place(
+                    (thumbCenterX - thumbSize * 0.5f).roundToInt(),
+                    (artworkHeight * 0.55f - thumbSize * 0.5f).roundToInt(),
                 )
             }
+            previewMask.place(
+                (width * 0.908f - previewCenterMask * 0.5f).roundToInt(),
+                (artworkHeight * 0.555f - previewCenterMask * 0.5f).roundToInt(),
+            )
+            previewDotPlaceable.place(
+                (width * 0.908f - previewDot * 0.5f).roundToInt(),
+                (artworkHeight * 0.555f - previewDot * 0.5f).roundToInt(),
+            )
         }
     }
 }
