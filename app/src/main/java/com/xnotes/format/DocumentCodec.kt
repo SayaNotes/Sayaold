@@ -566,6 +566,7 @@ class DocumentCodec(
         }
         if (s.showCenter) j.name("show_center").value(true)
         if (s.showRadius) j.name("show_radius").value(true)
+        if (s.showAngles) j.name("show_angles").value(true)
         if (s.n != s.shape.defaultN) j.name("n").value(s.n)
         if (s.headStart != s.shape.defaultHeadStart) j.name("head_start").value(s.headStart.id)
         if (s.headEnd != s.shape.defaultHeadEnd) j.name("head_end").value(s.headEnd.id)
@@ -1200,6 +1201,7 @@ class DocumentCodec(
         var shape: String? = null
         var showCenter = false
         var showRadius = false
+        var showAngles = false
         var geom: String? = null
         var flipGeom: String? = null
         var flip: String? = null
@@ -1299,6 +1301,7 @@ class DocumentCodec(
                 "shape" -> s.shape = stringOr(p, "")
                 "show_center" -> s.showCenter = boolOr(p, false)
                 "show_radius" -> s.showRadius = boolOr(p, false)
+                "show_angles" -> s.showAngles = boolOr(p, false)
                 "geom" -> s.geom = stringOrNull(p)
                 "flip_geom" -> s.flipGeom = stringOrNull(p)
                 "flip" -> s.flip = stringOrNull(p)
@@ -1460,6 +1463,7 @@ class DocumentCodec(
         if (s.n > 0) shape.n = s.n
         shape.showCenter = s.showCenter
         shape.showRadius = s.showRadius
+        shape.showAngles = s.showAngles
         s.adj?.let { shape.adj = it }
         s.headStart?.let { shape.headStart = Head.fromId(it) }
         s.headEnd?.let { shape.headEnd = Head.fromId(it) }
