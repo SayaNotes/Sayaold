@@ -7518,6 +7518,15 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     override fun toolConfig(tool: Tool): com.xnotes.core.tools.ToolConfig = controller.configFor(tool)
 
     override val hostShapeConfig: ShapeConfig get() = shapeConfig
+
+    /** Keep the continuous shape strip's position when its popup is dismissed and reopened. */
+    override var hostShapePanelScrollOffset by mutableStateOf(0)
+        private set
+
+    override fun updateShapePanelScrollOffset(offset: Int) {
+        hostShapePanelScrollOffset = offset.coerceAtLeast(0)
+    }
+
     override val hostShapeRecognitionEnabled: Boolean get() = shapeRecognitionEnabled
 
     override fun updateShapeRecognitionEnabled(enabled: Boolean) {
