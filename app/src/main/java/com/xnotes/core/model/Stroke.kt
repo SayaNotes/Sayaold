@@ -221,8 +221,41 @@ class Stroke(
         set(value) {
             if (field == value) return
             field = value
+            if (value) clearTip()
             invalidate()
         }
+
+    /** Temporary live nib endpoint; never enters the saved sample arrays. */
+    @Volatile
+    var tip: Sample? = null
+        private set
+
+    fun setTip(sample: Sample) {
+        val cur = pts
+        if (cur.n == 0 || finished) return
+        val rounded = Sample(
+            cur.ox + (sample.x - cur.ox).toFloat(),
+            cur.oy + (sample.y - cur.oy).toFloat(),
+            sample.pressure.toFloat().toDouble(),
+            sample.t.toFloat().toDouble(),
+        )
+        tip = rounded
+        wet?.setTip(rounded.x, rounded.y, rounded.pressure, rounded.t)
+        cachedGeometry = null
+        cachedPreviewGeometry = null
+        cachedBounds = null
+        cachedClipped = null
+    }
+
+    fun clearTip() {
+        if (tip == null) return
+        tip = null
+        wet?.clearTip()
+        cachedGeometry = null
+        cachedPreviewGeometry = null
+        cachedBounds = null
+        cachedClipped = null
+    }
 
     /** Ink colour with the tool's alpha scale applied (the highlighter uses its configurable
      *  [ToolConfig.highlighterAlpha]; every other tool is opaque, scale 1.0). */
@@ -244,7 +277,7 @@ class Stroke(
     fun geometry(): StrokeGeometry {
         wet?.let { return it.geometry() }
         cachedGeometry?.let { return it }
-        return buildGeometry(pts, Int.MAX_VALUE, finished).also { cachedGeometry = it }
+        return buildGeometry(pts, Int.MAX_VALUE, finished, tip).also { cachedGeometry = it }
     }
 
     /** Geometry for a live render: exact for short strokes, bounded for long live previews. */
@@ -261,23 +294,37 @@ class Stroke(
     private fun paintGeometry(): StrokeGeometry {
         if (finished || (wet != null && wetCacheable && pts.n <= LIVE_PREVIEW_MAX_SAMPLES)) return geometry()
         cachedPreviewGeometry?.let { return it }
-        return buildGeometry(pts, LIVE_PREVIEW_MAX_SAMPLES, finished = false).also {
+        return buildGeometry(pts, LIVE_PREVIEW_MAX_SAMPLES, finished = false, tip = tip).also {
             cachedPreviewGeometry = it
         }
     }
 
-    private fun buildGeometry(s: Samples, maxSamples: Int, finished: Boolean): StrokeGeometry {
+    private fun buildGeometry(s: Samples, maxSamples: Int, finished: Boolean, tip: Sample? = null): StrokeGeometry {
         val n = s.n
-        val count = minOf(n, maxSamples)
+        val total = n + if (tip != null) 1 else 0
+        val count = minOf(total, maxSamples)
         val rx = DoubleArray(count)
         val ry = DoubleArray(count)
         val rp = DoubleArray(count)
-        val rt = s.ta?.let { src -> DoubleArray(count) { i -> src[sourceIndex(i, count, n)].toDouble() } }
+        val rt = if (tip == null) {
+            s.ta?.let { src -> DoubleArray(count) { i -> src[sourceIndex(i, count, total)].toDouble() } }
+        } else {
+            DoubleArray(count) { i ->
+                val source = sourceIndex(i, count, total)
+                if (source < n) s.t(source) else tip.t
+            }
+        }
         for (i in 0 until count) {
-            val source = sourceIndex(i, count, n)
-            rx[i] = s.ox + s.xa[source]
-            ry[i] = s.oy + s.ya[source]
-            rp[i] = s.pa[source].toDouble()
+            val source = sourceIndex(i, count, total)
+            if (source < n) {
+                rx[i] = s.ox + s.xa[source]
+                ry[i] = s.oy + s.ya[source]
+                rp[i] = s.pa[source].toDouble()
+            } else {
+                rx[i] = tip!!.x
+                ry[i] = tip.y
+                rp[i] = tip.pressure
+            }
         }
         return StrokeEngine.build(
             rx, ry, rp, rt,
@@ -357,6 +404,7 @@ class Stroke(
         pa[n] = pressure.toFloat()
         ta?.set(n, time.toFloat())
         pts = Samples(ox, oy, xa, ya, pa, ta, n + 1)
+        tip = null
         val ribbon = wetOrStart()
         if (ribbon == null) {
             invalidate()
