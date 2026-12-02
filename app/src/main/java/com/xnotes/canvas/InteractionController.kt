@@ -5089,14 +5089,14 @@ class InteractionController(
 
     /** Whether all selected outlined shapes/connectors are dashed; null when none can be dashed. */
     fun selectionDashed(): Boolean? {
-        val items = selection.mapNotNull { selected ->
+        val dashedStates = selection.mapNotNull { selected ->
             when (val item = selected.item) {
-                is ShapeItem -> item.takeUnless { it.isFill }
-                is com.xnotes.core.model.ConnectorItem -> item
+                is ShapeItem -> item.takeUnless { it.isFill }?.dashed
+                is ConnectorItem -> item.dashed
                 else -> null
             }
         }
-        return items.takeIf { it.isNotEmpty() }?.all { it.dashed }
+        return dashedStates.takeIf { it.isNotEmpty() }?.all { it }
     }
 
     /** Apply the dashed/solid outline choice to selected shapes and connectors as one undo step. */
