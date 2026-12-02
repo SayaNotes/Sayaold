@@ -575,6 +575,8 @@ class InteractionController(
     private var txCenter = Pt.ZERO
     private var txGrabAngle = 0.0
     private var txStartAngle = 0.0
+    /** Latest content-space pointer during a rotate-handle drag, for the live angle pill. */
+    private var txPointer: Pt? = null
 
     // LONG-PRESS GRAB
     private val handler by lazy { Handler(Looper.getMainLooper()) } // lazy: see [choreographer]
@@ -3133,6 +3135,7 @@ class InteractionController(
         txStartObb = selObb
         txMargin = selectionChromeMargin()
         txHandle = handle
+        txPointer = null
         if (handle == null) {
             val c = selObb?.center ?: content
             txCenter = c
@@ -3159,6 +3162,7 @@ class InteractionController(
             selObb = res.obb
             world = res.transform
         } else {
+            txPointer = content
             val raw = atan2(content.y - txCenter.y, content.x - txCenter.x) - txGrabAngle
             // A sticky zone around each 90-degree step, not a hard quantiser: the box clings to the
             // nearest quarter turn only while within ROTATE_SNAP_STICK of it, and turns freely otherwise.
@@ -3288,6 +3292,7 @@ class InteractionController(
         txSnaps = emptyList()
         txStartObb = null
         txHandle = null
+        txPointer = null
         endFollow()
         // A lone shape knows its own frame, so its box is refound rather than kept as dragged.
         if ((selection.singleOrNull()?.item as? ShapeItem)?.frameObb() != null) selObb = selectionBox()
@@ -5989,6 +5994,7 @@ class InteractionController(
             state.zoomingInProgress = false
             state.invalidateCachesForZoom()
         }
+        txPointer = null
         mode = PointerMode.IDLE
     }
 
@@ -6171,6 +6177,20 @@ class InteractionController(
         eraserCursor?.let {
             val radius = eraserRadius() * state.zoom
             r.strokeEllipse(it, radius, radius, Pen(state.palette.textDim, 1.3, cosmetic = true))
+        }
+
+        // Live rotation angle, anchored just above the pointer while the selection rotate grip
+        // is dragged. Match Sponka's readout convention: show the selected frame's current
+        // orientation as a normalized 0–359 degree value, updating on every pointer move.
+        if (mode == PointerMode.TRANSFORM && txHandle == null) {
+            val pointer = txPointer
+            val box = selObb
+            if (pointer != null && box != null) {
+                val turn = box.angle
+                val degrees = Math.round(Math.toDegrees(atan2(-sin(turn), cos(turn)))).toInt().mod(360)
+                val at = state.contentToViewport(pointer) + Pt(30.0, -30.0) * state.devicePxPerDp
+                drawReadout(r, "$degrees°", at, state.devicePxPerDp, state.palette)
+            }
         }
 
         // Ruler (viewport space; floats above all content and the live stroke).
