@@ -611,7 +611,17 @@ private fun ToolButton(
             else -> 0
         }
     } else 0
-    val nibMask: androidx.compose.ui.graphics.painter.Painter? = null
+    // These masks are toolbar-only overlays, each traced to its own 500px source artwork.
+    // Their translucent white alpha preserves the original grain, bristle lines and metallic shading.
+    val nibMaskResource = when (displayTool) {
+        Tool.PEN -> R.drawable.toolbar_marker_nib_mask
+        Tool.CALLIGRAPHY -> R.drawable.toolbar_calligraphy_nib_mask
+        Tool.TAPER -> R.drawable.toolbar_taper_nib_mask
+        Tool.HIGHLIGHTER -> R.drawable.toolbar_highlighter_nib_mask
+        else -> 0
+    }
+    val nibMask: androidx.compose.ui.graphics.painter.Painter? =
+        if (nibMaskResource != 0) bitmapPainterResource(nibMaskResource) else null
     val nibColor = editor.toolConfig(displayTool).colorOverride?.toComposeColor()
         ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor()
         ?: androidx.compose.ui.graphics.Color.Black
@@ -1005,12 +1015,38 @@ internal fun ToolbarIcon(
                                 painter = nibMask,
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
-                                   alignment = Alignment.TopCenter,
+                                alignment = Alignment.TopCenter,
                                 colorFilter = ColorFilter.tint(nibColor, BlendMode.SrcIn),
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = imageSize?.let { Modifier.size(it) } ?: Modifier.fillMaxSize(),
                             )
                         }
-                        if (!stampGlyph.isNullOrBlank()) Text(stampGlyph, fontSize = 9.sp, modifier = Modifier.align(Alignment.TopCenter).offset(y = 1.dp))
+                        // Stamp artwork has three distinct star positions. Cover each original
+                        // star cleanly, then place the selected glyph at the same three centres.
+                        if (!stampGlyph.isNullOrBlank() && glideKey == Tool.STAMP) {
+                            val glyphSize = (bar.icon.value * 0.31f).sp
+                            val coverSize = bar.icon * 0.48f
+                            Box(
+                                Modifier.align(Alignment.TopCenter)
+                                    .offset(x = -bar.icon * 0.37f, y = bar.icon * 0.43f)
+                                    .size(coverSize * 0.72f)
+                                    .background(androidx.compose.ui.graphics.Color.White, CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) { Text(stampGlyph, fontSize = glyphSize, maxLines = 1) }
+                            Box(
+                                Modifier.align(Alignment.TopCenter)
+                                    .offset(x = bar.icon * 0.02f, y = bar.icon * 0.08f)
+                                    .size(coverSize)
+                                    .background(androidx.compose.ui.graphics.Color.White, CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) { Text(stampGlyph, fontSize = glyphSize * 1.18f, maxLines = 1) }
+                            Box(
+                                Modifier.align(Alignment.TopCenter)
+                                    .offset(x = bar.icon * 0.39f, y = bar.icon * 0.19f)
+                                    .size(coverSize * 0.70f)
+                                    .background(androidx.compose.ui.graphics.Color.White, CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) { Text(stampGlyph, fontSize = glyphSize * 0.88f, maxLines = 1) }
+                        }
                     }
                 }
             }
