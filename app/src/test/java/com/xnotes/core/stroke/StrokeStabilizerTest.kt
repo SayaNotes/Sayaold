@@ -6,6 +6,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StrokeStabilizerTest {
+    @Test fun sponkaFilterExposesLiveTipTiming() {
+        val filter = StrokeStabilizer(50.0, StrokeStabilizer.DEFAULT_CROSSOVER, 1.0)
+        filter.start(0.0, 0.0, 0.0)
+        filter.step(100.0, 0.0, 16.0)
+        assertTrue("the filter should report that it has moved", filter.moved)
+        assertTrue("the live tip timestamp should lead the filtered point", filter.tipTime > 16.0)
+        assertTrue("the filtered point must not overshoot the nib", filter.x <= 100.0)
+    }
+
     @Test fun disabledStabilizationLeavesInputUntouched() {
         val filter = StrokeStabilizer(0.0, 2.0 * Math.PI * 9.0, 1.0)
         val point = Pt(12.5, -7.25)
