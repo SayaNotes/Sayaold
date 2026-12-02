@@ -819,20 +819,40 @@ private fun SelectionStylePopup(host: SelectionMenuHost, onDismiss: () -> Unit) 
                 Spacer(Modifier.size(8.dp))
                 StyleCaption("Pen style")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(Tool.PEN, Tool.DASHED, Tool.CALLIGRAPHY, Tool.SPEED, Tool.TAPER).forEach { candidate ->
-                        ModeChip(
-                            when (candidate) {
-                                Tool.PEN -> "Normal"
-                                Tool.DASHED -> "Dash"
-                                Tool.CALLIGRAPHY -> "Calligraphy"
-                                Tool.SPEED -> "Speed"
-                                Tool.TAPER -> "Taper"
-                                else -> candidate.id
-                            },
-                            selected = penLook.tool == candidate,
+                    listOf(
+                        Tool.PEN to (R.drawable.ic_stroke_regular to "Normal"),
+                        Tool.DASHED to (R.drawable.ic_stroke_dashed to "Dash"),
+                        Tool.CALLIGRAPHY to (R.drawable.ic_stroke_calligraphy to "Calligraphy"),
+                        Tool.SPEED to (R.drawable.ic_stroke_speed to "Speed"),
+                        Tool.TAPER to (R.drawable.ic_stroke_taper to "Taper"),
+                    ).forEach { (candidate, artwork) ->
+                        val selected = penLook.tool == candidate
+                        Box(
+                            Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(
+                                    if (selected) palette.selectionBackground.toComposeColor()
+                                    else palette.surface.toComposeColor()
+                                )
+                                .border(
+                                    1.dp,
+                                    if (selected) palette.accent.toComposeColor() else palette.border.toComposeColor(),
+                                    RoundedCornerShape(8.dp),
+                                )
+                                .clickable {
+                                    host.restyleSelectionPens { it.asPen(candidate) }
+                                    penLook = penLook.asPen(candidate)
+                                }
+                                .semantics { contentDescription = artwork.second },
+                            contentAlignment = Alignment.Center,
                         ) {
-                            host.restyleSelectionPens { it.asPen(candidate) }
-                            penLook = penLook.asPen(candidate)
+                            Icon(
+                                painter = painterResource(artwork.first),
+                                contentDescription = artwork.second,
+                                modifier = Modifier.size(24.dp),
+                                tint = if (selected) palette.accent.toComposeColor() else palette.text.toComposeColor(),
+                            )
                         }
                     }
                 }
