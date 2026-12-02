@@ -120,6 +120,8 @@ data class ToolConfig(
     val scribbleErase: Boolean = false,
     /** Eraser: a deliberate swipe clears the page it starts on. Only used by [Tool.ERASER]. */
     val eraseWholePageOnSwipe: Boolean = false,
+    /** Eraser: grows with pointer speed, returning to its base radius when slowed. Only [Tool.ERASER]. */
+    val dynamicErase: Boolean = false,
     /** Tape: what a drag lays, a straight strip, a rectangle or a freehand band. Only used by [Tool.TAPE]. */
     val tapeMode: TapeMode = TapeMode.STRAIGHT,
     /** Tape: what is printed on it. Only used by [Tool.TAPE]. */
