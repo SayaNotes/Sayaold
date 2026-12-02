@@ -521,7 +521,7 @@ fun PreferencesPane(
                 Spacer(Modifier.height(8.dp))
                 FieldLabel("Handwriting maths recognition")
                 Text(
-                    "Pix2Text MFR 1.5 converts selected handwritten formulas into editable LaTeX. The model downloads once (about 120 MB) and then works offline.",
+                    "Pix2Text MFR 1.5 converts selected handwritten formulas into editable LaTeX. The model (~120 MB) and ONNX runtime (~12 MB) download once; after that, recognition works offline.",
                     color = palette.textDim.toComposeColor(),
                     fontSize = 12.sp,
                 )
