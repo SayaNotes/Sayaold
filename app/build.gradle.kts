@@ -133,6 +133,7 @@ dependencies {
     implementation(libs.latex.renderer)
     implementation(libs.bundles.commonmark)
     implementation(libs.okhttp)
+    implementation(libs.onnxruntime.android)
     debugImplementation(libs.androidx.ui.tooling)
 
     testImplementation(libs.junit)
