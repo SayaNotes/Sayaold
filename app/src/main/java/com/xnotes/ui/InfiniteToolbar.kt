@@ -132,7 +132,7 @@ fun InfiniteToolbar(
                                     Tool.SPEED -> R.drawable.speed_pen_toolbar_icon
                                     Tool.TAPER -> R.drawable.toolbar_taper_pen
                                     Tool.LASER -> R.drawable.toolbar_laser
-                                    Tool.STAMP -> R.drawable.toolbar_stamp_pen
+                                    Tool.STAMP -> 0
                                     Tool.HIGHLIGHTER -> R.drawable.toolbar_highlighter
                                     Tool.ERASER -> R.drawable.toolbar_eraser
                                     Tool.PAN -> R.drawable.toolbar_pan
