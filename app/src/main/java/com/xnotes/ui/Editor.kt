@@ -7453,6 +7453,10 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         }
         command.redo()
         history.push(command)
+        // Bucket fill is a one-shot action. After a successful fill or recolour,
+        // disarm it while keeping Tool.SHAPE and shapeConfig unchanged so the
+        // previously selected shape preset is ready for the next gesture.
+        bucketFillMode = false
         afterHistory(state.document.pages, null, regions = touchedRegions(command))
     }
 
