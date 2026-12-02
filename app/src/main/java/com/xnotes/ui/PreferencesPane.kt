@@ -744,6 +744,24 @@ fun PreferencesPane(
                     color = palette.textDim.toComposeColor(),
                     fontSize = 12.sp,
                 )
+                CheckRow("Automatic cache memory", prefs.cacheMemoryMb == 0) { automatic ->
+                    update(prefs.copy(cacheMemoryMb = if (automatic) 0 else 256))
+                }
+                if (prefs.cacheMemoryMb > 0) {
+                    FieldLabel("Cache memory: ${prefs.cacheMemoryMb} MB")
+                    DesignedSizeSlider(
+                        value = prefs.cacheMemoryMb.toFloat(),
+                        onValueChange = { update(prefs.copy(cacheMemoryMb = Math.round(it / 32f) * 32)) },
+                        valueRange = 64f..1024f,
+                        steps = 29,
+                        modifier = Modifier.width(280.dp),
+                    )
+                    Text(
+                        "Higher limits keep more nearby pages ready, but use more memory. Automatic is recommended for most devices.",
+                        color = palette.textDim.toComposeColor(),
+                        fontSize = 12.sp,
+                    )
+                }
                 CheckRow(stringResource(R.string.pref_enable_front_buffering), prefs.enableFrontBuffering) {
                     update(prefs.copy(enableFrontBuffering = it))
                 }
