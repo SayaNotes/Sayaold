@@ -227,7 +227,7 @@ internal fun ToolbarFrame(
                             .horizontalScroll(rememberScrollState())
                             .padding(horizontal = 4.dp)
                     }).then(
-                        if (onStylusEvent != null) Modifier.pointerInteropFilter(onStylusEvent) else Modifier,
+                        if (onStylusEvent != null) Modifier.pointerInteropFilter(onTouchEvent = onStylusEvent) else Modifier,
                     ).toolGlide(glide, armed),
                     verticalAlignment = Alignment.CenterVertically,
                 ) { content() }
