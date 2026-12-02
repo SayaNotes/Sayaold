@@ -529,11 +529,6 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
  * row so all six pen illustrations share one true bottom baseline.
  */
 /**
- * Strip the opaque near-white canvas from the metallic size slider assets.
- * A border-seeded flood fill removes only background connected to the outside, preserving
- * the silver gradients and bright specular highlights enclosed by the track and thumb.
- */
-/**
  * Load the complete supplied size-control reference artwork without cropping it.
  * The original image contains the metallic slider and the circular size preview together.
  */
