@@ -24,8 +24,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -575,28 +575,35 @@ internal fun DesignedSizeSlider(
     val span = valueRange.endInclusive - valueRange.start
     val fraction = if (span > 0f) ((value - valueRange.start) / span).coerceIn(0f, 1f) else 0f
 
-    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        // The source artwork is 4096 × 828. Derive height from its exact aspect ratio so
-        // the transparent margins and both visual elements remain intact at every panel width.
-        val artworkWidth = maxWidth
-        val artworkHeight = artworkWidth * (828f / 4096f)
-        val thumbDiameter = (artworkWidth * 0.072f).coerceIn(24.dp, 38.dp)
-        val previewDiameter = (artworkWidth * 0.132f).coerceIn(38.dp, 64.dp)
-        val previewCenterMask = (previewDiameter * 0.30f).coerceIn(12.dp, 20.dp)
-        val previewDot = (4f + fraction * 20f).dp.coerceAtMost(previewDiameter * 0.42f)
+    // Avoid BoxWithConstraints here: Material3 DropdownMenu measures its scrollable
+    // content intrinsically, and BoxWithConstraints is a SubcomposeLayout that cannot
+    // answer intrinsic queries. A regular Box plus onSizeChanged keeps the same responsive
+    // artwork geometry without introducing a subcomposition into the popup measurement tree.
+    var artworkWidth by remember { mutableStateOf(0.dp) }
+    val density = LocalDensity.current
+    val artworkHeight = artworkWidth * (828f / 4096f)
+    val thumbDiameter = (artworkWidth * 0.072f).coerceIn(24.dp, 38.dp)
+    val previewDiameter = (artworkWidth * 0.132f).coerceIn(38.dp, 64.dp)
+    val previewCenterMask = (previewDiameter * 0.30f).coerceIn(12.dp, 20.dp)
+    val previewDot = (4f + fraction * 20f).dp.coerceAtMost(previewDiameter * 0.42f)
 
-        Box(Modifier.fillMaxWidth().height(artworkHeight)) {
-            if (artwork != null) {
-                Image(
-                    bitmap = artwork,
-                    contentDescription = "Size slider with live circular size preview",
-                    modifier = Modifier.fillMaxSize(),
-                    // Exact source ratio is used above; Fit guarantees no part of the upload is cropped.
-                    contentScale = ContentScale.Fit,
-                    alignment = Alignment.Center,
-                )
-            }
+    Box(
+        modifier = modifier.fillMaxWidth()
+            .aspectRatio(4096f / 828f)
+            .onSizeChanged { size -> artworkWidth = with(density) { size.width.toDp() } },
+    ) {
+        if (artwork != null) {
+            Image(
+                bitmap = artwork,
+                contentDescription = "Size slider with live circular size preview",
+                modifier = Modifier.fillMaxSize(),
+                // Exact source ratio is used above; Fit guarantees no part of the upload is cropped.
+                contentScale = ContentScale.Fit,
+                alignment = Alignment.Center,
+            )
+        }
 
+        if (artworkWidth > 0.dp) {
             // The uploaded image contains a decorative starting thumb. Mask just that
             // thumb, leaving the original rail untouched; the live thumb is drawn below.
             Box(
