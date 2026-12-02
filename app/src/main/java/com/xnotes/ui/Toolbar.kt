@@ -209,6 +209,7 @@ fun Toolbar(
         // writing gaps in the coordinate space of ToolbarFrame's own touch surface.
         val sections = editor.toolbarLayout.visibleSections
         val gapBounds = remember(sections.size) { mutableMapOf<Int, android.graphics.RectF>() }
+        val gapCoordinates = remember(sections.size) { mutableMapOf<Int, LayoutCoordinates>() }
         val toolbarCoordinates = remember { arrayOfNulls<LayoutCoordinates>(1) }
         val gapForwarding = remember(editor) { booleanArrayOf(false) }
         val attachedToBottom = LocalToolbarLook.current.position == ToolbarPosition.BOTTOM
@@ -256,7 +257,12 @@ fun Toolbar(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .onGloballyPositioned { toolbarCoordinates[0] = it.parentLayoutCoordinates ?: it },
+                    .onGloballyPositioned { coordinates ->
+                        toolbarCoordinates[0] = coordinates.parentLayoutCoordinates ?: coordinates
+                        gapCoordinates.forEach { (index, gap) ->
+                            updateCanvasGapBounds(index, gap, toolbarCoordinates[0], gapBounds)
+                        }
+                    },
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.Bottom,
             ) {
@@ -265,6 +271,7 @@ fun Toolbar(
                         CanvasStylusGap(
                             index = index,
                             gapBounds = gapBounds,
+                            gapCoordinates = gapCoordinates,
                             toolbarCoordinates = toolbarCoordinates,
                             modifier = Modifier.weight(1f).height(LocalBar.current.thickness),
                         )
@@ -301,30 +308,40 @@ fun Toolbar(
 }
 
 /**
- * A transparent hit target for one of the bottom toolbar gaps. Android's embedded canvas view
- * does not receive a stylus DOWN through the Compose overlay reliably in these empty regions, so
- * forward the complete stylus stream directly to the canvas view using screen-space coordinates.
+ * Measures one transparent toolbar gap. The actual stylus listener lives on ToolbarFrame so it
+ * receives the event before the toolbar glide handler; this spacer only reports its hit bounds.
  * Finger input is deliberately left untouched.
  */
 @Composable
 private fun CanvasStylusGap(
     index: Int,
     gapBounds: MutableMap<Int, android.graphics.RectF>,
+    gapCoordinates: MutableMap<Int, LayoutCoordinates>,
     toolbarCoordinates: Array<LayoutCoordinates?>,
     modifier: Modifier = Modifier,
 ) {
     Spacer(
         modifier.onGloballyPositioned { coordinates ->
-            val parent = toolbarCoordinates[0] ?: return@onGloballyPositioned
-            val topLeft = parent.localPositionOf(coordinates, Offset.Zero)
-            val bounds = gapBounds.getOrPut(index) { android.graphics.RectF() }
-            bounds.set(
-                topLeft.x,
-                topLeft.y,
-                topLeft.x + coordinates.size.width,
-                topLeft.y + coordinates.size.height,
-            )
+            gapCoordinates[index] = coordinates
+            updateCanvasGapBounds(index, coordinates, toolbarCoordinates[0], gapBounds)
         },
+    )
+}
+
+private fun updateCanvasGapBounds(
+    index: Int,
+    coordinates: LayoutCoordinates,
+    parent: LayoutCoordinates?,
+    gapBounds: MutableMap<Int, android.graphics.RectF>,
+) {
+    val parentCoordinates = parent ?: return
+    val topLeft = parentCoordinates.localPositionOf(coordinates, Offset.Zero)
+    val bounds = gapBounds.getOrPut(index) { android.graphics.RectF() }
+    bounds.set(
+        topLeft.x,
+        topLeft.y,
+        topLeft.x + coordinates.size.width,
+        topLeft.y + coordinates.size.height,
     )
 }
 
