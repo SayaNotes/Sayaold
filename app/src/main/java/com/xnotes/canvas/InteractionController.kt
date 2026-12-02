@@ -1488,17 +1488,17 @@ class InteractionController(
         if (state.pageRects.getOrNull(pi) == null) return
         val vp = magnetize(Pt(vx, vy))
         val nib = state.viewportToContent(vp)
-        var sampleTime = (timeMs - strokeStartTimeMs).toDouble()
+        var sampleElapsed = (timeMs - strokeStartTimeMs).toDouble()
         val steady = strokeStabilizer?.takeIf { !stroke.straight }
         val content = when {
             steady == null -> nib
             force -> {
-                if (steady.moved) sampleTime = steady.tipTime
+                if (steady.moved) sampleElapsed = steady.tipTime
                 stroke.clearTip()
                 nib
             }
             else -> {
-                steady.step(nib.x, nib.y, sampleTime)
+                steady.step(nib.x, nib.y, sampleElapsed)
                 com.xnotes.core.geometry.Pt(steady.x, steady.y)
             }
         }
@@ -1516,7 +1516,7 @@ class InteractionController(
         }
         val local = state.toPageSpace(pi, content)
         // Only Speed Pen consumes per-sample timing; other pens keep the compact timestamp-free arrays.
-        val sampleTime = if (stroke.tool == Tool.SPEED) sampleTime else 0.0
+        val sampleTime = if (stroke.tool == Tool.SPEED) sampleElapsed else 0.0
         if (stroke.straight) {
             // Straight-line mode: the stroke is always pen-down → current point, so the moving
             // endpoint just tracks the pointer (decimation/spacing gates don't apply). Near an axis
