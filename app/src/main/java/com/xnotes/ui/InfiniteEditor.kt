@@ -950,14 +950,14 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     override fun selectionStyles(): List<DrawStyle> = selection.items.mapNotNull { DrawStyle.of(it) }
 
     override fun selectionDashed(): Boolean? {
-        val items = selection.items.mapNotNull { item ->
+        val dashedStates = selection.items.mapNotNull { item ->
             when (item) {
-                is ShapeItem -> item.takeUnless { it.isFill }
-                is com.xnotes.core.model.ConnectorItem -> item
+                is ShapeItem -> item.takeUnless { it.isFill }?.dashed
+                is com.xnotes.core.model.ConnectorItem -> item.dashed
                 else -> null
             }
         }
-        return items.takeIf { it.isNotEmpty() }?.all { it.dashed }
+        return dashedStates.takeIf { it.isNotEmpty() }?.all { it }
     }
 
     override fun restyleSelectionDashed(dashed: Boolean) {
