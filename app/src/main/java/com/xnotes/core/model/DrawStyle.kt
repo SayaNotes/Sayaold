@@ -7,7 +7,14 @@ package com.xnotes.core.model
  * Only items that actually carry both have a style: images have neither, and a text box owns its
  * own typography (see [TextStyle]) rather than a stroke width.
  */
-data class DrawStyle(val color: Rgba, val width: Double) {
+data class DrawStyle(
+    val color: Rgba,
+    val width: Double,
+    /** Nullable so ordinary colour/width edits leave an item's dash pattern untouched. */
+    val dashed: Boolean? = null,
+    val dashLength: Double? = null,
+    val dashGap: Double? = null,
+) {
 
     fun applyTo(item: CanvasItem) {
         when (item) {
@@ -29,6 +36,9 @@ data class DrawStyle(val color: Rgba, val width: Double) {
                 }
                 item.strokeRgba = color
                 item.strokeWidth = width
+                dashed?.let { item.dashed = it }
+                dashLength?.let { item.dashLength = it }
+                dashGap?.let { item.dashGap = it }
             }
             is TapeItem -> {
                 item.rgba = color
@@ -42,6 +52,9 @@ data class DrawStyle(val color: Rgba, val width: Double) {
                 }
                 item.strokeRgba = color
                 item.strokeWidth = width
+                dashed?.let { item.dashed = it }
+                dashLength?.let { item.dashLength = it }
+                dashGap?.let { item.dashGap = it }
             }
             is TableItem -> {
                 item.strokeRgba = color
@@ -56,8 +69,8 @@ data class DrawStyle(val color: Rgba, val width: Double) {
         /** [item]'s current style, or null when it has no colour and width to change. */
         fun of(item: CanvasItem): DrawStyle? = when (item) {
             is Stroke -> DrawStyle(item.config.rgba, item.config.baseWidth)
-            is ShapeItem -> if (item.isFill) null else DrawStyle(item.strokeRgba, item.strokeWidth)
-            is ConnectorItem -> DrawStyle(item.strokeRgba, item.strokeWidth)
+            is ShapeItem -> if (item.isFill) null else DrawStyle(item.strokeRgba, item.strokeWidth, item.dashed, item.dashLength, item.dashGap)
+            is ConnectorItem -> DrawStyle(item.strokeRgba, item.strokeWidth, item.dashed, item.dashLength, item.dashGap)
             is TableItem -> DrawStyle(item.strokeRgba, item.strokeWidth)
             is TapeItem -> DrawStyle(item.rgba, item.shape.width)
             is TextItem -> DrawStyle(item.rgba, NO_WIDTH)
