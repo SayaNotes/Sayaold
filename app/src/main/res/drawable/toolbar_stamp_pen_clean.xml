@@ -1,0 +1,38 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="500dp"
+    android:height="500dp"
+    android:viewportWidth="500"
+    android:viewportHeight="500">
+
+    <!-- Clean stamp tile; the selected emoji is drawn once over the blank face. -->
+    <path
+        android:fillColor="#FFFDFB"
+        android:strokeColor="#FFE4E1DC"
+        android:strokeWidth="5"
+        android:pathData="M72,12 H428 Q488,12 488,72 V428 Q488,488 428,488 H72 Q12,488 12,428 V72 Q12,12 72,12 Z" />
+
+    <!-- Dark handle, kept visible below the stamp head. -->
+    <path
+        android:fillColor="#FF171717"
+        android:pathData="M224,220 Q224,207 237,207 H263 Q276,207 276,220 V443 Q276,457 263,457 H237 Q224,457 224,443 Z" />
+    <path
+        android:fillColor="#FF454545"
+        android:pathData="M232,222 Q232,216 238,216 H243 V448 H238 Q232,448 232,442 Z" />
+    <path
+        android:fillColor="#FF080808"
+        android:pathData="M258,216 H263 Q268,216 268,222 V442 Q268,448 263,448 H258 Z" />
+
+    <!-- Single blank gold stamp face: no preset stars or other symbols. -->
+    <path
+        android:fillColor="#FFB96A12"
+        android:pathData="M148,82 Q148,65 165,65 H335 Q352,65 352,82 V247 Q352,264 335,264 H165 Q148,264 148,247 Z" />
+    <path
+        android:fillColor="#FFFFD36A"
+        android:pathData="M163,82 Q163,80 167,80 H333 Q337,80 337,84 V238 Q337,249 326,249 H174 Q163,249 163,238 Z" />
+    <path
+        android:fillColor="#FFFFE9A8"
+        android:pathData="M176,94 H324 Q325,94 325,96 V220 Q325,232 313,232 H187 Q176,232 176,220 Z" />
+    <path
+        android:fillColor="#22FFFFFF"
+        android:pathData="M176,94 H324 Q325,94 325,96 V115 H176 Z" />
+</vector>
