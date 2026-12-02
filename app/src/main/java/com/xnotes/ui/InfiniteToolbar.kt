@@ -150,7 +150,7 @@ fun InfiniteToolbar(
                                     // Retain the existing fallback artwork only for styles without a supplied PNG.
                                     Tool.SPEED -> R.drawable.pen_tool_speed
                                     Tool.LASER -> R.drawable.pen_tool_laser
-                                    Tool.STAMP -> R.drawable.toolbar_stamp_pen_clean
+                                    Tool.STAMP -> R.drawable.pen_tool_stamp
                                     else -> null
                                 }
                                 val nibMaskRes = when (displayTool) {
@@ -169,7 +169,7 @@ fun InfiniteToolbar(
                                 val nibColor = editor.toolConfig(displayTool).colorOverride?.toComposeColor()
                                     ?: editor.toolbarColors.getOrNull(editor.activeColorIndex)?.toComposeColor()
                                     ?: androidx.compose.ui.graphics.Color.Black
-                                val stampGlyph = if (displayTool == Tool.STAMP) editor.toolConfig(Tool.STAMP).stampGlyph else null
+                                val stampGlyph: String? = null
                                 ToolbarIcon(
                                     icon,
                                     stringResource(displayTool.labelRes),
