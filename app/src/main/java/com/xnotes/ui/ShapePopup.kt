@@ -245,7 +245,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             // Horizontal swipes switch the lightweight page state.
                             var horizontalDrag by remember { mutableStateOf(0f) }
                             Box(
-                                Modifier.fillMaxWidth().height(150.dp).pointerInput(page, shapePages.size) {
+                                Modifier.fillMaxWidth().height(168.dp).pointerInput(page, shapePages.size) {
                                     detectHorizontalDragGestures(
                                         onDragEnd = {
                                             if (horizontalDrag < -48f) changeShapePage(page + 1)
@@ -268,14 +268,14 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                         horizontalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterHorizontally),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Box(Modifier.weight(1f).height(46.dp), contentAlignment = Alignment.Center) {
+                                        Box(Modifier.weight(1f).height(52.dp), contentAlignment = Alignment.Center) {
                                             KindChip(
                                                 XnotesIcons.shapeRecognize,
                                                 "Recognize",
                                                 selected = editor.hostShapeRecognitionEnabled,
-                                                iconSize = 30.dp,
+                                                iconSize = 35.dp,
                                                 note3Style = true,
-                                                modifier = Modifier.fillMaxWidth().height(42.dp),
+                                                modifier = Modifier.fillMaxWidth().height(48.dp),
                                             ) {
                                                 val enable = !editor.hostShapeRecognitionEnabled
                                                 editor.setBucketFillArmed(false)
@@ -284,15 +284,15 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             }
                                         }
                                         shapePages[page].take(4).forEach { preset ->
-                                            Box(Modifier.weight(1f).height(46.dp), contentAlignment = Alignment.Center) {
+                                            Box(Modifier.weight(1f).height(52.dp), contentAlignment = Alignment.Center) {
                                                 KindChip(
                                                     ShapeIcons.of(preset),
                                                     chipLabel(preset),
                                                     selected = preset.key == config.preset,
                                                     latex = chipLatex(preset),
-                                                    iconSize = 30.dp,
+                                                    iconSize = 35.dp,
                                                     note3Style = true,
-                                                    modifier = Modifier.fillMaxWidth().height(42.dp),
+                                                    modifier = Modifier.fillMaxWidth().height(48.dp),
                                                 ) {
                                                     editor.updateShapeRecognitionEnabled(false)
                                                     editor.setBucketFillArmed(false)
@@ -301,7 +301,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             }
                                         }
                                         repeat((4 - shapePages[page].take(4).size).coerceAtLeast(0)) {
-                                            Spacer(Modifier.weight(1f).height(46.dp))
+                                            Spacer(Modifier.weight(1f).height(52.dp))
                                         }
                                     }
                                     val remainingShapeTiles = shapePages[page].drop(4)
@@ -314,7 +314,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                         ) {
                                             gridRow.forEach { preset ->
                                                 Box(
-                                                    modifier = Modifier.weight(1f).height(46.dp),
+                                                    modifier = Modifier.weight(1f).height(52.dp),
                                                     contentAlignment = Alignment.Center,
                                                 ) {
                                                     KindChip(
@@ -322,9 +322,9 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                         chipLabel(preset),
                                                         selected = preset.key == config.preset,
                                                         latex = chipLatex(preset),
-                                                        iconSize = 30.dp,
+                                                        iconSize = 35.dp,
                                                         note3Style = true,
-                                                        modifier = Modifier.fillMaxWidth().height(42.dp),
+                                                        modifier = Modifier.fillMaxWidth().height(48.dp),
                                                     ) {
                                                         editor.updateShapeRecognitionEnabled(false)
                                                         editor.setBucketFillArmed(false)
@@ -334,21 +334,21 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             }
                                             if (rowIndex == 1) {
                                                 repeat((4 - gridRow.size).coerceAtLeast(0)) {
-                                                    Spacer(Modifier.weight(1f).height(46.dp))
+                                                    Spacer(Modifier.weight(1f).height(52.dp))
                                                 }
-                                                Box(Modifier.weight(1f).height(46.dp), contentAlignment = Alignment.Center) {
+                                                Box(Modifier.weight(1f).height(52.dp), contentAlignment = Alignment.Center) {
                                                     KindChip(
                                                         Icons.Default.FormatColorFill,
                                                         "Bucket fill",
                                                         selected = editor.hostBucketFillArmed,
-                                                        iconSize = 30.dp,
+                                                        iconSize = 35.dp,
                                                         note3Style = true,
-                                                        modifier = Modifier.fillMaxWidth().height(42.dp),
+                                                        modifier = Modifier.fillMaxWidth().height(48.dp),
                                                     ) { editor.setBucketFillArmed(!editor.hostBucketFillArmed) }
                                                 }
                                             } else {
                                                 repeat((5 - gridRow.size).coerceAtLeast(0)) {
-                                                    Spacer(Modifier.weight(1f).height(46.dp))
+                                                    Spacer(Modifier.weight(1f).height(52.dp))
                                                 }
                                             }
                                         }
