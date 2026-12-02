@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="500dp"
+    android:height="500dp"
+    android:viewportWidth="500"
+    android:viewportHeight="500">
+    <!-- Brush hair only. The curved perimeter follows the tuft while leaving the wooden ferrule visible. -->
+    <path
+        android:fillColor="#70FFFFFF"
+        android:pathData="M309,42
+            C297,54 280,73 263,91
+            C241,115 218,143 198,169
+            C184,188 178,207 179,222
+            C180,230 185,233 193,231
+            C219,224 244,224 267,228
+            C290,232 313,236 329,226
+            C335,220 333,206 329,190
+            C321,160 313,129 309,99
+            C306,77 306,58 309,42
+            Z" />
+</vector>
