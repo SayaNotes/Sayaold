@@ -142,10 +142,17 @@ class CanvasState(
 
     /** Manual cache budget in MiB; 0 selects the device-aware automatic budget. */
     var cacheMemoryMb: Int = 0
+    /** Physical device RAM, supplied by the Android host; 0 falls back to the app heap limit. */
+    var deviceRamBytes: Long = 0L
 
     /** Current page-cache budget, shared by ink, background and highlighter surfaces. */
-    fun cacheBudgetBytes(): Long = if (cacheMemoryMb > 0) cacheMemoryMb.coerceIn(64, 1024).toLong() shl 20
-        else CacheBudget.automatic(viewportW, viewportH, Runtime.getRuntime().maxMemory() / 16L)
+    fun cacheBudgetBytes(): Long {
+        val ram = deviceRamBytes.takeIf { it > 0L } ?: Runtime.getRuntime().maxMemory()
+        return if (cacheMemoryMb > 0) {
+            val max = CacheBudget.maxMb(ram)
+            cacheMemoryMb.coerceIn(64, max).toLong() shl 20
+        } else CacheBudget.automatic(viewportW, viewportH, CacheBudget.ceiling(ram))
+    }
 
     /**
      * Elastic overscroll past the document's **bottom** end (viewport px, already damped). Positive
