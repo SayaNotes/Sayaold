@@ -3,7 +3,11 @@ package com.xnotes.ui
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -157,12 +161,23 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     ) {
         AnimatedVisibility(
             visible = true,
-            // Match the pen panel's quiet, spring-settled entrance. No vertical slide:
-            // the panel appears in place, with a soft fade and a restrained scale settle.
-            enter = fadeIn(tween(135, easing = FastOutSlowInEasing)) +
+            // Give the shape panel a deliberate, soft arrival instead of appearing abruptly.
+            // The short lift, fade and damped scale settle are tuned to the pen/eraser panels.
+            enter = fadeIn(tween(190, easing = FastOutSlowInEasing)) +
                 scaleIn(
-                    initialScale = 0.96f,
-                    animationSpec = spring(dampingRatio = 0.84f, stiffness = 520f),
+                    initialScale = 0.92f,
+                    animationSpec = spring(dampingRatio = 0.78f, stiffness = 420f),
+                ) + slideInVertically(
+                    initialOffsetY = { it / 16 },
+                    animationSpec = spring(dampingRatio = 0.82f, stiffness = 460f),
+                ),
+            exit = fadeOut(tween(110, easing = FastOutSlowInEasing)) +
+                scaleOut(
+                    targetScale = 0.97f,
+                    animationSpec = tween(110, easing = FastOutSlowInEasing),
+                ) + slideOutVertically(
+                    targetOffsetY = { it / 24 },
+                    animationSpec = tween(110, easing = FastOutSlowInEasing),
                 ),
         ) {
         Column(
