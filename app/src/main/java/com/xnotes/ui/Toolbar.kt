@@ -231,7 +231,11 @@ fun Toolbar(
             }
             val forward = gapForwarding[0]
             if (forward) {
-                val target = editor.view
+                // The paged canvas is hosted as a FrameLayout containing both the
+                // CanvasView and the front-ink SurfaceView. Route the complete stylus
+                // stream through that host, not directly to CanvasView, so Android performs
+                // its normal child hit-testing and keeps one touch target for DOWN/MOVE/UP.
+                val target = editor.surfaces
                 val location = IntArray(2)
                 target.getLocationOnScreen(location)
                 val forwarded = android.view.MotionEvent.obtain(event)
