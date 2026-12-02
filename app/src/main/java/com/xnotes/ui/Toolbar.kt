@@ -361,6 +361,11 @@ private fun ToolbarItemView(
         ToolbarItem.SIDEBAR ->
             Box {
                 val sidebarActive = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight
+                val sidebarLift by animateFloatAsState(
+                    if (sidebarActive) 1f else 0f,
+                    tween(190),
+                    label = "sidebarPageCounterLift",
+                )
                 ToolbarIcon(
                     XnotesIcons.thumbnails,
                     stringResource(R.string.side_panel),
@@ -385,10 +390,10 @@ private fun ToolbarItemView(
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.align(Alignment.Center).graphicsLayer {
-                        val selectedScale = if (sidebarActive) 1.055f else 1f
+                        val selectedScale = 1f + 0.055f * sidebarLift
                         scaleX = selectedScale
                         scaleY = selectedScale
-                        translationY = if (sidebarActive) -10.dp.toPx() else 0f
+                        translationY = -10.dp.toPx() * sidebarLift
                     },
                 )
             }
