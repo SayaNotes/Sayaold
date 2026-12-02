@@ -227,11 +227,7 @@ class ShapeItem(
         if (showAngles) paintAngleMeasurements(r)
     }
 
-    /**
-     * Temporary interior-angle readouts for a live preview or selected closed polygon.
-     * The editor draws these as overlay feedback while drawing or editing a selection; they
-     * are never document content and disappear when the shape is deselected.
-     */
+    /** Whether this closed, vertex-editable shape has meaningful interior corners. */
     fun canShowAngleMeasurements(): Boolean = shape.isClosed && shape.pointEditable && !shape.isEndpointShape && shape != ShapeKind.FILL
 
     data class AngleMeasurementGuide(val arc: List<Pt>, val degrees: Int, val labelCenter: Pt)
@@ -469,7 +465,7 @@ class ShapeItem(
 
     override fun paintBounds(): Rect {
         val b = if (neon) bounds().outset(Outline.glowRadius(strokeWidth, neonStrength) * 2.0 + 4.0) else bounds()
-        return if (showAngles) b.outset(30.0) else b
+        return if (showAngles) b.outset(40.0) else b
     }
 
     override fun bounds(): Rect {
