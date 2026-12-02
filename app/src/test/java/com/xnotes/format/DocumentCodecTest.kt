@@ -214,6 +214,7 @@ class DocumentCodecTest {
         page.items += ShapeItem(ShapeKind.RECTANGLE, Pt(10.0, 10.0), Pt(90.0, 50.0), Rgba(1, 2, 3, 255)).apply {
             showCenter = true
             showRadius = false
+            showAngles = true
         }
         page.items += ShapeItem(ShapeKind.TRIANGLE, Pt(110.0, 10.0), Pt(190.0, 90.0), Rgba(4, 5, 6, 255)).apply {
             showCenter = false
@@ -229,8 +230,10 @@ class DocumentCodecTest {
         assertEquals(3, shapes.size)
         assertTrue(shapes[0].showCenter)
         assertFalse(shapes[0].showRadius)
+        assertTrue(shapes[0].showAngles)
         assertFalse(shapes[1].showCenter)
         assertTrue(shapes[1].showRadius)
+        assertFalse(shapes[1].showAngles)
         assertTrue(shapes[2].showCenter)
         assertTrue(shapes[2].showRadius)
     }
