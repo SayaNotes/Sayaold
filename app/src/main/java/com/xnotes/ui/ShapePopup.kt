@@ -198,6 +198,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                 emit(config.copy(strokeWidth = strokeWidthPreview.toDouble()))
                             },
                             modifier = Modifier.fillMaxWidth(),
+                            showSizePreview = true,
                         ) {
                             strokeWidthPreview = it
                             emit(config.copy(strokeWidth = it.toDouble()), preview = true)
