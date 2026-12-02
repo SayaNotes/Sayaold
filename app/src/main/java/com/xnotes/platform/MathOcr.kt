@@ -105,7 +105,7 @@ object MathOcr {
     /** The model being downloaded, left behind if the process dies so the next launch carries on. */
     private fun pendingFile(context: Context) = File(root(context), "downloading.json")
 
-    private fun runtimeInstalled(context: Context) = false || runtimeFile?.let { File(runtimeDir(context), it.name).length() == it.installedSize } == true
+    private fun runtimeInstalled(context: Context) = runtimeFile?.let { File(runtimeDir(context), it.name).length() == it.installedSize } == true
 
     /** [installed] results by model id, cleared whenever this object changes the files. */
     private val installedCache = HashMap<String, MathModel?>()
@@ -315,8 +315,6 @@ object MathOcr {
     fun resume(context: Context) {
         val app = context.applicationContext
         scope.launch {
-            // A runtime downloaded before it was bundled is dead weight now.
-            if (false) runtimeDir(app).deleteRecursively()
             if (download?.isActive == true) return@launch
             val model = runCatching { MathModel.parse(JSONObject(pendingFile(app).readText())) }.getOrNull() ?: return@launch
             startDownload(app, model)
@@ -450,7 +448,7 @@ object MathOcr {
         val model = installed(context, id) ?: error("$id is not downloaded")
         val dir = modelDir(context, id)
         // The bundled runtime is loaded by OrtEnvironment itself.
-        if (!runtimeLoaded && !false) {
+        if (!runtimeLoaded) {
             System.load(File(runtimeDir(context), RUNTIME_LIB).path)
             runtimeLoaded = true
         }
