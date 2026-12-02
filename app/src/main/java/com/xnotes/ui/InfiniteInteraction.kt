@@ -899,11 +899,6 @@ class InfiniteInteraction(
             )
         }
         val straight = drawTool == Tool.HIGHLIGHTER && config.straightLine
-        strokeStabilizer = if (straight) null else StrokeStabilizer(
-            config.stabilization,
-            config.stabilizationCrossover,
-            devicePxPerDp(),
-        )
         val stroke = Stroke(
             drawTool, config,
             speedScale = z / devicePxPerDp().coerceAtLeast(1e-9),
@@ -916,9 +911,15 @@ class InfiniteInteraction(
         // left running keeps the buffer queue full and puts a frame of lag under the pen.
         setInteractive(false, false)
         strokeStartTimeMs = e.eventTime
-        val stableDown = strokeStabilizer?.filter(Pt(vx, vy), e.eventTime) ?: Pt(vx, vy)
-        val p = viewport.viewportToContent(stableDown)
-        stroke.addSample(Sample(p.x, p.y, pressureOf(e, 0)))
+        val down = viewport.viewportToContent(Pt(vx, vy))
+        stroke.addSample(Sample(down.x, down.y, pressureOf(e, 0)))
+        strokeStabilizer = StrokeStabilizer.forStroke(
+            !straight && config.stabilization > 0.0,
+            config.stabilization,
+            config.stabilizationCrossover,
+            z / devicePxPerDp().coerceAtLeast(1e-9),
+        )
+        strokeStabilizer?.start(down.x, down.y, 0.0)
         liveStroke = stroke
         mode = CanvasPointerMode.DRAW
         dwellEligible = detectShapes && !autoShapeRecognition && drawTool.isStroke && drawTool != Tool.HIGHLIGHTER && !wandEnabled
@@ -954,11 +955,21 @@ class InfiniteInteraction(
 
     private fun addStrokePoint(vx: Double, vy: Double, pressure: Double, timeMs: Long, force: Boolean) {
         val stroke = liveStroke ?: return
-        val rawViewport = Pt(vx, vy)
-        // Match the paged editor: the final sample lands exactly on the nib, not behind the filter.
-        val stableViewport = if (force) rawViewport else strokeStabilizer?.filter(rawViewport, timeMs) ?: rawViewport
-        val p = viewport.viewportToContent(stableViewport)
-        val t = (timeMs - strokeStartTimeMs).toDouble()
+        val nib = viewport.viewportToContent(Pt(vx, vy))
+        var t = (timeMs - strokeStartTimeMs).toDouble()
+        val steady = strokeStabilizer?.takeIf { !stroke.straight }
+        val p = when {
+            steady == null -> nib
+            force -> {
+                if (steady.moved) t = steady.tipTime
+                stroke.clearTip()
+                nib
+            }
+            else -> {
+                steady.step(nib.x, nib.y, t)
+                com.xnotes.core.geometry.Pt(steady.x, steady.y)
+            }
+        }
         if (stroke.straight) {
             stroke.setStraightEnd(Sample(p.x, p.y, pressure.coerceIn(0.0, 1.0), t))
             return
@@ -970,6 +981,9 @@ class InfiniteInteraction(
             .coerceAtMost(InteractionController.MIN_SAMPLE_DIST)
         if (force || last == null || Pt(last.x, last.y).manhattanTo(p) >= gate) {
             stroke.addSample(Sample(p.x, p.y, pressure.coerceIn(0.0, 1.0), t))
+        }
+        if (steady != null && !force) {
+            stroke.setTip(Sample(nib.x, nib.y, pressure.coerceIn(0.0, 1.0), steady.tipTime))
         }
         if (dwellEligible && Pt(vx, vy).distanceTo(dwellAnchor) > InteractionController.SHAPE_DWELL_SLOP) {
             dwellAnchor = Pt(vx, vy)
