@@ -29,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.unit.Dp
@@ -155,6 +157,7 @@ internal fun ToolbarFrame(
     trailing: (@Composable () -> Unit)? = null,
     separateSections: Boolean = false,
     onStylusEvent: ((android.view.MotionEvent) -> Boolean)? = null,
+    onTouchSurfacePositioned: ((Offset) -> Unit)? = null,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -227,6 +230,14 @@ internal fun ToolbarFrame(
                             .horizontalScroll(rememberScrollState())
                             .padding(horizontal = 4.dp)
                     }).then(
+                        if (onTouchSurfacePositioned != null) {
+                            Modifier.onGloballyPositioned { coordinates ->
+                                onTouchSurfacePositioned(coordinates.localToRoot(Offset.Zero))
+                            }
+                        } else {
+                            Modifier
+                        },
+                    ).then(
                         if (onStylusEvent != null) Modifier.pointerInteropFilter(onTouchEvent = onStylusEvent) else Modifier,
                     ).toolGlide(glide, armed),
                     verticalAlignment = Alignment.CenterVertically,
