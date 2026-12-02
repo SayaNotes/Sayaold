@@ -115,7 +115,7 @@ object ItemMesher {
     fun mesh(item: CanvasItem, tolerance: Double = StrokeTessellator.DEFAULT_TOLERANCE, measurer: TextMeasurer? = null): MeshedItem? =
         when (item) {
             is Stroke -> meshStroke(item, measurer, tolerance)
-            is ShapeItem -> meshShape(item, tolerance)
+            is ShapeItem -> meshShape(item, tolerance, measurer)
             is ConnectorItem -> meshConnector(item, tolerance)
             is AudioItem -> meshAudio(item, tolerance)
             is TapeItem -> meshTape(item, tolerance)
@@ -340,10 +340,27 @@ object ItemMesher {
         return if (min == Double.MAX_VALUE) 0.0 else min
     }
 
-    private fun meshShape(shape: ShapeItem, tolerance: Double): MeshedItem? {
+    private fun meshShape(shape: ShapeItem, tolerance: Double, measurer: TextMeasurer?): MeshedItem? {
         val parts = ArrayList<MeshPart>()
         parts.addAll(ShapeTessellator.tessellate(shape, tolerance))
         ShapeTessellator.labelPart(shape)?.let(parts::add)
+        // Persistent interior-angle arcs and labels travel with the shape on the GL canvas.
+        if (shape.showAngles) {
+            val font = FontSpec(6.5, FontFace.SANS, bold = true)
+            for (guide in shape.angleMeasurementGuides()) {
+                val arc = MeshBuilder()
+                arc.polylineRibbon(guide.arc, 0.675, false, tolerance)
+                if (!arc.isEmpty) parts.add(MeshPart(arc.build(), shape.strokeRgba, InkPass.OPAQUE))
+                if (measurer != null) {
+                    val text = "${guide.degrees}°"
+                    val width = measurer.advances(text, font).sum() + font.pointSize
+                    val top = guide.labelCenter.y - measurer.metrics(font).ascent
+                    ShapeTessellator.textPart(measurer.outline(text, font, width), shape.strokeRgba) {
+                        Pt(guide.labelCenter.x - width / 2.0 + it.x, top + it.y)
+                    }?.let(parts::add)
+                }
+            }
+        }
         // Centre/radius are persistent shape content, not a selection overlay. Mesh them with the
         // shape so they remain visible after deselection and on the infinite GL canvas.
         if (shape.showCenter || shape.showRadius) {
