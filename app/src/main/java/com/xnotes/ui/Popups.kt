@@ -923,10 +923,10 @@ private fun ToolModeButton(
         Tool.CALLIGRAPHY -> R.drawable.pen_tool_calligraphy
         Tool.LASER -> R.drawable.pen_tool_laser
         Tool.SPEED -> R.drawable.pen_tool_speed
-        Tool.STAMP -> R.drawable.pen_tool_stamp
+        Tool.STAMP -> R.drawable.toolbar_stamp_pen_clean
         else -> 0
     }
-    val artPainter = if (art != 0) bitmapPainterResource(art) else null
+    val artPainter = if (art == 0) null else if (tool == Tool.STAMP) painterResource(art) else bitmapPainterResource(art)
     Column(
         modifier = modifier
             // Fill the tray's available height so every tool rests on the same bottom line.
