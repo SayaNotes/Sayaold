@@ -1716,8 +1716,9 @@ class InteractionController(
         if (!dwellEligible) return
         val stroke = liveStroke ?: return
         val pageIndex = strokePageIndex ?: return
-        if (stroke.samples.size < SHAPE_MIN_SAMPLES) return
-        val recognized = ShapeRecognizer.recognize(stroke.samples) ?: return
+        val path = stroke.tip?.let { stroke.samples + it } ?: stroke.samples
+        if (path.size < SHAPE_MIN_SAMPLES) return
+        val recognized = ShapeRecognizer.recognize(path) ?: return
         commitRecognizedShape(stroke, pageIndex, recognized)
     }
 
