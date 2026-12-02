@@ -117,21 +117,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         val reference = note3ShapeOrder.mapNotNull(byKey::get)
         reference + available.filterNot { it.key in note3ShapeOrder }
     }
-    // One Note 3 page shows exactly fifteen tiles: recognizer plus fourteen shapes in 5 × 3.
-    val shapePages = remember(shapes) { shapes.chunked(13) }
-    val initialShapePage = config.shapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
-    var visibleShapePage by remember(shapes) { mutableStateOf(initialShapePage) }
-    val page = visibleShapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
-
-    LaunchedEffect(config.shapePage, shapePages.size) {
-        visibleShapePage = config.shapePage.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
-    }
-
-    fun changeShapePage(next: Int) {
-        val safePage = next.coerceIn(0, (shapePages.lastIndex).coerceAtLeast(0))
-        visibleShapePage = safePage
-        if (config.shapePage != safePage) emit(config.copy(shapePage = safePage))
-    }
+    // Three-row columns inside a single horizontal scroll area provide continuous browsing.
+    val shapeColumns = remember(shapes) { shapes.chunked(3) }
 
     val paletteColors = editor.swatches(SwatchRole.SHAPE).take(14)
     val ink = editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex) ?: Rgba(0, 0, 0)
@@ -239,123 +226,72 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
-                        if (shapePages.isNotEmpty()) {
-                            // Compose one 5 × 3 grid at a time. Avoids nested pager measurement
-                            // inside Material's dropdown popup, a known source of layout crashes.
-                            // Horizontal swipes switch the lightweight page state.
-                            var horizontalDrag by remember { mutableStateOf(0f) }
-                            Box(
-                                Modifier.fillMaxWidth().height(168.dp).pointerInput(page, shapePages.size) {
-                                    detectHorizontalDragGestures(
-                                        onDragEnd = {
-                                            if (horizontalDrag < -48f) changeShapePage(page + 1)
-                                            else if (horizontalDrag > 48f) changeShapePage(page - 1)
-                                            horizontalDrag = 0f
-                                        },
-                                        onHorizontalDrag = { change, amount ->
-                                            change.consume()
-                                            horizontalDrag += amount
-                                        },
-                                    )
-                                },
+                        if (shapeColumns.isNotEmpty()) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(168.dp)
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.Top,
                             ) {
+                                // Keep the recognizer at the beginning of the strip.
                                 Column(
-                                    modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter),
+                                    modifier = Modifier.width(52.dp),
                                     verticalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterHorizontally),
-                                        verticalAlignment = Alignment.CenterVertically,
+                                    KindChip(
+                                        XnotesIcons.shapeRecognize,
+                                        "Recognize",
+                                        selected = editor.hostShapeRecognitionEnabled,
+                                        iconSize = 35.dp,
+                                        note3Style = true,
+                                        modifier = Modifier.fillMaxWidth().height(48.dp),
                                     ) {
-                                        Box(Modifier.weight(1f).height(52.dp), contentAlignment = Alignment.Center) {
+                                        val enable = !editor.hostShapeRecognitionEnabled
+                                        editor.setBucketFillArmed(false)
+                                        editor.updateShapeRecognitionEnabled(enable)
+                                        if (enable) editor.activatePenForShapeRecognition()
+                                    }
+                                }
+                                shapeColumns.forEach { column ->
+                                    Column(
+                                        modifier = Modifier.width(52.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        column.forEach { preset ->
                                             KindChip(
-                                                XnotesIcons.shapeRecognize,
-                                                "Recognize",
-                                                selected = editor.hostShapeRecognitionEnabled,
+                                                ShapeIcons.of(preset),
+                                                chipLabel(preset),
+                                                selected = preset.key == config.preset,
+                                                latex = chipLatex(preset),
                                                 iconSize = 35.dp,
                                                 note3Style = true,
                                                 modifier = Modifier.fillMaxWidth().height(48.dp),
                                             ) {
-                                                val enable = !editor.hostShapeRecognitionEnabled
+                                                editor.updateShapeRecognitionEnabled(false)
                                                 editor.setBucketFillArmed(false)
-                                                editor.updateShapeRecognitionEnabled(enable)
-                                                if (enable) editor.activatePenForShapeRecognition()
-                                            }
-                                        }
-                                        shapePages[page].take(4).forEach { preset ->
-                                            Box(Modifier.weight(1f).height(52.dp), contentAlignment = Alignment.Center) {
-                                                KindChip(
-                                                    ShapeIcons.of(preset),
-                                                    chipLabel(preset),
-                                                    selected = preset.key == config.preset,
-                                                    latex = chipLatex(preset),
-                                                    iconSize = 35.dp,
-                                                    note3Style = true,
-                                                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                                                ) {
-                                                    editor.updateShapeRecognitionEnabled(false)
-                                                    editor.setBucketFillArmed(false)
-                                                    emit(config.choose(preset).copy(dashed = preset.key in setOf("dotted_rubber_band", "dotted_line")))
-                                                }
-                                            }
-                                        }
-                                        repeat((4 - shapePages[page].take(4).size).coerceAtLeast(0)) {
-                                            Spacer(Modifier.weight(1f).height(52.dp))
-                                        }
-                                    }
-                                    val remainingShapeTiles = shapePages[page].drop(4)
-                                    for (rowIndex in 0..1) {
-                                        val gridRow = remainingShapeTiles.drop(rowIndex * 5).take(5)
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterHorizontally),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                        ) {
-                                            gridRow.forEach { preset ->
-                                                Box(
-                                                    modifier = Modifier.weight(1f).height(52.dp),
-                                                    contentAlignment = Alignment.Center,
-                                                ) {
-                                                    KindChip(
-                                                        ShapeIcons.of(preset),
-                                                        chipLabel(preset),
-                                                        selected = preset.key == config.preset,
-                                                        latex = chipLatex(preset),
-                                                        iconSize = 35.dp,
-                                                        note3Style = true,
-                                                        modifier = Modifier.fillMaxWidth().height(48.dp),
-                                                    ) {
-                                                        editor.updateShapeRecognitionEnabled(false)
-                                                        editor.setBucketFillArmed(false)
-                                                        emit(config.choose(preset).copy(dashed = preset.key in setOf("dotted_rubber_band", "dotted_line")))
-                                                    }
-                                                }
-                                            }
-                                            if (rowIndex == 1) {
-                                                repeat((4 - gridRow.size).coerceAtLeast(0)) {
-                                                    Spacer(Modifier.weight(1f).height(52.dp))
-                                                }
-                                                Box(Modifier.weight(1f).height(52.dp), contentAlignment = Alignment.Center) {
-                                                    KindChip(
-                                                        Icons.Default.FormatColorFill,
-                                                        "Bucket fill",
-                                                        selected = editor.hostBucketFillArmed,
-                                                        iconSize = 35.dp,
-                                                        note3Style = true,
-                                                        modifier = Modifier.fillMaxWidth().height(48.dp),
-                                                    ) { editor.setBucketFillArmed(!editor.hostBucketFillArmed) }
-                                                }
-                                            } else {
-                                                repeat((5 - gridRow.size).coerceAtLeast(0)) {
-                                                    Spacer(Modifier.weight(1f).height(52.dp))
-                                                }
+                                                emit(config.choose(preset).copy(dashed = preset.key in setOf("dotted_rubber_band", "dotted_line")))
                                             }
                                         }
                                     }
                                 }
+                                // Bucket fill remains the final, easy-to-find tool.
+                                Column(
+                                    modifier = Modifier.width(52.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    KindChip(
+                                        Icons.Default.FormatColorFill,
+                                        "Bucket fill",
+                                        selected = editor.hostBucketFillArmed,
+                                        iconSize = 35.dp,
+                                        note3Style = true,
+                                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                                    ) { editor.setBucketFillArmed(!editor.hostBucketFillArmed) }
+                                }
                             }
-                        } else {
+                        }                        } else {
                             Text("No shapes available", color = LocalPalette.current.textDim.toComposeColor(), fontSize = 11.sp)
                         }
                     }
