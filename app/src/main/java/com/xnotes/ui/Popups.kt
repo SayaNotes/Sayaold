@@ -486,15 +486,12 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                 if (tool == Tool.CALLIGRAPHY) SliderRow(stringResource(R.string.caption_multiplier), multiplier, 1f..5f, darkText = true, onChangeFinished = { emit() }) { multiplier = it; emit(preview = true) }
                 if (tool == Tool.SPEED) SliderRow("Thinning", speedThinning, 0f..100f, darkText = true, onChangeFinished = { emit() }) { speedThinning = it; emit(preview = true) }
                 if (tool == Tool.TAPER) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        StyleCaption(stringResource(R.string.caption_tip_width), dark = true)
-                        Text(taperTip.toInt().toString(), color = Color(0xFF202020), fontSize = 11.sp)
-                    }
                     SliderRow(
                         stringResource(R.string.caption_tip_width),
                         taperTip,
                         0f..100f,
                         darkText = true,
+                        valueSuffix = "%",
                         onChangeFinished = { emit() },
                     ) { taperTip = it; emit(preview = true) }
                 }
@@ -704,6 +701,7 @@ internal fun DesignedSizeSlider(
     steps: Int = 0,
     modifier: Modifier = Modifier.fillMaxWidth(),
     showSizePreview: Boolean = false,
+    darkThumb: Boolean = false,
     onValueChange: (Float) -> Unit,
 ) {
     if (!showSizePreview) {
@@ -715,6 +713,16 @@ internal fun DesignedSizeSlider(
             steps = steps,
             enabled = enabled,
             modifier = modifier,
+            colors = if (darkThumb) SliderDefaults.colors(
+                thumbColor = Color.Black,
+                activeTrackColor = Color.Black,
+                inactiveTrackColor = Color(0xFFBDBDBD),
+                activeTickColor = Color.Black,
+                inactiveTickColor = Color(0xFF777777),
+                disabledThumbColor = Color(0xFF777777),
+                disabledActiveTrackColor = Color(0xFF777777),
+                disabledInactiveTrackColor = Color(0xFFD0D0D0),
+            ) else SliderDefaults.colors(),
         )
         return
     }
@@ -2395,11 +2403,12 @@ internal fun SliderRow(
     onChangeFinished: (() -> Unit)? = null,
     darkText: Boolean = false,
     lightText: Boolean = false,
+    valueSuffix: String = "",
     onChange: (Float) -> Unit,
 ) {
     Column {
         Text(
-            "$label  ${"%.0f".format(value)}",
+            "$label  ${"%.0f".format(value)}$valueSuffix",
             color = when {
                 darkText -> if (enabled) Color(0xFF202020) else Color(0xFF777777)
                 lightText -> if (enabled) Color(0xFFE6EBF0) else Color(0xFF8D98A3)
@@ -2414,6 +2423,7 @@ internal fun SliderRow(
             onValueChange = onChange,
             enabled = enabled,
             onValueChangeFinished = onChangeFinished,
+            darkThumb = darkText,
         )
     }
 }
