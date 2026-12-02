@@ -1420,8 +1420,6 @@ class InteractionController(
             )
         }
         val straight = drawTool == Tool.HIGHLIGHTER && cfg.straightLine
-        // Skip allocating/calling the filter entirely when stabilization is disabled (the default).
-        strokeStabilizer = if (straight || cfg.stabilization <= 0.0) null else StrokeStabilizer(cfg.stabilization, cfg.stabilizationCrossover, state.devicePxPerDp)
         val stroke = Stroke(
             drawTool, cfg, speedScale = speedScale, straight = straight,
             smoothScale = smoothScaleFor(state.zoom),
@@ -1440,9 +1438,16 @@ class InteractionController(
         snapRunStartEdge = null
         snapCurrentEdge = null
         snapPenViewport = null
-        val stableDown = strokeStabilizer?.filter(downViewport, timeMs) ?: downViewport
-        val first = state.toPageSpace(pageIndex, state.viewportToContent(magnetize(stableDown)))
+        val down = state.viewportToContent(magnetize(downViewport))
+        val first = state.toPageSpace(pageIndex, down)
         stroke.addSample(Sample(first.x, first.y, pressure)) // first sample: t = 0
+        strokeStabilizer = StrokeStabilizer.forStroke(
+            !straight && cfg.stabilization > 0.0,
+            cfg.stabilization,
+            cfg.stabilizationCrossover,
+            speedScale,
+        )
+        strokeStabilizer?.start(down.x, down.y, 0.0)
         liveStroke = stroke
         strokePageIndex = pageIndex
         mode = PointerMode.DRAW
@@ -1481,11 +1486,22 @@ class InteractionController(
         val stroke = liveStroke ?: return
         val pi = strokePageIndex ?: return
         if (state.pageRects.getOrNull(pi) == null) return
-        val rawViewport = Pt(vx, vy)
-        // Follow the official engine's pen-up rule: land the final point on the nib, not behind the filter.
-        val stableViewport = if (force) rawViewport else strokeStabilizer?.filter(rawViewport, timeMs) ?: rawViewport
-        val vp = magnetize(stableViewport)
-        val content = state.viewportToContent(vp)
+        val vp = magnetize(Pt(vx, vy))
+        val nib = state.viewportToContent(vp)
+        var sampleTime = (timeMs - strokeStartTimeMs).toDouble()
+        val steady = strokeStabilizer?.takeIf { !stroke.straight }
+        val content = when {
+            steady == null -> nib
+            force -> {
+                if (steady.moved) sampleTime = steady.tipTime
+                stroke.clearTip()
+                nib
+            }
+            else -> {
+                steady.step(nib.x, nib.y, sampleTime)
+                com.xnotes.core.geometry.Pt(steady.x, steady.y)
+            }
+        }
         // The pen has walked onto another page: carry the stroke over rather than let it slide
         // under the paper. A straight line is one segment by definition and never hands over.
         if (!stroke.straight) {
@@ -1494,12 +1510,13 @@ class InteractionController(
                 cancelDwell()
                 dwellEligible = false // a cross-page stroke is never a single recognized shape
                 handOverStroke(stroke, pi, onPage, content, pressure, timeMs)
+                if (steady != null && !force) showStabilizedTip(nib, pressure, steady.tipTime)
                 return
             }
         }
         val local = state.toPageSpace(pi, content)
         // Only Speed Pen consumes per-sample timing; other pens keep the compact timestamp-free arrays.
-        val sampleTime = if (stroke.tool == Tool.SPEED) (timeMs - strokeStartTimeMs).toDouble() else 0.0
+        val sampleTime = if (stroke.tool == Tool.SPEED) sampleTime else 0.0
         if (stroke.straight) {
             // Straight-line mode: the stroke is always pen-down → current point, so the moving
             // endpoint just tracks the pointer (decimation/spacing gates don't apply). Near an axis
@@ -1522,6 +1539,7 @@ class InteractionController(
         if (force || farEnough) {
             stroke.addSample(local.x, local.y, pressure.coerceIn(0.0, 1.0), sampleTime)
         }
+        if (steady != null && !force) showStabilizedTip(nib, pressure, steady.tipTime)
         // Movement beyond the original slop restarts the 500 ms hold; small digitizer jitter does not.
         val dwellDx = vx - dwellAnchor.x
         val dwellDy = vy - dwellAnchor.y
@@ -1529,6 +1547,14 @@ class InteractionController(
             dwellAnchor = Pt(vx, vy)
             armDwell()
         }
+    }
+
+    /** Draw the live stroke from its steadied endpoint out to the actual nib position. */
+    private fun showStabilizedTip(content: Pt, pressure: Double, time: Double) {
+        val stroke = liveStroke ?: return
+        val page = strokePageIndex ?: return
+        val local = state.toPageSpace(page, content)
+        stroke.setTip(Sample(local.x, local.y, pressure.coerceIn(0.0, 1.0), time))
     }
 
     /**
