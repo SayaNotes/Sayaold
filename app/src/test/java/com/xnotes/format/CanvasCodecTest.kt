@@ -210,6 +210,17 @@ class CanvasCodecTest {
         assertTrue(back[3].locked)
     }
 
+    @Test fun persistentAngleVisibilityRoundTripsOnTheCanvas() {
+        val doc = InfiniteDocument()
+        val triangle = ShapeItem(ShapeKind.TRIANGLE, Pt(0.0, 0.0), Pt(100.0, 100.0), Rgba(12, 34, 56, 255)).apply {
+            showAngles = true
+        }
+        doc.add(triangle)
+        val back = roundTrip(doc).items.single() as ShapeItem
+        assertTrue(back.showAngles)
+        assertTrue(manifestText(doc).contains("\"show_angles\":true"))
+    }
+
     @Test fun aShapesLabelRoundTripsOnTheCanvas() {
         val doc = InfiniteDocument()
         val box = ShapeItem(ShapeKind.DIAMOND, Pt(0.0, 0.0), Pt(90.0, 60.0), Rgba(4, 5, 6, 255), 2.0)
