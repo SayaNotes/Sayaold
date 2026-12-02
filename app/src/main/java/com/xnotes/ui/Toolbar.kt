@@ -436,10 +436,17 @@ private fun ToolbarItemView(
                 image = bitmapPainterResource(R.drawable.toolbar_previous_page, preserveColor = true),
             ) { editor.prevPage() }
             Box {
+                val rightSidebarActive = editor.sidebarVisible &&
+                    editor.sidePanelTab == SidePanelTab.PAGES && editor.sidebarOnRight
+                val rightSidebarLift by animateFloatAsState(
+                    if (rightSidebarActive) 1f else 0f,
+                    tween(190),
+                    label = "rightSidebarPageCounterLift",
+                )
                 ToolbarIcon(
                     XnotesIcons.thumbnails,
                     stringResource(R.string.side_panel),
-                    active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && editor.sidebarOnRight,
+                    active = rightSidebarActive,
                     image = bitmapPainterResource(R.drawable.toolbar_sidebar, preserveColor = true),
                 ) {
                     val rightPagesOpen = editor.sidebarVisible &&
@@ -457,7 +464,12 @@ private fun ToolbarItemView(
                     color = androidx.compose.ui.graphics.Color(0xFF202020),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.align(Alignment.Center),
+                    modifier = Modifier.align(Alignment.Center).graphicsLayer {
+                        val selectedScale = 1f + 0.055f * rightSidebarLift
+                        scaleX = selectedScale
+                        scaleY = selectedScale
+                        translationY = -10.dp.toPx() * rightSidebarLift
+                    },
                 )
             }
             ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE, image = bitmapPainterResource(R.drawable.toolbar_next_page, preserveColor = true)) { editor.nextPage() }
@@ -622,7 +634,7 @@ private fun ToolButton(
             Tool.PEN -> R.drawable.pen_tool_pen
             Tool.SPEED -> R.drawable.pen_tool_speed
             Tool.LASER -> R.drawable.pen_tool_laser
-            Tool.STAMP -> R.drawable.toolbar_stamp_pen_clean
+            Tool.STAMP -> R.drawable.pen_tool_stamp
             else -> 0
         }
     } else 0
@@ -640,7 +652,7 @@ private fun ToolButton(
     val nibColor = editor.toolConfig(displayTool).colorOverride?.toComposeColor()
         ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)?.toComposeColor()
         ?: androidx.compose.ui.graphics.Color.Black
-    val stampGlyph = if (displayTool == Tool.STAMP) editor.toolConfig(Tool.STAMP).stampGlyph else null
+    val stampGlyph: String? = null
     Box {
         // Key the painter creation itself to the active pen, not just the Image node.
         // This prevents a remembered bitmap painter from briefly retaining the previous
