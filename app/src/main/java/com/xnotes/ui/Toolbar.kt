@@ -217,13 +217,19 @@ fun Toolbar(
             val sections = editor.toolbarLayout.visibleSections
             Row(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.Bottom,
             ) {
-                // Keep the two gaps as actual unoccupied space between the three islands.
-                // In particular, do not create a full-height Spacer or pointer target here:
-                // a stroke beginning in either gap must hit the canvas underneath.
+                // The toolbar's parent spans the full bottom edge. Give each visual gap its own
+                // stylus-only bridge so a pen-down that starts in the gap is delivered to the
+                // canvas immediately, rather than only after a stroke enters from outside.
                 sections.forEachIndexed { index, section ->
+                    if (index > 0) {
+                        CanvasStylusGap(
+                            editor = editor,
+                            modifier = Modifier.weight(1f).height(LocalBar.current.thickness),
+                        )
+                    }
                     ToolbarSectionSurface(
                         edgeSection = index == 0 || index == sections.lastIndex,
                         compact = true,
@@ -233,12 +239,7 @@ fun Toolbar(
                                 ToolbarIcon(XnotesIcons.plus, stringResource(R.string.add_page), image = bitmapPainterResource(R.drawable.toolbar_add_page, preserveColor = true)) { editor.addPage() }
                             }
                             if (index == sections.lastIndex) {
-                                // Keep every control at the same full button size and on the
-                                // same baseline. Scaling and lifting this group made the lower
-                                // edges of the page keys appear clipped inside the white tray.
-                                Row {
-                                    Item(entry.item)
-                                }
+                                Row { Item(entry.item) }
                             } else Item(entry.item)
                         }
                     }
@@ -258,6 +259,46 @@ fun Toolbar(
             onDismiss = { renaming = false },
         )
     }
+}
+
+/**
+ * A transparent hit target for one of the bottom toolbar gaps. Android's embedded canvas view
+ * does not receive a stylus DOWN through the Compose overlay reliably in these empty regions, so
+ * forward the complete stylus stream directly to the canvas view using screen-space coordinates.
+ * Finger input is deliberately left untouched.
+ */
+@Composable
+private fun CanvasStylusGap(editor: Editor, modifier: Modifier = Modifier) {
+    val forwarding = remember(editor) { booleanArrayOf(false) }
+    Spacer(
+        modifier.pointerInteropFilter { event ->
+            if (!forwarding[0] &&
+                event.actionMasked == android.view.MotionEvent.ACTION_DOWN &&
+                event.getToolType(event.actionIndex) == android.view.MotionEvent.TOOL_TYPE_STYLUS
+            ) {
+                forwarding[0] = true
+            }
+            val shouldForward = forwarding[0]
+            if (shouldForward) {
+                val target = editor.view
+                val location = IntArray(2)
+                target.getLocationOnScreen(location)
+                val forwarded = android.view.MotionEvent.obtain(event)
+                forwarded.offsetLocation(
+                    event.rawX - event.x - location[0],
+                    event.rawY - event.y - location[1],
+                )
+                target.dispatchTouchEvent(forwarded)
+                forwarded.recycle()
+                if (event.actionMasked == android.view.MotionEvent.ACTION_UP ||
+                    event.actionMasked == android.view.MotionEvent.ACTION_CANCEL
+                ) {
+                    forwarding[0] = false
+                }
+            }
+            shouldForward
+        },
+    )
 }
 
 /**
