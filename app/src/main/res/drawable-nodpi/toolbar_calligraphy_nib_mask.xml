@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="500dp"
+    android:height="500dp"
+    android:viewportWidth="500"
+    android:viewportHeight="500">
+    <!-- Curved nib and warm wood insert. The silver triple bands and lower collar are excluded. -->
+    <path
+        android:fillColor="#70FFFFFF"
+        android:pathData="M165,105
+            C165,92 177,78 194,76
+            L305,76
+            C322,78 335,92 335,105
+            L335,204
+            C335,220 326,236 313,247
+            C296,261 277,267 250,267
+            C223,267 204,261 187,247
+            C174,236 165,220 165,204
+            Z" />
+</vector>
