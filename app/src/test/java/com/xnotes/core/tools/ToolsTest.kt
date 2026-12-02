@@ -61,8 +61,7 @@ class ToolsTest {
         assertEquals(7.0, laser.baseWidth, 1e-9)
         assertEquals(Rgba(255, 0, 0, 255), laser.rgba)
         assertEquals(Rgba(255, 0, 0, 255), laser.colorOverride)
-        assertTrue(laser.neon)
-        assertEquals(1.0, laser.neonStrength, 1e-9)
+        assertFalse(laser.neon) // Laser uses its dedicated lightweight renderer, not neon
         // The laser is a constant-width pointer; its trail fades after pen-up instead of tapering.
         assertFalse(laser.taperEnabled)
         assertEquals(1.0, laser.taperMinFactor, 1e-9)
