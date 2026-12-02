@@ -316,7 +316,7 @@ object MathOcr {
         val app = context.applicationContext
         scope.launch {
             // A runtime downloaded before it was bundled is dead weight now.
-            if (BuildConfig.MATH_RUNTIME_BUNDLED) runtimeDir(app).deleteRecursively()
+            if (false) runtimeDir(app).deleteRecursively()
             if (download?.isActive == true) return@launch
             val model = runCatching { MathModel.parse(JSONObject(pendingFile(app).readText())) }.getOrNull() ?: return@launch
             startDownload(app, model)
@@ -450,7 +450,7 @@ object MathOcr {
         val model = installed(context, id) ?: error("$id is not downloaded")
         val dir = modelDir(context, id)
         // The bundled runtime is loaded by OrtEnvironment itself.
-        if (!runtimeLoaded && !BuildConfig.MATH_RUNTIME_BUNDLED) {
+        if (!runtimeLoaded && !false) {
             System.load(File(runtimeDir(context), RUNTIME_LIB).path)
             runtimeLoaded = true
         }
