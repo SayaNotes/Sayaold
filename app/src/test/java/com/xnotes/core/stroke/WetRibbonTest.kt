@@ -148,6 +148,34 @@ class WetRibbonTest {
         }
     }
 
+    @Test fun temporaryTipMatchesAnAdditionalLiveSampleAndDoesNotPersist() {
+        val config = configFor(Tool.PEN)
+        val samples = path(48)
+        val ribbon = ribbonFor(config, Tool.PEN, 1.0, 1.0)
+        samples.forEach { ribbon.append(it.x, it.y, it.pressure, it.t) }
+        val tip = Sample(220.0, 145.0, 0.72, 400.0)
+
+        ribbon.setTip(tip.x, tip.y, tip.pressure, tip.t)
+        val withTip = ribbon.geometry()
+        val expectedWithTip = build(config, Tool.PEN, samples + tip, 1.0, 1.0)
+        assertEquals(expectedWithTip.pointCount, withTip.pointCount)
+        for (i in 0 until expectedWithTip.pointCount) {
+            assertEquals(expectedWithTip.cx(i), withTip.cx(i), 0.0)
+            assertEquals(expectedWithTip.cy(i), withTip.cy(i), 0.0)
+            assertEquals(expectedWithTip.hw(i), withTip.hw(i), 0.0)
+        }
+
+        ribbon.clearTip()
+        val withoutTip = ribbon.geometry()
+        val expectedWithoutTip = build(config, Tool.PEN, samples, 1.0, 1.0)
+        assertEquals(expectedWithoutTip.pointCount, withoutTip.pointCount)
+        for (i in 0 until expectedWithoutTip.pointCount) {
+            assertEquals(expectedWithoutTip.cx(i), withoutTip.cx(i), 0.0)
+            assertEquals(expectedWithoutTip.cy(i), withoutTip.cy(i), 0.0)
+            assertEquals(expectedWithoutTip.hw(i), withoutTip.hw(i), 0.0)
+        }
+    }
+
     // --- the settled mark tells the truth ---
 
     /**
