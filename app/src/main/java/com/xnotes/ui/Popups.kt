@@ -604,8 +604,8 @@ internal fun DesignedSizeSlider(
         }
 
         if (artworkWidth > 0.dp) {
-            // The uploaded image contains a decorative starting thumb. Mask just that
-            // thumb, leaving the original rail untouched; the live thumb is drawn below.
+            // Hide the artwork's fixed starting thumb, then redraw that same original
+            // thumb at the live position. There is only one visible thumb in the control.
             Box(
                 Modifier.offset(
                     x = artworkWidth * 0.117f - thumbDiameter / 2f,
@@ -617,8 +617,8 @@ internal fun DesignedSizeSlider(
                     .border(1.dp, Color(0xFF171717), CircleShape),
             )
 
-            // Keep Compose Slider's interaction/semantics, but make its own track and thumb
-            // invisible. Its internal 16dp thumb inset is accounted for in this placement.
+            // Compose supplies touch, drag and accessibility semantics only. Its own
+            // track and thumb are transparent; the supplied artwork remains the control.
             Slider(
                 value = value,
                 onValueChange = onValueChange,
@@ -645,17 +645,30 @@ internal fun DesignedSizeSlider(
                 ),
             )
 
-            // Metallic thumb position is tied to the same normalized value as the Slider.
+            // Fill the rail from its left end to the thumb, matching the black active
+            // segment in the reference artwork.
+            Box(
+                Modifier.offset(
+                    x = artworkWidth * 0.06f,
+                    y = artworkHeight * 0.55f - 1.5.dp,
+                )
+                    .width((artworkWidth * (0.117f + 0.70f * fraction - 0.06f)).coerceAtLeast(0.dp))
+                    .height(3.dp)
+                    .clip(CircleShape)
+                    .background(if (enabled) Color(0xFF171717) else Color.DarkGray),
+            )
+
+            // The original artwork-style thumb follows the value; no second metallic
+            // thumb is drawn on top of it.
             Box(
                 Modifier.offset(
                     x = artworkWidth * (0.117f + 0.70f * fraction) - thumbDiameter / 2f,
                     y = artworkHeight * 0.55f - thumbDiameter / 2f,
                 )
                     .size(thumbDiameter)
-                    .shadow(2.dp, CircleShape)
                     .clip(CircleShape)
-                    .background(Brush.radialGradient(listOf(Color.White, Color(0xFFE5E5E5), Color(0xFF9B9B9B))))
-                    .border(1.dp, Color(0xFF777777), CircleShape),
+                    .background(Color(0xFFE5E5E5))
+                    .border(1.dp, Color(0xFF171717), CircleShape),
             )
 
             // Replace only the sample dot in the supplied preview circle. The ring and
@@ -948,7 +961,7 @@ private fun ToolModeButton(
         Tool.CALLIGRAPHY -> R.drawable.pen_tool_calligraphy
         Tool.LASER -> R.drawable.pen_tool_laser
         Tool.SPEED -> R.drawable.pen_tool_speed
-        Tool.STAMP -> R.drawable.toolbar_stamp_pen_clean
+        Tool.STAMP -> R.drawable.pen_tool_stamp
         else -> 0
     }
     val artPainter = if (art == 0) null else if (tool == Tool.STAMP) painterResource(art) else bitmapPainterResource(art)
@@ -980,6 +993,12 @@ private fun ToolModeButton(
                     alignment = Alignment.BottomCenter,
                     modifier = Modifier.fillMaxWidth()
                         .height(124.dp)
+                        .graphicsLayer {
+                            if (tool == Tool.SPEED) {
+                                scaleX = 1.12f
+                                scaleY = 1.12f
+                            }
+                        }
                         .align(Alignment.BottomCenter),
                 )
             }
