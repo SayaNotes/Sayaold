@@ -997,12 +997,6 @@ private fun ToolModeButton(
                     alignment = Alignment.BottomCenter,
                     modifier = Modifier.fillMaxWidth()
                         .height(124.dp)
-                        .graphicsLayer {
-                            if (tool == Tool.SPEED) {
-                                scaleX = 1.12f
-                                scaleY = 1.12f
-                            }
-                        }
                         .align(Alignment.BottomCenter),
                 )
             }
