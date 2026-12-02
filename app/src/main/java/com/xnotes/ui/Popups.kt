@@ -25,6 +25,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -300,6 +301,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         onValueChange = { width = it; emit(preview = true) },
                         onValueChangeFinished = { emit() },
                         modifier = Modifier.fillMaxWidth(),
+                        showSizePreview = true,
                     )
 
                     Row(
@@ -536,420 +538,21 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
  * metallic thumb and continuous track. All DesignedSizeSlider instances share these
  * two resource IDs, so the updated artwork is applied consistently across every panel.
  */
-private fun enhancedSliderArtwork(context: android.content.Context, isThumb: Boolean): Bitmap? = runCatching {
-    val reference = BitmapFactory.decodeResource(context.resources, R.drawable.size_slider)
-        ?: return@runCatching null
-    val width = reference.width
-    val height = reference.height
-    val part = if (isThumb) {
-        // Include the complete thumb rim and soft shadow from the supplied reference.
-        val left = (width * 0.112f).toInt().coerceIn(0, width - 1)
-        val right = (width * 0.181f).toInt().coerceIn(left + 1, width)
-        val top = (height * 0.29f).toInt().coerceIn(0, height - 1)
-        val bottom = (height * 0.62f).toInt().coerceIn(top + 1, height)
-        Bitmap.createBitmap(reference, left, top, right - left, bottom - top)
-    } else {
-        val top = (height * 0.39f).toInt().coerceIn(0, height - 1)
-        val bottom = (height * 0.56f).toInt().coerceIn(top + 1, height)
-        Bitmap.createBitmap(reference, 0, top, width, bottom - top).let { track ->
-            repairSliderTrackGap(track, 0.112f, 0.181f)
-        }
-    }
-    reference.recycle()
-    removeSliderArtworkBackground(part)
-}.getOrNull()
-
 @Composable
-private fun sliderArtworkPainter(isThumb: Boolean): BitmapPainter? {
+private fun rememberSizeControlArtwork(): ImageBitmap? {
     val context = LocalContext.current.applicationContext
-    val image by androidx.compose.runtime.produceState<ImageBitmap?>(null, context, isThumb) {
+    val artwork by produceState<ImageBitmap?>(null, context) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            enhancedSliderArtwork(context, isThumb)?.asImageBitmap()
+            runCatching {
+                BitmapFactory.decodeResource(context.resources, R.drawable.size_control)
+                    ?.asImageBitmap()
+            }.getOrNull()
         }
     }
-    return image?.let { remember(it) { BitmapPainter(it) } }
+    return artwork
 }
 
-private fun repairSliderTrackGap(source: Bitmap, leftFraction: Float, rightFraction: Float): Bitmap {
-    val width = source.width
-    val height = source.height
-    val pixels = IntArray(width * height)
-    source.getPixels(pixels, 0, width, 0, 0, width, height)
-    val left = (width * leftFraction).toInt().coerceIn(1, width - 2)
-    val right = (width * rightFraction).toInt().coerceIn(left + 1, width - 1)
-    for (y in 0 until height) {
-        val a = pixels[y * width + left - 1]
-        val b = pixels[y * width + right + 1]
-        val span = (right - left + 2).toFloat()
-        for (x in left..right) {
-            val t = (x - left + 1) / span
-            fun channel(shift: Int): Int {
-                val av = (a ushr shift) and 0xFF
-                val bv = (b ushr shift) and 0xFF
-                return (av + (bv - av) * t).toInt().coerceIn(0, 255)
-            }
-            pixels[y * width + x] = AndroidColor.argb(
-                channel(24), channel(16), channel(8), channel(0),
-            )
-        }
-    }
-    val repaired = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-    repaired.setPixels(pixels, 0, width, 0, 0, width, height)
-    source.recycle()
-    return repaired
-}
-
-private fun removeSliderArtworkBackground(source: Bitmap): Bitmap {
-    val width = source.width
-    val height = source.height
-    val pixels = IntArray(width * height)
-    source.getPixels(pixels, 0, width, 0, 0, width, height)
-    val visited = BooleanArray(pixels.size)
-    val queue = java.util.ArrayDeque<Int>()
-
-    fun isPaper(index: Int): Boolean {
-        val pixel = pixels[index]
-        if (AndroidColor.alpha(pixel) < 8) return false
-        val red = AndroidColor.red(pixel)
-        val green = AndroidColor.green(pixel)
-        val blue = AndroidColor.blue(pixel)
-        return minOf(red, green, blue) >= 238 &&
-            maxOf(red, green, blue) - minOf(red, green, blue) <= 22
-    }
-
-    fun seed(index: Int) {
-        if (!visited[index] && isPaper(index)) {
-            visited[index] = true
-            queue.addLast(index)
-        }
-    }
-
-    for (x in 0 until width) {
-        seed(x)
-        seed((height - 1) * width + x)
-    }
-    for (y in 0 until height) {
-        seed(y * width)
-        seed(y * width + width - 1)
-    }
-
-    while (queue.isNotEmpty()) {
-        val index = queue.removeFirst()
-        val x = index % width
-        val y = index / width
-        pixels[index] = AndroidColor.TRANSPARENT
-        if (x > 0) seed(index - 1)
-        if (x + 1 < width) seed(index + 1)
-        if (y > 0) seed(index - width)
-        if (y + 1 < height) seed(index + width)
-    }
-
-    var left = width
-    var top = height
-    var right = -1
-    var bottom = -1
-    for (i in pixels.indices) {
-        if (AndroidColor.alpha(pixels[i]) <= 8) continue
-        left = minOf(left, i % width)
-        top = minOf(top, i / width)
-        right = maxOf(right, i % width)
-        bottom = maxOf(bottom, i / width)
-    }
-    if (right < left || bottom < top) return source
-
-    // Retain the full layer canvas so the thumb's antialiased rim and shadow are not clipped.
-    val cleaned = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-    cleaned.setPixels(pixels, 0, width, 0, 0, width, height)
-    source.recycle()
-    return cleaned
-}
-
-private fun cropNote3PenArtwork(source: Bitmap): Bitmap {
-    val width = source.width
-    val height = source.height
-    val pixels = IntArray(width * height)
-    source.getPixels(pixels, 0, width, 0, 0, width, height)
-
-    // The supplied illustrations sit on a white square tile. Find the actual pen body
-    // (dark outlines, lacquer, brush hair and coloured wood) and crop away the tile edges.
-    // White/silver body areas remain inside this crop, while every pen shares the same
-    // bottom alignment because the crop ends at the last visible artwork row.
-    var left = width
-    var top = height
-    var right = -1
-    var bottom = -1
-    for (y in 0 until height) for (x in 0 until width) {
-        val pixel = pixels[y * width + x]
-        if (AndroidColor.alpha(pixel) < 8) continue
-        val red = AndroidColor.red(pixel)
-        val green = AndroidColor.green(pixel)
-        val blue = AndroidColor.blue(pixel)
-        val luminance = (red * 0.299 + green * 0.587 + blue * 0.114).toInt()
-        val chroma = maxOf(red, green, blue) - minOf(red, green, blue)
-        if (luminance < 145 || chroma > 45) {
-            left = minOf(left, x)
-            top = minOf(top, y)
-            right = maxOf(right, x)
-            bottom = maxOf(bottom, y)
-        }
-    }
-    if (right < left || bottom < top) return source
-
-    val marginX = ((right - left + 1) * 0.10f).toInt().coerceAtLeast(8)
-    val marginTop = (height * 0.025f).toInt()
-    val cropLeft = (left - marginX).coerceAtLeast(0)
-    val cropRight = (right + marginX + 1).coerceAtMost(width)
-    val cropTop = (top - marginTop).coerceAtLeast(0)
-    // No bottom margin: all six nibs finish on the same visible baseline in the panel.
-    val cropBottom = (bottom + 1).coerceAtMost(height)
-    val cropped = Bitmap.createBitmap(
-        source,
-        cropLeft,
-        cropTop,
-        cropRight - cropLeft,
-        cropBottom - cropTop,
-    )
-    if (cropped !== source) source.recycle()
-    return cropped
-}
-
-/**
- * Decode toolbar artwork through Android's bitmap decoder rather than painterResource.
- * The latter assumes a BitmapDrawable for raster resources; these nodpi PNG/WebP assets can
- * resolve to another drawable implementation on some Android versions and crash popup composition.
- * A missing decorative asset simply leaves the control's native fallback visible.
- */
-private data class ToolbarArtworkKey(val resourceId: Int, val cropToArtResourceId: Int?, val preserveColor: Boolean)
-
-private object ToolbarArtworkCache {
-    private val bitmaps = object : android.util.LruCache<ToolbarArtworkKey, ImageBitmap>(24 * 1024 * 1024) {
-        override fun sizeOf(key: ToolbarArtworkKey, value: ImageBitmap): Int =
-            (value.width.toLong() * value.height * 4L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-    }
-
-    fun get(key: ToolbarArtworkKey): ImageBitmap? = bitmaps.get(key)
-
-    fun put(key: ToolbarArtworkKey, bitmap: ImageBitmap) {
-        bitmaps.put(key, bitmap)
-    }
-}
-
-/**
- * Decode selector artwork away from the UI thread. Opening the pen panel can request several
- * full-size PNG/WebP assets and masks at once; decoding and scanning their alpha bounds during
- * composition made the first panel frame compete with touch handling. Keep the decoded ImageBitmaps
- * in a small process-wide LRU so subsequent panel openings are immediate.
- */
-@Composable
-internal fun bitmapPainterResource(resId: Int, cropToArtRes: Int? = null, preserveColor: Boolean = false): BitmapPainter? {
-    val context = LocalContext.current.applicationContext
-    val key = remember(resId, cropToArtRes, preserveColor) { ToolbarArtworkKey(resId, cropToArtRes, preserveColor) }
-    val cached = remember(key) { ToolbarArtworkCache.get(key) }
-    val image by androidx.compose.runtime.produceState<ImageBitmap?>(
-        initialValue = cached,
-        context,
-        key,
-    ) {
-        if (value == null) {
-            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                ToolbarArtworkCache.get(key) ?: decodeToolbarArtwork(context, resId, cropToArtRes, preserveColor)?.also {
-                    ToolbarArtworkCache.put(key, it)
-                }
-            }
-        }
-    }
-    return image?.let { remember(it) { BitmapPainter(it) } }
-}
-
-private fun decodeToolbarArtwork(
-    context: android.content.Context,
-    resId: Int,
-    cropToArtRes: Int?,
-    preserveColor: Boolean,
-): ImageBitmap? = runCatching {
-    var decoded = BitmapFactory.decodeResource(context.resources, resId)
-    if (decoded == null) {
-        // Vector masks are rasterized at their intrinsic aspect ratio, off the UI thread.
-        val drawable = context.getDrawable(resId) ?: return@runCatching null
-        val intrinsicWidth = drawable.intrinsicWidth.coerceAtLeast(1)
-        val intrinsicHeight = drawable.intrinsicHeight.coerceAtLeast(1)
-        val rasterScale = minOf(1f, 368f / maxOf(intrinsicWidth, intrinsicHeight).toFloat())
-        val width = (intrinsicWidth * rasterScale).toInt().coerceAtLeast(1)
-        val height = (intrinsicHeight * rasterScale).toInt().coerceAtLeast(1)
-        decoded = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        drawable.setBounds(0, 0, width, height)
-        drawable.draw(android.graphics.Canvas(decoded))
-    }
-    var source = decoded ?: return@runCatching null
-
-    if (cropToArtRes != null) {
-        // Crop the mask to the artwork's visible alpha bounds in the mask's own pixel grid.
-        val art = BitmapFactory.decodeResource(context.resources, cropToArtRes)
-            ?: return@runCatching null
-        val artWidth = art.width
-        val artHeight = art.height
-        val artPixels = IntArray(artWidth * artHeight)
-        art.getPixels(artPixels, 0, artWidth, 0, 0, artWidth, artHeight)
-        var left = artWidth
-        var top = artHeight
-        var right = -1
-        var bottom = -1
-        for (y in 0 until artHeight) for (x in 0 until artWidth) {
-            if (AndroidColor.alpha(artPixels[y * artWidth + x]) > 8) {
-                left = minOf(left, x)
-                top = minOf(top, y)
-                right = maxOf(right, x)
-                bottom = maxOf(bottom, y)
-            }
-        }
-        art.recycle()
-        if (right >= left && bottom >= top) {
-            val maskLeft = (left.toDouble() * source.width / artWidth).toInt().coerceIn(0, source.width - 1)
-            val maskTop = (top.toDouble() * source.height / artHeight).toInt().coerceIn(0, source.height - 1)
-            val maskRight = ((right + 1).toDouble() * source.width / artWidth).toInt()
-                .coerceIn(maskLeft + 1, source.width)
-            val maskBottom = ((bottom + 1).toDouble() * source.height / artHeight).toInt()
-                .coerceIn(maskTop + 1, source.height)
-            val cropped = Bitmap.createBitmap(source, maskLeft, maskTop, maskRight - maskLeft, maskBottom - maskTop)
-            if (cropped !== source) source.recycle()
-            source = cropped
-        }
-    } else {
-        // Note 3 toolbar artwork was supplied as opaque white-background images. Convert the
-        // white paper to transparency and retain the black antialiased artwork, so it sits cleanly
-        // on the toolbar's warm-grey surface instead of showing a white tile.
-        val isNote3ToolbarArtwork = resId in setOf(
-            R.drawable.note3_add_page,
-            R.drawable.note3_handwriting_to_text,
-            R.drawable.note3_page_next,
-            R.drawable.note3_page_overview,
-            R.drawable.note3_page_previous,
-            R.drawable.note3_redo,
-            R.drawable.note3_undo,
-            R.drawable.note3_pen_pencil,
-            R.drawable.note3_pen_calligraphy,
-            R.drawable.note3_pen_marker,
-            R.drawable.note3_pen_highlighter,
-            R.drawable.note3_pen_speed,
-            R.drawable.note3_pen_stamp,
-            // The legacy laser nib is the one remaining bitmap pen glyph in the toolbar.
-            R.drawable.pen_tool_laser,
-        )
-        val isNote3PenPanelArt = resId in setOf(
-            R.drawable.note3_pen_pencil,
-            R.drawable.note3_pen_marker,
-            R.drawable.note3_pen_highlighter,
-            R.drawable.note3_pen_calligraphy,
-            R.drawable.note3_pen_speed,
-            R.drawable.note3_pen_stamp,
-        )
-        if (preserveColor && isNote3PenPanelArt) {
-            source = cropNote3PenArtwork(source)
-        } else if (isNote3ToolbarArtwork) {
-            val width = source.width
-            val height = source.height
-            val pixels = IntArray(width * height)
-            source.getPixels(pixels, 0, width, 0, 0, width, height)
-            var left = width
-            var top = height
-            var right = -1
-            var bottom = -1
-            for (i in pixels.indices) {
-                val pixel = pixels[i]
-                val luminance = (
-                    AndroidColor.red(pixel) * 0.299 +
-                        AndroidColor.green(pixel) * 0.587 +
-                        AndroidColor.blue(pixel) * 0.114
-                    ).toInt().coerceIn(0, 255)
-                val chroma = maxOf(
-                    AndroidColor.red(pixel),
-                    AndroidColor.green(pixel),
-                    AndroidColor.blue(pixel),
-                ) - minOf(
-                    AndroidColor.red(pixel),
-                    AndroidColor.green(pixel),
-                    AndroidColor.blue(pixel),
-                )
-                val alpha = AndroidColor.alpha(pixel) * (
-                    if (preserveColor && chroma > 24) {
-                        255 - minOf(AndroidColor.red(pixel), AndroidColor.green(pixel), AndroidColor.blue(pixel))
-                    } else {
-                        255 - luminance
-                    }
-                ) / 255
-                // Preserve the original Note 3 icon pigments while removing its white
-                // paper background. Black/grey artwork remains opaque; coloured details
-                // (such as the blue page/pen accents) retain their actual hue.
-                pixels[i] = if (preserveColor) {
-                    AndroidColor.argb(
-                        alpha,
-                        AndroidColor.red(pixel),
-                        AndroidColor.green(pixel),
-                        AndroidColor.blue(pixel),
-                    )
-                } else {
-                    AndroidColor.argb(alpha, 0, 0, 0)
-                }
-                if (alpha > 8) {
-                    val x = i % width
-                    val y = i / width
-                    left = minOf(left, x)
-                    top = minOf(top, y)
-                    right = maxOf(right, x)
-                    bottom = maxOf(bottom, y)
-                }
-            }
-            val transparent = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            transparent.setPixels(pixels, 0, width, 0, 0, width, height)
-            source.recycle()
-            source = if (right >= left && bottom >= top) {
-                Bitmap.createBitmap(transparent, left, top, right - left + 1, bottom - top + 1).also {
-                    if (it !== transparent) transparent.recycle()
-                }
-            } else {
-                transparent
-            }
-        }
-
-        val isPenToolArtwork = resId in setOf(
-            R.drawable.pen_tool_first_custom,
-            R.drawable.pen_tool_pen,
-            R.drawable.pen_tool_speed,
-            R.drawable.pen_tool_calligraphy,
-            R.drawable.pen_tool_highlighter,
-            R.drawable.pen_tool_taper,
-            R.drawable.pen_tool_laser,
-            R.drawable.pen_tool_stamp,
-        )
-        if (isPenToolArtwork) {
-            val width = source.width
-            val height = source.height
-            val pixels = IntArray(width * height)
-            source.getPixels(pixels, 0, width, 0, 0, width, height)
-            var left = width
-            var top = height
-            var right = -1
-            var bottom = -1
-            for (y in 0 until height) for (x in 0 until width) {
-                if (AndroidColor.alpha(pixels[y * width + x]) > 8) {
-                    left = minOf(left, x)
-                    top = minOf(top, y)
-                    right = maxOf(right, x)
-                    bottom = maxOf(bottom, y)
-                }
-            }
-            if (right >= left && bottom >= top) {
-                val cropped = Bitmap.createBitmap(source, left, top, right - left + 1, bottom - top + 1)
-                if (cropped !== source) source.recycle()
-                source = cropped
-            }
-        }
-    }
-
-    source.asImageBitmap()
-}.getOrNull()
-
-/** The supplied metallic size control, with its thumb kept live and draggable. */
+/** Shared size control. The supplied artwork is rendered whole, at its original aspect ratio. */
 @Composable
 internal fun DesignedSizeSlider(
     value: Float,
@@ -958,45 +561,10 @@ internal fun DesignedSizeSlider(
     onValueChangeFinished: (() -> Unit)? = null,
     steps: Int = 0,
     modifier: Modifier = Modifier.fillMaxWidth(),
+    showSizePreview: Boolean = false,
     onValueChange: (Float) -> Unit,
 ) {
-    // Keep the artwork and the touch/semantics layer in one control. The native Slider remains
-    // responsible for pointer tracking, keyboard/accessibility semantics and continuous updates;
-    // its own thumb and track are transparent so every caller gets this exact shared design.
-    val span = valueRange.endInclusive - valueRange.start
-    val fraction = if (span > 0f) {
-        ((value - valueRange.start) / span).coerceIn(0f, 1f)
-    } else 0f
-    val trackPainter = sliderArtworkPainter(isThumb = false)
-    val thumbPainter = sliderArtworkPainter(isThumb = true)
-    val density = LocalDensity.current
-    var measuredWidth by remember { mutableStateOf(0.dp) }
-    Box(
-        modifier.height(36.dp)
-            .onSizeChanged { measuredWidth = with(density) { it.width.toDp() } }
-            .graphicsLayer { alpha = if (enabled) 1f else 0.42f },
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        // A neutral base keeps the short section behind the moving metallic thumb
-        // continuous; the enhanced artwork supplies the visible silver track and outline.
-        Box(
-            Modifier.fillMaxWidth().height(14.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFFD8DCE0)),
-        )
-        trackPainter?.let {
-            Image(it, null, contentScale = ContentScale.FillBounds,
-                modifier = Modifier.fillMaxWidth().height(14.dp))
-        }
-        thumbPainter?.let {
-            Image(
-                it,
-                null,
-                modifier = Modifier.graphicsLayer {
-                    translationX = with(density) { (measuredWidth - 30.dp).coerceAtLeast(0.dp).toPx() * fraction }
-                }.size(30.dp),
-            )
-        }
+    if (!showSizePreview) {
         Slider(
             value = value,
             onValueChange = onValueChange,
@@ -1004,7 +572,52 @@ internal fun DesignedSizeSlider(
             valueRange = valueRange,
             steps = steps,
             enabled = enabled,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = modifier,
+        )
+        return
+    }
+
+    val artwork = rememberSizeControlArtwork()
+    val span = valueRange.endInclusive - valueRange.start
+    val fraction = if (span > 0f) ((value - valueRange.start) / span).coerceIn(0f, 1f) else 0f
+
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(maxWidth * (828f / 4096f)),
+    ) {
+        val artworkWidth = maxWidth
+        val artworkHeight = maxHeight
+        if (artwork != null) {
+            Image(
+                bitmap = artwork,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.FillBounds,
+            )
+        }
+
+        // Cover only the sample thumb printed in the source image, restoring the rail beneath it.
+        Box(
+            Modifier.offset(x = artworkWidth * 0.085f, y = artworkHeight * 0.515f)
+                .width(artworkWidth * 0.066f)
+                .height(artworkHeight * 0.065f)
+                .clip(RoundedCornerShape(50))
+                .background(Color(0xFFE9E9E9))
+                .border(1.dp, Color(0xFF171717), RoundedCornerShape(50)),
+        )
+
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            onValueChangeFinished = onValueChangeFinished,
+            valueRange = valueRange,
+            steps = steps,
+            enabled = enabled,
+            modifier = Modifier
+                .offset(x = artworkWidth * 0.025f)
+                .width(artworkWidth * 0.80f)
+                .height(artworkHeight),
             colors = SliderDefaults.colors(
                 thumbColor = Color.Transparent,
                 activeTrackColor = Color.Transparent,
@@ -1013,6 +626,38 @@ internal fun DesignedSizeSlider(
                 inactiveTickColor = Color.Transparent,
             ),
         )
+
+        // Live metallic thumb follows the actual slider value.
+        Box(
+            Modifier.offset(
+                x = artworkWidth * (0.117f + 0.70f * fraction) - 17.dp,
+                y = artworkHeight * 0.55f - 17.dp,
+            )
+                .size(34.dp)
+                .shadow(2.dp, CircleShape)
+                .clip(CircleShape)
+                .background(Brush.radialGradient(listOf(Color.White, Color(0xFFE5E5E5), Color(0xFF9B9B9B))))
+                .border(1.dp, Color(0xFF777777), CircleShape),
+        )
+
+        // Keep the preview ring from the original artwork and update only its centre dot.
+        Box(
+            Modifier.offset(
+                x = artworkWidth * 0.908f - 29.dp,
+                y = artworkHeight * 0.555f - 29.dp,
+            )
+                .size(58.dp)
+                .clip(CircleShape)
+                .background(Color.Transparent),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(17.dp).clip(CircleShape).background(Color(0xFFF8F8F8)))
+            Box(
+                Modifier.size((4f + fraction * 22f).dp)
+                    .clip(CircleShape)
+                    .background(if (enabled) Color.Black else Color.DarkGray),
+            )
+        }
     }
 }
 
@@ -1087,7 +732,7 @@ fun LaserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 StyleCaption(stringResource(R.string.laser_width))
                 Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
             }
-            DesignedSizeSlider(width, 1f..20f, onValueChangeFinished = { emit() }) { width = it; emit(preview = true) }
+            DesignedSizeSlider(width, 1f..20f, onValueChangeFinished = { emit() }, showSizePreview = true) { width = it; emit(preview = true) }
             Row(
                 Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
@@ -1245,7 +890,7 @@ fun StampConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     Text(size.toInt().toString(), color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
                 }
             }
-            DesignedSizeSlider(size, 8f..96f, onValueChangeFinished = { emit() }) { size = it; emit(preview = true) }
+            DesignedSizeSlider(size, 8f..96f, onValueChangeFinished = { emit() }, showSizePreview = true) { size = it; emit(preview = true) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 StyleCaption(stringResource(R.string.stamp_spacing))
                 Box(
@@ -2196,6 +1841,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             valueRange = eraserWidthRange.start.toFloat()..eraserWidthRange.endInclusive.toFloat(),
                             onValueChangeFinished = { emit() },
                             modifier = Modifier.fillMaxWidth(),
+                            showSizePreview = true,
                         ) { size = it; emit(preview = true) }
                     }
                 }
@@ -2315,7 +1961,7 @@ fun TableConfigPopup(editor: Editor, onDismiss: () -> Unit) {
                 StyleCaption(stringResource(R.string.caption_width))
                 Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
             }
-            DesignedSizeSlider(width, 1f..12f) { width = it; editor.tableToolWidth = it.toDouble() }
+            DesignedSizeSlider(width, 1f..12f, showSizePreview = true) { width = it; editor.tableToolWidth = it.toDouble() }
         }
     }
 }
@@ -2400,7 +2046,7 @@ fun TapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     StyleCaption(stringResource(R.string.caption_width))
                     Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
                 }
-                DesignedSizeSlider(width, range.start.toFloat()..range.endInclusive.toFloat(), onValueChangeFinished = { emit() }) { width = it; emit(preview = true) }
+                DesignedSizeSlider(width, range.start.toFloat()..range.endInclusive.toFloat(), onValueChangeFinished = { emit() }, showSizePreview = true) { width = it; emit(preview = true) }
                 ToggleRow(stringResource(R.string.caption_scale), scale, lightText = true) { scale = it; emit() }
             }
             Spacer(Modifier.size(8.dp))
