@@ -197,6 +197,112 @@ class WetRibbon(
 
     /** Take one more sample: extend every causal channel by a step, then redraw the live tail. */
     fun append(x: Double, y: Double, pressure: Double, t: Double) {
+        dropTip()
+        grow(x, y, pressure, t)
+    }
+
+    private var tipped = false
+    private val kept = Kept()
+
+    private class Kept {
+        var count = 0
+        var settled = 0
+        var lastX = 0.0
+        var lastY = 0.0
+        var lastP = 0.0
+        var arc = 0.0
+        var tanDone = 0
+        var carryTx = 0.0
+        var carryTy = 0.0
+        var headK = 0
+        var headDir = 0.0
+        var nibValue = 0.0
+        var nibDone = 0
+        var speed0 = 0
+        var speed1 = 0
+        var minX = 0.0
+        var minY = 0.0
+        var maxX = 0.0
+        var maxY = 0.0
+        var anyTime = false
+    }
+
+    /** Draw a temporary point at the physical nib without adding it to the saved sample stream. */
+    fun setTip(x: Double, y: Double, pressure: Double, t: Double) {
+        if (pointCount == 0) return
+        dropTip()
+        keep()
+        grow(x, y, pressure, t)
+        tipped = true
+        settledCount = kept.settled
+        minX = kept.minX
+        minY = kept.minY
+        maxX = kept.maxX
+        maxY = kept.maxY
+    }
+
+    /** Remove the temporary nib point and restore the exact state of the captured samples. */
+    fun clearTip() {
+        if (!tipped) return
+        dropTip()
+        extendTangents()
+        freezeHeadIfFilled()
+        extendNib()
+        rebuildTail()
+    }
+
+    private fun dropTip() {
+        if (!tipped) return
+        tipped = false
+        val k = kept
+        pointCount = k.count
+        settledCount = k.settled
+        lastRawX = k.lastX
+        lastRawY = k.lastY
+        lastRawP = k.lastP
+        arc = k.arc
+        tanDone = k.tanDone
+        carryTx = k.carryTx
+        carryTy = k.carryTy
+        headK = k.headK
+        headDir = k.headDir
+        nibValue = k.nibValue
+        nibDone = k.nibDone
+        speedCursor[0] = k.speed0
+        speedCursor[1] = k.speed1
+        minX = k.minX
+        minY = k.minY
+        maxX = k.maxX
+        maxY = k.maxY
+        anyTime = k.anyTime
+        snapshot = null
+    }
+
+    private fun keep() {
+        val k = kept
+        k.count = pointCount
+        k.settled = settledCount
+        k.lastX = lastRawX
+        k.lastY = lastRawY
+        k.lastP = lastRawP
+        k.arc = arc
+        k.tanDone = tanDone
+        k.carryTx = carryTx
+        k.carryTy = carryTy
+        k.headK = headK
+        k.headDir = headDir
+        k.nibValue = nibValue
+        k.nibDone = nibDone
+        k.speed0 = speedCursor[0]
+        k.speed1 = speedCursor[1]
+        k.minX = minX
+        k.minY = minY
+        k.maxX = maxX
+        k.maxY = maxY
+        k.anyTime = anyTime
+    }
+
+    private fun grow(x: Double, y: Double, pressure: Double, t: Double) {
         val i = pointCount
         ensure(i + 1)
         if (t != 0.0) anyTime = true
