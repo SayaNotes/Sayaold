@@ -1240,4 +1240,6 @@
     <string name="toolbar_size_regular">Regular</string>
     <string name="toolbar_size_comfortable">Comfortable</string>
     <string name="pref_disable_front_buffering">Disable front-buffer rendering</string>
+    <string name="math_download_channel">Math model downloads</string>
+    <string name="math_download_title">Downloading %1$s</string>
 </resources>
