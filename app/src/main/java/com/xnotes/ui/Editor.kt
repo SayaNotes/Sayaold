@@ -925,6 +925,20 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
 
     override val selectionHasInk: Boolean get() = controller.inkSelection() != null
 
+    // Keep the handwriting cleanup actions available for ordinary paged notes as well as canvases.
+    override fun canBeautifyHandwriting(): Boolean = controller.canBeautifySelectedHandwriting()
+    override fun beautifyHandwriting() {
+        val changed = controller.beautifySelectedHandwriting()
+        android.widget.Toast.makeText(
+            appContext,
+            if (changed) "Handwriting beautified" else "No visible smoothing needed",
+            android.widget.Toast.LENGTH_SHORT,
+        ).show()
+    }
+    override fun canMakeHandwritingStraighter(): Boolean = controller.canStraightenSelectedHandwriting()
+    override fun makeHandwritingStraighter() = controller.straightenSelectedHandwriting()
+
+
     /**
      * Toggle delayed word recognition. A short background warm-up downloads the language model;
      * pen input remains on its normal path and is never blocked by recognition.
