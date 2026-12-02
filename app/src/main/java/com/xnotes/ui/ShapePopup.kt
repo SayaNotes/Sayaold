@@ -167,31 +167,28 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         Column(
             Modifier.widthIn(max = 560.dp).fillMaxWidth()
                 .shadow(14.dp, RoundedCornerShape(18.dp))
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(22.dp))
                 .background(Color(0xFFFAFAFA))
-                .border(1.dp, Color(0xFFB8B8B8), RoundedCornerShape(18.dp)),
+                .border(1.dp, Color(0xFFBEBEBE), RoundedCornerShape(22.dp)),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Row(
-                Modifier.fillMaxWidth()
-                    .background(
-                        Brush.verticalGradient(listOf(Color(0xFF3A3A3A), Color(0xFF050505))),
-                        RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
-                    )
-                    .padding(horizontal = 11.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth()
+                    .premiumPanelHeader(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+                    .padding(horizontal = 14.dp, vertical = 7.dp),
             ) {
                 Text(
                     selected?.let { chipLabel(it) } ?: if (config.connector != null) "Connector" else "Choose a shape",
                     color = Color.White,
-                    fontSize = 14.sp,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                    fontSize = 17.sp,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
                 )
                 Text(
                     "×",
                     color = Color.White,
-                    fontSize = 20.sp,
+                    fontSize = 22.sp,
                     modifier = Modifier.clip(CircleShape).clickable { onDismiss() }
                         .padding(horizontal = 5.dp),
                 )
