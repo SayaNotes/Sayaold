@@ -87,6 +87,7 @@ import com.xnotes.core.stroke.StrokeSimplify
 import com.xnotes.core.stroke.StrokeStabilizer
 import com.xnotes.core.stroke.HandwritingPolish
 import com.xnotes.core.stroke.HandwritingLine
+import com.xnotes.core.tools.EraserSpeed
 import com.xnotes.core.tools.EraseMode
 import com.xnotes.core.tools.InkPalette
 import com.xnotes.core.tools.ShapeConfig
@@ -1799,14 +1800,18 @@ class InteractionController(
 
     // SCALE off: hold the eraser at a constant on-screen size by shrinking its content-space
     // radius as you zoom in (both the hit-test and the cursor circle derive from this).
+    private val eraserSpeed = EraserSpeed()
+
     private fun eraserRadius(): Double {
         val cfg = configFor(Tool.ERASER)
-        return if (cfg.scale) cfg.baseWidth else cfg.baseWidth / state.zoom
+        val grow = if (cfg.dynamicErase) eraserSpeed.factor else 1.0
+        return grow * if (cfg.scale) cfg.baseWidth else cfg.baseWidth / state.zoom
     }
 
     private fun areaErase(): Boolean = configFor(Tool.ERASER).eraseMode == EraseMode.AREA
 
     private fun beginErase(vx: Double, vy: Double) {
+        eraserSpeed.reset()
         eraseRemovals.clear()
         eraseSnapshots.clear()
         eraseMarkups.clear()
@@ -1864,6 +1869,7 @@ class InteractionController(
             }
         }
         if (wholePageSwipeTriggered) return
+        eraserSpeed.move(Pt(vx, vy) / state.devicePxPerDp, System.nanoTime())
         val content = state.viewportToContent(Pt(vx, vy))
         val radius = eraserRadius()
         val eraserBox = Rect(content.x - radius, content.y - radius, radius * 2, radius * 2)
@@ -1980,6 +1986,7 @@ class InteractionController(
     }
 
     private fun endErase() {
+        eraserSpeed.reset()
         val cmds = ArrayList<Command>()
         if (wholePageSwipeTriggered) {
             cmds += wholePageSwipeCommands
