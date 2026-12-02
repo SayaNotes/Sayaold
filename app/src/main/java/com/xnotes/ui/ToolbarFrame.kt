@@ -155,6 +155,7 @@ internal fun ToolbarFrame(
     trailing: (@Composable () -> Unit)? = null,
     separateSections: Boolean = false,
     onStylusEvent: ((android.view.MotionEvent) -> Boolean)? = null,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val look = LocalToolbarLook.current
@@ -210,7 +211,9 @@ internal fun ToolbarFrame(
             }
         } else {
             Row(
-                (if (separateSections) Modifier.fillMaxWidth().height(bar.thickness) else stretch.height(bar.thickness)).then(surface),
+                (if (separateSections) Modifier.fillMaxWidth().height(bar.thickness) else stretch.height(bar.thickness))
+                    .then(modifier)
+                    .then(surface),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
