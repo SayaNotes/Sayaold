@@ -237,8 +237,11 @@ fun Toolbar(
                     event.rawX - event.x - location[0],
                     event.rawY - event.y - location[1],
                 )
-                target.dispatchTouchEvent(forwarded)
-                forwarded.recycle()
+                try {
+                    target.dispatchTouchEvent(forwarded)
+                } finally {
+                    forwarded.recycle()
+                }
                 if (event.actionMasked == android.view.MotionEvent.ACTION_UP ||
                     event.actionMasked == android.view.MotionEvent.ACTION_CANCEL
                 ) {
