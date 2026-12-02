@@ -564,16 +564,17 @@ private fun enhancedSliderArtwork(context: android.content.Context, isThumb: Boo
     val width = reference.width
     val height = reference.height
     val part = if (isThumb) {
-        val left = (width * 0.142f).toInt().coerceIn(0, width - 1)
-        val right = (width * 0.222f).toInt().coerceIn(left + 1, width)
-        val top = (height * 0.32f).toInt().coerceIn(0, height - 1)
-        val bottom = (height * 0.56f).toInt().coerceIn(top + 1, height)
+        // Include the complete thumb rim and soft shadow from the supplied reference.
+        val left = (width * 0.112f).toInt().coerceIn(0, width - 1)
+        val right = (width * 0.181f).toInt().coerceIn(left + 1, width)
+        val top = (height * 0.29f).toInt().coerceIn(0, height - 1)
+        val bottom = (height * 0.62f).toInt().coerceIn(top + 1, height)
         Bitmap.createBitmap(reference, left, top, right - left, bottom - top)
     } else {
-        val top = (height * 0.36f).toInt().coerceIn(0, height - 1)
-        val bottom = (height * 0.53f).toInt().coerceIn(top + 1, height)
+        val top = (height * 0.39f).toInt().coerceIn(0, height - 1)
+        val bottom = (height * 0.56f).toInt().coerceIn(top + 1, height)
         Bitmap.createBitmap(reference, 0, top, width, bottom - top).let { track ->
-            repairSliderTrackGap(track, 0.142f, 0.222f)
+            repairSliderTrackGap(track, 0.112f, 0.181f)
         }
     }
     reference.recycle()
@@ -678,12 +679,11 @@ private fun removeSliderArtworkBackground(source: Bitmap): Bitmap {
     }
     if (right < left || bottom < top) return source
 
+    // Retain the full layer canvas so the thumb's antialiased rim and shadow are not clipped.
     val cleaned = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
     cleaned.setPixels(pixels, 0, width, 0, 0, width, height)
-    val cropped = Bitmap.createBitmap(cleaned, left, top, right - left + 1, bottom - top + 1)
-    if (cropped !== cleaned) cleaned.recycle()
-    if (cropped !== source) source.recycle()
-    return cropped
+    source.recycle()
+    return cleaned
 }
 
 private fun cropNote3PenArtwork(source: Bitmap): Bitmap {
@@ -1002,13 +1002,13 @@ internal fun DesignedSizeSlider(
         // A neutral base keeps the short section behind the moving metallic thumb
         // continuous; the enhanced artwork supplies the visible silver track and outline.
         Box(
-            Modifier.fillMaxWidth().height(8.dp)
+            Modifier.fillMaxWidth().height(14.dp)
                 .clip(RoundedCornerShape(8.dp))
                 .background(Color(0xFFD8DCE0)),
         )
         trackPainter?.let {
             Image(it, null, contentScale = ContentScale.FillBounds,
-                modifier = Modifier.fillMaxWidth().height(8.dp))
+                modifier = Modifier.fillMaxWidth().height(14.dp))
         }
         thumbPainter?.let {
             Image(
