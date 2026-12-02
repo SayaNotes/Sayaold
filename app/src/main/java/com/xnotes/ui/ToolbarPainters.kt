@@ -14,6 +14,7 @@ import androidx.compose.ui.res.painterResource
  * is rendered in its original resource colors unless the caller applies a tint.
  */
 @Composable
+@Suppress("UNUSED_PARAMETER")
 internal fun bitmapPainterResource(
     @DrawableRes resourceId: Int,
     preserveColor: Boolean = false,
