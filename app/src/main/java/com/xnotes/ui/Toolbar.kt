@@ -217,19 +217,13 @@ fun Toolbar(
             val sections = editor.toolbarLayout.visibleSections
             Row(
                 Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Bottom,
             ) {
+                // Keep the two gaps as actual unoccupied space between the three islands.
+                // In particular, do not create a full-height Spacer or pointer target here:
+                // a stroke beginning in either gap must hit the canvas underneath.
                 sections.forEachIndexed { index, section ->
-                    if (index > 0) {
-                        // These gaps are intentionally empty Compose hit-test space.
-                        // Do not attach pointerInteropFilter here: even returning false still
-                        // makes the overlay the hit-test target, preventing a new canvas stroke
-                        // from starting underneath the gap. With no pointer modifier, taps and
-                        // stylus-down events reach the canvas below.
-                        Spacer(
-                            Modifier.weight(1f).fillMaxHeight(),
-                        )
-                    }
                     ToolbarSectionSurface(
                         edgeSection = index == 0 || index == sections.lastIndex,
                         compact = true,
