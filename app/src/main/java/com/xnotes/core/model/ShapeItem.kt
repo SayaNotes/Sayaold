@@ -234,30 +234,24 @@ class ShapeItem(
      */
     fun canShowAngleMeasurements(): Boolean = shape.isClosed && shape.pointEditable && !shape.isEndpointShape && shape != ShapeKind.FILL
 
-    fun paintAngleMeasurements(r: Renderer) {
-        // Only vertex-editable closed outlines have meaningful corners. Smooth ellipses,
-        // glyph fills and imported colour fills are intentionally excluded.
-        if (!canShowAngleMeasurements()) return
+    data class AngleMeasurementGuide(val arc: List<Pt>, val degrees: Int, val labelCenter: Pt)
+
+    /** Geometry shared by the paged renderer and the infinite-canvas mesh renderer. */
+    fun angleMeasurementGuides(): List<AngleMeasurementGuide> {
+        if (!canShowAngleMeasurements()) return emptyList()
         val points = localGeometry().corners.map(::toPage).let { pts ->
             if (pts.size > 1 && pts.first().distanceTo(pts.last()) < 1e-6) pts.dropLast(1) else pts
         }
-        if (points.size < 3) return
-
-        // Polygon winding determines which sweep is the interior one, including reflex angles.
+        if (points.size < 3) return emptyList()
         var twiceArea = 0.0
         for (i in points.indices) {
             val a = points[i]
             val b = points[(i + 1) % points.size]
             twiceArea += a.x * b.y - b.x * a.y
         }
-        if (abs(twiceArea) < 1e-8) return
+        if (abs(twiceArea) < 1e-8) return emptyList()
         val winding = if (twiceArea > 0.0) 1.0 else -1.0
-        // Angle feedback follows the outline colour so it reads as part of the selected shape.
-        val measurementColor = strokeRgba
-        val arcPen = Pen(measurementColor, width = 1.35, cosmetic = true)
-        val font = FontSpec(6.5, FontFace.SANS, bold = true)
-        val flags = TextFlags(wordWrap = false, alignLeft = false, alignTop = false, hAlign = HAlign.CENTER)
-
+        val guides = ArrayList<AngleMeasurementGuide>(points.size)
         for (i in points.indices) {
             val vertex = points[i]
             val previous = points[(i - 1 + points.size) % points.size]
@@ -269,11 +263,9 @@ class ShapeItem(
             val al = hypot(ax, ay)
             val bl = hypot(bx, by)
             if (al < 1e-6 || bl < 1e-6) continue
-
             val startAngle = atan2(ay, ax)
             val endAngle = atan2(by, bx)
             var sweep = endAngle - startAngle
-            // Positive screen-space winding has an interior sweep in the negative direction.
             if (winding > 0.0) {
                 while (sweep >= 0.0) sweep -= 2.0 * PI
             } else {
@@ -287,18 +279,27 @@ class ShapeItem(
                 val angle = startAngle + sweep * step / segments
                 Pt(vertex.x + cos(angle) * radius, vertex.y + sin(angle) * radius)
             }
-            r.strokePolyline(arc, arcPen)
-
-            // Place the degree value just beyond the arc, with no backing disc.
-            // Both the arc and its text use the shape's exact outline colour.
             val middle = startAngle + sweep / 2.0
             val labelRadius = radius + 9.0
-            val labelCentre = Pt(
+            val labelCenter = Pt(
                 vertex.x + cos(middle) * labelRadius,
                 vertex.y + sin(middle) * labelRadius,
             )
-            val rect = Rect(labelCentre.x - 11.0, labelCentre.y - 6.0, 22.0, 12.0)
-            r.drawText("${degrees}°", rect, font, measurementColor, flags)
+            guides += AngleMeasurementGuide(arc, degrees, labelCenter)
+        }
+        return guides
+    }
+
+    /** Draw the interior-angle arcs and degree labels for a live preview or persistent shape. */
+    fun paintAngleMeasurements(r: Renderer) {
+        val arcPen = Pen(strokeRgba, width = 1.35, cosmetic = true)
+        val font = FontSpec(6.5, FontFace.SANS, bold = true)
+        val flags = TextFlags(wordWrap = false, alignLeft = false, alignTop = false, hAlign = HAlign.CENTER)
+        for (guide in angleMeasurementGuides()) {
+            r.strokePolyline(guide.arc, arcPen)
+            val centre = guide.labelCenter
+            val rect = Rect(centre.x - 11.0, centre.y - 6.0, 22.0, 12.0)
+            r.drawText("${guide.degrees}°", rect, font, strokeRgba, flags)
         }
     }
 
