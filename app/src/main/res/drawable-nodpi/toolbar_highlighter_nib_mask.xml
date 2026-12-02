@@ -3,12 +3,22 @@
     android:height="500dp"
     android:viewportWidth="500"
     android:viewportHeight="500">
-    <!-- Angled chisel tip only; silver neck and black barrel are preserved. -->
+    <!--
+        Highlighter chisel nib mask, traced to toolbar_highlighter.png.
+        The long left edge stays upright; the upper cutting edge slopes down-right.
+        Only the black chisel blade is tinted; the silver ferrule and barrel stay untouched.
+    -->
     <path
         android:fillColor="#70FFFFFF"
         android:pathData="M207,44
-            L296,88
-            L296,149
-            L207,149
+            C207,43 208,43 209,44
+            L294,86
+            C296,87 297,88 297,90
+            L297,147
+            C297,149 296,150 294,150
+            L209,150
+            C207,150 206,149 206,147
+            L206,47
+            C206,45 206,44 207,44
             Z" />
 </vector>
