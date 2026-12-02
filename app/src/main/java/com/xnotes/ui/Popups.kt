@@ -734,7 +734,7 @@ internal fun DesignedSizeSlider(
                         bitmap = artwork.track,
                         contentDescription = "Original artwork size slider with live circular size preview",
                         modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.FillBounds,
+                        contentScale = ContentScale.Fit,
                     )
                 }
             }
@@ -1139,9 +1139,8 @@ private fun ToolModeButton(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            // Keep one shared viewport and bottom anchor. The source PNGs have different
-            // transparent margins, so the artwork itself receives a small per-tool vertical
-            // correction without moving the common baseline.
+            // Every tool artwork is fitted to the same width and height, with a shared
+            // bottom anchor, so Speed Pen has the same displayed icon dimensions as the others.
             Modifier.fillMaxWidth().weight(1f),
             contentAlignment = Alignment.BottomCenter,
         ) {
@@ -1149,7 +1148,7 @@ private fun ToolModeButton(
                 Image(
                     artPainter,
                     contentDescription = label,
-                    contentScale = ContentScale.Fit,
+                    contentScale = ContentScale.FillBounds,
                     alignment = Alignment.BottomCenter,
                     modifier = Modifier.fillMaxWidth()
                         .height(124.dp)
