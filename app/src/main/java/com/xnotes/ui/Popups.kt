@@ -575,82 +575,100 @@ internal fun DesignedSizeSlider(
     val span = valueRange.endInclusive - valueRange.start
     val fraction = if (span > 0f) ((value - valueRange.start) / span).coerceIn(0f, 1f) else 0f
 
-    BoxWithConstraints(
-        modifier = modifier.fillMaxWidth(),
-    ) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        // The source artwork is 4096 × 828. Derive height from its exact aspect ratio so
+        // the transparent margins and both visual elements remain intact at every panel width.
         val artworkWidth = maxWidth
         val artworkHeight = artworkWidth * (828f / 4096f)
+        val thumbDiameter = (artworkWidth * 0.072f).coerceIn(24.dp, 38.dp)
+        val previewDiameter = (artworkWidth * 0.132f).coerceIn(38.dp, 64.dp)
+        val previewCenterMask = (previewDiameter * 0.30f).coerceIn(12.dp, 20.dp)
+        val previewDot = (4f + fraction * 20f).dp.coerceAtMost(previewDiameter * 0.42f)
+
         Box(Modifier.fillMaxWidth().height(artworkHeight)) {
-        if (artwork != null) {
-            Image(
-                bitmap = artwork,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.FillBounds,
-            )
-        }
+            if (artwork != null) {
+                Image(
+                    bitmap = artwork,
+                    contentDescription = "Size slider with live circular size preview",
+                    modifier = Modifier.fillMaxSize(),
+                    // Exact source ratio is used above; Fit guarantees no part of the upload is cropped.
+                    contentScale = ContentScale.Fit,
+                    alignment = Alignment.Center,
+                )
+            }
 
-        // Cover only the sample thumb printed in the source image, restoring the rail beneath it.
-        Box(
-            Modifier.offset(x = artworkWidth * 0.085f, y = artworkHeight * 0.515f)
-                .width(artworkWidth * 0.066f)
-                .height(artworkHeight * 0.065f)
-                .clip(RoundedCornerShape(50))
-                .background(Color(0xFFE9E9E9))
-                .border(1.dp, Color(0xFF171717), RoundedCornerShape(50)),
-        )
-
-        Slider(
-            value = value,
-            onValueChange = onValueChange,
-            onValueChangeFinished = onValueChangeFinished,
-            valueRange = valueRange,
-            steps = steps,
-            enabled = enabled,
-            modifier = Modifier
-                .offset(x = artworkWidth * 0.025f)
-                .width(artworkWidth * 0.80f)
-                .height(artworkHeight),
-            colors = SliderDefaults.colors(
-                thumbColor = Color.Transparent,
-                activeTrackColor = Color.Transparent,
-                inactiveTrackColor = Color.Transparent,
-                activeTickColor = Color.Transparent,
-                inactiveTickColor = Color.Transparent,
-            ),
-        )
-
-        // Live metallic thumb follows the actual slider value.
-        Box(
-            Modifier.offset(
-                x = artworkWidth * (0.117f + 0.70f * fraction) - 17.dp,
-                y = artworkHeight * 0.55f - 17.dp,
-            )
-                .size(34.dp)
-                .shadow(2.dp, CircleShape)
-                .clip(CircleShape)
-                .background(Brush.radialGradient(listOf(Color.White, Color(0xFFE5E5E5), Color(0xFF9B9B9B))))
-                .border(1.dp, Color(0xFF777777), CircleShape),
-        )
-
-        // Keep the preview ring from the original artwork and update only its centre dot.
-        Box(
-            Modifier.offset(
-                x = artworkWidth * 0.908f - 29.dp,
-                y = artworkHeight * 0.555f - 29.dp,
-            )
-                .size(58.dp)
-                .clip(CircleShape)
-                .background(Color.Transparent),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(Modifier.size(17.dp).clip(CircleShape).background(Color(0xFFF8F8F8)))
+            // The uploaded image contains a decorative starting thumb. Mask just that
+            // thumb, leaving the original rail untouched; the live thumb is drawn below.
             Box(
-                Modifier.size((4f + fraction * 22f).dp)
+                Modifier.offset(
+                    x = artworkWidth * 0.117f - thumbDiameter / 2f,
+                    y = artworkHeight * 0.55f - thumbDiameter / 2f,
+                )
+                    .size(thumbDiameter)
                     .clip(CircleShape)
-                    .background(if (enabled) Color.Black else Color.DarkGray),
+                    .background(Color(0xFFE5E5E5))
+                    .border(1.dp, Color(0xFF171717), CircleShape),
             )
-        }
+
+            // Keep Compose Slider's interaction/semantics, but make its own track and thumb
+            // invisible. Its internal 16dp thumb inset is accounted for in this placement.
+            Slider(
+                value = value,
+                onValueChange = onValueChange,
+                onValueChangeFinished = onValueChangeFinished,
+                valueRange = valueRange,
+                steps = steps,
+                enabled = enabled,
+                modifier = Modifier
+                    .offset(
+                        x = artworkWidth * 0.117f - 16.dp,
+                        y = artworkHeight * 0.55f - 24.dp,
+                    )
+                    .width(artworkWidth * 0.70f + 32.dp)
+                    .height(48.dp),
+                colors = SliderDefaults.colors(
+                    thumbColor = Color.Transparent,
+                    activeTrackColor = Color.Transparent,
+                    inactiveTrackColor = Color.Transparent,
+                    activeTickColor = Color.Transparent,
+                    inactiveTickColor = Color.Transparent,
+                    disabledThumbColor = Color.Transparent,
+                    disabledActiveTrackColor = Color.Transparent,
+                    disabledInactiveTrackColor = Color.Transparent,
+                ),
+            )
+
+            // Metallic thumb position is tied to the same normalized value as the Slider.
+            Box(
+                Modifier.offset(
+                    x = artworkWidth * (0.117f + 0.70f * fraction) - thumbDiameter / 2f,
+                    y = artworkHeight * 0.55f - thumbDiameter / 2f,
+                )
+                    .size(thumbDiameter)
+                    .shadow(2.dp, CircleShape)
+                    .clip(CircleShape)
+                    .background(Brush.radialGradient(listOf(Color.White, Color(0xFFE5E5E5), Color(0xFF9B9B9B))))
+                    .border(1.dp, Color(0xFF777777), CircleShape),
+            )
+
+            // Replace only the sample dot in the supplied preview circle. The ring and
+            // checkerboard remain exactly as authored; the black dot scales with the value.
+            Box(
+                Modifier.offset(
+                    x = artworkWidth * 0.908f - previewCenterMask / 2f,
+                    y = artworkHeight * 0.555f - previewCenterMask / 2f,
+                )
+                    .size(previewCenterMask)
+                    .clip(CircleShape)
+                    .background(Color(0xFFF0F0F0)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    Modifier.size(previewDot)
+                        .clip(CircleShape)
+                        .background(if (enabled) Color.Black else Color.DarkGray),
+                )
+            }
         }
     }
 }
