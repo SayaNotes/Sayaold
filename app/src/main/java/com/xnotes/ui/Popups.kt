@@ -98,6 +98,7 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Path
 import android.graphics.Color as AndroidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
@@ -616,7 +617,15 @@ private fun rememberSizeControlArtwork(): SizeControlArtwork? {
                 )
                 val railRadius = (railBottom - railTop) * 0.5f
                 val railSave = canvas.save()
-                canvas.clipRoundRect(inactiveRailBounds, railRadius, railRadius)
+                val inactiveRailPath = Path().apply {
+                    addRoundRect(
+                        inactiveRailBounds,
+                        railRadius,
+                        railRadius,
+                        Path.Direction.CW,
+                    )
+                }
+                canvas.clipPath(inactiveRailPath)
                 canvas.drawBitmap(
                     source,
                     cleanRailSource,
