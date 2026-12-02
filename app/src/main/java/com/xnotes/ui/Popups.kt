@@ -611,12 +611,13 @@ private fun rememberSizeControlArtwork(): SizeControlArtwork? {
                     cleanRailPaint,
                 )
 
-                // Preserve the exact black/charcoal progress pixels from the user's PNG.
+                // Preserve only the clean black/charcoal rail pixels before the original thumb. The previous crop
+                // extended into the metallic thumb, so stretching it introduced a pale tail in the fill.
                 val activeRail = Bitmap.createBitmap(
                     source,
                     railStart,
                     railTop,
-                    (width * 0.078f).roundToInt().coerceAtLeast(1),
+                    (width * 0.045f).roundToInt().coerceAtLeast(1),
                     (railBottom - railTop).coerceAtLeast(1),
                 )
                 SizeControlArtwork(
@@ -717,8 +718,8 @@ internal fun DesignedSizeSlider(
                 ),
             )
 
-            // Stretch the original black rail pixels from the PNG. The thumb covers its
-            // right edge, so the dark fill always meets the handle without a visible seam.
+            // Stretch only the pure dark section of the original PNG rail. The source strip stops
+            // before the thumb begins, preventing any silver thumb pixels from stretching into the fill.
             if (artwork != null && fraction > 0f) {
                 Image(
                     bitmap = artwork.activeRail,
