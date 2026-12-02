@@ -118,12 +118,16 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     var shapes by remember { mutableStateOf<List<ShapePreset>>(emptyList()) }
     LaunchedEffect(editor.hostHiddenShapes, editor.hostShapeOrder, note3ShapeOrder, duplicateFlowchartKeys) {
         androidx.compose.runtime.withFrameNanos { }
-        val available = ShapePresets.shown(editor.hostHiddenShapes, editor.hostShapeOrder)
-            .flatMap { it.presets }
-            .filterNot { it.key in duplicateFlowchartKeys }
-        val byKey = available.associateBy { it.key }
-        val reference = note3ShapeOrder.mapNotNull(byKey::get)
-        shapes = reference + available.filterNot { it.key in note3ShapeOrder }
+        val hidden = editor.hostHiddenShapes.toSet()
+        val order = editor.hostShapeOrder.toList()
+        shapes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val available = ShapePresets.shown(hidden, order)
+                .flatMap { it.presets }
+                .filterNot { it.key in duplicateFlowchartKeys }
+            val byKey = available.associateBy { it.key }
+            val reference = note3ShapeOrder.mapNotNull(byKey::get)
+            reference + available.filterNot { it.key in note3ShapeOrder }
+        }
     }
     // Keep the grid lazy and restore the saved horizontal offset only after its items exist.
     val shapeColumns = remember(shapes) { shapes.drop(1).chunked(3) }
@@ -132,7 +136,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     LaunchedEffect(shapeListState, editor, shapeColumnExtentPx, shapeColumns) {
         if (shapeColumns.isEmpty()) return@LaunchedEffect
         val saved = editor.hostShapePanelScrollOffset.coerceAtLeast(0)
-        val index = (saved / shapeColumnExtentPx).coerceIn(0, shapeColumns.lastIndex)
+        val index = (saved / shapeColumnExtentPx).coerceIn(0, shapeColumns.size)
         shapeListState.scrollToItem(index, saved % shapeColumnExtentPx)
         snapshotFlow {
             shapeListState.firstVisibleItemIndex * shapeColumnExtentPx +
@@ -232,7 +236,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
-                        if (shapeColumns.isEmpty()) {
+                        if (shapes.isEmpty()) {
                             Spacer(Modifier.fillMaxWidth().height(176.dp))
                         } else {
                             LazyRow(
