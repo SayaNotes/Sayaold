@@ -227,8 +227,10 @@ class ShapeItem(
         if (showAngles) paintAngleMeasurements(r)
     }
 
-    /** Whether this closed, vertex-editable shape has meaningful interior corners. */
-    fun canShowAngleMeasurements(): Boolean = shape.isClosed && shape.pointEditable && !shape.isEndpointShape && shape != ShapeKind.FILL
+    /** Whether this closed, vertex-editable polygon has meaningful interior corners. */
+    fun canShowAngleMeasurements(): Boolean =
+        shape.isClosed && shape.pointEditable && !shape.isEndpointShape &&
+            shape != ShapeKind.FILL && localGeometry().corners.size >= 3
 
     data class AngleMeasurementGuide(val arc: List<Pt>, val degrees: Int, val labelCenter: Pt)
 
@@ -282,6 +284,14 @@ class ShapeItem(
                 vertex.y + sin(middle) * labelRadius,
             )
             guides += AngleMeasurementGuide(arc, degrees, labelCenter)
+        }
+        // Integer labels should still obey the polygon interior-angle sum. Rounding each
+        // corner independently can otherwise make a simple triangle total 179° or 181°.
+        val expectedTotal = 180 * (points.size - 2)
+        val roundingCorrection = expectedTotal - guides.sumOf { it.degrees }
+        if (roundingCorrection != 0 && guides.isNotEmpty()) {
+            val widest = guides.indices.maxByOrNull { guides[it].degrees } ?: 0
+            guides[widest] = guides[widest].copy(degrees = guides[widest].degrees + roundingCorrection)
         }
         return guides
     }
