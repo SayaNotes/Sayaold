@@ -140,6 +140,13 @@ class CanvasState(
      */
     var maxCachePx: Double = 2048.0
 
+    /** Manual cache budget in MiB; 0 selects the device-aware automatic budget. */
+    var cacheMemoryMb: Int = 0
+
+    /** Current page-cache budget, shared by ink, background and highlighter surfaces. */
+    fun cacheBudgetBytes(): Long = if (cacheMemoryMb > 0) cacheMemoryMb.coerceIn(64, 1024).toLong() shl 20
+        else CacheBudget.automatic(viewportW, viewportH, Runtime.getRuntime().maxMemory() / 16L)
+
     /**
      * Elastic overscroll past the document's **bottom** end (viewport px, already damped). Positive
      * lifts the whole content up, opening a gap below the last page where the "pull to add page"
@@ -1880,12 +1887,42 @@ class CanvasState(
         caches.keys.retainAll(visible)
         staleInk.retainAll(visible)
         bgCaches.keys.retainAll(visible)
+
+        // Keep the existing viewport band first, then trim the most distant whole-page
+        // layers until the combined bitmap footprint fits the memory budget.
+        fun bytes(): Long {
+            var total = 0L
+            for (entry in caches.values) total += entry.surface.width.toLong() * entry.surface.height * 4L
+            for (entry in bgCaches.values) total += entry.surface.width.toLong() * entry.surface.height * 4L
+            for (entry in hlCaches.values) total += entry.surface.width.toLong() * entry.surface.height * 4L
+            return total
+        }
+        val visibleRange = visiblePageRange()
+        val center = visibleRange?.let { (it.first + it.last) / 2.0 } ?: currentPageIndex().toDouble()
+        if (bytes() > cacheBudgetBytes()) {
+            val candidates = (caches.keys + bgCaches.keys).distinct()
+                .filter { it !in visible }
+                .sortedByDescending { page -> kotlin.math.abs(document.pages.indexOf(page) - center) }
+            for (page in candidates) {
+                caches.remove(page)
+                bgCaches.remove(page)
+                highlighterItemsByPage.remove(page)
+                tapeItemsByPage.remove(page)
+                if (bytes() <= cacheBudgetBytes()) break
+            }
+        }
         if (hlCaches.isNotEmpty()) {
             val keep = HashSet<Stroke>()
             for (p in visible) for ((_, stroke) in highlightersFor(p)) keep.add(stroke)
-            hlCaches.keys.retainAll(keep)
+            val each = hlCaches.entries.iterator()
+            while (each.hasNext()) {
+                val (stroke, entry) = each.next()
+                if (stroke in keep && bytes() <= cacheBudgetBytes()) continue
+                each.remove()
+            }
         }
-        releaseGeometryExcept(visible)
+        val retained = visible + caches.keys + bgCaches.keys
+        releaseGeometryExcept(retained)
     }
 
     /** Pages to build ahead of the viewport ([prefetch], nearest first) and pages whose caches survive the frame ([keep]). */
