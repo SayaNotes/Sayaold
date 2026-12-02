@@ -72,7 +72,8 @@ class WetInkCache(private val surfaceFactory: SurfaceFactory) {
             bakedArc = 0.0
         }
         val settled = ribbon.settledCount
-        if (settled < MIN_BAKE_POINTS) return false
+        val bakeThreshold = if (stroke.tool == com.xnotes.core.tools.Tool.LASER) LASER_MIN_BAKE_POINTS else MIN_BAKE_POINTS
+        if (settled < bakeThreshold) return false
         if (!ensureRoom(ribbon.bounds(), maxPixels)) return false
         bake(stroke, ribbon, settled)
         val s = surface ?: return false
@@ -180,6 +181,8 @@ class WetInkCache(private val surfaceFactory: SurfaceFactory) {
         /** Below this the stroke redraws whole: a short one costs nothing, and a surface for it is
          *  memory and a blit spent to save a few dozen discs. */
         const val MIN_BAKE_POINTS = 48
+        /** Laser has a constant-width, immediately-settling ribbon; cache it almost from pen-down. */
+        const val LASER_MIN_BAKE_POINTS = 8
 
         /** Page-px slack around the ink, so an ordinary stroke outgrows its surface a handful of
          *  times rather than on every sample. Capped at the top end because a stroke that already
