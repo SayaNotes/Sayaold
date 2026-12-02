@@ -206,60 +206,59 @@ fun Toolbar(
             }
         }
     } else {
-        // Pinned outside the scrolling strip so closing a split pane is always one tap away.
+        // Keep the three independent islands anchored to the screen edges. Track the two
+        // writing gaps in the coordinate space of ToolbarFrame's own touch surface.
+        val sections = editor.toolbarLayout.visibleSections
+        val gapBounds = remember(sections.size) { mutableMapOf<Int, android.graphics.RectF>() }
+        val toolbarCoordinates = remember { arrayOfNulls<LayoutCoordinates>(1) }
+        val gapForwarding = remember(editor) { booleanArrayOf(false) }
+        val attachedToBottom = LocalToolbarLook.current.position == ToolbarPosition.BOTTOM
+        val navigationInset = with(LocalDensity.current) {
+            WindowInsets.navigationBars.getBottom(this).toDp()
+        }
+        val onStylusEvent: (android.view.MotionEvent) -> Boolean = { event ->
+            if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+                val stylus = event.getToolType(event.actionIndex) in setOf(
+                    android.view.MotionEvent.TOOL_TYPE_STYLUS,
+                    android.view.MotionEvent.TOOL_TYPE_ERASER,
+                )
+                gapForwarding[0] = stylus && gapBounds.values.any { bounds ->
+                    event.x >= bounds.left && event.x < bounds.right &&
+                        event.y >= bounds.top && event.y < bounds.bottom
+                }
+            }
+            val forward = gapForwarding[0]
+            if (forward) {
+                val target = editor.view
+                val location = IntArray(2)
+                target.getLocationOnScreen(location)
+                val forwarded = android.view.MotionEvent.obtain(event)
+                forwarded.offsetLocation(
+                    event.rawX - event.x - location[0],
+                    event.rawY - event.y - location[1],
+                )
+                target.dispatchTouchEvent(forwarded)
+                forwarded.recycle()
+                if (event.actionMasked == android.view.MotionEvent.ACTION_UP ||
+                    event.actionMasked == android.view.MotionEvent.ACTION_CANCEL
+                ) {
+                    gapForwarding[0] = false
+                }
+            }
+            forward
+        }
         ToolbarFrame(
             armed = if (editor.tool == Tool.SELECT || editor.tool == Tool.LASSO) Tool.LASSO else editor.tool,
             trailing = onClosePane?.let { { ClosePaneButton(it) } },
             separateSections = true,
+            onStylusEvent = onStylusEvent,
         ) {
-            // Keep the three independent islands anchored to the screen edges:
-            // left and right hug the bottom corners while the everyday tools stay centered.
-            val sections = editor.toolbarLayout.visibleSections
-            val gapBounds = remember(sections.size) { mutableMapOf<Int, android.graphics.RectF>() }
-            val toolbarCoordinates = remember { arrayOfNulls<LayoutCoordinates>(1) }
-            val gapForwarding = remember(editor) { booleanArrayOf(false) }
-            val attachedToBottom = LocalToolbarLook.current.position == ToolbarPosition.BOTTOM
-            val navigationInset = with(LocalDensity.current) {
-                WindowInsets.navigationBars.getBottom(this).toDp()
-            }
             Row(
                 Modifier
                     .fillMaxWidth()
-                    // Move the whole hit surface with the visible islands. Previously only the
-                    // child spacers moved, leaving the parent's stylus hit region behind the nav inset.
+                    // Align the visible islands and their hit bounds with the physical bottom edge.
                     .then(if (attachedToBottom && navigationInset > 0.dp) Modifier.offset(y = -navigationInset) else Modifier)
-                    .onGloballyPositioned { toolbarCoordinates[0] = it }
-                    .pointerInteropFilter { event ->
-                        if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
-                            val stylus = event.getToolType(event.actionIndex) in setOf(
-                                android.view.MotionEvent.TOOL_TYPE_STYLUS,
-                                android.view.MotionEvent.TOOL_TYPE_ERASER,
-                            )
-                            gapForwarding[0] = stylus && gapBounds.values.any { bounds ->
-                                event.x >= bounds.left && event.x < bounds.right &&
-                                    event.y >= bounds.top && event.y < bounds.bottom
-                            }
-                        }
-                        val forward = gapForwarding[0]
-                        if (forward) {
-                            val target = editor.view
-                            val location = IntArray(2)
-                            target.getLocationOnScreen(location)
-                            val forwarded = android.view.MotionEvent.obtain(event)
-                            forwarded.offsetLocation(
-                                event.rawX - event.x - location[0],
-                                event.rawY - event.y - location[1],
-                            )
-                            target.dispatchTouchEvent(forwarded)
-                            forwarded.recycle()
-                            if (event.actionMasked == android.view.MotionEvent.ACTION_UP ||
-                                event.actionMasked == android.view.MotionEvent.ACTION_CANCEL
-                            ) {
-                                gapForwarding[0] = false
-                            }
-                        }
-                        forward
-                    },
+                    .onGloballyPositioned { toolbarCoordinates[0] = it.parentLayoutCoordinates ?: it },
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.Bottom,
             ) {
