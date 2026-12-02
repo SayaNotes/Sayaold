@@ -44,6 +44,24 @@ class CenterRadiusGuideTest {
         assertFalse(shape.showRadius)
     }
 
+    @Test fun editableClosedPolygonsExposeInteriorAngleGuides() {
+        val triangle = ShapeItem(ShapeKind.TRIANGLE, Pt(0.0, 0.0), Pt(100.0, 100.0), ink)
+        assertTrue(triangle.canShowAngleMeasurements())
+        val guides = triangle.angleMeasurementGuides()
+        assertEquals(3, guides.size)
+        assertEquals(180, guides.sumOf { it.degrees })
+        assertFalse(triangle.showAngles)
+        triangle.showAngles = true
+        assertTrue(triangle.showAngles)
+    }
+
+    @Test fun smoothAndOpenShapesDoNotOfferAngleMeasurements() {
+        val circle = ShapeItem(ShapeKind.CIRCLE, Pt(0.0, 0.0), Pt(100.0, 100.0), ink)
+        val line = ShapeItem(ShapeKind.LINE, Pt(0.0, 0.0), Pt(100.0, 50.0), ink)
+        assertFalse(circle.canShowAngleMeasurements())
+        assertFalse(line.canShowAngleMeasurements())
+    }
+
     @Test fun theGuideIsTransientAndOffByDefault() {
         val shape = ShapeItem(ShapeKind.CIRCLE, Pt(0.0, 0.0), Pt(100.0, 100.0), ink)
         assertTrue(shape.centerRadiusGuide() != null)
