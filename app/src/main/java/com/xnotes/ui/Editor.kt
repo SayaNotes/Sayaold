@@ -2366,6 +2366,27 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         message = appContext.getString(if (ok) R.string.image_copied else R.string.err_copy_image)
     }
 
+    override fun saveSelectionAsSticker() {
+        val bitmap = renderSelectionBitmap()
+        if (bitmap == null) {
+            message = appContext.getString(R.string.err_share_image)
+            return
+        }
+        val stream = java.io.ByteArrayOutputStream()
+        val encoded = runCatching {
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream)
+            stream.toByteArray()
+        }.getOrNull()
+        bitmap.recycle()
+        if (encoded == null || encoded.isEmpty()) {
+            message = appContext.getString(R.string.err_read_image)
+            return
+        }
+        addSticker(encoded)
+        message = "Saved to stickers"
+        controller.dismissSelectionMenu()
+    }
+
     override fun selectionImageForShare(): java.io.File? {
         val file = renderSelectionBitmap()?.let { com.xnotes.platform.ShareFiles.png(appContext, it, state.document.title) }
         if (file == null) message = appContext.getString(R.string.err_share_image)
