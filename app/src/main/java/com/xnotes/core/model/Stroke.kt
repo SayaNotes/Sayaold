@@ -39,7 +39,7 @@ import com.xnotes.core.tools.ToolConfig
 private const val LIVE_PREVIEW_MAX_SAMPLES = 256
 
 class Stroke(
-    val tool: Tool,
+    var tool: Tool,
     /** Scaled in place when the stroke is resized (var so [applyTransform] can swap a width-scaled
      *  copy); otherwise the immutable style snapshot captured at pen-down. */
     var config: ToolConfig,
