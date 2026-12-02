@@ -806,7 +806,7 @@ internal fun DesignedSizeSlider(
         },
     ) { measurables, constraints ->
         val widthPx = (if (constraints.maxWidth != Constraints.Infinity) constraints.maxWidth else constraints.minWidth).coerceAtLeast(1)
-        val heightPx = constraints.constrainHeight((widthPx * (828f / 4096f)).roundToInt().coerceAtLeast(1))
+        val heightPx = (widthPx * (828f / 4096f)).roundToInt().coerceIn(constraints.minHeight, constraints.maxHeight)
         val width = widthPx.toFloat()
         val artworkHeight = heightPx.toFloat()
         val railStart = width * 0.03f
