@@ -163,6 +163,10 @@ interface SelectionMenuHost : SwatchHost {
 
     /** The colour and width of every selected stroke/shape, for the restyle popup to open on. */
     fun selectionStyles(): List<DrawStyle>
+    /** Current dashed state of selected shape/connector outlines, or null when none are selected. */
+    fun selectionDashed(): Boolean?
+    /** Apply a dashed or solid outline to selected shapes/connectors as one undoable change. */
+    fun restyleSelectionDashed(dashed: Boolean)
     fun selectionPenLook(): com.xnotes.core.history.PenLook? = null
     fun restyleSelectionPens(preview: Boolean = false, change: (com.xnotes.core.history.PenLook) -> com.xnotes.core.history.PenLook) {}
 
@@ -812,6 +816,38 @@ private fun SelectionStylePopup(host: SelectionMenuHost, onDismiss: () -> Unit) 
                         recents = host.hostRecentColors,
                         onDismiss = dismiss,
                         onPick = pick,
+                    )
+                }
+            }
+            host.selectionDashed()?.let { openedDashed ->
+                var dashed by remember(openedDashed) { mutableStateOf(openedDashed) }
+                Spacer(Modifier.size(8.dp))
+                StyleCaption("Line style")
+                Box(
+                    Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(
+                            if (dashed) palette.selectionBackground.toComposeColor()
+                            else palette.surface.toComposeColor()
+                        )
+                        .border(
+                            1.dp,
+                            if (dashed) palette.accent.toComposeColor() else palette.border.toComposeColor(),
+                            RoundedCornerShape(8.dp),
+                        )
+                        .clickable {
+                            dashed = !dashed
+                            host.restyleSelectionDashed(dashed)
+                        }
+                        .semantics { contentDescription = "Dashed line" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_stroke_dashed),
+                        contentDescription = "Dashed line",
+                        modifier = Modifier.size(24.dp),
+                        tint = if (dashed) palette.accent.toComposeColor() else palette.text.toComposeColor(),
                     )
                 }
             }
