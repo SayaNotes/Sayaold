@@ -734,7 +734,7 @@ internal fun DesignedSizeSlider(
                         bitmap = artwork.track,
                         contentDescription = "Original artwork size slider with live circular size preview",
                         modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Fit,
+                        contentScale = ContentScale.FillBounds,
                     )
                 }
             }
@@ -1124,14 +1124,8 @@ private fun ToolModeButton(
         else -> 0
     }
     val artPainter = if (art != 0) bitmapPainterResource(art) else null
-    // These source illustrations have slightly different transparent canvas margins.
-    // Enlarge only the shorter artwork around its bottom edge so every nib rests on
-    // the same baseline as the marker and taper references.
-    val artworkScaleY = when (tool) {
-        Tool.SPEED -> 1.14f
-        Tool.HIGHLIGHTER, Tool.CALLIGRAPHY, Tool.LASER, Tool.STAMP -> 1.06f
-        else -> 1f
-    }
+    // Render every tool illustration into the same fixed viewport so no tool,
+    // including Speed Pen, appears smaller because of its source image dimensions.
     Column(
         modifier = modifier
             // Fill the tray's available height so every tool rests on the same bottom line.
@@ -1159,11 +1153,7 @@ private fun ToolModeButton(
                     alignment = Alignment.BottomCenter,
                     modifier = Modifier.fillMaxWidth()
                         .height(124.dp)
-                        .align(Alignment.BottomCenter)
-                        .graphicsLayer {
-                            scaleY = artworkScaleY
-                            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
-                        },
+                        .align(Alignment.BottomCenter),
                 )
             }
         }
