@@ -3,6 +3,7 @@ package com.xnotes.ui
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -159,13 +160,23 @@ import kotlin.math.roundToInt
  */
 @Composable
 internal fun PanelEntrance(content: @Composable () -> Unit) {
-    AnimatedVisibility(
-        visible = true,
-        enter = fadeIn(tween(135, easing = FastOutSlowInEasing)) +
-            scaleIn(
-                initialScale = 0.96f,
-                animationSpec = spring(dampingRatio = 0.84f, stiffness = 520f),
-            ),
+    // Animate only the graphics layer: AnimatedVisibility can trigger extra measurement/layout
+    // work while a complex panel (especially the shape grid and pager) is entering. A layer-only
+    // transform gives Pen, Eraser and Shape the same motion without remeasuring their contents.
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(progress) {
+        progress.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(durationMillis = 170, easing = FastOutSlowInEasing),
+        )
+    }
+    Box(
+        Modifier.graphicsLayer {
+            alpha = progress.value
+            val scale = 0.94f + 0.06f * progress.value
+            scaleX = scale
+            scaleY = scale
+        },
     ) {
         content()
     }
