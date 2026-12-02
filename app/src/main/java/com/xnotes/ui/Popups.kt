@@ -706,7 +706,9 @@ internal fun DesignedSizeSlider(
     val railTop = artworkHeight * 0.485f
     val previewDiameter = (artworkWidth * 0.132f).coerceIn(38.dp, 64.dp)
     val previewCenterMask = (previewDiameter * 0.30f).coerceIn(12.dp, 20.dp)
-    val previewDot = (4f + fraction * 20f).dp.coerceAtMost(previewDiameter * 0.42f)
+    // Map the full slider range to the full available preview-dot range. The previous
+    // fixed 24 dp ceiling hit the circular preview's cap too early, so 70–100% looked identical.
+    val previewDot = 4.dp + (previewDiameter * 0.42f - 4.dp) * fraction
 
     Box(
         modifier = modifier.fillMaxWidth()
@@ -1069,6 +1071,14 @@ private fun ToolModeButton(
         else -> 0
     }
     val artPainter = if (art != 0) bitmapPainterResource(art) else null
+    // These source illustrations have slightly different transparent canvas margins.
+    // Enlarge only the shorter artwork around its bottom edge so every nib rests on
+    // the same baseline as the marker and taper references.
+    val artworkScaleY = when (tool) {
+        Tool.SPEED -> 1.14f
+        Tool.HIGHLIGHTER, Tool.CALLIGRAPHY, Tool.LASER, Tool.STAMP -> 1.06f
+        else -> 1f
+    }
     Column(
         modifier = modifier
             // Fill the tray's available height so every tool rests on the same bottom line.
@@ -1082,22 +1092,25 @@ private fun ToolModeButton(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            // Every pen illustration uses the same fixed visual viewport. Keeping the
-            // viewport independent of the selected tool prevents one style from shifting
-            // the others or appearing to sit on a different baseline.
-            Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(8.dp)),
+            // Keep one shared viewport and bottom anchor. The source PNGs have different
+            // transparent margins, so the artwork itself receives a small per-tool vertical
+            // correction without moving the common baseline.
+            Modifier.fillMaxWidth().weight(1f),
             contentAlignment = Alignment.BottomCenter,
         ) {
             if (artPainter != null) {
                 Image(
                     artPainter,
                     contentDescription = label,
-                    // All seven pen illustrations share one fitted viewport and baseline.
                     contentScale = ContentScale.Fit,
                     alignment = Alignment.BottomCenter,
                     modifier = Modifier.fillMaxWidth()
                         .height(124.dp)
-                        .align(Alignment.BottomCenter),
+                        .align(Alignment.BottomCenter)
+                        .graphicsLayer {
+                            scaleY = artworkScaleY
+                            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+                        },
                 )
             }
         }
