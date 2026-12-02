@@ -482,7 +482,7 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         StyleCaption(stringResource(R.string.caption_tip_width), dark = true)
                         Text(taperTip.toInt().toString(), color = Color(0xFF202020), fontSize = 11.sp)
                     }
-                    DesignedSizeSlider(taperTip, 0f..100f, onValueChangeFinished = { emit() }) { taperTip = it; emit(preview = true) }
+                    DesignedSizeSlider(taperTip, 0f..100f, onValueChangeFinished = { emit() }, showSizePreview = true) { taperTip = it; emit(preview = true) }
                 }
                 if (tool == Tool.LASER) {
                     StyleCaption("Visible duration", dark = true)
@@ -534,9 +534,8 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
  * the silver gradients and bright specular highlights enclosed by the track and thumb.
  */
 /**
- * Split the new high-resolution Note 3-style slider reference into its draggable
- * metallic thumb and continuous track. All DesignedSizeSlider instances share these
- * two resource IDs, so the updated artwork is applied consistently across every panel.
+ * Load the complete supplied size-control reference artwork without cropping it.
+ * The original image contains the metallic slider and the circular size preview together.
  */
 @Composable
 private fun rememberSizeControlArtwork(): ImageBitmap? {
