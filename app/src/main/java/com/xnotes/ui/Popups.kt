@@ -1883,6 +1883,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     var scale by remember { mutableStateOf(base.scale) }
     var markups by remember { mutableStateOf(base.eraseMarkups) }
     var scribble by remember { mutableStateOf(base.scribbleErase) }
+    var dynamic by remember { mutableStateOf(base.dynamicErase) }
 
     fun emit(preview: Boolean = false) {
         val next = base.copy(
@@ -1892,6 +1893,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             scale = scale,
             eraseMarkups = markups,
             scribbleErase = scribble,
+            dynamicErase = dynamic,
         )
         if (preview) editor.previewToolConfig(Tool.ERASER, next) else editor.updateToolConfig(Tool.ERASER, next)
     }
@@ -1989,6 +1991,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     ToggleRow(stringResource(R.string.caption_switch_back), switchBack, darkText = true) { switchBack = it; emit() }
                     if (editor.hostHasPdf) ToggleRow(stringResource(R.string.caption_erase_markups), markups, darkText = true) { markups = it; emit() }
                     // A pen scribbled over ink erases it without picking up the eraser.
+                    ToggleRow("Grow with speed", dynamic, darkText = true) { dynamic = it; emit() }
                     ToggleRow(stringResource(R.string.caption_scribble_erase), scribble, darkText = true) { scribble = it; emit() }
                 }
             }
