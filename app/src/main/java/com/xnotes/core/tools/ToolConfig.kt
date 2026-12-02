@@ -165,9 +165,9 @@ object ToolDefaults {
         Tool.CALLIGRAPHY -> ToolConfig(baseWidth = 6.0, pressureEnabled = true, pressureMinFactor = 0.40, directionStrength = 0.60)
         Tool.SPEED -> ToolConfig(baseWidth = 4.0, pressureEnabled = true, pressureMinFactor = 0.35, directionStrength = 0.0, speedStrength = 0.8)
         Tool.TAPER -> ToolConfig(baseWidth = 4.0, pressureEnabled = true, pressureMinFactor = 0.45, directionStrength = 0.0, taperEnabled = true, taperMinFactor = DEFAULT_TAPER_TIP)
-        // Dedicated laser: locked red neon pointer. It stays full-width while drawing; the
-        // complete trail fades only after pen-up in the transient trail renderer.
-        Tool.LASER -> ToolConfig(baseWidth = 7.0, pressureEnabled = false, pressureMinFactor = 1.0, directionStrength = 0.0, rgba = Rgba(255, 0, 0, 255), taperEnabled = false, neon = true, neonStrength = 1.0, taperMinFactor = 1.0, colorOverride = Rgba(255, 0, 0, 255))
+        // Dedicated laser pointer: constant-width red trail with a crisp light core.
+        // It uses the lightweight laser renderer, never the general-purpose neon effect.
+        Tool.LASER -> ToolConfig(baseWidth = 7.0, pressureEnabled = false, pressureMinFactor = 1.0, directionStrength = 0.0, rgba = Rgba(255, 0, 0, 255), taperEnabled = false, neon = false, taperMinFactor = 1.0, colorOverride = Rgba(255, 0, 0, 255))
         Tool.STAMP -> ToolConfig(baseWidth = 24.0, pressureEnabled = false, pressureMinFactor = 1.0, directionStrength = 0.0, stampGlyph = "⭐", stampSize = 24.0, stampSpacing = 55.0)
         Tool.HIGHLIGHTER -> ToolConfig(baseWidth = 16.0, pressureEnabled = false, pressureMinFactor = 1.0, directionStrength = 0.0, highlighterAlpha = 0.90)
         Tool.ERASER -> ToolConfig(baseWidth = 24.0, pressureEnabled = false, pressureMinFactor = 1.0, directionStrength = 0.0)
