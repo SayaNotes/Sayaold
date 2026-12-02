@@ -581,12 +581,11 @@ internal fun DesignedSizeSlider(
     val fraction = if (span > 0f) ((value - valueRange.start) / span).coerceIn(0f, 1f) else 0f
 
     BoxWithConstraints(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(maxWidth * (828f / 4096f)),
+        modifier = modifier.fillMaxWidth(),
     ) {
         val artworkWidth = maxWidth
-        val artworkHeight = maxHeight
+        val artworkHeight = artworkWidth * (828f / 4096f)
+        Box(Modifier.fillMaxWidth().height(artworkHeight)) {
         if (artwork != null) {
             Image(
                 bitmap = artwork,
@@ -656,6 +655,7 @@ internal fun DesignedSizeSlider(
                     .clip(CircleShape)
                     .background(if (enabled) Color.Black else Color.DarkGray),
             )
+        }
         }
     }
 }
