@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.TextUnit
@@ -153,6 +154,7 @@ internal fun ToolbarFrame(
     armed: Any?,
     trailing: (@Composable () -> Unit)? = null,
     separateSections: Boolean = false,
+    onStylusEvent: ((android.view.MotionEvent) -> Boolean)? = null,
     content: @Composable () -> Unit,
 ) {
     val look = LocalToolbarLook.current
@@ -221,7 +223,9 @@ internal fun ToolbarFrame(
                             .weight(1f, fill = !look.floating)
                             .horizontalScroll(rememberScrollState())
                             .padding(horizontal = 4.dp)
-                    }).toolGlide(glide, armed),
+                    }).then(
+                        if (onStylusEvent != null) Modifier.pointerInteropFilter(onStylusEvent) else Modifier,
+                    ).toolGlide(glide, armed),
                     verticalAlignment = Alignment.CenterVertically,
                 ) { content() }
                 trailing?.invoke()
