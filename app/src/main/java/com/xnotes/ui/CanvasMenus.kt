@@ -825,6 +825,7 @@ private fun SelectionStylePopup(host: SelectionMenuHost, onDismiss: () -> Unit) 
                 }
             }
             host.selectionPenLook()?.let { opened ->
+                var penLook by remember { mutableStateOf(opened) }
                 Spacer(Modifier.size(8.dp))
                 StyleCaption("Pen style")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -838,14 +839,15 @@ private fun SelectionStylePopup(host: SelectionMenuHost, onDismiss: () -> Unit) 
                                 Tool.TAPER -> "Taper"
                                 else -> candidate.id
                             },
-                            selected = opened.tool == candidate,
+                            selected = penLook.tool == candidate,
                         ) {
                             host.restyleSelectionPens { it.asPen(candidate) }
+                            penLook = penLook.asPen(candidate)
                         }
                     }
                 }
-                if (opened.tool != Tool.HIGHLIGHTER) {
-                    var opacity by remember(opened) { mutableStateOf(opened.config.rgba.a / 2.55f) }
+                if (penLook.tool != Tool.HIGHLIGHTER) {
+                    var opacity by remember(penLook) { mutableStateOf(penLook.config.rgba.a / 2.55f) }
                     val latestOpacity by rememberUpdatedState(opacity)
                     StyleCaption("Ink opacity · ${opacity.roundToInt()}%")
                     SliderRow("Opacity", opacity, 1f..100f) { value ->
