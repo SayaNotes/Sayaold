@@ -3,15 +3,16 @@
     android:height="500dp"
     android:viewportWidth="500"
     android:viewportHeight="500">
-    <!-- Graphite point and wooden taper only; the black barrel and gold edge remain untouched. -->
+    <!-- Marker pencil overlay: follows the upright graphite-and-wood silhouette,
+         stopping above the gold ferrule so the metallic band and black barrel stay untouched. -->
     <path
         android:fillColor="#70FFFFFF"
         android:pathData="M247,68
             C239,72 232,87 224,104
-            L145,262
-            C145,263 146,264 148,264
-            L352,264
-            C354,264 355,263 355,262
+            L145,252
+            C145,254 146,255 148,255
+            L352,255
+            C354,255 355,254 355,252
             L276,104
             C268,87 261,72 253,68
             Z" />
