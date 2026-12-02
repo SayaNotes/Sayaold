@@ -840,6 +840,38 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
         onMessage?.invoke(appContext.getString(if (ok) R.string.image_copied else R.string.err_copy_image), null)
     }
 
+    override fun saveSelectionAsSticker() {
+        val bitmap = renderSelectionBitmap()
+        if (bitmap == null) {
+            onMessage?.invoke(appContext.getString(R.string.err_share_image), null)
+            return
+        }
+        val stream = java.io.ByteArrayOutputStream()
+        val encoded = runCatching {
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream)
+            stream.toByteArray()
+        }.getOrNull()
+        bitmap.recycle()
+        if (encoded == null || encoded.isEmpty()) {
+            onMessage?.invoke(appContext.getString(R.string.err_read_image), null)
+            return
+        }
+        val stickerDir = java.io.File(appContext.filesDir, "stamps")
+        stickerDir.mkdirs()
+        val file = runCatching {
+            java.io.File.createTempFile("stamp-${System.currentTimeMillis()}-", null, stickerDir)
+                .apply { writeBytes(encoded) }
+        }.getOrNull()
+        val size = file?.let { imageCodec.probeFile(it.path) }
+        if (file == null || size == null || size.width <= 0 || size.height <= 0) {
+            file?.delete()
+            onMessage?.invoke(appContext.getString(R.string.err_read_image), null)
+            return
+        }
+        onMessage?.invoke("Saved to stickers", null)
+        dismissSelectionMenu()
+    }
+
     override fun selectionImageForShare(): java.io.File? {
         val file = renderSelectionBitmap()?.let { com.xnotes.platform.ShareFiles.png(appContext, it, document.title) }
         if (file == null) onMessage?.invoke(appContext.getString(R.string.err_share_image), null)
