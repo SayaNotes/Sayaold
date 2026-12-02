@@ -166,6 +166,8 @@ interface SelectionMenuHost : SwatchHost {
 
     /** The colour and width of every selected stroke/shape, for the restyle popup to open on. */
     fun selectionStyles(): List<DrawStyle>
+    fun selectionPenLook(): com.xnotes.core.history.PenLook? = null
+    fun restyleSelectionPens(preview: Boolean = false, change: (com.xnotes.core.history.PenLook) -> com.xnotes.core.history.PenLook) {}
 
     /**
      * Recolour and/or re-thicken the selection; a null [color] or [width] leaves that half alone.
