@@ -137,8 +137,11 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     LaunchedEffect(shapeListState, editor, shapeColumnExtentPx, shapeColumns) {
         if (shapeColumns.isEmpty()) return@LaunchedEffect
         val saved = editor.hostShapePanelScrollOffset.coerceAtLeast(0)
-        val index = (saved / shapeColumnExtentPx).coerceIn(0, shapeColumns.size)
-        shapeListState.scrollToItem(index, saved % shapeColumnExtentPx)
+        // A stored offset can outlive a shorter filtered shape list. Clamp to a real item
+        // before asking LazyListState to restore it; size itself is not a valid item index.
+        val safeOffset = saved.coerceAtMost(shapeColumns.lastIndex * shapeColumnExtentPx)
+        val index = (safeOffset / shapeColumnExtentPx).coerceIn(0, shapeColumns.lastIndex)
+        shapeListState.scrollToItem(index, safeOffset % shapeColumnExtentPx)
         snapshotFlow {
             shapeListState.firstVisibleItemIndex * shapeColumnExtentPx +
                 shapeListState.firstVisibleItemScrollOffset
