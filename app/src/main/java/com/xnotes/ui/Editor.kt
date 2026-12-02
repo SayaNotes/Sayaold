@@ -8479,6 +8479,8 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     override fun groupSelection() = controller.groupSelection()
     override fun ungroupSelection() = controller.ungroupSelection()
     override fun selectionStyles() = controller.selectionStyles()
+    override fun selectionDashed() = controller.selectionDashed()
+    override fun restyleSelectionDashed(dashed: Boolean) = controller.restyleSelectionDashed(dashed)
     override fun selectionPenLook() = controller.selectionPenLook()
     override fun restyleSelectionPens(preview: Boolean, change: (com.xnotes.core.history.PenLook) -> com.xnotes.core.history.PenLook) = controller.restyleSelectionPens(preview, change)
 
