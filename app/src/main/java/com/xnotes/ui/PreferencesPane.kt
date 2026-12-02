@@ -182,6 +182,12 @@ fun PreferencesPane(
 ) {
     val palette = LocalPalette.current
     val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
+    val mathOcrStates by com.xnotes.platform.MathOcr.states.collectAsState()
+    val mathOcrCatalog by com.xnotes.platform.MathOcr.catalog.collectAsState()
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) { com.xnotes.platform.MathOcr.refresh(context) }
+    }
     var prefs by remember { mutableStateOf(editor.preferences) }
     fun update(p: Preferences) {
         prefs = p
@@ -512,6 +518,36 @@ fun PreferencesPane(
                 if (all) SectionTitle("OCR")
                 FieldLabel("Handwriting recognition language (Convert to text)")
                 HandwritingLanguageControls(prefs.ocrLanguage) { update(prefs.copy(ocrLanguage = it)) }
+                Spacer(Modifier.height(8.dp))
+                FieldLabel("Handwriting maths recognition")
+                Text(
+                    "Pix2Text MFR 1.5 converts selected handwritten formulas into editable LaTeX. The model downloads once (about 120 MB) and then works offline.",
+                    color = palette.textDim.toComposeColor(),
+                    fontSize = 12.sp,
+                )
+                val mathId = com.xnotes.platform.MathOcr.DEFAULT_MODEL
+                val mathModel = mathOcrCatalog.firstOrNull { it.id == mathId }
+                when (val modelState = mathOcrStates[mathId] ?: com.xnotes.platform.MathOcr.State.Missing) {
+                    is com.xnotes.platform.MathOcr.State.Downloading -> {
+                        val percent = if (modelState.total > 0L) (modelState.done * 100L / modelState.total).toInt() else 0
+                        Text("Downloading Pix2Text MFR 1.5 — $percent%")
+                        LinearProgressIndicator(progress = { if (modelState.total > 0L) modelState.done.toFloat() / modelState.total else 0f }, modifier = Modifier.fillMaxWidth())
+                    }
+                    is com.xnotes.platform.MathOcr.State.Installed -> {
+                        Text("Pix2Text MFR 1.5 is installed and ready for offline use.", color = palette.textDim.toComposeColor(), fontSize = 12.sp)
+                        TextButton(onClick = { com.xnotes.platform.MathOcr.delete(context, mathId) }) { Text("Delete model") }
+                    }
+                    is com.xnotes.platform.MathOcr.State.Failed -> {
+                        Text("Download failed: ${modelState.message}", color = palette.textDim.toComposeColor(), fontSize = 12.sp)
+                        TextButton(enabled = mathModel != null, onClick = { mathModel?.let { com.xnotes.platform.MathOcr.startDownload(context, it) } }) { Text("Retry download") }
+                    }
+                    is com.xnotes.platform.MathOcr.State.Missing -> {
+                        TextButton(
+                            enabled = com.xnotes.platform.MathOcr.supported && mathModel != null,
+                            onClick = { mathModel?.let { com.xnotes.platform.MathOcr.startDownload(context, it) } },
+                        ) { Text(if (com.xnotes.platform.MathOcr.supported) "Download Pix2Text MFR 1.5" else "Not supported on this device") }
+                    }
+                }
             }
             if (shown(PrefCategory.NEW_NOTES)) {
                 if (all) HorizontalDivider(color = palette.border.toComposeColor())
