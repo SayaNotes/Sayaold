@@ -60,6 +60,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -554,108 +555,137 @@ private data class SizeControlArtwork(
     val activeRail: ImageBitmap,
 )
 
+private object SizeControlArtworkCache {
+    @Volatile private var cached: SizeControlArtwork? = null
+
+    fun get(): SizeControlArtwork? = cached
+
+    fun load(context: android.content.Context): SizeControlArtwork? {
+        cached?.let { return it }
+        val decoded = runCatching {
+                val source = BitmapFactory.decodeResource(context.resources, R.drawable.size_control)
+            ?: return@runCatching null
+        val width = source.width
+        val height = source.height
+        val centerX = (width * 0.117f).roundToInt()
+        val centerY = (height * 0.55f).roundToInt()
+        val thumbCropSize = (width * 0.095f).roundToInt()
+        val thumbLeft = (centerX - thumbCropSize / 2).coerceAtLeast(0)
+        val thumbTop = (centerY - thumbCropSize / 2).coerceAtLeast(0)
+        val thumb = Bitmap.createBitmap(
+            source,
+            thumbLeft,
+            thumbTop,
+            thumbCropSize.coerceAtMost(width - thumbLeft),
+            thumbCropSize.coerceAtMost(height - thumbTop),
+        )
+
+        // Rebuild the sample-thumb area from a clean, untouched section of the
+        // same PNG rail. This keeps the original transparent background and rail
+        // shading, rather than painting a guessed grey patch over the artwork.
+        val cleanTrack = source.copy(Bitmap.Config.ARGB_8888, true)
+        val canvas = Canvas(cleanTrack)
+        val centerRadius = width * 0.041f
+        val clearPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+        }
+        canvas.drawCircle(centerX.toFloat(), centerY.toFloat(), centerRadius, clearPaint)
+        clearPaint.xfermode = null
+
+        val railTop = (height * 0.485f).roundToInt()
+        val railBottom = (height * 0.615f).roundToInt()
+        val cleanRailSource = Rect(
+            (width * 0.20f).roundToInt(),
+            railTop,
+            (width * 0.32f).roundToInt(),
+            railBottom,
+        )
+        val cleanRailPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        canvas.drawBitmap(
+            source,
+            cleanRailSource,
+            Rect(
+                (centerX - centerRadius).roundToInt(),
+                railTop,
+                (centerX + centerRadius).roundToInt(),
+                railBottom,
+            ),
+            cleanRailPaint,
+        )
+
+        // Replace the PNG's fixed black sample progress with the same clean rail.
+        val railStart = (width * 0.03f).roundToInt()
+        // Rebuild the inactive portion from a clean sample of the original PNG rail.
+        // Clip it to a capsule so its left end remains fully rounded and the rail has
+        // the same thickness all the way across (including the short end near the thumb).
+        val inactiveRailBounds = RectF(
+            railStart.toFloat(),
+            railTop.toFloat(),
+            centerX.toFloat(),
+            railBottom.toFloat(),
+        )
+        val railRadius = (railBottom - railTop) * 0.5f
+        val railSave = canvas.save()
+        val inactiveRailPath = Path().apply {
+            addRoundRect(
+                inactiveRailBounds,
+                railRadius,
+                railRadius,
+                Path.Direction.CW,
+            )
+        }
+        canvas.clipPath(inactiveRailPath)
+        canvas.drawBitmap(
+            source,
+            cleanRailSource,
+            Rect(railStart, railTop, centerX, railBottom),
+            cleanRailPaint,
+        )
+        canvas.restoreToCount(railSave)
+
+        // Sample only the straight, uniform centre of the original dark rail.
+        // Excluding both end caps prevents a tapered edge from being stretched into
+        // the moving fill; the Compose capsule below supplies matching rounded ends.
+        val activeRail = Bitmap.createBitmap(
+            source,
+            (width * 0.055f).roundToInt(),
+            railTop,
+            (width * 0.010f).roundToInt().coerceAtLeast(1),
+            (railBottom - railTop).coerceAtLeast(1),
+        )
+        SizeControlArtwork(
+            track = cleanTrack.asImageBitmap(),
+            thumb = thumb.asImageBitmap(),
+            activeRail = activeRail.asImageBitmap(),
+        )
+        }.getOrNull()
+        if (decoded != null) cached = decoded
+        return decoded
+    }
+}
+
+/**
+ * Warm the slider artwork while the toolbar is already on screen, not when the pen
+ * popup is first opened. The popup can then draw its PNG layers in its first frame.
+ */
+@Composable
+internal fun PreloadSizeControlArtwork() {
+    val context = LocalContext.current.applicationContext
+    LaunchedEffect(context) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            SizeControlArtworkCache.load(context)
+        }
+    }
+}
+
 @Composable
 private fun rememberSizeControlArtwork(): SizeControlArtwork? {
     val context = LocalContext.current.applicationContext
-    val artwork by produceState<SizeControlArtwork?>(null, context) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching {
-                val source = BitmapFactory.decodeResource(context.resources, R.drawable.size_control)
-                    ?: return@runCatching null
-                val width = source.width
-                val height = source.height
-                val centerX = (width * 0.117f).roundToInt()
-                val centerY = (height * 0.55f).roundToInt()
-                val thumbCropSize = (width * 0.095f).roundToInt()
-                val thumbLeft = (centerX - thumbCropSize / 2).coerceAtLeast(0)
-                val thumbTop = (centerY - thumbCropSize / 2).coerceAtLeast(0)
-                val thumb = Bitmap.createBitmap(
-                    source,
-                    thumbLeft,
-                    thumbTop,
-                    thumbCropSize.coerceAtMost(width - thumbLeft),
-                    thumbCropSize.coerceAtMost(height - thumbTop),
-                )
-
-                // Rebuild the sample-thumb area from a clean, untouched section of the
-                // same PNG rail. This keeps the original transparent background and rail
-                // shading, rather than painting a guessed grey patch over the artwork.
-                val cleanTrack = source.copy(Bitmap.Config.ARGB_8888, true)
-                val canvas = Canvas(cleanTrack)
-                val centerRadius = width * 0.041f
-                val clearPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
-                }
-                canvas.drawCircle(centerX.toFloat(), centerY.toFloat(), centerRadius, clearPaint)
-                clearPaint.xfermode = null
-
-                val railTop = (height * 0.485f).roundToInt()
-                val railBottom = (height * 0.615f).roundToInt()
-                val cleanRailSource = Rect(
-                    (width * 0.20f).roundToInt(),
-                    railTop,
-                    (width * 0.32f).roundToInt(),
-                    railBottom,
-                )
-                val cleanRailPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-                canvas.drawBitmap(
-                    source,
-                    cleanRailSource,
-                    Rect(
-                        (centerX - centerRadius).roundToInt(),
-                        railTop,
-                        (centerX + centerRadius).roundToInt(),
-                        railBottom,
-                    ),
-                    cleanRailPaint,
-                )
-
-                // Replace the PNG's fixed black sample progress with the same clean rail.
-                val railStart = (width * 0.03f).roundToInt()
-                // Rebuild the inactive portion from a clean sample of the original PNG rail.
-                // Clip it to a capsule so its left end remains fully rounded and the rail has
-                // the same thickness all the way across (including the short end near the thumb).
-                val inactiveRailBounds = RectF(
-                    railStart.toFloat(),
-                    railTop.toFloat(),
-                    centerX.toFloat(),
-                    railBottom.toFloat(),
-                )
-                val railRadius = (railBottom - railTop) * 0.5f
-                val railSave = canvas.save()
-                val inactiveRailPath = Path().apply {
-                    addRoundRect(
-                        inactiveRailBounds,
-                        railRadius,
-                        railRadius,
-                        Path.Direction.CW,
-                    )
-                }
-                canvas.clipPath(inactiveRailPath)
-                canvas.drawBitmap(
-                    source,
-                    cleanRailSource,
-                    Rect(railStart, railTop, centerX, railBottom),
-                    cleanRailPaint,
-                )
-                canvas.restoreToCount(railSave)
-
-                // Sample only the straight, uniform centre of the original dark rail.
-                // Excluding both end caps prevents a tapered edge from being stretched into
-                // the moving fill; the Compose capsule below supplies matching rounded ends.
-                val activeRail = Bitmap.createBitmap(
-                    source,
-                    (width * 0.055f).roundToInt(),
-                    railTop,
-                    (width * 0.010f).roundToInt().coerceAtLeast(1),
-                    (railBottom - railTop).coerceAtLeast(1),
-                )
-                SizeControlArtwork(
-                    track = cleanTrack.asImageBitmap(),
-                    thumb = thumb.asImageBitmap(),
-                    activeRail = activeRail.asImageBitmap(),
-                )
-            }.getOrNull()
+    val artwork by produceState<SizeControlArtwork?>(SizeControlArtworkCache.get(), context) {
+        if (value == null) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                SizeControlArtworkCache.load(context)
+            }
         }
     }
     return artwork
