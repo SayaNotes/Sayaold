@@ -23,7 +23,9 @@ internal object LaserTrailTiming {
         if (nowMs < fadeAtMs) return 1.0
         if (fadeDurationMs <= 0L) return 0.0
         val progress = ((nowMs - fadeAtMs).toDouble() / fadeDurationMs.toDouble()).coerceIn(0.0, 1.0)
-        return 1.0 - progress
+        // Smoothstep gives the trail a gentle start and finish instead of a mechanical linear fade.
+        val eased = progress * progress * (3.0 - 2.0 * progress)
+        return 1.0 - eased
     }
 
     fun expired(nowMs: Long, fadeAtMs: Long, fadeDurationMs: Long): Boolean =
