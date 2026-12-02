@@ -584,7 +584,7 @@ private fun ToolButton(
         Tool.SPEED -> R.drawable.speed_pen_toolbar_icon
         Tool.TAPER -> R.drawable.toolbar_taper_pen
         Tool.LASER -> R.drawable.toolbar_laser
-        Tool.STAMP -> R.drawable.toolbar_stamp_pen
+        Tool.STAMP -> 0
         Tool.HIGHLIGHTER -> R.drawable.toolbar_highlighter
         Tool.ERASER -> R.drawable.toolbar_eraser
         Tool.PAN -> R.drawable.toolbar_pan
@@ -607,7 +607,7 @@ private fun ToolButton(
             Tool.PEN -> R.drawable.pen_tool_pen
             Tool.SPEED -> R.drawable.pen_tool_speed
             Tool.LASER -> R.drawable.pen_tool_laser
-            Tool.STAMP -> R.drawable.pen_tool_stamp
+            Tool.STAMP -> R.drawable.toolbar_stamp_pen_clean
             else -> 0
         }
     } else 0
@@ -633,7 +633,7 @@ private fun ToolButton(
         androidx.compose.runtime.key(displayTool, toolbarPenArtwork) {
             val image = when {
                 customToolbarArtwork != 0 -> bitmapPainterResource(customToolbarArtwork, preserveColor = true)
-                toolbarPenArtwork != 0 -> bitmapPainterResource(toolbarPenArtwork)
+                toolbarPenArtwork != 0 -> painterResource(toolbarPenArtwork)
                 else -> null
             }
             val imageSize = if (toolbarPenArtwork != 0 && image != null) LocalBar.current.icon * 1.48f else null
