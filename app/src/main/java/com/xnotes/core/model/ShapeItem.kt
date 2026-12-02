@@ -113,6 +113,9 @@ class ShapeItem(
     /** Persistent centre-to-outline radius line visibility, stored with this shape. */
     var showRadius: Boolean = false
 
+    /** Persistent interior-angle measurements for editable closed polygons. */
+    var showAngles: Boolean = false
+
     /** Where along an open shape's line its label sits, as a share of the line's length. */
     var labelAt: Double = 0.5
 
@@ -221,6 +224,7 @@ class ShapeItem(
         paintBody(r)
         paintLabel(r)
         paintCenterRadiusMeasurements(r)
+        if (showAngles) paintAngleMeasurements(r)
     }
 
     /**
@@ -228,10 +232,12 @@ class ShapeItem(
      * The editor draws these as overlay feedback while drawing or editing a selection; they
      * are never document content and disappear when the shape is deselected.
      */
+    fun canShowAngleMeasurements(): Boolean = shape.isClosed && shape.pointEditable && !shape.isEndpointShape && shape != ShapeKind.FILL
+
     fun paintAngleMeasurements(r: Renderer) {
         // Only vertex-editable closed outlines have meaningful corners. Smooth ellipses,
         // glyph fills and imported colour fills are intentionally excluded.
-        if (!shape.isClosed || !shape.pointEditable || shape.isEndpointShape) return
+        if (!canShowAngleMeasurements()) return
         val points = localGeometry().corners.map(::toPage).let { pts ->
             if (pts.size > 1 && pts.first().distanceTo(pts.last()) < 1e-6) pts.dropLast(1) else pts
         }
@@ -460,9 +466,10 @@ class ShapeItem(
     /** True when page point [p] lands on the label's lines. */
     override fun labelContains(p: Pt): Boolean = labelRect()?.contains(toLocal(p)) == true
 
-    override fun paintBounds(): Rect =
-        if (neon) bounds().outset(Outline.glowRadius(strokeWidth, neonStrength) * 2.0 + 4.0)
-        else bounds()
+    override fun paintBounds(): Rect {
+        val b = if (neon) bounds().outset(Outline.glowRadius(strokeWidth, neonStrength) * 2.0 + 4.0) else bounds()
+        return if (showAngles) b.outset(30.0) else b
+    }
 
     override fun bounds(): Rect {
         val pad = strokeWidth / 2.0 + 1.0
