@@ -2384,7 +2384,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         }
         addSticker(encoded)
         message = "Saved to stickers"
-        controller.dismissSelectionMenu()
+        dismissSelectionMenu()
     }
 
     override fun selectionImageForShare(): java.io.File? {
