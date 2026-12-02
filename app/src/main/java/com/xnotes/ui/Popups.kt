@@ -154,6 +154,24 @@ import com.xnotes.ui.theme.toComposeColor
 import kotlin.math.roundToInt
 
 /**
+ * Shared entrance for the Pen, Eraser and Shape panels. Keeping one implementation prevents
+ * their popup motion from drifting apart as each panel's contents evolve.
+ */
+@Composable
+internal fun PanelEntrance(content: @Composable () -> Unit) {
+    AnimatedVisibility(
+        visible = true,
+        enter = fadeIn(tween(135, easing = FastOutSlowInEasing)) +
+            scaleIn(
+                initialScale = 0.96f,
+                animationSpec = spring(dampingRatio = 0.84f, stiffness = 520f),
+            ),
+    ) {
+        content()
+    }
+}
+
+/**
  * Stroke-tool configuration popup (spec 10 §3): PRESSURE / SENSITIVITY, then the
  * tool's signature control: MULTIPLIER (calligraphy) or TIP WIDTH PERCENTAGE (taper pen),
  * then WIDTH, and a NEON toggle (with INTENSITY) on
@@ -264,15 +282,8 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
         modifier = Modifier.clip(RoundedCornerShape(26.dp)),
         frameless = true,
     ) {
-        AnimatedVisibility(
-            visible = true,
-            enter = fadeIn(tween(135, easing = FastOutSlowInEasing)) +
-                scaleIn(
-                    initialScale = 0.96f,
-                    animationSpec = spring(dampingRatio = 0.84f, stiffness = 520f),
-                ),
-        ) {
-        Column(
+        PanelEntrance {
+            Column(
             Modifier.widthIn(max = 760.dp).fillMaxWidth()
                 .shadow(14.dp, RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(22.dp))
@@ -1981,7 +1992,8 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         modifier = Modifier.clip(RoundedCornerShape(26.dp)),
         frameless = true,
     ) {
-        Column(
+        PanelEntrance {
+            Column(
             Modifier.widthIn(min = 410.dp, max = 560.dp)
                 .shadow(14.dp, RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
@@ -2070,6 +2082,7 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     ToggleRow("Grow with speed", dynamic, darkText = true) { dynamic = it; emit() }
                     ToggleRow(stringResource(R.string.caption_scribble_erase), scribble, darkText = true) { scribble = it; emit() }
                 }
+            }
             }
         }
     }
