@@ -79,6 +79,8 @@ class WetRibbon(
 
     private var centerline = EMPTY_F
     private var halfWidths = EMPTY_F
+    /** Precomputed thin-core radii for the laser renderer; updated only when a ribbon point changes. */
+    private var laserCoreWidths = EMPTY_F
     private var leftRail = EMPTY_F
     private var rightRail = EMPTY_F
 
@@ -144,6 +146,9 @@ class WetRibbon(
 
     /** The packed radii, over-allocated: read [pointCount] floats. */
     fun halfWidthArray(): FloatArray = halfWidths
+
+    /** Cached laser-core radii, kept in step with [halfWidths] without per-frame allocation. */
+    fun laserCoreWidthArray(): FloatArray = laserCoreWidths
 
     override fun leftX(i: Int): Double = leftRail[2 * i].toDouble()
     override fun leftY(i: Int): Double = leftRail[2 * i + 1].toDouble()
@@ -454,6 +459,8 @@ class WetRibbon(
                     centerline, halfWidths, leftRail, rightRail, i, sx[i], sy[i], tx[i], ty[i], h,
                 )
             }
+            laserCoreWidths[i] = (halfWidths[i] * LASER_CORE_WIDTH_FACTOR)
+                .coerceAtLeast(LASER_CORE_MIN_WIDTH)
         }
         for (i in from until target) {
             val x = cx(i)
@@ -518,6 +525,7 @@ class WetRibbon(
         if (ds > 0.0) nib = nib.copyOf(c)
         centerline = centerline.copyOf(2 * c)
         halfWidths = halfWidths.copyOf(c)
+        laserCoreWidths = laserCoreWidths.copyOf(c)
         leftRail = leftRail.copyOf(2 * c)
         rightRail = rightRail.copyOf(2 * c)
     }
@@ -527,6 +535,8 @@ class WetRibbon(
         private val EMPTY_F = FloatArray(0)
 
         private const val INITIAL_CAPACITY = 64
+        private const val LASER_CORE_WIDTH_FACTOR = 0.32f
+        private const val LASER_CORE_MIN_WIDTH = 0.45f
 
         /**
          * Whether a stroke of this style can be grown rather than rebuilt. The taper pen cannot:
