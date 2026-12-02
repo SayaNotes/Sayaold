@@ -238,6 +238,7 @@ interface SelectionMenuHost : SwatchHost {
 
     /** Put the selection, drawn alone over what lies beneath it and cut to its bounds, on the clipboard as a picture. */
     fun copySelectionAsImage()
+    fun saveSelectionAsSticker()
 
     /** That picture as a PNG ready for the share sheet, or null (with a message) when it could not be made. */
     fun selectionImageForShare(): java.io.File?
@@ -469,6 +470,10 @@ fun SelectionMenu(
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.copy_as_image)) },
                         onClick = { overflowOpen = false; host.copySelectionAsImage() },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Save as sticker") },
+                        onClick = { overflowOpen = false; host.saveSelectionAsSticker() },
                     )
                     onShareImage?.let { share ->
                         DropdownMenuItem(
