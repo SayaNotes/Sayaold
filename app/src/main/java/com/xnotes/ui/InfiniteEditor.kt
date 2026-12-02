@@ -181,6 +181,14 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
     var shapeConfig by mutableStateOf(ShapeConfig())
         private set
 
+    /** Retain the shape strip's horizontal position across popup close/reopen. */
+    override var hostShapePanelScrollOffset by mutableStateOf(0)
+        private set
+
+    override fun updateShapePanelScrollOffset(offset: Int) {
+        hostShapePanelScrollOffset = offset.coerceAtLeast(0)
+    }
+
     /** Whether a held freehand stroke may snap to the shape it looks like. */
     var detectShapes: Boolean = false
 
