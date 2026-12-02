@@ -348,6 +348,7 @@ class Stroke(
         else (previewIndex.toLong() * (sourceCount - 1L) / (previewCount - 1L)).toInt()
 
     fun invalidate() {
+        tip = null
         wet = null
         cachedGeometry = null
         cachedPreviewGeometry = null
