@@ -490,7 +490,7 @@ class Stroke(
             // bounds/hit-testing/erasing, so the whole line stays selectable through the gaps.
             tool == Tool.DASHED -> paintDashed(r, g, color)
             // The highlighter never glows (a translucent marker; glow is meaningless there).
-            config.neon && tool != Tool.HIGHLIGHTER -> if (tool == Tool.LASER && !finished) paintLaserLive(r, g, color) else paintNeon(r, g, color)
+            config.neon && tool != Tool.HIGHLIGHTER -> paintNeon(r, g, color)
             color.a >= 255 -> {
                 // Opaque ink: draw ribbon + caps directly.
                 paintFills(r, g, color)
