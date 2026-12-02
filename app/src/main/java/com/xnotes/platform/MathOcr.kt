@@ -447,7 +447,7 @@ object MathOcr {
         release()
         val model = installed(context, id) ?: error("$id is not downloaded")
         val dir = modelDir(context, id)
-        // The bundled runtime is loaded by OrtEnvironment itself.
+        // The native ONNX core is downloaded separately and loaded before creating the environment.
         if (!runtimeLoaded) {
             System.load(File(runtimeDir(context), RUNTIME_LIB).path)
             runtimeLoaded = true
