@@ -274,7 +274,10 @@ private fun CanvasStylusGap(editor: Editor, modifier: Modifier = Modifier) {
         modifier.pointerInteropFilter { event ->
             if (!forwarding[0] &&
                 event.actionMasked == android.view.MotionEvent.ACTION_DOWN &&
-                event.getToolType(event.actionIndex) == android.view.MotionEvent.TOOL_TYPE_STYLUS
+                event.getToolType(event.actionIndex) in setOf(
+                    android.view.MotionEvent.TOOL_TYPE_STYLUS,
+                    android.view.MotionEvent.TOOL_TYPE_ERASER,
+                )
             ) {
                 forwarding[0] = true
             }
