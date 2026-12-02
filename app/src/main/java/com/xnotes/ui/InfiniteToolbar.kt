@@ -55,6 +55,7 @@ fun InfiniteToolbar(
     onRecordAudio: () -> Unit = {},
     onTakePhoto: () -> Unit = {},
 ) {
+    PreloadSizeControlArtwork()
     // Retain the resource-backed icon lookup across canvas toolbar recompositions.
     val penIcon = ImageVector.vectorResource(R.drawable.ic_stroke_regular)
     val dashedIcon = ImageVector.vectorResource(R.drawable.ic_stroke_dashed)
