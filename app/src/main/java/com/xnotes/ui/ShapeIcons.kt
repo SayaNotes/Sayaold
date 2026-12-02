@@ -43,6 +43,9 @@ object ShapeIcons {
         // actual connector/line behaviour so the otherwise-empty-looking tiles are recognisable.
         "rubber_band" -> cache.getOrPut("preset/rubber_band") { lineGlyph("rubber-band", dashed = false) }
         "dotted_rubber_band" -> cache.getOrPut("preset/dotted_rubber_band") { lineGlyph("dotted-rubber-band", dashed = true) }
+        // Draw the straight dotted-line preset as separate diagonal dash segments. Its
+        // generic LINE geometry otherwise makes the picker glyph look like a solid line.
+        "dotted_line" -> cache.getOrPut("preset/dotted_line") { dottedLineGlyph() }
         else -> if (preset.iconPath == null) of(preset.kind, preset.n, preset.adj)
         else cache.getOrPut("preset/${preset.key}") { glyph(preset.kind, preset.n, preset.adj, preset.iconPath) }
     }
@@ -52,11 +55,34 @@ object ShapeIcons {
      * ordinary shapes remain hollow; only an explicitly filled shape is rendered solid.
      */
     fun toolbar(preset: ShapePreset, filled: Boolean): ImageVector =
-        if (preset.key == "rubber_band" || preset.key == "dotted_rubber_band") of(preset)
+        if (preset.key == "rubber_band" || preset.key == "dotted_rubber_band" || preset.key == "dotted_line") of(preset)
         else cache.getOrPut("toolbar/${preset.key}/$filled") {
             if (preset.iconPath == null) glyph(preset.kind, preset.n, preset.adj, null, filled)
             else glyph(preset.kind, preset.n, preset.adj, preset.iconPath, filled)
         }
+
+    private fun dottedLineGlyph(): ImageVector {
+        val path = PathBuilder().apply {
+            moveTo(5f, 43f); lineTo(10f, 38f)
+            moveTo(13f, 35f); lineTo(18f, 30f)
+            moveTo(21f, 27f); lineTo(26f, 22f)
+            moveTo(29f, 19f); lineTo(34f, 14f)
+            moveTo(37f, 11f); lineTo(43f, 5f)
+        }.nodes
+        return ImageVector.Builder(
+            name = "dotted-line",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = GRID,
+            viewportHeight = GRID,
+        ).addPath(
+            pathData = path,
+            stroke = SolidColor(Color(0xFF151515)),
+            strokeLineWidth = 5.2f,
+            strokeLineCap = StrokeCap.Butt,
+            strokeLineJoin = StrokeJoin.Miter,
+        ).build()
+    }
 
     private fun lineGlyph(name: String, dashed: Boolean): ImageVector {
         val path = PathBuilder().apply {
