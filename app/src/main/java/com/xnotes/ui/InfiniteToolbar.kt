@@ -153,7 +153,13 @@ fun InfiniteToolbar(
                                     Tool.STAMP -> R.drawable.pen_tool_stamp
                                     else -> null
                                 }
-                                val nibMaskRes = null
+                                val nibMaskRes = when (displayTool) {
+                                    Tool.PEN -> R.drawable.toolbar_marker_nib_mask
+                                    Tool.CALLIGRAPHY -> R.drawable.toolbar_calligraphy_nib_mask
+                                    Tool.TAPER -> R.drawable.toolbar_taper_nib_mask
+                                    Tool.HIGHLIGHTER -> R.drawable.toolbar_highlighter_nib_mask
+                                    else -> null
+                                }
                                 val image = when {
                                     customToolbarArtwork != 0 -> bitmapPainterResource(customToolbarArtwork, preserveColor = true)
                                     imageRes != null -> painterResource(imageRes)
