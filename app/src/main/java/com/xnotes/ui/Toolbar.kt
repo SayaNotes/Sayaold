@@ -205,10 +205,12 @@ fun Toolbar(
             }
         }
     } else {
-        // Keep the three independent islands anchored to the screen edges. Track the two
-        // writing gaps in the coordinate space of ToolbarFrame's own touch surface.
+        // Keep the three independent islands anchored to the screen edges. Gap positions are
+        // measured in Compose-root coordinates; pointerInteropFilter events are local to its
+        // touch-surface Row, so translate event coordinates into that same root space.
         val sections = editor.toolbarLayout.visibleSections
         val gapBounds = remember(sections.size) { mutableMapOf<Int, android.graphics.RectF>() }
+        val touchSurfaceOrigin = remember { floatArrayOf(0f, 0f) }
         val gapForwarding = remember(editor) { booleanArrayOf(false) }
         val attachedToBottom = LocalToolbarLook.current.position == ToolbarPosition.BOTTOM
         val navigationInset = with(LocalDensity.current) {
@@ -220,9 +222,11 @@ fun Toolbar(
                     android.view.MotionEvent.TOOL_TYPE_STYLUS,
                     android.view.MotionEvent.TOOL_TYPE_ERASER,
                 )
+                val eventRootX = event.x + touchSurfaceOrigin[0]
+                val eventRootY = event.y + touchSurfaceOrigin[1]
                 gapForwarding[0] = stylus && gapBounds.values.any { bounds ->
-                    event.x >= bounds.left && event.x < bounds.right &&
-                        event.y >= bounds.top && event.y < bounds.bottom
+                    eventRootX >= bounds.left && eventRootX < bounds.right &&
+                        eventRootY >= bounds.top && eventRootY < bounds.bottom
                 }
             }
             val forward = gapForwarding[0]
@@ -253,6 +257,10 @@ fun Toolbar(
             trailing = onClosePane?.let { { ClosePaneButton(it) } },
             separateSections = true,
             onStylusEvent = onStylusEvent,
+            onTouchSurfacePositioned = { origin ->
+                touchSurfaceOrigin[0] = origin.x
+                touchSurfaceOrigin[1] = origin.y
+            },
             modifier = if (attachedToBottom && navigationInset > 0.dp) Modifier.offset(y = -navigationInset) else Modifier,
         ) {
             Row(
@@ -300,9 +308,9 @@ fun Toolbar(
 }
 
 /**
- * Measures one transparent toolbar gap in Compose-root coordinates. pointerInteropFilter
- * receives Android MotionEvents in the hosting ComposeView coordinate space, not this Spacer's
- * local space; using localToRoot keeps the hit test aligned with event.x/event.y.
+ * Measures one transparent toolbar gap in Compose-root coordinates. ToolbarFrame reports
+ * the origin of the exact Row that owns pointerInteropFilter, allowing its local MotionEvent
+ * coordinates to be translated into the same root space for accurate gap hit-testing.
  * Finger input is deliberately left untouched.
  */
 @Composable
