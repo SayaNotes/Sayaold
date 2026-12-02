@@ -5058,7 +5058,7 @@ class InteractionController(
     /** First selected ordinary pen stroke and its saved style. */
     fun selectionPenLook(): com.xnotes.core.history.PenLook? =
         selection.firstNotNullOfOrNull { selected ->
-            (selected.item as? Stroke)?.takeIf { it.tool.isWritingPen }?.let {
+            (selected.item as? Stroke)?.takeIf { it.tool in setOf(Tool.PEN, Tool.DASHED, Tool.CALLIGRAPHY, Tool.SPEED, Tool.TAPER) }?.let {
                 com.xnotes.core.history.PenLook(it.tool, it.config)
             }
         }
@@ -5071,7 +5071,7 @@ class InteractionController(
         change: (com.xnotes.core.history.PenLook) -> com.xnotes.core.history.PenLook,
     ) {
         val baseline = penRestyleBaseline ?: selection.mapNotNull { selected ->
-            (selected.item as? Stroke)?.takeIf { !it.locked && it.tool.isWritingPen }
+            (selected.item as? Stroke)?.takeIf { !it.locked && it.tool in setOf(Tool.PEN, Tool.DASHED, Tool.CALLIGRAPHY, Tool.SPEED, Tool.TAPER) }
                 ?.let { it to com.xnotes.core.history.PenLook(it.tool, it.config) }
         }.toMap()
         if (baseline.isEmpty()) return
