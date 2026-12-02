@@ -249,10 +249,6 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
     val paletteColors = editor.swatches(SwatchRole.PEN).take(14)
     val effectivePenColor = colorOverride ?: editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex)
     val penWidthRange = ToolConversions.widthRange(tool).let { it.start.toFloat()..it.endInclusive.toFloat() }
-    val widthFraction = ((width - penWidthRange.start) /
-        (penWidthRange.endInclusive - penWidthRange.start).coerceAtLeast(0.001f)).coerceIn(0f, 1f)
-    val previewDotSize = (4f + widthFraction * 26f).dp
-
     DropdownMenu(
         expanded = true,
         onDismissRequest = onDismiss,
@@ -298,31 +294,13 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Row(
+                    DesignedSizeSlider(
+                        value = width,
+                        valueRange = penWidthRange,
+                        onValueChange = { width = it; emit(preview = true) },
+                        onValueChangeFinished = { emit() },
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Box(Modifier.weight(1f)) {
-                            DesignedSizeSlider(
-                                value = width,
-                                valueRange = penWidthRange,
-                                onValueChange = { width = it; emit(preview = true) },
-                                onValueChangeFinished = { emit() },
-                            )
-                        }
-                        // The preview maps the entire slider range to a visible sample size.
-                        Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-                            bitmapPainterResource(R.drawable.circular_size_preview)?.let {
-                                Image(it, null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
-                            }
-                            Box(
-                                Modifier.size(previewDotSize)
-                                    .clip(CircleShape)
-                                    .background(effectivePenColor?.toComposeColor() ?: Color.Black),
-                            )
-                        }
-                    }
+                    )
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -2138,12 +2116,6 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     }
 
     val eraserWidthRange = ToolConversions.widthRange(Tool.ERASER)
-    val eraserWidthFraction = (
-        (size - eraserWidthRange.start.toFloat()) /
-            (eraserWidthRange.endInclusive - eraserWidthRange.start).toFloat().coerceAtLeast(0.001f)
-        ).coerceIn(0f, 1f)
-    val eraserPreviewDotSize = (4f + eraserWidthFraction * 26f).dp
-
     DropdownMenu(
         expanded = true,
         onDismissRequest = onDismiss,
@@ -2219,29 +2191,12 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             StyleCaption(stringResource(R.string.caption_size), dark = true)
                             Text("%.1f".format(size), color = Color(0xFF202020), fontSize = 11.sp)
                         }
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Box(Modifier.weight(1f)) {
-                                DesignedSizeSlider(
-                                    value = size,
-                                    valueRange = eraserWidthRange.start.toFloat()..eraserWidthRange.endInclusive.toFloat(),
-                                    onValueChangeFinished = { emit() },
-                                ) { size = it; emit(preview = true) }
-                            }
-                            Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-                                bitmapPainterResource(R.drawable.circular_size_preview)?.let {
-                                    Image(it, null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
-                                }
-                                Box(
-                                    Modifier.size(eraserPreviewDotSize)
-                                        .clip(CircleShape)
-                                        .background(Color.Black),
-                                )
-                            }
-                        }
+                        DesignedSizeSlider(
+                            value = size,
+                            valueRange = eraserWidthRange.start.toFloat()..eraserWidthRange.endInclusive.toFloat(),
+                            onValueChangeFinished = { emit() },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { size = it; emit(preview = true) }
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
