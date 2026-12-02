@@ -24,6 +24,19 @@ class StrokeStabilizer(strength: Double, crossover: Double, speedScale: Double) 
     private var cutoff = minCutoff
     var moved = false
         private set
+    private var filterStarted = false
+
+    /** Compatibility entry point for tests and simple callers; drawing uses start/step directly. */
+    fun filter(point: com.xnotes.core.geometry.Pt, timeMs: Long): com.xnotes.core.geometry.Pt {
+        if (trail <= 0.0 || minCutoff <= 0.0) return point
+        if (!filterStarted) {
+            start(point.x, point.y, timeMs.toDouble())
+            filterStarted = true
+        } else {
+            step(point.x, point.y, timeMs.toDouble())
+        }
+        return com.xnotes.core.geometry.Pt(x, y)
+    }
 
     fun start(x: Double, y: Double, t: Double) {
         this.x = x
@@ -35,6 +48,7 @@ class StrokeStabilizer(strength: Double, crossover: Double, speedScale: Double) 
         time = t
         cutoff = minCutoff
         moved = false
+        filterStarted = true
     }
 
     fun step(px: Double, py: Double, t: Double) {
