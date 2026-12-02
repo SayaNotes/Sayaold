@@ -3262,6 +3262,7 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
         state.palette = palette
         state.maxCachePx = p.maxCacheResolution.toDouble()
         state.cacheMemoryMb = p.cacheMemoryMb
+        state.deviceRamBytes = (appContext.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)?.let { manager -> android.app.ActivityManager.MemoryInfo().also(manager::getMemoryInfo).totalMem } ?: 0L
         com.xnotes.core.model.AudioLook.current = palette.audioLook()
         infiniteOrNull?.applyPalette(palette)
         infiniteOrNull?.applyInputPrefs(
