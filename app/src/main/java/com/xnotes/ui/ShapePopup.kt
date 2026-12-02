@@ -191,29 +191,16 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        Box(Modifier.weight(1f)) {
-                            DesignedSizeSlider(
-                                value = strokeWidthPreview,
-                                valueRange = 1f..20f,
-                                onValueChangeFinished = {
-                                    emit(config.copy(strokeWidth = strokeWidthPreview.toDouble()))
-                                },
-                            ) {
-                                strokeWidthPreview = it
-                                emit(config.copy(strokeWidth = it.toDouble()), preview = true)
-                            }
-                        }
-                        val widthFraction = ((strokeWidthPreview - 1f) / 19f).coerceIn(0f, 1f)
-                        val previewDotSize = (4f + widthFraction * 26f).dp
-                        Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-                            bitmapPainterResource(R.drawable.circular_size_preview)?.let {
-                                Image(it, null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
-                            }
-                            Box(
-                                Modifier.size(previewDotSize)
-                                    .clip(CircleShape)
-                                    .background(activeShapeColor.toComposeColor()),
-                            )
+                        DesignedSizeSlider(
+                            value = strokeWidthPreview,
+                            valueRange = 1f..20f,
+                            onValueChangeFinished = {
+                                emit(config.copy(strokeWidth = strokeWidthPreview.toDouble()))
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            strokeWidthPreview = it
+                            emit(config.copy(strokeWidth = it.toDouble()), preview = true)
                         }
                     }
 
