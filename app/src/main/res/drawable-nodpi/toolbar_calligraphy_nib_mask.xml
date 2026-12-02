@@ -7,6 +7,7 @@
          reflective bands, black collar and the small white highlight. -->
     <path
         android:fillColor="#70FFFFFF"
+        android:fillType="evenOdd"
         android:pathData="M198,119
             C207,108 222,94 239,89
             C254,86 272,101 291,121
@@ -14,5 +15,6 @@
             C304,210 294,232 276,246
             C261,258 236,260 218,249
             C199,237 190,214 190,190
-            C190,163 192,139 198,119 Z" />
+            C190,163 192,139 198,119 Z
+            M276,176 C284,174 293,180 301,183 C295,188 286,186 278,181 Z" />
 </vector>
