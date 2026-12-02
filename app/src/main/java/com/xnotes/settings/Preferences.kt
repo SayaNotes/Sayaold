@@ -88,6 +88,8 @@ data class Preferences(
     val canvasMaxZoomPercent: Int = 6400,
     /** Long-edge cap (px) for the on-screen page cache; higher holds more of the page ready at deep zoom. */
     val maxCacheResolution: Int = 2048,
+    /** Page-cache memory budget in MiB; 0 uses device-aware automatic sizing. */
+    val cacheMemoryMb: Int = 0,
     /** Experimental single-buffered GL renderer; opt-in because some displays handle it unreliably. */
     val enableFrontBuffering: Boolean = false,
     /** Open in fullscreen; null ⇒ auto (on unless the display has a camera cutout). */
@@ -200,6 +202,7 @@ data class Preferences(
         .put("canvas_min_zoom_percent", canvasMinZoomPercent)
         .put("canvas_max_zoom_percent", canvasMaxZoomPercent)
         .put("max_cache_resolution", maxCacheResolution)
+        .put("cache_memory_mb", cacheMemoryMb)
         .put("enable_front_buffering", enableFrontBuffering)
         .apply {
             // DUAL + MONOCHROME are the current defaults; persist only deviations so
@@ -351,6 +354,7 @@ data class Preferences(
                 canvasMinZoomPercent = o.optInt("canvas_min_zoom_percent", 2).coerceIn(1, 100),
                 canvasMaxZoomPercent = o.optInt("canvas_max_zoom_percent", 6400).coerceIn(200, 100000),
                 maxCacheResolution = o.optInt("max_cache_resolution", 2048).coerceIn(1024, 4096),
+                cacheMemoryMb = o.optInt("cache_memory_mb", 0).let { if (it == 0) 0 else it.coerceIn(64, 1024) },
                 enableFrontBuffering = o.optBoolean("enable_front_buffering", false),
                 startFullscreen = if (o.has("start_fullscreen")) o.getBoolean("start_fullscreen") else true,
                 codeThemePath = o.optString("code_theme_path").ifEmpty { null },
