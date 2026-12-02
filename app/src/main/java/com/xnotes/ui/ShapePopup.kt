@@ -1,12 +1,6 @@
 package com.xnotes.ui
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -155,16 +149,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         modifier = Modifier.clip(RoundedCornerShape(26.dp)),
         frameless = true,
     ) {
-        AnimatedVisibility(
-            // Match the Pen and Eraser panels' exact visibility trigger and entrance animation.
-            visible = true,
-            enter = fadeIn(tween(135, easing = FastOutSlowInEasing)) +
-                scaleIn(
-                    initialScale = 0.96f,
-                    animationSpec = spring(dampingRatio = 0.84f, stiffness = 520f),
-                ),
-        ) {
-        Column(
+        PanelEntrance {
+            Column(
             Modifier.widthIn(max = 560.dp).fillMaxWidth()
                 .shadow(14.dp, RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(22.dp))
