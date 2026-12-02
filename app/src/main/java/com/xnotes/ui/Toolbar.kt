@@ -360,14 +360,15 @@ private fun ToolbarItemView(
             ToolbarIcon(Icons.Outlined.AutoStories, stringResource(R.string.tool_reader)) { editor.enterReader() }
         ToolbarItem.SIDEBAR ->
             Box {
+                val sidebarActive = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight
                 ToolbarIcon(
                     XnotesIcons.thumbnails,
                     stringResource(R.string.side_panel),
-                    active = editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight,
+                    active = sidebarActive,
                     shortcut = Keys.SIDEBAR,
                     image = bitmapPainterResource(R.drawable.toolbar_sidebar, preserveColor = true),
                 ) {
-                    if (editor.sidebarVisible && editor.sidePanelTab == SidePanelTab.PAGES && !editor.sidebarOnRight) {
+                    if (sidebarActive) {
                         editor.sidebarVisible = false
                     } else {
                         editor.sidebarOnRight = false
@@ -375,12 +376,20 @@ private fun ToolbarItemView(
                         editor.sidebarVisible = true
                     }
                 }
+                // The page counter is a separate overlay, so mirror the button's selected
+                // lift/scale; otherwise the thumbnail artwork rises while its number appears
+                // to slide down relative to the icon when the sidebar opens.
                 Text(
                     (editor.pageIndex + 1).toString(),
                     color = androidx.compose.ui.graphics.Color(0xFF202020),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.align(Alignment.Center),
+                    modifier = Modifier.align(Alignment.Center).graphicsLayer {
+                        val selectedScale = if (sidebarActive) 1.055f else 1f
+                        scaleX = selectedScale
+                        scaleY = selectedScale
+                        translationY = if (sidebarActive) -10.dp.toPx() else 0f
+                    },
                 )
             }
 
