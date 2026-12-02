@@ -473,7 +473,7 @@ class Stroke(
 
     /** What a cut stroke may paint into: its whole paint area cut down by its edges, or null when none of it shows. */
     private fun clipRegion(): List<Pt>? {
-        val area = if (config.neon && tool != Tool.HIGHLIGHTER) ribbonBounds().outset(neonGlowRadius() * 2 + 4) else ribbonBounds()
+        val area = if (config.neon && tool != Tool.HIGHLIGHTER && tool != Tool.LASER) ribbonBounds().outset(neonGlowRadius() * 2 + 4) else ribbonBounds()
         return CutEdges.clip(area.outset(2.0), cuts).takeIf { it.size >= 3 }
     }
 
@@ -482,6 +482,9 @@ class Stroke(
         val color = renderColor
         when {
             tool == Tool.STAMP -> paintStamps(r, g, color)
+            // A laser is a lightweight pointer, not a neon ink stroke: draw its red body and
+            // a narrow light centre in two direct ribbon passes, with no blur or offscreen layers.
+            tool == Tool.LASER -> paintLaserPointer(r, g, color)
             // The dashed pen draws its (uniform-width) centreline as a dashed, round-capped
             // line rather than a solid ribbon; the full ribbon geometry is still used for
             // bounds/hit-testing/erasing, so the whole line stays selectable through the gaps.
@@ -596,7 +599,7 @@ class Stroke(
      *  layers composited at an alpha, and translucent ink compounds where it overlaps itself, so
      *  neither survives being painted in two runs; both keep the plain every-frame redraw. */
     val wetCacheable: Boolean
-        get() = tool != Tool.STAMP && !config.neon && renderColor.a >= 255
+        get() = tool != Tool.STAMP && (tool == Tool.LASER || !config.neon) && renderColor.a >= 255
 
     /**
      * The dashed pen: a constant-width, round-capped dashed line traced down the smoothed
@@ -641,16 +644,19 @@ class Stroke(
     }
 
     override fun paintBounds(): Rect =
-        if (config.neon && tool != Tool.HIGHLIGHTER) bounds().outset(neonGlowRadius() * 2 + 4)
+        if (config.neon && tool != Tool.HIGHLIGHTER && tool != Tool.LASER) bounds().outset(neonGlowRadius() * 2 + 4)
         else bounds()
 
     /**
-     * Live laser preview: draw a bright, solid pointer while the stylus is moving. Blur layers
-     * and the white-hot core are deferred until pen-up, avoiding per-frame offscreen blur and
-     * temporary array allocations on lower-powered tablets.
+     * Dedicated low-cost laser pointer. The red ribbon gives a clear pointer trail and the
+     * slim white centre keeps it readable on both light and dark pages. No blur, glow passes,
+     * saveLayer, or neon-strength processing is involved, including during live drawing.
      */
-    private fun paintLaserLive(r: Renderer, g: StrokeGeometry, color: Rgba) {
-        paintFills(r, g, lighten(color.withAlpha(255), NEON_BODY_LIGHTEN))
+    private fun paintLaserPointer(r: Renderer, g: StrokeGeometry, color: Rgba) {
+        if (g.pointCount == 0) return
+        paintFills(r, g, color.withAlpha(255))
+        val core = FloatArray(g.halfWidths.size) { (g.halfWidths[it] * 0.32f).coerceAtLeast(0.45f) }
+        r.fillDiskRibbon(g.centerline, core, Rgba(255, 255, 255, 255))
     }
 
     private fun paintNeon(r: Renderer, g: StrokeGeometry, color: Rgba) {
