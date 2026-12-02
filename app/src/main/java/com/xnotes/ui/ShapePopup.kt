@@ -130,7 +130,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     val shapeColumns = remember(shapes) { shapes.drop(1).chunked(3) }
     val shapeScrollState = rememberScrollState(editor.hostShapePanelScrollOffset.coerceAtLeast(0))
     LaunchedEffect(shapeScrollState) {
-        snapshotFlow { shapeScrollState.value }.collect(editor::updateShapePanelScrollOffset)
+        snapshotFlow { shapeScrollState.value }.collect { editor.updateShapePanelScrollOffset(it) }
     }
 
     val paletteColors = editor.swatches(SwatchRole.SHAPE).take(14)
