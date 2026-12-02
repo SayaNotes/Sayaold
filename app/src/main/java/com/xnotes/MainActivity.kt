@@ -266,6 +266,13 @@ class MainActivity : ComponentActivity() {
                         "temp_cleanup_ms=${android.os.SystemClock.elapsedRealtime() - started}",
                     )
                 }
+                // Remove any Pix2Text model/runtime files left by older Saya versions.
+                // Run after Home is released so this cleanup never holds the startup path.
+                launch(kotlinx.coroutines.Dispatchers.IO) {
+                    runCatching {
+                        java.io.File(context.filesDir, "addons/math-ocr").deleteRecursively()
+                    }
+                }
                 launch { ed.loadStickerLibrary() } // warm explorer caches off the first frame
                 launch {
                     val started = android.os.SystemClock.elapsedRealtime()
