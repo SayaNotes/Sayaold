@@ -3,18 +3,29 @@
     android:height="500dp"
     android:viewportWidth="500"
     android:viewportHeight="500">
-    <!-- Tint only the warm curved nib insert; retain the surrounding silver frame,
-         reflective bands, black collar and the small white highlight. -->
+    <!--
+        Calligraphy nib mask traced against toolbar_calligraphy_pen.png.
+        Follow the exposed wooden insert only: the peak is slightly right of centre,
+        the left shoulder drops steeply, and the right shoulder curves around the
+        polished black inset. The silver ferrule and black frame remain unmasked.
+        The small white reflection on the upper-right wood is kept clear.
+    -->
     <path
         android:fillColor="#70FFFFFF"
         android:fillType="evenOdd"
-        android:pathData="M198,119
-            C207,108 222,94 239,89
-            C254,86 272,101 291,121
-            C298,139 302,160 303,183
-            C304,210 294,232 276,246
-            C261,258 236,260 218,249
-            C199,237 190,214 190,190
-            C190,163 192,139 198,119 Z
-            M276,176 C284,174 293,180 301,183 C295,188 286,186 278,181 Z" />
+        android:pathData="M235,111
+            C226,116 217,130 209,148
+            C198,172 187,199 181,222
+            C177,237 180,249 192,256
+            C197,259 204,260 213,260
+            L306,260
+            C319,260 328,253 333,242
+            C338,230 333,210 329,190
+            C325,169 319,151 307,138
+            C296,127 281,119 264,113
+            C252,109 242,107 235,111 Z
+            M276,177
+            C283,175 291,180 300,184
+            C294,189 286,186 279,182
+            C277,181 276,179 276,177 Z" />
 </vector>
