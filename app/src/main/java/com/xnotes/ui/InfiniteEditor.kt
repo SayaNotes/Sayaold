@@ -1002,6 +1002,20 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
 
     override fun selectionRadiusEnabled(): Boolean = centerRadiusShape()?.showRadius == true
 
+    private fun angleMeasurementShape(): ShapeItem? =
+        (selection.items.singleOrNull() as? ShapeItem)?.takeIf { it.canShowAngleMeasurements() && !it.locked }
+
+    override fun selectionCanShowAngles(): Boolean = angleMeasurementShape() != null
+
+    override fun selectionAnglesEnabled(): Boolean = angleMeasurementShape()?.showAngles == true
+
+    override fun toggleSelectionAngles() {
+        val shape = angleMeasurementShape() ?: return
+        shape.showAngles = !shape.showAngles
+        markDirty()
+        publishOverlay()
+    }
+
     override fun toggleSelectionCenter() {
         val shape = centerRadiusShape() ?: return
         shape.showCenter = !shape.showCenter
