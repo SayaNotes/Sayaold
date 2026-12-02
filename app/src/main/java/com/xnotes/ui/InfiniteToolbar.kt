@@ -162,7 +162,7 @@ fun InfiniteToolbar(
                                 }
                                 val image = when {
                                     customToolbarArtwork != 0 -> bitmapPainterResource(customToolbarArtwork, preserveColor = true)
-                                    imageRes != null -> painterResource(imageRes)
+                                    imageRes != null -> if (displayTool == Tool.STAMP) bitmapPainterResource(imageRes) else painterResource(imageRes)
                                     else -> null
                                 }
                                 val nibMask = nibMaskRes?.let { bitmapPainterResource(it) ?: painterResource(it) }
