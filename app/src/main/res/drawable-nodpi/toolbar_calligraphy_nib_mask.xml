@@ -3,17 +3,16 @@
     android:height="500dp"
     android:viewportWidth="500"
     android:viewportHeight="500">
-    <!-- Curved nib and warm wood insert. The silver triple bands and lower collar are excluded. -->
+    <!-- Tint only the warm curved nib insert; retain the surrounding silver frame,
+         reflective bands, black collar and the small white highlight. -->
     <path
         android:fillColor="#70FFFFFF"
-        android:pathData="M165,105
-            C165,92 177,78 194,76
-            L305,76
-            C322,78 335,92 335,105
-            L335,204
-            C335,220 326,236 313,247
-            C296,261 277,267 250,267
-            C223,267 204,261 187,247
-            C174,236 165,220 165,204
-            Z" />
+        android:pathData="M198,119
+            C207,108 222,94 239,89
+            C254,86 272,101 291,121
+            C298,139 302,160 303,183
+            C304,210 294,232 276,246
+            C261,258 236,260 218,249
+            C199,237 190,214 190,190
+            C190,163 192,139 198,119 Z" />
 </vector>
