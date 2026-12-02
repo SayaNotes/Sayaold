@@ -150,7 +150,7 @@ fun InfiniteToolbar(
                                     // Retain the existing fallback artwork only for styles without a supplied PNG.
                                     Tool.SPEED -> R.drawable.pen_tool_speed
                                     Tool.LASER -> R.drawable.pen_tool_laser
-                                    Tool.STAMP -> R.drawable.pen_tool_stamp
+                                    Tool.STAMP -> R.drawable.toolbar_stamp_pen_clean
                                     else -> null
                                 }
                                 val nibMaskRes = when (displayTool) {
