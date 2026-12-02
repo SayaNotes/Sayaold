@@ -172,7 +172,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     ) {
         PanelEntrance {
             Column(
-            Modifier.widthIn(max = 560.dp).fillMaxWidth()
+            Modifier.width(560.dp)
                 .shadow(14.dp, RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(22.dp))
                 .background(Color(0xFFFAFAFA))
