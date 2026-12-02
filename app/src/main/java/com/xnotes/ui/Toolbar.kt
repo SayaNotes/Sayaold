@@ -660,7 +660,7 @@ private fun ToolButton(
         androidx.compose.runtime.key(displayTool, toolbarPenArtwork) {
             val image = when {
                 customToolbarArtwork != 0 -> bitmapPainterResource(customToolbarArtwork, preserveColor = true)
-                toolbarPenArtwork != 0 -> painterResource(toolbarPenArtwork)
+                toolbarPenArtwork != 0 -> if (displayTool == Tool.STAMP) bitmapPainterResource(toolbarPenArtwork) else painterResource(toolbarPenArtwork)
                 else -> null
             }
             val imageSize = if (toolbarPenArtwork != 0 && image != null) LocalBar.current.icon * 1.48f else null
