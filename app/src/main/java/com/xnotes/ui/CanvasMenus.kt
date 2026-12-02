@@ -819,6 +819,45 @@ private fun SelectionStylePopup(host: SelectionMenuHost, onDismiss: () -> Unit) 
                     )
                 }
             }
+            host.selectionPenLook()?.let { opened ->
+                Spacer(Modifier.size(8.dp))
+                StyleCaption("Pen style")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(Tool.PEN, Tool.DASHED, Tool.CALLIGRAPHY, Tool.SPEED, Tool.TAPER).forEach { candidate ->
+                        ModeChip(
+                            when (candidate) {
+                                Tool.PEN -> "Normal"
+                                Tool.DASHED -> "Dash"
+                                Tool.CALLIGRAPHY -> "Calligraphy"
+                                Tool.SPEED -> "Speed"
+                                Tool.TAPER -> "Taper"
+                                else -> candidate.id
+                            },
+                            selected = opened.tool == candidate,
+                        ) {
+                            host.restyleSelectionPens { it.asPen(candidate) }
+                        }
+                    }
+                }
+                if (opened.tool != Tool.HIGHLIGHTER) {
+                    var opacity by remember(opened) { mutableStateOf(opened.config.rgba.a / 2.55f) }
+                    val latestOpacity by rememberUpdatedState(opacity)
+                    StyleCaption("Ink opacity · ${opacity.roundToInt()}%")
+                    SliderRow("Opacity", opacity, 1f..100f) { value ->
+                        opacity = value
+                        host.restyleSelectionPens(preview = true) { look ->
+                            look.copy(config = look.config.copy(rgba = look.config.rgba.copy(a = (value * 2.55f).roundToInt().coerceIn(1, 255))))
+                        }
+                    }
+                    androidx.compose.runtime.DisposableEffect(opened) {
+                        onDispose {
+                            host.restyleSelectionPens { look ->
+                                look.copy(config = look.config.copy(rgba = look.config.rgba.copy(a = (latestOpacity * 2.55f).roundToInt().coerceIn(1, 255))))
+                            }
+                        }
+                    }
+                }
+            }
             host.selectionTapePattern()?.let { opened ->
                 var pattern by remember { mutableStateOf(opened) }
                 StyleCaption(stringResource(R.string.caption_pattern))
