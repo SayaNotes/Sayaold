@@ -97,6 +97,7 @@ import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Color as AndroidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
@@ -604,20 +605,34 @@ private fun rememberSizeControlArtwork(): SizeControlArtwork? {
 
                 // Replace the PNG's fixed black sample progress with the same clean rail.
                 val railStart = (width * 0.03f).roundToInt()
+                // Rebuild the inactive portion from a clean sample of the original PNG rail.
+                // Clip it to a capsule so its left end remains fully rounded and the rail has
+                // the same thickness all the way across (including the short end near the thumb).
+                val inactiveRailBounds = RectF(
+                    railStart.toFloat(),
+                    railTop.toFloat(),
+                    centerX.toFloat(),
+                    railBottom.toFloat(),
+                )
+                val railRadius = (railBottom - railTop) * 0.5f
+                val railSave = canvas.save()
+                canvas.clipRoundRect(inactiveRailBounds, railRadius, railRadius)
                 canvas.drawBitmap(
                     source,
                     cleanRailSource,
                     Rect(railStart, railTop, centerX, railBottom),
                     cleanRailPaint,
                 )
+                canvas.restoreToCount(railSave)
 
-                // Preserve only the clean black/charcoal rail pixels before the original thumb. The previous crop
-                // extended into the metallic thumb, so stretching it introduced a pale tail in the fill.
+                // Sample only the straight, uniform centre of the original dark rail.
+                // Excluding both end caps prevents a tapered edge from being stretched into
+                // the moving fill; the Compose capsule below supplies matching rounded ends.
                 val activeRail = Bitmap.createBitmap(
                     source,
-                    railStart,
+                    (width * 0.055f).roundToInt(),
                     railTop,
-                    (width * 0.045f).roundToInt().coerceAtLeast(1),
+                    (width * 0.010f).roundToInt().coerceAtLeast(1),
                     (railBottom - railTop).coerceAtLeast(1),
                 )
                 SizeControlArtwork(
@@ -727,7 +742,8 @@ internal fun DesignedSizeSlider(
                     modifier = Modifier
                         .offset(x = railStart, y = railTop)
                         .width((thumbCenterX - railStart + thumbSize * 0.5f).coerceAtLeast(1.dp))
-                        .height(railHeight),
+                        .height(railHeight)
+                        .clip(RoundedCornerShape(percent = 50)),
                     contentScale = ContentScale.FillBounds,
                 )
             }
