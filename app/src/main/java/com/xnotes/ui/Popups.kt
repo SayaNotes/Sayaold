@@ -781,11 +781,28 @@ internal fun DesignedSizeSlider(
             }
             Box(
                 Modifier.fillMaxSize().clip(CircleShape).background(Color(0xFFF0F0F0)),
-            )
-            Box(
-                Modifier.fillMaxSize().clip(CircleShape)
-                    .background(if (enabled) Color.Black else Color.DarkGray),
-            )
+            ) {
+                // Keep the moving dot constrained and clipped by the circular preview,
+                // just as in the original nested Box implementation.
+                Layout(
+                    modifier = Modifier.fillMaxSize(),
+                    content = {
+                        Box(
+                            Modifier.fillMaxSize().clip(CircleShape)
+                                .background(if (enabled) Color.Black else Color.DarkGray),
+                        )
+                    },
+                ) { dotMeasurables, dotConstraints ->
+                    val maskSize = dotConstraints.maxWidth.coerceAtMost(dotConstraints.maxHeight)
+                    val inferredDiameter = (maskSize / 0.30f).coerceIn(38.dp.toPx(), 64.dp.toPx())
+                    val targetDot = 4.dp.toPx() + (inferredDiameter * 0.42f - 4.dp.toPx()) * fraction
+                    val dotSize = targetDot.roundToInt().coerceIn(1, maskSize)
+                    val dot = dotMeasurables[0].measure(Constraints.fixed(dotSize, dotSize))
+                    layout(dotConstraints.maxWidth, dotConstraints.maxHeight) {
+                        dot.place((dotConstraints.maxWidth - dotSize) / 2, (dotConstraints.maxHeight - dotSize) / 2)
+                    }
+                }
+            }
         },
     ) { measurables, constraints ->
         val widthPx = (if (constraints.maxWidth != Constraints.Infinity) constraints.maxWidth else constraints.minWidth).coerceAtLeast(1)
@@ -800,20 +817,17 @@ internal fun DesignedSizeSlider(
         val railHeight = artworkHeight * 0.13f
         val previewDiameter = (width * 0.132f).coerceIn(38.dp.toPx(), 64.dp.toPx())
         val previewCenterMask = (previewDiameter * 0.30f).coerceIn(12.dp.toPx(), 20.dp.toPx())
-        val previewDot = 4.dp.toPx() + (previewDiameter * 0.42f - 4.dp.toPx()) * fraction
         val sliderHeight = 48.dp.roundToPx()
         val sliderWidth = (railEnd - railStart + 32.dp.toPx()).roundToInt().coerceAtLeast(1)
         val activeWidth = (thumbCenterX - railStart + thumbSize * 0.5f).roundToInt().coerceAtLeast(1)
         val thumbSizePx = thumbSize.roundToInt().coerceAtLeast(1)
         val maskPx = previewCenterMask.roundToInt().coerceAtLeast(1)
-        val dotPx = previewDot.roundToInt().coerceAtLeast(1)
 
         val track = measurables[0].measure(Constraints.fixed(widthPx, heightPx))
         val slider = measurables[1].measure(Constraints.fixed(sliderWidth, sliderHeight))
         val activeRail = measurables[2].measure(Constraints.fixed(activeWidth, railHeight.roundToInt().coerceAtLeast(1)))
         val thumb = measurables[3].measure(Constraints.fixed(thumbSizePx, thumbSizePx))
         val previewMask = measurables[4].measure(Constraints.fixed(maskPx, maskPx))
-        val previewDotPlaceable = measurables[5].measure(Constraints.fixed(dotPx, dotPx))
 
         layout(widthPx, heightPx) {
             track.place(0, 0)
@@ -833,10 +847,6 @@ internal fun DesignedSizeSlider(
             previewMask.place(
                 (width * 0.908f - previewCenterMask * 0.5f).roundToInt(),
                 (artworkHeight * 0.555f - previewCenterMask * 0.5f).roundToInt(),
-            )
-            previewDotPlaceable.place(
-                (width * 0.908f - previewDot * 0.5f).roundToInt(),
-                (artworkHeight * 0.555f - previewDot * 0.5f).roundToInt(),
             )
         }
     }
