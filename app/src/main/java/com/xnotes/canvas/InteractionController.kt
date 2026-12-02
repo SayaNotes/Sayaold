@@ -658,8 +658,7 @@ class InteractionController(
                     r.translate(moveOffset.x, moveOffset.y)
                     state.applyPageTransform(r, page)
                     state.paintItem(sel.item, r)
-                    // Keep angle guides visible while a polygon is selected, including during
-                    // move/resize/vertex editing; they remain transient overlay feedback.
+                    // Keep temporary angle guides visible while editing; persistent ones are painted with the shape.
                     (sel.item as? ShapeItem)?.takeIf { !it.showAngles }?.paintAngleMeasurements(r)
                 }
             }
@@ -5976,9 +5975,8 @@ class InteractionController(
                     r.translate(pr.left + moveOffset.x, pr.top + moveOffset.y)
                     state.applyPageTransform(r, state.document.pages[sel.pageIndex])
                     state.paintItem(sel.item, r)
-                    // Draw angle readouts in the normal selected-item overlay as well as the
-                    // under-text overlay, so a simple tap selection and live resize both show them.
-                    (sel.item as? ShapeItem)?.paintAngleMeasurements(r)
+                    // Draw temporary readouts for shapes that have not opted into persistent angle display.
+                    (sel.item as? ShapeItem)?.takeIf { !it.showAngles }?.paintAngleMeasurements(r)
                 }
             }
 
