@@ -291,7 +291,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                     ) { editor.setBucketFillArmed(!editor.hostBucketFillArmed) }
                                 }
                             }
-                        }                        } else {
+                        } else {
                             Text("No shapes available", color = LocalPalette.current.textDim.toComposeColor(), fontSize = 11.sp)
                         }
                     }
