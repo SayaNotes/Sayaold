@@ -113,42 +113,40 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         setOf("flow_process", "flow_alt_process", "flow_decision", "flow_data",
             "flow_terminator", "flow_connector", "flow_extract")
     }
-    val shapes = remember(editor.hostHiddenShapes, editor.hostShapeOrder, note3ShapeOrder) {
+    // Prepare the large, preference-ordered preset list after the first frame. This lets
+    // PanelEntrance start its shared Pen/Shape animation before preset sorting runs on the UI thread.
+    var shapes by remember { mutableStateOf<List<ShapePreset>>(emptyList()) }
+    LaunchedEffect(editor.hostHiddenShapes, editor.hostShapeOrder, note3ShapeOrder, duplicateFlowchartKeys) {
+        androidx.compose.runtime.withFrameNanos { }
         val available = ShapePresets.shown(editor.hostHiddenShapes, editor.hostShapeOrder)
             .flatMap { it.presets }
             .filterNot { it.key in duplicateFlowchartKeys }
         val byKey = available.associateBy { it.key }
         val reference = note3ShapeOrder.mapNotNull(byKey::get)
-        reference + available.filterNot { it.key in note3ShapeOrder }
+        shapes = reference + available.filterNot { it.key in note3ShapeOrder }
     }
-    // The first shape fills the third cell under Recognize and Bucket fill; remaining shapes
-    // continue in compact three-row columns without changing the visible grid orientation.
+    // Keep the grid lazy and restore the saved horizontal offset only after its items exist.
     val shapeColumns = remember(shapes) { shapes.drop(1).chunked(3) }
-    // A lazy strip composes only the visible shape columns. The old horizontalScroll Row eagerly
-    // built every chip before the entrance animation could run smoothly on lower-memory tablets.
     val shapeColumnExtentPx = with(LocalDensity.current) { 64.dp.roundToPx().coerceAtLeast(1) }
-    val savedShapeOffset = editor.hostShapePanelScrollOffset.coerceAtLeast(0)
-    val maxShapeColumnIndex = shapeColumns.size
-    val initialShapeIndex = (savedShapeOffset / shapeColumnExtentPx).coerceIn(0, maxShapeColumnIndex)
-    val initialShapeOffset = if (initialShapeIndex == maxShapeColumnIndex) 0
-        else savedShapeOffset % shapeColumnExtentPx
-    val shapeListState = rememberLazyListState(
-        initialFirstVisibleItemIndex = initialShapeIndex,
-        initialFirstVisibleItemScrollOffset = initialShapeOffset,
-    )
-    // Persist the same pixel-style offset used by preferences, including on a fast dismiss.
-    LaunchedEffect(shapeListState, editor, shapeColumnExtentPx) {
+    val shapeListState = rememberLazyListState()
+    LaunchedEffect(shapeListState, editor, shapeColumnExtentPx, shapeColumns) {
+        if (shapeColumns.isEmpty()) return@LaunchedEffect
+        val saved = editor.hostShapePanelScrollOffset.coerceAtLeast(0)
+        val index = (saved / shapeColumnExtentPx).coerceIn(0, shapeColumns.lastIndex)
+        shapeListState.scrollToItem(index, saved % shapeColumnExtentPx)
         snapshotFlow {
             shapeListState.firstVisibleItemIndex * shapeColumnExtentPx +
                 shapeListState.firstVisibleItemScrollOffset
         }.collect { editor.updateShapePanelScrollOffset(it) }
     }
-    DisposableEffect(shapeListState, editor, shapeColumnExtentPx) {
+    DisposableEffect(shapeListState, editor, shapeColumnExtentPx, shapeColumns.isNotEmpty()) {
         onDispose {
-            editor.updateShapePanelScrollOffset(
-                shapeListState.firstVisibleItemIndex * shapeColumnExtentPx +
-                    shapeListState.firstVisibleItemScrollOffset,
-            )
+            if (shapeColumns.isNotEmpty()) {
+                editor.updateShapePanelScrollOffset(
+                    shapeListState.firstVisibleItemIndex * shapeColumnExtentPx +
+                        shapeListState.firstVisibleItemScrollOffset,
+                )
+            }
         }
     }
 
@@ -234,7 +232,9 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
-                        if (shapeColumns.isNotEmpty()) {
+                        if (shapeColumns.isEmpty()) {
+                            Spacer(Modifier.fillMaxWidth().height(176.dp))
+                        } else {
                             LazyRow(
                                 state = shapeListState,
                                 modifier = Modifier.fillMaxWidth().height(176.dp),
