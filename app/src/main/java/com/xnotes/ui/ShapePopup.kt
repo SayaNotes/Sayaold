@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -97,6 +98,12 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     var editingPaletteColor by remember { mutableStateOf<Int?>(null) }
     var advancedExpanded by remember { mutableStateOf(false) }
 
+    // AnimatedVisibility(visible = true) starts in the visible state when first composed,
+    // so it has no hidden-to-visible transition to replay. Start hidden and reveal on each
+    // fresh popup composition, ensuring every opening gets the same entrance animation.
+    val entranceState = remember { MutableTransitionState(false) }
+    LaunchedEffect(entranceState) { entranceState.targetState = true }
+
     fun emit(next: ShapeConfig, preview: Boolean = false) {
         config = next
         strokeWidthPreview = next.strokeWidth.toFloat()
@@ -156,7 +163,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         frameless = true,
     ) {
         AnimatedVisibility(
-            visible = true,
+            visibleState = entranceState,
             // Use the exact same entrance animation as the pen panel.
             enter = fadeIn(tween(135, easing = FastOutSlowInEasing)) +
                 scaleIn(
