@@ -2137,6 +2137,13 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
         if (preview) editor.previewToolConfig(Tool.ERASER, next) else editor.updateToolConfig(Tool.ERASER, next)
     }
 
+    val eraserWidthRange = ToolConversions.widthRange(Tool.ERASER)
+    val eraserWidthFraction = (
+        (size - eraserWidthRange.start.toFloat()) /
+            (eraserWidthRange.endInclusive - eraserWidthRange.start).toFloat().coerceAtLeast(0.001f)
+        ).coerceIn(0f, 1f)
+    val eraserPreviewDotSize = (4f + eraserWidthFraction * 26f).dp
+
     DropdownMenu(
         expanded = true,
         onDismissRequest = onDismiss,
@@ -2203,13 +2210,38 @@ fun EraserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             )
                         }
                     }
-                    val r = ToolConversions.widthRange(Tool.ERASER)
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             StyleCaption(stringResource(R.string.caption_size), dark = true)
                             Text("%.1f".format(size), color = Color(0xFF202020), fontSize = 11.sp)
                         }
-                        DesignedSizeSlider(size, r.start.toFloat()..r.endInclusive.toFloat(), onValueChangeFinished = { emit() }) { size = it; emit(preview = true) }
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(Modifier.weight(1f)) {
+                                DesignedSizeSlider(
+                                    value = size,
+                                    valueRange = eraserWidthRange.start.toFloat()..eraserWidthRange.endInclusive.toFloat(),
+                                    onValueChangeFinished = { emit() },
+                                ) { size = it; emit(preview = true) }
+                            }
+                            Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                                bitmapPainterResource(R.drawable.circular_size_preview)?.let {
+                                    Image(it, null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                                }
+                                Box(
+                                    Modifier.size(eraserPreviewDotSize)
+                                        .clip(CircleShape)
+                                        .background(Color.Black),
+                                )
+                            }
+                        }
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
