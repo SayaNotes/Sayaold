@@ -1020,32 +1020,19 @@ internal fun ToolbarIcon(
                                 modifier = imageSize?.let { Modifier.size(it) } ?: Modifier.fillMaxSize(),
                             )
                         }
-                        // Stamp artwork has three distinct star positions. Cover each original
-                        // star cleanly, then place the selected glyph at the same three centres.
+                        // Show one selected stamp glyph on the main stamp face.
+                        // Do not paint white cover patches or duplicate glyph previews.
                         if (!stampGlyph.isNullOrBlank() && glideKey == Tool.STAMP) {
                             val stampArtSize = imageSize ?: (bar.button - 3.dp)
-                            val glyphSize = (stampArtSize.value * 0.28f).sp
+                            val glyphSize = (stampArtSize.value * 0.34f).sp
                             Box(
                                 Modifier.align(Alignment.TopCenter)
-                                    .offset(x = -stampArtSize * 0.20f, y = stampArtSize * 0.05f)
-                                    .size(stampArtSize * 0.26f)
-                                    .background(androidx.compose.ui.graphics.Color.White, CircleShape),
+                                    .offset(y = -stampArtSize * 0.20f)
+                                    .size(stampArtSize * 0.46f),
                                 contentAlignment = Alignment.Center,
-                            ) { Text(stampGlyph, fontSize = glyphSize * 0.88f, maxLines = 1) }
-                            Box(
-                                Modifier.align(Alignment.TopCenter)
-                                    .offset(x = 0.dp, y = -stampArtSize * 0.20f)
-                                    .size(stampArtSize * 0.46f)
-                                    .background(androidx.compose.ui.graphics.Color.White, CircleShape),
-                                contentAlignment = Alignment.Center,
-                            ) { Text(stampGlyph, fontSize = glyphSize * 1.20f, maxLines = 1) }
-                            Box(
-                                Modifier.align(Alignment.TopCenter)
-                                    .offset(x = stampArtSize * 0.24f, y = -stampArtSize * 0.20f)
-                                    .size(stampArtSize * 0.23f)
-                                    .background(androidx.compose.ui.graphics.Color.White, CircleShape),
-                                contentAlignment = Alignment.Center,
-                            ) { Text(stampGlyph, fontSize = glyphSize * 0.78f, maxLines = 1) }
+                            ) {
+                                Text(stampGlyph, fontSize = glyphSize, maxLines = 1)
+                            }
                         }
                     }
                 }
