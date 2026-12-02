@@ -590,6 +590,11 @@ class Stroke(
                     dashPhase = dashPhase,
                 ),
             )
+        } else if (tool == Tool.LASER) {
+            val widths = ribbon.halfWidthArray()
+            r.fillDiskRibbon(centers, widths, from, count, color)
+            val core = FloatArray(widths.size) { (widths[it] * 0.32f).coerceAtLeast(0.45f) }
+            r.fillDiskRibbon(centers, core, from, count, Rgba(255, 255, 255, 255))
         } else {
             r.fillDiskRibbon(centers, ribbon.halfWidthArray(), from, count, color)
         }
