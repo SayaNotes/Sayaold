@@ -64,7 +64,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
@@ -75,9 +74,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -205,36 +203,21 @@ fun Toolbar(
             }
         }
     } else {
-        // Keep the three independent islands anchored to the screen edges. Gap positions are
-        // measured in Compose-root coordinates; pointerInteropFilter events are local to its
-        // touch-surface Row, so translate event coordinates into that same root space.
+        // Each empty gap owns its own stylus input listener. This avoids putting a
+        // full-width pointer listener over the toolbar row and guessing whether a DOWN
+        // happened inside a gap using coordinates from different Compose/View spaces.
         val sections = editor.toolbarLayout.visibleSections
-        val gapBounds = remember(sections.size) { mutableMapOf<Int, android.graphics.RectF>() }
-        val touchSurfaceOrigin = remember { floatArrayOf(0f, 0f) }
-        val gapForwarding = remember(editor) { booleanArrayOf(false) }
         val attachedToBottom = LocalToolbarLook.current.position == ToolbarPosition.BOTTOM
         val navigationInset = with(LocalDensity.current) {
             WindowInsets.navigationBars.getBottom(this).toDp()
         }
-        val onStylusEvent: (android.view.MotionEvent) -> Boolean = { event ->
-            if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
-                val stylus = event.getToolType(event.actionIndex) in setOf(
+        val onGapStylusEvent: (android.view.MotionEvent) -> Boolean = { event ->
+            val stylusDown = event.actionMasked == android.view.MotionEvent.ACTION_DOWN &&
+                event.getToolType(event.actionIndex) in setOf(
                     android.view.MotionEvent.TOOL_TYPE_STYLUS,
                     android.view.MotionEvent.TOOL_TYPE_ERASER,
                 )
-                val eventRootX = event.x + touchSurfaceOrigin[0]
-                val eventRootY = event.y + touchSurfaceOrigin[1]
-                gapForwarding[0] = stylus && gapBounds.values.any { bounds ->
-                    eventRootX >= bounds.left && eventRootX < bounds.right &&
-                        eventRootY >= bounds.top && eventRootY < bounds.bottom
-                }
-            }
-            val forward = gapForwarding[0]
-            if (forward) {
-                // The paged canvas is hosted as a FrameLayout containing both the
-                // CanvasView and the front-ink SurfaceView. Route the complete stylus
-                // stream through that host, not directly to CanvasView, so Android performs
-                // its normal child hit-testing and keeps one touch target for DOWN/MOVE/UP.
+            if (stylusDown) {
                 val target = editor.surfaces
                 val location = IntArray(2)
                 target.getLocationOnScreen(location)
@@ -248,23 +231,15 @@ fun Toolbar(
                 } finally {
                     forwarded.recycle()
                 }
-                if (event.actionMasked == android.view.MotionEvent.ACTION_UP ||
-                    event.actionMasked == android.view.MotionEvent.ACTION_CANCEL
-                ) {
-                    gapForwarding[0] = false
-                }
+                true
+            } else {
+                false
             }
-            forward
         }
         ToolbarFrame(
             armed = if (editor.tool == Tool.SELECT || editor.tool == Tool.LASSO) Tool.LASSO else editor.tool,
             trailing = onClosePane?.let { { ClosePaneButton(it) } },
             separateSections = true,
-            onStylusEvent = onStylusEvent,
-            onTouchSurfacePositioned = { origin ->
-                touchSurfaceOrigin[0] = origin.x
-                touchSurfaceOrigin[1] = origin.y
-            },
             modifier = if (attachedToBottom && navigationInset > 0.dp) Modifier.offset(y = -navigationInset) else Modifier,
         ) {
             Row(
@@ -276,7 +251,7 @@ fun Toolbar(
                     if (index > 0) {
                         CanvasStylusGap(
                             index = index,
-                            gapBounds = gapBounds,
+                            onStylusEvent = onGapStylusEvent,
                             modifier = Modifier.weight(1f).height(LocalBar.current.thickness),
                         )
                     }
@@ -320,19 +295,12 @@ fun Toolbar(
 @Composable
 private fun CanvasStylusGap(
     index: Int,
-    gapBounds: MutableMap<Int, android.graphics.RectF>,
+    onStylusEvent: (android.view.MotionEvent) -> Boolean,
     modifier: Modifier = Modifier,
 ) {
     Spacer(
-        modifier.onGloballyPositioned { coordinates ->
-            val topLeft = coordinates.localToRoot(Offset.Zero)
-            val bounds = gapBounds.getOrPut(index) { android.graphics.RectF() }
-            bounds.set(
-                topLeft.x,
-                topLeft.y,
-                topLeft.x + coordinates.size.width,
-                topLeft.y + coordinates.size.height,
-            )
+        modifier.pointerInteropFilter { event ->
+            onStylusEvent(event)
         },
     )
 }
