@@ -111,14 +111,27 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             "wave_line", "arrow", "line_segment",
         )
     }
+    // Basic geometry already has dedicated chips. Hide flowchart aliases that draw the exact
+    // same rectangle, rounded rectangle, diamond, parallelogram, capsule, circle or triangle.
+    val duplicateFlowchartKeys = remember {
+        setOf("flow_process", "flow_alt_process", "flow_decision", "flow_data",
+            "flow_terminator", "flow_connector", "flow_extract")
+    }
     val shapes = remember(editor.hostHiddenShapes, editor.hostShapeOrder, note3ShapeOrder) {
-        val available = ShapePresets.shown(editor.hostHiddenShapes, editor.hostShapeOrder).flatMap { it.presets }
+        val available = ShapePresets.shown(editor.hostHiddenShapes, editor.hostShapeOrder)
+            .flatMap { it.presets }
+            .filterNot { it.key in duplicateFlowchartKeys }
         val byKey = available.associateBy { it.key }
         val reference = note3ShapeOrder.mapNotNull(byKey::get)
         reference + available.filterNot { it.key in note3ShapeOrder }
     }
-    // Three-row columns inside a single horizontal scroll area provide continuous browsing.
-    val shapeColumns = remember(shapes) { shapes.chunked(3) }
+    // The first shape fills the third cell under Recognize and Bucket fill; remaining shapes
+    // continue in compact three-row columns without changing the visible grid orientation.
+    val shapeColumns = remember(shapes) { shapes.drop(1).chunked(3) }
+    val shapeScrollState = rememberScrollState(editor.hostShapePanelScrollOffset.coerceAtLeast(0))
+    LaunchedEffect(shapeScrollState) {
+        snapshotFlow { shapeScrollState.value }.collect(editor::updateShapePanelScrollOffset)
+    }
 
     val paletteColors = editor.swatches(SwatchRole.SHAPE).take(14)
     val ink = editor.hostToolbarColors.getOrNull(editor.hostActiveColorIndex) ?: Rgba(0, 0, 0)
@@ -143,7 +156,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 ),
         ) {
         Column(
-            Modifier.widthIn(max = 500.dp).fillMaxWidth()
+            Modifier.widthIn(max = 560.dp).fillMaxWidth()
                 .shadow(14.dp, RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFFFAFAFA))
@@ -178,8 +191,8 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
             // Match the Note 3 panel proportions: the 5 × 3 shape grid is on the
             // left and the 3 × 5 colour rail is on the right.
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.Top,
             ) {
                 Column(
@@ -218,34 +231,57 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(168.dp)
-                                    .horizontalScroll(rememberScrollState()),
+                                    .height(176.dp)
+                                    .horizontalScroll(shapeScrollState),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 verticalAlignment = Alignment.Top,
                             ) {
                                 // Keep the recognizer at the beginning of the strip.
                                 Column(
-                                    modifier = Modifier.width(52.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.width(58.dp),
+                                    verticalArrangement = Arrangement.spacedBy(7.dp),
                                 ) {
                                     KindChip(
                                         XnotesIcons.shapeRecognize,
                                         "Recognize",
                                         selected = editor.hostShapeRecognitionEnabled,
-                                        iconSize = 35.dp,
+                                        iconSize = 40.dp,
                                         note3Style = true,
-                                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                                        modifier = Modifier.fillMaxWidth().height(54.dp),
                                     ) {
                                         val enable = !editor.hostShapeRecognitionEnabled
                                         editor.setBucketFillArmed(false)
                                         editor.updateShapeRecognitionEnabled(enable)
                                         if (enable) editor.activatePenForShapeRecognition()
                                     }
+                                    KindChip(
+                                        Icons.Default.FormatColorFill,
+                                        "Bucket fill",
+                                        selected = editor.hostBucketFillArmed,
+                                        iconSize = 40.dp,
+                                        note3Style = true,
+                                        modifier = Modifier.fillMaxWidth().height(54.dp),
+                                    ) { editor.setBucketFillArmed(!editor.hostBucketFillArmed) }
+                                    shapes.firstOrNull()?.let { firstShape ->
+                                        KindChip(
+                                            ShapeIcons.of(firstShape),
+                                            chipLabel(firstShape),
+                                            selected = firstShape.key == config.preset,
+                                            latex = chipLatex(firstShape),
+                                            iconSize = 40.dp,
+                                            note3Style = true,
+                                            modifier = Modifier.fillMaxWidth().height(54.dp),
+                                        ) {
+                                            editor.updateShapeRecognitionEnabled(false)
+                                            editor.setBucketFillArmed(false)
+                                            emit(config.choose(firstShape).copy(dashed = firstShape.key in setOf("dotted_rubber_band", "dotted_line")))
+                                        }
+                                    }
                                 }
                                 shapeColumns.forEach { column ->
                                     Column(
-                                        modifier = Modifier.width(52.dp),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                        modifier = Modifier.width(58.dp),
+                                        verticalArrangement = Arrangement.spacedBy(7.dp),
                                     ) {
                                         column.forEach { preset ->
                                             KindChip(
@@ -253,9 +289,9 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                                 chipLabel(preset),
                                                 selected = preset.key == config.preset,
                                                 latex = chipLatex(preset),
-                                                iconSize = 35.dp,
+                                                iconSize = 40.dp,
                                                 note3Style = true,
-                                                modifier = Modifier.fillMaxWidth().height(48.dp),
+                                                modifier = Modifier.fillMaxWidth().height(54.dp),
                                             ) {
                                                 editor.updateShapeRecognitionEnabled(false)
                                                 editor.setBucketFillArmed(false)
@@ -263,20 +299,6 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                             }
                                         }
                                     }
-                                }
-                                // Bucket fill remains the final, easy-to-find tool.
-                                Column(
-                                    modifier = Modifier.width(52.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
-                                    KindChip(
-                                        Icons.Default.FormatColorFill,
-                                        "Bucket fill",
-                                        selected = editor.hostBucketFillArmed,
-                                        iconSize = 35.dp,
-                                        note3Style = true,
-                                        modifier = Modifier.fillMaxWidth().height(48.dp),
-                                    ) { editor.setBucketFillArmed(!editor.hostBucketFillArmed) }
                                 }
                             }
                         } else {
@@ -286,23 +308,23 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 }
 
                 Column(
-                    Modifier.width(140.dp).height(228.dp)
+                    Modifier.width(156.dp).height(260.dp)
                         .clip(RoundedCornerShape(17.dp))
                         .background(Brush.verticalGradient(listOf(Color(0xFF050505), Color(0xFF303030))))
                         .border(1.dp, Color(0xFF101010), RoundedCornerShape(17.dp))
-                        .padding(horizontal = 6.dp, vertical = 6.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                        .padding(horizontal = 7.dp, vertical = 7.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     FlowRow(
                         maxItemsInEachRow = 3,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         paletteColors.forEachIndexed { paletteIndex, color ->
                             val swatchColor = color.toComposeColor()
                             val isCurrent = color == activeShapeColor
                             Box(
-                                Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))
+                                Modifier.size(44.dp).clip(RoundedCornerShape(10.dp))
                                     .background(swatchColor)
                                     .then(
                                         if (isCurrent) Modifier
@@ -323,9 +345,9 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         // bucket fill lives on the recognizer tile, as in Note 3.
                         val remainder = paletteColors.size % 3
                         val spacerCells = (3 - remainder - 1).coerceAtLeast(0)
-                        repeat(spacerCells) { Box(Modifier.size(40.dp)) }
+                        repeat(spacerCells) { Box(Modifier.size(44.dp)) }
                         Box(
-                            Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))
+                            Modifier.size(44.dp).clip(RoundedCornerShape(10.dp))
                                 .background(Color(0xFF202124))
                                 .border(1.dp, Color(0xFF080808), RoundedCornerShape(7.dp))
                                 .clickable { editingPaletteColor = null; colorPickerOpen = true },
@@ -335,7 +357,7 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                                 Icons.Default.Colorize,
                                 contentDescription = "Choose custom colour",
                                 tint = Color.White,
-                                modifier = Modifier.size(20.dp),
+                                modifier = Modifier.size(22.dp),
                             )
                         }
                     }
