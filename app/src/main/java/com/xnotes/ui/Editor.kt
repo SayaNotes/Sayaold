@@ -924,7 +924,6 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
     override fun setSelectionLink(url: String?) = controller.setSelectedLink(url?.trim()?.ifEmpty { null })
 
     override val selectionHasInk: Boolean get() = controller.inkSelection() != null
-    override val selectionHasMathInk: Boolean get() = controller.inkSelection() != null
 
     /**
      * Toggle delayed word recognition. A short background warm-up downloads the language model;
@@ -1016,60 +1015,6 @@ class Editor(context: Context, val pane: Pane = Pane.PRIMARY) : ToolPopupHost, S
             controller.replaceInkWithText(sel, text)
         }
     }
-
-    /** Recognize selected handwriting with the single supported Pix2Text MFR 1.5 model. */
-    override fun convertSelectionToMath() {
-        val sel = controller.inkSelection() ?: return
-        if (!com.xnotes.platform.MathOcr.supported) {
-            android.widget.Toast.makeText(appContext, "Math recognition is not supported on this device.", android.widget.Toast.LENGTH_LONG).show()
-            return
-        }
-        android.widget.Toast.makeText(appContext, "Preparing Pix2Text MFR 1.5…", android.widget.Toast.LENGTH_SHORT).show()
-        autosaveScope.launch {
-            try {
-                val latex = withContext(Dispatchers.IO) {
-                    val id = com.xnotes.platform.MathOcr.DEFAULT_MODEL
-                    com.xnotes.platform.MathOcr.refresh(appContext)
-                    val model = com.xnotes.platform.MathOcr.catalog.value.firstOrNull { it.id == id }
-                        ?: error("Pix2Text MFR 1.5 model information is unavailable.")
-                    if (!com.xnotes.platform.MathOcr.isInstalled(appContext, id)) {
-                        com.xnotes.platform.MathOcr.startDownload(appContext, model)
-                        val state = com.xnotes.platform.MathOcr.states.first { current ->
-                            current[id] is com.xnotes.platform.MathOcr.State.Installed ||
-                                current[id] is com.xnotes.platform.MathOcr.State.Failed
-                        }
-                        if (state[id] !is com.xnotes.platform.MathOcr.State.Installed) {
-                            val reason = (state[id] as? com.xnotes.platform.MathOcr.State.Failed)?.message
-                            error(reason ?: "The maths model could not be downloaded.")
-                        }
-                    }
-                    com.xnotes.platform.MathOcr.recognize(appContext, id, sel.strokes, sel.bounds).firstOrNull().orEmpty()
-                }
-                if (latex.isBlank()) {
-                    android.widget.Toast.makeText(appContext, "No formula was recognized. Try selecting the handwriting more closely.", android.widget.Toast.LENGTH_LONG).show()
-                    return@launch
-                }
-                controller.replaceInkWithMath(sel, latex)
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                val reason = (e.message ?: e.javaClass.simpleName).lineSequence().first().take(180)
-                android.widget.Toast.makeText(appContext, "Convert to Math failed: $reason", android.widget.Toast.LENGTH_LONG).show()
-            }
-        }
-    }
-
-    override fun canBeautifyHandwriting(): Boolean = controller.canBeautifySelectedHandwriting()
-    override fun beautifyHandwriting() {
-        val changed = controller.beautifySelectedHandwriting()
-        android.widget.Toast.makeText(
-            appContext,
-            if (changed) "Handwriting beautified" else "No visible smoothing needed",
-            android.widget.Toast.LENGTH_SHORT,
-        ).show()
-    }
-    override fun canMakeHandwritingStraighter(): Boolean = controller.canStraightenSelectedHandwriting()
-    override fun makeHandwritingStraighter() = controller.straightenSelectedHandwriting()
 
     /** Viewport rect to anchor the screenshot tool's "copy as image" menu, or null when hidden. */
     var screenshotMenu by mutableStateOf<com.xnotes.core.geometry.Rect?>(null)
