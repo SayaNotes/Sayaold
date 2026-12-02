@@ -210,7 +210,6 @@ fun Toolbar(
         val sections = editor.toolbarLayout.visibleSections
         val gapBounds = remember(sections.size) { mutableMapOf<Int, android.graphics.RectF>() }
         val gapCoordinates = remember(sections.size) { mutableMapOf<Int, LayoutCoordinates>() }
-        val toolbarCoordinates = remember { arrayOfNulls<LayoutCoordinates>(1) }
         val gapForwarding = remember(editor) { booleanArrayOf(false) }
         val attachedToBottom = LocalToolbarLook.current.position == ToolbarPosition.BOTTOM
         val navigationInset = with(LocalDensity.current) {
@@ -260,12 +259,7 @@ fun Toolbar(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .onGloballyPositioned { coordinates ->
-                        toolbarCoordinates[0] = coordinates.parentLayoutCoordinates ?: coordinates
-                        gapCoordinates.forEach { (index, gap) ->
-                            updateCanvasGapBounds(index, gap, toolbarCoordinates[0], gapBounds)
-                        }
-                    },
+                    ,
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.Bottom,
             ) {
@@ -275,7 +269,6 @@ fun Toolbar(
                             index = index,
                             gapBounds = gapBounds,
                             gapCoordinates = gapCoordinates,
-                            toolbarCoordinates = toolbarCoordinates,
                             modifier = Modifier.weight(1f).height(LocalBar.current.thickness),
                         )
                     }
@@ -311,8 +304,9 @@ fun Toolbar(
 }
 
 /**
- * Measures one transparent toolbar gap. The actual stylus listener lives on ToolbarFrame so it
- * receives the event before the toolbar glide handler; this spacer only reports its hit bounds.
+ * Measures one transparent toolbar gap in Compose-root coordinates. pointerInteropFilter
+ * receives Android MotionEvents in the hosting ComposeView coordinate space, not this Spacer's
+ * local space; using localToRoot keeps the hit test aligned with event.x/event.y.
  * Finger input is deliberately left untouched.
  */
 @Composable
@@ -320,31 +314,20 @@ private fun CanvasStylusGap(
     index: Int,
     gapBounds: MutableMap<Int, android.graphics.RectF>,
     gapCoordinates: MutableMap<Int, LayoutCoordinates>,
-    toolbarCoordinates: Array<LayoutCoordinates?>,
     modifier: Modifier = Modifier,
 ) {
     Spacer(
         modifier.onGloballyPositioned { coordinates ->
             gapCoordinates[index] = coordinates
-            updateCanvasGapBounds(index, coordinates, toolbarCoordinates[0], gapBounds)
+            val topLeft = coordinates.localToRoot(Offset.Zero)
+            val bounds = gapBounds.getOrPut(index) { android.graphics.RectF() }
+            bounds.set(
+                topLeft.x,
+                topLeft.y,
+                topLeft.x + coordinates.size.width,
+                topLeft.y + coordinates.size.height,
+            )
         },
-    )
-}
-
-private fun updateCanvasGapBounds(
-    index: Int,
-    coordinates: LayoutCoordinates,
-    parent: LayoutCoordinates?,
-    gapBounds: MutableMap<Int, android.graphics.RectF>,
-) {
-    val parentCoordinates = parent ?: return
-    val topLeft = parentCoordinates.localPositionOf(coordinates, Offset.Zero)
-    val bounds = gapBounds.getOrPut(index) { android.graphics.RectF() }
-    bounds.set(
-        topLeft.x,
-        topLeft.y,
-        topLeft.x + coordinates.size.width,
-        topLeft.y + coordinates.size.height,
     )
 }
 
