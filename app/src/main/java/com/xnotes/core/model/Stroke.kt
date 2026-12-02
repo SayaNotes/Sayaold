@@ -39,6 +39,7 @@ import com.xnotes.core.tools.ToolConfig
 private const val LIVE_PREVIEW_MAX_SAMPLES = 256
 private const val LASER_CORE_WIDTH_FACTOR = 0.32f
 private const val LASER_CORE_MIN_WIDTH = 0.45f
+private const val LASER_SMOOTH_SCALE = 0.25
 private val LASER_CORE_COLOR = Rgba(255, 255, 255, 255)
 
 class Stroke(
@@ -347,7 +348,7 @@ class Stroke(
             smooth = !straight,
             holdEnds = tool == Tool.PEN || tool == Tool.HIGHLIGHTER,
             finished = finished,
-            smoothScale = smoothScale,
+            smoothScale = if (tool == Tool.LASER) smoothScale * LASER_SMOOTH_SCALE else smoothScale,
         )
     }
 
@@ -446,7 +447,9 @@ class Stroke(
             speedScale = speedScale,
             smooth = !straight,
             holdEnds = tool == Tool.PEN || tool == Tool.HIGHLIGHTER,
-            smoothScale = smoothScale,
+            // A presentation laser must stay close to a fast-moving nib. Keep a little
+            // filtering for jitter control, but use one quarter of normal pen smoothing latency.
+            smoothScale = if (tool == Tool.LASER) smoothScale * LASER_SMOOTH_SCALE else smoothScale,
         )
         // Everything before the sample being added; the caller appends that one itself.
         val s = pts
