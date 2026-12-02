@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="500dp"
+    android:height="500dp"
+    android:viewportWidth="500"
+    android:viewportHeight="500">
+    <!-- Graphite point and wooden taper only; the black barrel and gold edge remain untouched. -->
+    <path
+        android:fillColor="#70FFFFFF"
+        android:pathData="M247,68
+            C239,72 232,87 224,104
+            L145,262
+            C145,263 146,264 148,264
+            L352,264
+            C354,264 355,263 355,262
+            L276,104
+            C268,87 261,72 253,68
+            Z" />
+</vector>
