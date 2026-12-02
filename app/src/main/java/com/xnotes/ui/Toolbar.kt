@@ -379,7 +379,7 @@ private fun ToolbarItemView(
                     color = androidx.compose.ui.graphics.Color(0xFF202020),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp),
+                    modifier = Modifier.align(Alignment.Center),
                 )
             }
 
@@ -442,7 +442,7 @@ private fun ToolbarItemView(
                     color = androidx.compose.ui.graphics.Color(0xFF202020),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp),
+                    modifier = Modifier.align(Alignment.Center),
                 )
             }
             ToolbarIcon(XnotesIcons.next, stringResource(R.string.next_page), shortcut = Keys.NEXT_PAGE, image = bitmapPainterResource(R.drawable.toolbar_next_page, preserveColor = true)) { editor.nextPage() }
