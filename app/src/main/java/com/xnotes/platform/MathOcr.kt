@@ -51,11 +51,11 @@ object MathOcr {
     const val DEFAULT_MODEL = "pix2text-mfr"
 
     /** The one the picker marks as recommended. */
-    const val RECOMMENDED_MODEL = "texteller"
+    const val RECOMMENDED_MODEL = "pix2text-mfr"
 
 
     /** Picker order, best pick first; models not listed follow by name. */
-    private val ORDER = listOf("texteller", "pix2text-mfr", "pp-formulanet-l")
+    private val ORDER = listOf("pix2text-mfr")
 
     private const val REPO = "NeDDy3z/Sponka-Math-Models"
     private const val RELEASES_API = "https://api.github.com/repos/$REPO/releases"
@@ -136,7 +136,7 @@ object MathOcr {
         }
         bundled(context)?.let(::offer)
         runCatching { JSONArray(catalogFile(context).readText()) }.getOrNull()?.let { arr ->
-            for (i in 0 until arr.length()) runCatching { MathModel.parse(arr.getJSONObject(i)) }.getOrNull()?.let(::offer)
+            for (i in 0 until arr.length()) runCatching { MathModel.parse(arr.getJSONObject(i)) }.getOrNull()?.takeIf { it.id == DEFAULT_MODEL }?.let(::offer)
         }
         root(context).resolve("models").listFiles()?.forEach { dir -> installed(context, dir.name)?.let(::offer) }
         _catalog.value = known.values.sortedWith(compareBy({ ORDER.indexOf(it.id).let { i -> if (i < 0) ORDER.size else i } }, { it.name.lowercase() }))
@@ -159,7 +159,7 @@ object MathOcr {
                 val seen = HashSet<String>()
                 for ((_, manifest, assets) in MathModel.releaseAssets(releases)) {
                     val model = MathModel.withUrls(JSONObject(get(manifest)), assets)
-                    if (seen.add(model.getString("id"))) out.put(model)
+                    if (model.optString("id") == DEFAULT_MODEL && seen.add(DEFAULT_MODEL)) out.put(model)
                 }
                 root(app).mkdirs()
                 catalogFile(app).writeText(out.toString())
