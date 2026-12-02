@@ -221,10 +221,13 @@ fun Toolbar(
             ) {
                 sections.forEachIndexed { index, section ->
                     if (index > 0) {
-                        // Keep the gaps between islands transparent and touch-through.
+                        // These gaps are intentionally empty Compose hit-test space.
+                        // Do not attach pointerInteropFilter here: even returning false still
+                        // makes the overlay the hit-test target, preventing a new canvas stroke
+                        // from starting underneath the gap. With no pointer modifier, taps and
+                        // stylus-down events reach the canvas below.
                         Spacer(
-                            Modifier.weight(1f).fillMaxHeight()
-                                .pointerInteropFilter { false },
+                            Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
                     ToolbarSectionSurface(
