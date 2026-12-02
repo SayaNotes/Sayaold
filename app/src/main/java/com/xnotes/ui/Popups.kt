@@ -489,7 +489,13 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
                         StyleCaption(stringResource(R.string.caption_tip_width), dark = true)
                         Text(taperTip.toInt().toString(), color = Color(0xFF202020), fontSize = 11.sp)
                     }
-                    DesignedSizeSlider(taperTip, 0f..100f, onValueChangeFinished = { emit() }, showSizePreview = true) { taperTip = it; emit(preview = true) }
+                    SliderRow(
+                        stringResource(R.string.caption_tip_width),
+                        taperTip,
+                        0f..100f,
+                        darkText = true,
+                        onChangeFinished = { emit() },
+                    ) { taperTip = it; emit(preview = true) }
                 }
                 if (tool == Tool.LASER) {
                     StyleCaption("Visible duration", dark = true)
