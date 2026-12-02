@@ -558,7 +558,7 @@ private fun rememberSizeControlArtwork(): SizeControlArtwork? {
                 val height = source.height
                 val centerX = (width * 0.117f).roundToInt()
                 val centerY = (height * 0.55f).roundToInt()
-                val thumbCropSize = (width * 0.078125f).roundToInt()
+                val thumbCropSize = (width * 0.095f).roundToInt()
                 val thumbLeft = (centerX - thumbCropSize / 2).coerceAtLeast(0)
                 val thumbTop = (centerY - thumbCropSize / 2).coerceAtLeast(0)
                 val thumb = Bitmap.createBitmap(
@@ -670,7 +670,7 @@ internal fun DesignedSizeSlider(
     val railStart = artworkWidth * 0.03f
     val railEnd = artworkWidth * 0.82f
     val thumbCenterX = railStart + (railEnd - railStart) * fraction
-    val thumbSize = artworkWidth * 0.078125f
+    val thumbSize = artworkWidth * 0.095f
     val railHeight = artworkHeight * 0.13f
     val railTop = artworkHeight * 0.485f
     val previewDiameter = (artworkWidth * 0.132f).coerceIn(38.dp, 64.dp)
@@ -738,8 +738,7 @@ internal fun DesignedSizeSlider(
                     contentDescription = "Slider handle",
                     modifier = Modifier
                         .offset(x = thumbCenterX - thumbSize / 2f, y = artworkHeight * 0.55f - thumbSize / 2f)
-                        .size(thumbSize)
-                        .clip(CircleShape),
+                        .size(thumbSize),
                     contentScale = ContentScale.Fit,
                 )
             }
