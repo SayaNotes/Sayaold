@@ -121,6 +121,7 @@ fun Toolbar(
     onTakePhoto: () -> Unit = {},
     onImagePage: () -> Unit = {},
 ) {
+    PreloadSizeControlArtwork()
     // Resolve resource vectors once, then retain the lookup table across toolbar recompositions.
     val penIcon = ImageVector.vectorResource(R.drawable.ic_stroke_regular)
     val dashedIcon = ImageVector.vectorResource(R.drawable.ic_stroke_dashed)
