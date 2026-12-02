@@ -949,6 +949,44 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
 
     override fun selectionStyles(): List<DrawStyle> = selection.items.mapNotNull { DrawStyle.of(it) }
 
+    override fun selectionDashed(): Boolean? {
+        val items = selection.items.mapNotNull { item ->
+            when (item) {
+                is ShapeItem -> item.takeUnless { it.isFill }
+                is com.xnotes.core.model.ConnectorItem -> item
+                else -> null
+            }
+        }
+        return items.takeIf { it.isNotEmpty() }?.all { it.dashed }
+    }
+
+    override fun restyleSelectionDashed(dashed: Boolean) {
+        val items = selection.items.mapNotNull { item ->
+            when (item) {
+                is ShapeItem -> item.takeUnless { it.isFill }
+                is com.xnotes.core.model.ConnectorItem -> item
+                else -> null
+            }
+        }
+        if (items.isEmpty()) return
+        val baseline = items.mapNotNull { item -> DrawStyle.of(item)?.let { item to it } }.toMap()
+        if (baseline.isEmpty()) return
+        for (item in items) {
+            val current = DrawStyle.of(item) ?: continue
+            current.copy(dashed = dashed).applyTo(item)
+        }
+        document.itemsChanged(items)
+        val entries = baseline.mapNotNull { (item, before) ->
+            DrawStyle.of(item)?.takeIf { it != before }?.let { RestyleItems.Entry(item, before, it) }
+        }
+        if (entries.isNotEmpty()) {
+            history.push(OnCanvas(document, RestyleItems(entries), entries.map { it.item }))
+        }
+        markDirty()
+        refresh()
+        publishOverlay()
+    }
+
     override fun selectionFills(): List<Rgba> = selection.items.mapNotNull { (it as? ShapeItem)?.fillRgba }
 
     override fun selectionFillOpacity(): Float? {
@@ -1264,7 +1302,7 @@ class InfiniteEditor(context: Context) : ToolPopupHost, SelectionMenuHost, LongP
         if (color != null || width != null) {
             for (item in selection.items) {
                 val current = DrawStyle.of(item) ?: continue
-                DrawStyle(color ?: current.color, width ?: current.width).applyTo(item)
+                current.copy(color = color ?: current.color, width = width ?: current.width).applyTo(item)
             }
             document.itemsChanged(selection.items)
         }
