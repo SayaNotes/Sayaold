@@ -43,6 +43,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -129,8 +130,17 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     // continue in compact three-row columns without changing the visible grid orientation.
     val shapeColumns = remember(shapes) { shapes.drop(1).chunked(3) }
     val shapeScrollState = rememberScrollState(editor.hostShapePanelScrollOffset.coerceAtLeast(0))
-    LaunchedEffect(shapeScrollState) {
-        snapshotFlow { shapeScrollState.value }.collect { editor.updateShapePanelScrollOffset(it) }
+    // Persist continuously while the popup is open, and synchronously one last time when it
+    // leaves composition. This prevents a fast shape selection/draw/close from losing the
+    // latest drag position before snapshotFlow gets its next collection frame.
+    LaunchedEffect(shapeScrollState, editor) {
+        snapshotFlow { shapeScrollState.value }
+            .collect { editor.updateShapePanelScrollOffset(it) }
+    }
+    DisposableEffect(shapeScrollState, editor) {
+        onDispose {
+            editor.updateShapePanelScrollOffset(shapeScrollState.value)
+        }
     }
 
     val paletteColors = editor.swatches(SwatchRole.SHAPE).take(14)
