@@ -61,6 +61,12 @@ interface ToolPopupHost : SwatchHost, SwatchStore {
     /** Apply a live shape-style preview without persisting each slider sample. */
     fun previewShapeConfig(config: ShapeConfig) = updateShapeConfig(config)
 
+    /** Horizontal scroll offset of the continuous shape strip, retained when its popup closes. */
+    val hostShapePanelScrollOffset: Int get() = 0
+
+    /** Save the shape strip position so reopening the popup returns to the same shape. */
+    fun updateShapePanelScrollOffset(offset: Int) {}
+
     /** Whether the one-shot bucket fill action is armed. */
     val hostBucketFillArmed: Boolean get() = false
 
