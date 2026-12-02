@@ -37,6 +37,9 @@ import com.xnotes.core.tools.ToolConfig
  * whole on every edit, so a stroke can be read from another thread while the pen draws on it.
  */
 private const val LIVE_PREVIEW_MAX_SAMPLES = 256
+private const val LASER_CORE_WIDTH_FACTOR = 0.32f
+private const val LASER_CORE_MIN_WIDTH = 0.45f
+private val LASER_CORE_COLOR = Rgba(255, 255, 255, 255)
 
 class Stroke(
     var tool: Tool,
@@ -80,6 +83,11 @@ class Stroke(
      *  race costs at worst one redundant rebuild. */
     @Volatile
     private var cachedGeometry: StrokeGeometry? = null
+    /** Laser core radii keyed by immutable geometry, so fading trails do not allocate per frame. */
+    @Volatile
+    private var cachedLaserCoreGeometry: StrokeGeometry? = null
+    @Volatile
+    private var cachedLaserCoreWidths: FloatArray = FloatArray(0)
     /** Bounded live preview for styles without the opaque incremental wet raster path. */
     @Volatile
     private var cachedPreviewGeometry: StrokeGeometry? = null
@@ -591,10 +599,8 @@ class Stroke(
                 ),
             )
         } else if (tool == Tool.LASER) {
-            val widths = ribbon.halfWidthArray()
-            r.fillDiskRibbon(centers, widths, from, count, color)
-            val core = FloatArray(widths.size) { (widths[it] * 0.32f).coerceAtLeast(0.45f) }
-            r.fillDiskRibbon(centers, core, from, count, Rgba(255, 255, 255, 255))
+            r.fillDiskRibbon(centers, ribbon.halfWidthArray(), from, count, color)
+            r.fillDiskRibbon(centers, ribbon.laserCoreWidthArray(), from, count, LASER_CORE_COLOR)
         } else {
             r.fillDiskRibbon(centers, ribbon.halfWidthArray(), from, count, color)
         }
@@ -660,8 +666,21 @@ class Stroke(
     private fun paintLaserPointer(r: Renderer, g: StrokeGeometry, color: Rgba) {
         if (g.pointCount == 0) return
         paintFills(r, g, color.withAlpha(255))
-        val core = FloatArray(g.halfWidths.size) { (g.halfWidths[it] * 0.32f).coerceAtLeast(0.45f) }
-        r.fillDiskRibbon(g.centerline, core, Rgba(255, 255, 255, 255))
+        r.fillDiskRibbon(g.centerline, laserCoreWidthsFor(g), LASER_CORE_COLOR)
+    }
+
+    /**
+     * Completed/fading trails are repainted at each fade frame. Reuse their core-radius array while
+     * the immutable geometry is unchanged instead of allocating and filling it on every frame.
+     */
+    private fun laserCoreWidthsFor(g: StrokeGeometry): FloatArray {
+        if (cachedLaserCoreGeometry === g) return cachedLaserCoreWidths
+        val widths = FloatArray(g.halfWidths.size) { i ->
+            (g.halfWidths[i] * LASER_CORE_WIDTH_FACTOR).coerceAtLeast(LASER_CORE_MIN_WIDTH)
+        }
+        cachedLaserCoreWidths = widths
+        cachedLaserCoreGeometry = g
+        return widths
     }
 
     private fun paintNeon(r: Renderer, g: StrokeGeometry, color: Rgba) {
