@@ -92,6 +92,11 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
 import android.graphics.Color as AndroidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
@@ -529,24 +534,106 @@ private fun ToolConfigPopupContent(editor: ToolPopupHost, tool: Tool, onSelectTo
  * row so all six pen illustrations share one true bottom baseline.
  */
 /**
- * Load the complete supplied size-control reference artwork without cropping it.
- * The original image contains the metallic slider and the circular size preview together.
+ * The supplied PNG is the sole source of the slider artwork. At load time we derive:
+ *  - a clean track bitmap with the sample thumb and sample progress removed,
+ *  - the exact original thumb pixels as a separate movable bitmap,
+ *  - the original black progress segment, used as a horizontally stretchable fill.
+ * No replacement thumb artwork is drawn.
  */
+private data class SizeControlArtwork(
+    val track: ImageBitmap,
+    val thumb: ImageBitmap,
+    val activeRail: ImageBitmap,
+)
+
 @Composable
-private fun rememberSizeControlArtwork(): ImageBitmap? {
+private fun rememberSizeControlArtwork(): SizeControlArtwork? {
     val context = LocalContext.current.applicationContext
-    val artwork by produceState<ImageBitmap?>(null, context) {
+    val artwork by produceState<SizeControlArtwork?>(null, context) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             runCatching {
-                BitmapFactory.decodeResource(context.resources, R.drawable.size_control)
-                    ?.asImageBitmap()
+                val source = BitmapFactory.decodeResource(context.resources, R.drawable.size_control)
+                    ?: return@runCatching null
+                val width = source.width
+                val height = source.height
+                val centerX = (width * 0.117f).roundToInt()
+                val centerY = (height * 0.55f).roundToInt()
+                val thumbCropSize = (width * 0.078125f).roundToInt()
+                val thumbLeft = (centerX - thumbCropSize / 2).coerceAtLeast(0)
+                val thumbTop = (centerY - thumbCropSize / 2).coerceAtLeast(0)
+                val thumb = Bitmap.createBitmap(
+                    source,
+                    thumbLeft,
+                    thumbTop,
+                    thumbCropSize.coerceAtMost(width - thumbLeft),
+                    thumbCropSize.coerceAtMost(height - thumbTop),
+                )
+
+                // Rebuild the sample-thumb area from a clean, untouched section of the
+                // same PNG rail. This keeps the original transparent background and rail
+                // shading, rather than painting a guessed grey patch over the artwork.
+                val cleanTrack = source.copy(Bitmap.Config.ARGB_8888, true)
+                val canvas = Canvas(cleanTrack)
+                val centerRadius = width * 0.041f
+                val clearPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+                }
+                canvas.drawCircle(centerX.toFloat(), centerY.toFloat(), centerRadius, clearPaint)
+                clearPaint.xfermode = null
+
+                val railTop = (height * 0.485f).roundToInt()
+                val railBottom = (height * 0.615f).roundToInt()
+                val cleanRailSource = Rect(
+                    (width * 0.20f).roundToInt(),
+                    railTop,
+                    (width * 0.32f).roundToInt(),
+                    railBottom,
+                )
+                val cleanRailPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+                canvas.drawBitmap(
+                    source,
+                    cleanRailSource,
+                    Rect(
+                        (centerX - centerRadius).roundToInt(),
+                        railTop,
+                        (centerX + centerRadius).roundToInt(),
+                        railBottom,
+                    ),
+                    cleanRailPaint,
+                )
+
+                // Replace the PNG's fixed black sample progress with the same clean rail.
+                val railStart = (width * 0.03f).roundToInt()
+                canvas.drawBitmap(
+                    source,
+                    cleanRailSource,
+                    Rect(railStart, railTop, centerX, railBottom),
+                    cleanRailPaint,
+                )
+
+                // Preserve the exact black/charcoal progress pixels from the user's PNG.
+                val activeRail = Bitmap.createBitmap(
+                    source,
+                    railStart,
+                    railTop,
+                    (width * 0.078f).roundToInt().coerceAtLeast(1),
+                    (railBottom - railTop).coerceAtLeast(1),
+                )
+                SizeControlArtwork(
+                    track = cleanTrack.asImageBitmap(),
+                    thumb = thumb.asImageBitmap(),
+                    activeRail = activeRail.asImageBitmap(),
+                )
             }.getOrNull()
         }
     }
     return artwork
 }
 
-/** Shared size control. The supplied artwork is rendered whole, at its original aspect ratio. */
+/**
+ * Shared slider built directly from the supplied PNG. The PNG's own thumb is extracted
+ * and moved as an image layer; its own dark progress pixels are stretched behind it.
+ */
 @Composable
 internal fun DesignedSizeSlider(
     value: Float,
@@ -575,14 +662,17 @@ internal fun DesignedSizeSlider(
     val span = valueRange.endInclusive - valueRange.start
     val fraction = if (span > 0f) ((value - valueRange.start) / span).coerceIn(0f, 1f) else 0f
 
-    // Avoid BoxWithConstraints here: Material3 DropdownMenu measures its scrollable
-    // content intrinsically, and BoxWithConstraints is a SubcomposeLayout that cannot
-    // answer intrinsic queries. A regular Box plus onSizeChanged keeps the same responsive
-    // artwork geometry without introducing a subcomposition into the popup measurement tree.
+    // Keep the original PNG's exact proportions and avoid BoxWithConstraints inside
+    // DropdownMenu's intrinsic measurement path.
     var artworkWidth by remember { mutableStateOf(0.dp) }
     val density = LocalDensity.current
     val artworkHeight = artworkWidth * (828f / 4096f)
-    val thumbDiameter = (artworkWidth * 0.072f).coerceIn(24.dp, 38.dp)
+    val railStart = artworkWidth * 0.03f
+    val railEnd = artworkWidth * 0.82f
+    val thumbCenterX = railStart + (railEnd - railStart) * fraction
+    val thumbSize = artworkWidth * 0.078125f
+    val railHeight = artworkHeight * 0.13f
+    val railTop = artworkHeight * 0.485f
     val previewDiameter = (artworkWidth * 0.132f).coerceIn(38.dp, 64.dp)
     val previewCenterMask = (previewDiameter * 0.30f).coerceIn(12.dp, 20.dp)
     val previewDot = (4f + fraction * 20f).dp.coerceAtMost(previewDiameter * 0.42f)
@@ -594,35 +684,16 @@ internal fun DesignedSizeSlider(
     ) {
         if (artwork != null) {
             Image(
-                bitmap = artwork,
-                contentDescription = "Size slider with live circular size preview",
+                bitmap = artwork.track,
+                contentDescription = "Original artwork size slider with live circular size preview",
                 modifier = Modifier.fillMaxSize(),
-                // Exact source ratio is used above; Fit guarantees no part of the upload is cropped.
                 contentScale = ContentScale.Fit,
-                alignment = Alignment.Center,
             )
         }
 
         if (artworkWidth > 0.dp) {
-            // Cover the fixed sample thumb with a short section of the inactive rail.
-            // The moving thumb below is the only circular handle left visible.
-            Box(
-                Modifier.offset(
-                    x = artworkWidth * 0.117f - thumbDiameter / 2f,
-                    y = artworkHeight * 0.55f - 3.dp,
-                )
-                    .width(thumbDiameter)
-                    .height(6.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(Color(0xFFD5D5D5), Color(0xFFEFEFEF), Color(0xFFD5D5D5)),
-                        ),
-                    ),
-            )
-
-            // Compose supplies touch, drag and accessibility semantics only. Its own
-            // track and thumb are transparent; the supplied artwork remains the control.
+            // Transparent interaction/semantics layer only. Its endpoints now match the
+            // actual visible rail, from the far-left cap to the far-right cap.
             Slider(
                 value = value,
                 onValueChange = onValueChange,
@@ -631,11 +702,8 @@ internal fun DesignedSizeSlider(
                 steps = steps,
                 enabled = enabled,
                 modifier = Modifier
-                    .offset(
-                        x = artworkWidth * 0.117f - 16.dp,
-                        y = artworkHeight * 0.55f - 24.dp,
-                    )
-                    .width(artworkWidth * 0.70f + 32.dp)
+                    .offset(x = railStart - 16.dp, y = artworkHeight * 0.55f - 24.dp)
+                    .width((railEnd - railStart) + 32.dp)
                     .height(48.dp),
                 colors = SliderDefaults.colors(
                     thumbColor = Color.Transparent,
@@ -649,34 +717,35 @@ internal fun DesignedSizeSlider(
                 ),
             )
 
-            // Fill the rail from its left end to the thumb, matching the black active
-            // segment in the reference artwork.
-            Box(
-                Modifier.offset(
-                    x = artworkWidth * 0.06f,
-                    y = artworkHeight * 0.55f - 1.5.dp,
+            // Stretch the original black rail pixels from the PNG. The thumb covers its
+            // right edge, so the dark fill always meets the handle without a visible seam.
+            if (artwork != null && fraction > 0f) {
+                Image(
+                    bitmap = artwork.activeRail,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .offset(x = railStart, y = railTop)
+                        .width((thumbCenterX - railStart + thumbSize * 0.5f).coerceAtLeast(1.dp))
+                        .height(railHeight),
+                    contentScale = ContentScale.FillBounds,
                 )
-                    .width((artworkWidth * (0.117f + 0.70f * fraction - 0.06f)).coerceAtLeast(0.dp))
-                    .height(3.dp)
-                    .clip(CircleShape)
-                    .background(if (enabled) Color(0xFF171717) else Color.DarkGray),
-            )
+            }
 
-            // The original artwork-style thumb follows the value; no second metallic
-            // thumb is drawn on top of it.
-            Box(
-                Modifier.offset(
-                    x = artworkWidth * (0.117f + 0.70f * fraction) - thumbDiameter / 2f,
-                    y = artworkHeight * 0.55f - thumbDiameter / 2f,
+            // This is a crop of the original PNG thumb—not a Compose-drawn substitute.
+            if (artwork != null) {
+                Image(
+                    bitmap = artwork.thumb,
+                    contentDescription = "Slider handle",
+                    modifier = Modifier
+                        .offset(x = thumbCenterX - thumbSize / 2f, y = artworkHeight * 0.55f - thumbSize / 2f)
+                        .size(thumbSize)
+                        .clip(CircleShape),
+                    contentScale = ContentScale.Fit,
                 )
-                    .size(thumbDiameter)
-                    .clip(CircleShape)
-                    .background(Color(0xFFE5E5E5))
-                    .border(1.dp, Color(0xFF171717), CircleShape),
-            )
+            }
 
-            // Replace only the sample dot in the supplied preview circle. The ring and
-            // checkerboard remain exactly as authored; the black dot scales with the value.
+            // Keep the reference's circular checkerboard preview and update only its
+            // central size dot as the slider moves.
             Box(
                 Modifier.offset(
                     x = artworkWidth * 0.908f - previewCenterMask / 2f,
