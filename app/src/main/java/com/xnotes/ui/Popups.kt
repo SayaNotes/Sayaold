@@ -793,20 +793,21 @@ internal fun DesignedSizeSlider(
                         )
                     },
                 ) { dotMeasurables, dotConstraints ->
-                    val maskSize = dotConstraints.maxWidth.coerceAtMost(dotConstraints.maxHeight)
+                    // Intrinsic measurement can leave either maximum unbounded.
+                    // Use a finite preview-sized fallback before calculating or measuring
+                    // the dot; otherwise Infinity can overflow both dotSize and layout().
+                    val fallbackSize = 64.dp.roundToPx()
+                    val layoutWidth = dotConstraints.maxWidth
+                        .takeUnless { it == Constraints.Infinity }
+                        ?: dotConstraints.minWidth.coerceAtLeast(fallbackSize)
+                    val layoutHeight = dotConstraints.maxHeight
+                        .takeUnless { it == Constraints.Infinity }
+                        ?: dotConstraints.minHeight.coerceAtLeast(fallbackSize)
+                    val maskSize = minOf(layoutWidth, layoutHeight).coerceAtLeast(1)
                     val inferredDiameter = (maskSize / 0.30f).coerceIn(38.dp.toPx(), 64.dp.toPx())
                     val targetDot = 4.dp.toPx() + (inferredDiameter * 0.42f - 4.dp.toPx()) * fraction
                     val dotSize = targetDot.roundToInt().coerceIn(1, maskSize)
                     val dot = dotMeasurables[0].measure(Constraints.fixed(dotSize, dotSize))
-                    // Intrinsic measurement can supply an unbounded maximum width or
-                    // height. Never pass Constraints.Infinity to layout(), which would
-                    // overflow Compose's packed Size representation when a popup opens.
-                    val layoutWidth = dotConstraints.maxWidth
-                        .takeUnless { it == Constraints.Infinity }
-                        ?: dotConstraints.minWidth.coerceAtLeast(1)
-                    val layoutHeight = dotConstraints.maxHeight
-                        .takeUnless { it == Constraints.Infinity }
-                        ?: dotConstraints.minHeight.coerceAtLeast(1)
                     layout(layoutWidth, layoutHeight) {
                         dot.place(
                             (layoutWidth - dotSize).coerceAtLeast(0) / 2,
