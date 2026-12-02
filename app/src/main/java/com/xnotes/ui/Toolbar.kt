@@ -209,7 +209,6 @@ fun Toolbar(
         // writing gaps in the coordinate space of ToolbarFrame's own touch surface.
         val sections = editor.toolbarLayout.visibleSections
         val gapBounds = remember(sections.size) { mutableMapOf<Int, android.graphics.RectF>() }
-        val gapCoordinates = remember(sections.size) { mutableMapOf<Int, LayoutCoordinates>() }
         val gapForwarding = remember(editor) { booleanArrayOf(false) }
         val attachedToBottom = LocalToolbarLook.current.position == ToolbarPosition.BOTTOM
         val navigationInset = with(LocalDensity.current) {
@@ -257,9 +256,7 @@ fun Toolbar(
             modifier = if (attachedToBottom && navigationInset > 0.dp) Modifier.offset(y = -navigationInset) else Modifier,
         ) {
             Row(
-                Modifier
-                    .fillMaxWidth()
-                    ,
+                Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.Bottom,
             ) {
@@ -268,7 +265,6 @@ fun Toolbar(
                         CanvasStylusGap(
                             index = index,
                             gapBounds = gapBounds,
-                            gapCoordinates = gapCoordinates,
                             modifier = Modifier.weight(1f).height(LocalBar.current.thickness),
                         )
                     }
@@ -313,12 +309,10 @@ fun Toolbar(
 private fun CanvasStylusGap(
     index: Int,
     gapBounds: MutableMap<Int, android.graphics.RectF>,
-    gapCoordinates: MutableMap<Int, LayoutCoordinates>,
     modifier: Modifier = Modifier,
 ) {
     Spacer(
         modifier.onGloballyPositioned { coordinates ->
-            gapCoordinates[index] = coordinates
             val topLeft = coordinates.localToRoot(Offset.Zero)
             val bounds = gapBounds.getOrPut(index) { android.graphics.RectF() }
             bounds.set(
