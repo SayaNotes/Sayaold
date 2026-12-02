@@ -150,6 +150,12 @@ interface SelectionMenuHost : SwatchHost {
     /** Recognize the selected handwriting and replace it with a text box (async). */
     fun convertSelectionToText()
 
+    /** True when the current editor can convert selected ink into a LaTeX formula. */
+    val selectionHasMathInk: Boolean get() = false
+
+    /** Run Pix2Text MFR 1.5 on the selected handwriting and replace it with a formula. */
+    fun convertSelectionToMath() {}
+
     /** True when every selected item is handwriting ink that can be gently smoothed. */
     fun canBeautifyHandwriting(): Boolean
     fun beautifyHandwriting()
@@ -377,6 +383,12 @@ fun SelectionMenu(
                         DropdownMenuItem(
                             text = { Text("Convert to text") },
                             onClick = { overflowOpen = false; host.convertSelectionToText() },
+                        )
+                    }
+                    if (host.selectionHasMathInk) {
+                        DropdownMenuItem(
+                            text = { Text("Convert to Math") },
+                            onClick = { overflowOpen = false; host.convertSelectionToMath() },
                         )
                     }
                     if (host.canBeautifyHandwriting()) {
