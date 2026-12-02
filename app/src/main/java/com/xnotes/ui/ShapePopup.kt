@@ -19,12 +19,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -43,7 +45,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -123,17 +124,31 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
     // The first shape fills the third cell under Recognize and Bucket fill; remaining shapes
     // continue in compact three-row columns without changing the visible grid orientation.
     val shapeColumns = remember(shapes) { shapes.drop(1).chunked(3) }
-    val shapeScrollState = rememberScrollState(editor.hostShapePanelScrollOffset.coerceAtLeast(0))
-    // Persist continuously while the popup is open, and synchronously one last time when it
-    // leaves composition. This prevents a fast shape selection/draw/close from losing the
-    // latest drag position before snapshotFlow gets its next collection frame.
-    LaunchedEffect(shapeScrollState, editor) {
-        snapshotFlow { shapeScrollState.value }
-            .collect { editor.updateShapePanelScrollOffset(it) }
+    // A lazy strip composes only the visible shape columns. The old horizontalScroll Row eagerly
+    // built every chip before the entrance animation could run smoothly on lower-memory tablets.
+    val shapeColumnExtentPx = with(LocalDensity.current) { 64.dp.roundToPx().coerceAtLeast(1) }
+    val savedShapeOffset = editor.hostShapePanelScrollOffset.coerceAtLeast(0)
+    val maxShapeColumnIndex = shapeColumns.size
+    val initialShapeIndex = (savedShapeOffset / shapeColumnExtentPx).coerceIn(0, maxShapeColumnIndex)
+    val initialShapeOffset = if (initialShapeIndex == maxShapeColumnIndex) 0
+        else savedShapeOffset % shapeColumnExtentPx
+    val shapeListState = rememberLazyListState(
+        initialFirstVisibleItemIndex = initialShapeIndex,
+        initialFirstVisibleItemScrollOffset = initialShapeOffset,
+    )
+    // Persist the same pixel-style offset used by preferences, including on a fast dismiss.
+    LaunchedEffect(shapeListState, editor, shapeColumnExtentPx) {
+        snapshotFlow {
+            shapeListState.firstVisibleItemIndex * shapeColumnExtentPx +
+                shapeListState.firstVisibleItemScrollOffset
+        }.collect { editor.updateShapePanelScrollOffset(it) }
     }
-    DisposableEffect(shapeScrollState, editor) {
+    DisposableEffect(shapeListState, editor, shapeColumnExtentPx) {
         onDispose {
-            editor.updateShapePanelScrollOffset(shapeScrollState.value)
+            editor.updateShapePanelScrollOffset(
+                shapeListState.firstVisibleItemIndex * shapeColumnExtentPx +
+                    shapeListState.firstVisibleItemScrollOffset,
+            )
         }
     }
 
@@ -220,57 +235,60 @@ fun ShapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                         verticalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
                         if (shapeColumns.isNotEmpty()) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(176.dp)
-                                    .horizontalScroll(shapeScrollState),
+                            LazyRow(
+                                state = shapeListState,
+                                modifier = Modifier.fillMaxWidth().height(176.dp),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 verticalAlignment = Alignment.Top,
                             ) {
                                 // Keep the recognizer at the beginning of the strip.
-                                Column(
-                                    modifier = Modifier.width(58.dp),
-                                    verticalArrangement = Arrangement.spacedBy(7.dp),
-                                ) {
-                                    KindChip(
-                                        XnotesIcons.shapeRecognize,
-                                        "Recognize",
-                                        selected = editor.hostShapeRecognitionEnabled,
-                                        iconSize = 40.dp,
-                                        note3Style = true,
-                                        modifier = Modifier.fillMaxWidth().height(54.dp),
+                                item(key = "shape-recognizers") {
+                                    Column(
+                                        modifier = Modifier.width(58.dp),
+                                        verticalArrangement = Arrangement.spacedBy(7.dp),
                                     ) {
-                                        val enable = !editor.hostShapeRecognitionEnabled
-                                        editor.setBucketFillArmed(false)
-                                        editor.updateShapeRecognitionEnabled(enable)
-                                        if (enable) editor.activatePenForShapeRecognition()
-                                    }
-                                    KindChip(
-                                        Icons.Default.FormatColorFill,
-                                        "Bucket fill",
-                                        selected = editor.hostBucketFillArmed,
-                                        iconSize = 40.dp,
-                                        note3Style = true,
-                                        modifier = Modifier.fillMaxWidth().height(54.dp),
-                                    ) { editor.setBucketFillArmed(!editor.hostBucketFillArmed) }
-                                    shapes.firstOrNull()?.let { firstShape ->
                                         KindChip(
-                                            ShapeIcons.of(firstShape),
-                                            chipLabel(firstShape),
-                                            selected = firstShape.key == config.preset,
-                                            latex = chipLatex(firstShape),
+                                            XnotesIcons.shapeRecognize,
+                                            "Recognize",
+                                            selected = editor.hostShapeRecognitionEnabled,
                                             iconSize = 40.dp,
                                             note3Style = true,
                                             modifier = Modifier.fillMaxWidth().height(54.dp),
                                         ) {
-                                            editor.updateShapeRecognitionEnabled(false)
+                                            val enable = !editor.hostShapeRecognitionEnabled
                                             editor.setBucketFillArmed(false)
-                                            emit(config.choose(firstShape).copy(dashed = firstShape.key in setOf("dotted_rubber_band", "dotted_line")))
+                                            editor.updateShapeRecognitionEnabled(enable)
+                                            if (enable) editor.activatePenForShapeRecognition()
+                                        }
+                                        KindChip(
+                                            Icons.Default.FormatColorFill,
+                                            "Bucket fill",
+                                            selected = editor.hostBucketFillArmed,
+                                            iconSize = 40.dp,
+                                            note3Style = true,
+                                            modifier = Modifier.fillMaxWidth().height(54.dp),
+                                        ) { editor.setBucketFillArmed(!editor.hostBucketFillArmed) }
+                                        shapes.firstOrNull()?.let { firstShape ->
+                                            KindChip(
+                                                ShapeIcons.of(firstShape),
+                                                chipLabel(firstShape),
+                                                selected = firstShape.key == config.preset,
+                                                latex = chipLatex(firstShape),
+                                                iconSize = 40.dp,
+                                                note3Style = true,
+                                                modifier = Modifier.fillMaxWidth().height(54.dp),
+                                            ) {
+                                                editor.updateShapeRecognitionEnabled(false)
+                                                editor.setBucketFillArmed(false)
+                                                emit(config.choose(firstShape).copy(dashed = firstShape.key in setOf("dotted_rubber_band", "dotted_line")))
+                                            }
                                         }
                                     }
                                 }
-                                shapeColumns.forEach { column ->
+                                itemsIndexed(
+                                    items = shapeColumns,
+                                    key = { index, column -> column.firstOrNull()?.key ?: "shape-column-$index" },
+                                ) { _, column ->
                                     Column(
                                         modifier = Modifier.width(58.dp),
                                         verticalArrangement = Arrangement.spacedBy(7.dp),
