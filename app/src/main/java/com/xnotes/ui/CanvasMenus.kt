@@ -1,5 +1,7 @@
 package com.xnotes.ui
 
+import com.xnotes.core.tools.Tool
+
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ScrollState
