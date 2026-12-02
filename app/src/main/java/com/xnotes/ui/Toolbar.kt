@@ -211,13 +211,18 @@ fun Toolbar(
         val navigationInset = with(LocalDensity.current) {
             WindowInsets.navigationBars.getBottom(this).toDp()
         }
+        val gapForwarding = remember(editor) { booleanArrayOf(false) }
         val onGapStylusEvent: (android.view.MotionEvent) -> Boolean = { event ->
-            val stylusDown = event.actionMasked == android.view.MotionEvent.ACTION_DOWN &&
-                event.getToolType(event.actionIndex) in setOf(
+            if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+                gapForwarding[0] = event.getToolType(event.actionIndex) in setOf(
                     android.view.MotionEvent.TOOL_TYPE_STYLUS,
                     android.view.MotionEvent.TOOL_TYPE_ERASER,
                 )
-            if (stylusDown) {
+            }
+            val forward = gapForwarding[0]
+            if (forward) {
+                // Send every event in the same stroke through the canvas host, including
+                // DOWN, all MOVEs, and UP/CANCEL. The host then selects its normal child.
                 val target = editor.surfaces
                 val location = IntArray(2)
                 target.getLocationOnScreen(location)
@@ -231,10 +236,13 @@ fun Toolbar(
                 } finally {
                     forwarded.recycle()
                 }
-                true
-            } else {
-                false
+                if (event.actionMasked == android.view.MotionEvent.ACTION_UP ||
+                    event.actionMasked == android.view.MotionEvent.ACTION_CANCEL
+                ) {
+                    gapForwarding[0] = false
+                }
             }
+            forward
         }
         ToolbarFrame(
             armed = if (editor.tool == Tool.SELECT || editor.tool == Tool.LASSO) Tool.LASSO else editor.tool,
