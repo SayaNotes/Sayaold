@@ -724,7 +724,9 @@ class Stroke(
         cachedBounds?.let { return it }
         if (!finished) {
             val pad = max(config.baseWidth * 2.0, if (tool == Tool.STAMP) config.stampSize else 0.0)
-            return rawBounds().outset(pad).also { cachedBounds = it }
+            val raw = rawBounds()
+            val liveTip = tip?.let { raw.union(Rect(it.x, it.y, 0.0, 0.0)) } ?: raw
+            return liveTip.outset(pad).also { cachedBounds = it }
         }
         val g = geometry()
         if (g.pointCount == 0) {
