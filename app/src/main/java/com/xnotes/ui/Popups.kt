@@ -604,17 +604,21 @@ internal fun DesignedSizeSlider(
         }
 
         if (artworkWidth > 0.dp) {
-            // Hide the artwork's fixed starting thumb, then redraw that same original
-            // thumb at the live position. There is only one visible thumb in the control.
+            // Cover the fixed sample thumb with a short section of the inactive rail.
+            // The moving thumb below is the only circular handle left visible.
             Box(
                 Modifier.offset(
                     x = artworkWidth * 0.117f - thumbDiameter / 2f,
-                    y = artworkHeight * 0.55f - thumbDiameter / 2f,
+                    y = artworkHeight * 0.55f - 3.dp,
                 )
-                    .size(thumbDiameter)
+                    .width(thumbDiameter)
+                    .height(6.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFFE5E5E5))
-                    .border(1.dp, Color(0xFF171717), CircleShape),
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(Color(0xFFD5D5D5), Color(0xFFEFEFEF), Color(0xFFD5D5D5)),
+                        ),
+                    ),
             )
 
             // Compose supplies touch, drag and accessibility semantics only. Its own
@@ -964,7 +968,7 @@ private fun ToolModeButton(
         Tool.STAMP -> R.drawable.pen_tool_stamp
         else -> 0
     }
-    val artPainter = if (art == 0) null else if (tool == Tool.STAMP) painterResource(art) else bitmapPainterResource(art)
+    val artPainter = if (art != 0) bitmapPainterResource(art) else null
     Column(
         modifier = modifier
             // Fill the tray's available height so every tool rests on the same bottom line.
