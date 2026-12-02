@@ -998,7 +998,7 @@ fun PreferencesPane(
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text("Saya", color = palette.text.toComposeColor(), fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
-                        Text("© 2026 Saya", color = palette.textDim.toComposeColor(), fontSize = 12.sp)
+                        Text("© 2026 Saya by Sameer Hasan", color = palette.textDim.toComposeColor(), fontSize = 12.sp)
                         Text("MIT License", color = palette.text.toComposeColor(), fontSize = 13.sp, fontWeight = FontWeight.Medium)
                     }
                 }
