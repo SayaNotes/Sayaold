@@ -354,7 +354,9 @@ object ItemMesher {
                 if (measurer != null) {
                     val text = "${guide.degrees}°"
                     val width = measurer.advances(text, font).sum() + font.pointSize
-                    val top = guide.labelCenter.y - measurer.metrics(font).ascent
+                    val metrics = measurer.metrics(font)
+                    val baseline = guide.labelCenter.y + (metrics.ascent - metrics.descent) / 2.0
+                    val top = baseline - metrics.ascent
                     ShapeTessellator.textPart(measurer.outline(text, font, width), shape.strokeRgba) {
                         Pt(guide.labelCenter.x - width / 2.0 + it.x, top + it.y)
                     }?.let(parts::add)
