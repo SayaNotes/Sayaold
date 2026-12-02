@@ -868,7 +868,7 @@ fun LaserConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                 StyleCaption(stringResource(R.string.laser_width))
                 Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
             }
-            DesignedSizeSlider(width, 1f..20f, onValueChangeFinished = { emit() }, showSizePreview = true) { width = it; emit(preview = true) }
+            DesignedSizeSlider(width, 1f..20f, onValueChangeFinished = { emit() }) { width = it; emit(preview = true) }
             Row(
                 Modifier.fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
@@ -1026,7 +1026,7 @@ fun StampConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     Text(size.toInt().toString(), color = LocalPalette.current.text.toComposeColor(), fontSize = 12.sp)
                 }
             }
-            DesignedSizeSlider(size, 8f..96f, onValueChangeFinished = { emit() }, showSizePreview = true) { size = it; emit(preview = true) }
+            DesignedSizeSlider(size, 8f..96f, onValueChangeFinished = { emit() }) { size = it; emit(preview = true) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 StyleCaption(stringResource(R.string.stamp_spacing))
                 Box(
@@ -2097,7 +2097,7 @@ fun TableConfigPopup(editor: Editor, onDismiss: () -> Unit) {
                 StyleCaption(stringResource(R.string.caption_width))
                 Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
             }
-            DesignedSizeSlider(width, 1f..12f, showSizePreview = true) { width = it; editor.tableToolWidth = it.toDouble() }
+            DesignedSizeSlider(width, 1f..12f) { width = it; editor.tableToolWidth = it.toDouble() }
         }
     }
 }
@@ -2182,7 +2182,7 @@ fun TapeConfigPopup(editor: ToolPopupHost, onDismiss: () -> Unit) {
                     StyleCaption(stringResource(R.string.caption_width))
                     Text("%.1f".format(width), color = LocalPalette.current.text.toComposeColor(), fontSize = 11.sp)
                 }
-                DesignedSizeSlider(width, range.start.toFloat()..range.endInclusive.toFloat(), onValueChangeFinished = { emit() }, showSizePreview = true) { width = it; emit(preview = true) }
+                DesignedSizeSlider(width, range.start.toFloat()..range.endInclusive.toFloat(), onValueChangeFinished = { emit() }) { width = it; emit(preview = true) }
                 ToggleRow(stringResource(R.string.caption_scale), scale, lightText = true) { scale = it; emit() }
             }
             Spacer(Modifier.size(8.dp))
