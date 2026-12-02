@@ -9,6 +9,8 @@ import com.xnotes.core.tools.ToolDefaults
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DrawStyleTest {
@@ -62,10 +64,31 @@ class DrawStyleTest {
         val command = RestyleItems(entries)
         command.redo()
         assertEquals(DrawStyle(Rgba(0, 200, 0), 12.0), DrawStyle.of(a))
-        assertEquals(DrawStyle(Rgba(0, 200, 0), 12.0), DrawStyle.of(b))
+        assertEquals(DrawStyle(Rgba(0, 200, 0), 12.0, false, 10.0, 8.0), DrawStyle.of(b))
         command.undo()
         assertEquals(DrawStyle(red, 3.0), DrawStyle.of(a))
-        assertEquals(DrawStyle(blue, 7.0), DrawStyle.of(b))
+        assertEquals(DrawStyle(blue, 7.0, false, 10.0, 8.0), DrawStyle.of(b))
+    }
+
+    @Test fun `a shape dash style is undoable and survives ordinary restyling`() {
+        val s = shape()
+        val before = DrawStyle.of(s)!!
+        val after = before.copy(dashed = true, dashLength = 14.0, dashGap = 6.0)
+
+        after.applyTo(s)
+        assertTrue(s.dashed)
+        assertEquals(14.0, s.dashLength, 1e-9)
+        assertEquals(6.0, s.dashGap, 1e-9)
+
+        // A colour/width-only edit must not silently turn the outline solid again.
+        DrawStyle(blue, 5.0).applyTo(s)
+        assertTrue(s.dashed)
+
+        val command = RestyleItems(listOf(RestyleItems.Entry(s, before, DrawStyle.of(s)!!)))
+        command.undo()
+        assertFalse(s.dashed)
+        command.redo()
+        assertTrue(s.dashed)
     }
 
     @Test fun `a text box takes a colour and ignores the width`() {
