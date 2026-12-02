@@ -5087,6 +5087,43 @@ class InteractionController(
     /** The styles the selection's drawn items carry, for the restyle popup to open on. */
     fun selectionStyles(): List<DrawStyle> = selection.mapNotNull { DrawStyle.of(it.item) }
 
+    /** Whether all selected outlined shapes/connectors are dashed; null when none can be dashed. */
+    fun selectionDashed(): Boolean? {
+        val items = selection.mapNotNull { selected ->
+            when (val item = selected.item) {
+                is ShapeItem -> item.takeUnless { it.isFill }
+                is com.xnotes.core.model.ConnectorItem -> item
+                else -> null
+            }
+        }
+        return items.takeIf { it.isNotEmpty() }?.all { it.dashed }
+    }
+
+    /** Apply the dashed/solid outline choice to selected shapes and connectors as one undo step. */
+    fun restyleSelectionDashed(dashed: Boolean) {
+        val items = selection.mapNotNull { selected ->
+            when (val item = selected.item) {
+                is ShapeItem -> item.takeUnless { it.isFill }
+                is com.xnotes.core.model.ConnectorItem -> item
+                else -> null
+            }
+        }
+        if (items.isEmpty()) return
+        val baseline = items.mapNotNull { item -> DrawStyle.of(item)?.let { item to it } }.toMap()
+        if (baseline.isEmpty()) return
+        for (item in items) {
+            val current = DrawStyle.of(item) ?: continue
+            current.copy(dashed = dashed).applyTo(item)
+        }
+        val entries = baseline.mapNotNull { (item, before) ->
+            DrawStyle.of(item)?.takeIf { it != before }?.let { RestyleItems.Entry(item, before, it) }
+        }
+        if (entries.isNotEmpty()) history.push(RestyleItems(entries))
+        state.document.dirty = true
+        onContentChanged()
+        requestRender()
+    }
+
     /** First selected ordinary pen stroke and its saved style. */
     fun selectionPenLook(): com.xnotes.core.history.PenLook? =
         selection.firstNotNullOfOrNull { selected ->
@@ -5244,7 +5281,7 @@ class InteractionController(
         if (color != null || width != null) {
             for (s in selection) {
                 val current = DrawStyle.of(s.item) ?: continue
-                DrawStyle(color ?: current.color, width ?: current.width).applyTo(s.item)
+                current.copy(color = color ?: current.color, width = width ?: current.width).applyTo(s.item)
             }
         }
         if (!preview) {
