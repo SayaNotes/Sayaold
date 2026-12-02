@@ -1044,8 +1044,9 @@ class InfiniteInteraction(
         dwellRunnable = null
         if (!dwellEligible) return
         val stroke = liveStroke ?: return
-        if (stroke.samples.size < InteractionController.SHAPE_MIN_SAMPLES) return
-        val recognized = ShapeRecognizer.recognize(stroke.samples) ?: return
+        val path = stroke.tip?.let { stroke.samples + it } ?: stroke.samples
+        if (path.size < InteractionController.SHAPE_MIN_SAMPLES) return
+        val recognized = ShapeRecognizer.recognize(path) ?: return
         commitRecognizedShape(stroke, recognized)
     }
 
